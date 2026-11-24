@@ -21,7 +21,7 @@
 - [ ] 기획 변경 이력 표의 빈 근거 칸 채우기: 검거 범위, 검거 입력, 레이더, 시작 잠금, 시야 감점, 목표 점수와 시간, 술래잡기 승리 조건
 - [ ] 포획 회피 적용 후 플레이테스트의 포획 성공률과 회피 횟수 (비교 기준: 성공률 89%, 탈옥 후 재포획까지 중앙값 27초)
 - [x] 기획서 원본 첨부: [야옹이는 못말려 · 최재혁 작업물](https://drive.google.com/drive/folders/1xTLejLarBMWL6Gnov5vcPMsq6-fz4qz_?usp=drive_link) (링크 공개, 2026-11-24 포트폴리오 부록에 추가)
-- [ ] 원안 v2는 이 저장소에 사본 보관 ([파일](../projects/thieflings-original/bank_escape_game_design_v2.md)). 포트폴리오 독자가 볼 수 있게 공개 폴더에 넣을지 결정
+- [x] 원안 v2를 공개 폴더에 사본으로 추가 (`00. 원안 · 4인 반협력형 은행 탈출 어드벤처 기획 v2_최재혁.md`, 2026-11-24). 이 저장소에도 [사본](../projects/thieflings-original/bank_escape_game_design_v2.md) 보관
 - [ ] 피벗 날짜 확인 (지금은 컨셉 v2 날짜인 10월 25일로 표시)
 - [ ] 흐름도·UI 와이어프레임 등 시각 자료 보강
 - [ ] 공유 설정 또는 PDF 내보내기
