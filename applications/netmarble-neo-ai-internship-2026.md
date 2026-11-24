@@ -9,6 +9,8 @@
 
 ## 상태
 
+**2026-11-24 서류 제출 완료.** 다음 전형: AI 활용 테스트(12월 중)
+
 붙여넣기용 최종본: [netmarble-neo-final.txt](netmarble-neo-final.txt)
 
 
