@@ -23,8 +23,8 @@
 | 아이템전 기획서 v5 · 아이템 검토서 | 11월 2일 | 점수·스타 경제, 아이템 |
 | 로비·대기실 UI 기획, 수위 AI 시스템 기획서 등 | 10월 | |
 
-- 기획서 모음: https://drive.google.com/drive/folders/1xTLejLarBMWL6Gnov5vcPMsq6-fz4qz_
-- 원안: https://drive.google.com/drive/folders/1l5repnH8c4uD_d9UdL4MiH2BYJHp24Ux
+- 기획서 모음 (링크 공개, 포트폴리오에 첨부): https://drive.google.com/drive/folders/1xTLejLarBMWL6Gnov5vcPMsq6-fz4qz_?usp=drive_link
+- 원안 (비공개): https://drive.google.com/drive/folders/1l5repnH8c4uD_d9UdL4MiH2BYJHp24Ux
 
 ## 원안에서 최종 게임까지
 
