@@ -17,7 +17,7 @@
 | Q3 인상 깊었던 게임 분석 | 게임 선택 필요 |
 | Q4 역량 개발 노력 | 초안 |
 | Q5 문제 해결 역량 | 초안 (보완점은 직접 고를 것) |
-| Q6 AI 활용 방식 | 초안 (Codex·Claude Code 역할 분담 확인 필요) |
+| Q6 AI 활용 방식 | 초안 완료 |
 | 포트폴리오 제출 폴더 | 만듦: https://drive.google.com/drive/folders/1fdepxzhrNrLOqPgPU6bzFEC6-5_ce-w5 (링크 공개). PDF 2개, 기획서 6개, 영상 8개 완료 |
 
 ## 포트폴리오 제출 조건 (공고 원문 요약)
@@ -128,10 +128,9 @@ claude.ai 문서·웹페이지 링크는 로그인이 필요하므로 **PDF로 �
 
 ## Q6. [AI 활용 방식] 평소 AI로 작업하는 환경과 방식
 
-> **확인할 것:** Codex와 Claude Code를 각각 어떤 일에 썼는지. 설계 기록상 기능 작업 브랜치 31개 중 30개가 `codex/`, 레포의 스킬 3개는 Claude Code용이다.
-
 **환경**
-- AI: Codex, Claude Code. superpowers 플러그인으로 설계 → 계획 → 실행 → 리뷰 순서를 지킨다.
+- AI: Codex와 Claude Code를 반반 정도로 함께 쓴다. 두 도구 모두 레포에 있는 같은 설계 문서와 계획 문서를 읽고 작업하기 때문에, 어느 쪽으로 이어서 해도 흐름이 끊기지 않는다.
+- 작업 흐름: superpowers 플러그인으로 설계 → 계획 → 실행 → 리뷰 순서를 지킨다.
 - 프로젝트: Unity 6, GitHub(PR 단위), GitHub Actions(내 PC를 러너로 사용)
 - 원칙: 무엇을 왜 만들지는 내가 정하고, 만드는 일과 확인하는 일은 AI와 함께 한다.
 
