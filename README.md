@@ -21,7 +21,7 @@
 
 | 프로젝트 | 기간 | 내 역할 | 정리 |
 | --- | --- | --- | --- |
-| 야옹이는 못말려 (Thieflings) | 2026-09 원안, 2026-10-23 ~ 11-21 개발 | 게임 원안, 시스템 기획, 프로그래밍 전반 | [projects/thieflings.md](projects/thieflings.md) |
+| 야옹이는 못말려 (Thieflings) | 2026-09-22 킥오프 ~ 11-20 최종 빌드 (12-03 발표회) | 게임 원안, 시스템 기획, 프로그래밍 전반 | [projects/thieflings.md](projects/thieflings.md) |
 
 ## 폴더
 
