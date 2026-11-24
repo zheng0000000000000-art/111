@@ -27,6 +27,7 @@
 
 - 기획서 모음 (링크 공개, 포트폴리오에 첨부): https://drive.google.com/drive/folders/1xTLejLarBMWL6Gnov5vcPMsq6-fz4qz_?usp=drive_link
 - 원안 (비공개): https://drive.google.com/drive/folders/1l5repnH8c4uD_d9UdL4MiH2BYJHp24Ux
+- 원안 v2 사본: [thieflings-original/bank_escape_game_design_v2.md](thieflings-original/bank_escape_game_design_v2.md)
 
 ## 원안에서 최종 게임까지
 
