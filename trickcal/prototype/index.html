@@ -126,7 +126,7 @@
       <div class="progress">${steps}</div>
       <div class="party" style="margin-top:8px">${run.party.map(m => {
         const u = U[m.id];
-        return `<span class="chip ${m.host ? 'host' : ''}">${elTag(u.element)} ${roleName(u.role)} <span class="sub">${m.grade}학년${m.host ? ' · 호스트' : ''}</span></span>`;
+        return `<span class="chip ${m.host ? 'host' : ''}">${elTag(u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${m.grade}학년${m.host ? ' · 호스트' : ''}</span></span>`;
       }).join('')}</div>
       <div class="syn" style="margin-top:6px">시너지: ${syn || '없음 (같은 성격 2명부터)'}${C.HOST.rule === 'bond' && run.party.some(m => !m.host && U[m.id].element === U[C.HOST.unitId].element) ? ' <span class="tag">호스트 규칙 +1 포함</span>' : ''}</div>
       ${run.items.length ? `<div class="syn">사기템: ${run.items.map(i => esc(i.name)).join(', ')}</div>` : ''}`;
@@ -139,7 +139,7 @@
     run = null; const host = U[C.HOST.unitId]; const ach = loadAch();
     show(`<div class="panel">
       <h2>이번 회차</h2>
-      <p>호스트: ${elTag(host.element)} <b>${roleName(host.role)}</b> <span class="sub">(${rowName(host.role)}) · 혼자 출발하는 주인공이라 체력·공격이 높음</span></p>
+      <p>호스트: ${elTag(host.element)} <b>${esc(host.name)}</b> <span class="sub">${roleName(host.role)} · ${rowName(host.role)} · 혼자 출발하는 주인공이라 체력·공격이 높음</span></p>
       <p><span class="tag">호스트 규칙</span> ${esc(C.HOST.ruleText)}</p>
       <p class="sub">기본 ${C.T1.baseStages}구간. 구간마다 길 ${C.T1.stepsPerStage}칸을 지나 보스와 싸운다. 모두 같은 조건에서 시작한다.</p>
       <button class="primary" id="go">출발</button>
@@ -166,7 +166,7 @@
         const match = party.has(u.element) ? '<span class="tag">파티와 같은 성격</span>' : '';
         return `<button class="card" data-i="${i}">
           <div class="row" style="justify-content:space-between">${elTag(u.element)} ${stars(b.tier)}</div>
-          <div style="margin:6px 0"><b>${roleName(u.role)}</b> <span class="sub">${rowName(u.role)}</span></div>
+          <div style="margin:6px 0"><b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${rowName(u.role)}</span></div>
           <div class="sub">영입 시 ${grade}학년</div>
           <div class="sub">${strongText(u.element)}</div>
           ${matchup(u.element)}
@@ -179,7 +179,7 @@
   function pathScreen() {
     const b = run.chosenBoss; const u = U[b.id];
     show(`<div class="panel"><h2>갈림길 (${run.step + 1} / ${C.T1.stepsPerStage})</h2>
-      <p class="sub">이번 구간 보스: ${elTag(u.element)} ${roleName(u.role)} ${stars(b.tier)}</p>
+      <p class="sub">이번 구간 보스: ${elTag(u.element)} <b>${esc(u.name)}</b> ${roleName(u.role)} ${stars(b.tier)}</p>
       <div class="grid">${run.nodeChoices.map((n, i) => n === 'battle'
         ? `<button class="card" data-i="${i}"><b>⚔ 전투</b><div class="sub">이기면 사기템 ${C.T3.pickFromBattle}개 중 1개. 지면 판 종료</div></button>`
         : `<button class="card" data-i="${i}"><b>✦ 사기템</b><div class="sub">싸우지 않고 사기템 ${C.T3.pickFromNode}개 중 1개</div></button>`).join('')}</div></div>`);
@@ -202,7 +202,7 @@
   function bossReady() {
     const b = run.chosenBoss; const u = U[b.id];
     show(`<div class="panel"><h2>보스전</h2>
-      <p>${elTag(u.element)} <b>${roleName(u.role)}</b> ${stars(b.tier)} <span class="sub">${strongText(u.element)}</span></p>
+      <p>${elTag(u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)}</span> ${stars(b.tier)} <span class="sub">${strongText(u.element)}</span></p>
       ${matchup(u.element)}
       <button class="primary" id="fight">싸우기</button></div>`);
     $('fight').onclick = () => { const bt = Game.fightBoss(run); playBattle(bt, '보스전', route); };
@@ -214,15 +214,15 @@
     const full = run.party.length >= C.T1.partyMax;
     if (!full) {
       show(`<div class="panel"><h2>영입!</h2>
-        <p>${elTag(u.element)} <b>${roleName(u.role)}</b> ${grade}학년이 동료가 되었습니다.</p>
+        <p>${elTag(u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${grade}학년</span>이(가) 동료가 되었습니다.</p>
         <button class="primary" id="ok">다음 구간으로</button></div>`);
       $('ok').onclick = () => { Game.recruit(run, null); route(); };
       return;
     }
     show(`<div class="panel"><h2>파티가 가득 찼습니다</h2>
-      <p>${elTag(u.element)} <b>${roleName(u.role)}</b> ${grade}학년과 교체할 동료를 고르세요.</p>
+      <p>${elTag(u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${grade}학년</span>과(와) 교체할 동료를 고르세요.</p>
       <div class="grid">${run.party.filter(m => !m.host).map(m => { const v = U[m.id];
-        return `<button class="card" data-uid="${m.uid}">${elTag(v.element)} ${roleName(v.role)} <span class="sub">${m.grade}학년</span></button>`; }).join('')}</div>
+        return `<button class="card" data-uid="${m.uid}">${elTag(v.element)} <b>${esc(v.name)}</b> <span class="sub">${roleName(v.role)} · ${m.grade}학년</span></button>`; }).join('')}</div>
       <div style="margin-top:8px"><button id="keep">교체하지 않기</button></div></div>`);
     document.querySelectorAll('[data-uid]').forEach(b => b.onclick = () => { Game.recruit(run, +b.dataset.uid); route(); });
     $('keep').onclick = () => { Game.recruit(run, null); route(); };
@@ -265,7 +265,7 @@
       const side = (team, st, foes, fst) => { const ft = front(foes, fst) || []; return team.map((x, k) => {
         const [hp, sh, sp] = st[k]; const dead = hp <= 0;
         const adv = ft.some(y => beats(x.element, y.element)) ? ' <span class="ok" title="앞줄 상대에게 유리">▲</span>' : ft.some(y => beats(y.element, x.element)) ? ' <span class="no" title="앞줄 상대에게 불리">▼</span>' : '';
-        return `<div class="fighter ${dead ? 'dead' : ''}">${elTag(x.element)}${adv} ${esc(x.shadow ? x.name : (x.boss ? x.name : roleName(x.role)))}${x.host ? ' <span class="sub">호스트</span>' : ''}
+        return `<div class="fighter ${dead ? 'dead' : ''}">${elTag(x.element)}${adv} ${x.shadow ? esc(x.name) : `<b>${esc(x.name)}</b> <span class="sub">${roleName(x.role)}</span>`}${x.host ? ' <span class="sub">호스트</span>' : ''}
           <span class="sub" style="float:right">${Math.ceil(hp)} / ${x.maxHp}</span>
           <div class="bar"><i style="width:${hp / x.maxHp * 100}%"></i>${sh > 0 ? `<b style="width:${Math.min(100, sh / x.maxHp * 100)}%"></b>` : ''}</div>
           <div class="sp"><i style="width:${sp}%"></i></div></div>`;

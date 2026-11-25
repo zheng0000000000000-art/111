@@ -106,10 +106,18 @@
   ];
 
   // ───────────────────────── 유닛 (추상 유닛 15종) ─────────────────────────
+  // 이름은 프로토타입용으로 새로 지은 것 (트릭컬 사도 이름 아님)
+  const NAMES = {
+    광기: { tank: '바르크', dealer: '카엔', support: '로젤' },
+    냉정: { tank: '그레인', dealer: '세린', support: '미르' },
+    순수: { tank: '토비', dealer: '핀', support: '라라' },
+    활발: { tank: '보보', dealer: '제타', support: '솔' },
+    우울: { tank: '모르', dealer: '녹스', support: '엘루' },
+  };
   const UNITS = [];
   for (const el of CONFIG.T5.elements) {
     for (const role of Object.keys(CONFIG.T4.roles)) {
-      UNITS.push({ id: `${el}-${role}`, element: el, role, name: `${el} ${CONFIG.T4.roles[role].name}` });
+      UNITS.push({ id: `${el}-${role}`, element: el, role, name: NAMES[el][role] });
     }
   }
   const unitById = Object.fromEntries(UNITS.map(u => [u.id, u]));
