@@ -8,7 +8,7 @@
   :root {
     --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1f; --sub: #6b6b70; --line: #e2e0da;
     --accent: #3b5bdb; --good: #2b8a3e; --bad: #c92a2a; --warn: #e67700;
-    --e-불: #e8590c; --e-물: #1c7ed6; --e-풀: #2f9e44; --e-빛: #f2b705; --e-어둠: #7048e8;
+    --e-광기: #e03131; --e-냉정: #1c7ed6; --e-순수: #2f9e44; --e-활발: #f2b705; --e-우울: #7048e8;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) { --bg: #16161a; --panel: #212127; --ink: #ececf1; --sub: #9a9aa3; --line: #34343c; --accent: #748ffc; }
@@ -34,6 +34,8 @@
   .chip { border: 1px solid var(--line); border-radius: 10px; padding: 4px 8px; font-size: 13px; background: var(--panel); }
   .chip.host { border-color: var(--accent); }
   .syn { font-size: 12px; color: var(--sub); }
+  .legend { font-size: 13px; margin: 6px 0 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .mu { font-size: 12px; margin-top: 4px; display: flex; gap: 10px; }
   .bar { height: 7px; background: var(--line); border-radius: 4px; overflow: hidden; margin-top: 3px; position: relative; }
   .bar > i { display: block; height: 100%; background: var(--good); transition: width .08s linear; }
   .bar > b { position: absolute; top: 0; left: 0; height: 100%; background: #74c0fc; opacity: .8; }
@@ -91,6 +93,15 @@
   const stars = n => `<span class="stars">${'★'.repeat(n)}</span>`;
   const roleName = r => C.T4.roles[r].name;
   const rowName = r => ['전열', '중열', '후열'][C.T4.roles[r].row];
+  const beats = (a, b) => (C.T5.strongAgainst[a] || []).includes(b);
+  // 상성 한눈에 보기
+  const legend = () => `<div class="legend">${elTag('광기')} → ${elTag('순수')} → ${elTag('냉정')} → ${elTag('광기')} <span class="sub" style="margin:0 6px">·</span> ${elTag('활발')} ↔ ${elTag('우울')} <span class="sub">(화살표 쪽을 이김)</span></div>`;
+  // 우리 파티와 이 상대의 상성
+  const matchup = el => {
+    const good = [], bad = [];
+    run.party.forEach(m => { const me = U[m.id].element; if (beats(me, el)) good.push(me); if (beats(el, me)) bad.push(me); });
+    return `<div class="mu"><span class="ok">▲ 우리가 유리 ${good.length}명</span> <span class="no">▼ 불리 ${bad.length}명</span></div>`;
+  };
   const strongText = el => {
     const s = C.T5.strongAgainst; const weak = Object.keys(s).filter(k => s[k].includes(el));
     return `강함: ${(s[el] || []).join(', ') || '-'} · 약함: ${weak.join(', ') || '-'}`;
@@ -149,6 +160,7 @@
     const party = new Set(run.party.map(m => U[m.id].element));
     show(`<div class="panel"><h2>쓰러뜨릴 보스를 고르세요</h2>
       <p class="sub">이기면 이 사도가 동료가 됩니다. ★이 높을수록 보스도 강하지만, 영입하면 학년이 높습니다.</p>
+      ${legend()}
       <div class="grid">${run.bossChoices.map((b, i) => {
         const u = U[b.id]; const grade = C.T6.tierGrade[b.tier - 1];
         const match = party.has(u.element) ? '<span class="tag">파티와 같은 성격</span>' : '';
@@ -157,6 +169,7 @@
           <div style="margin:6px 0"><b>${roleName(u.role)}</b> <span class="sub">${rowName(u.role)}</span></div>
           <div class="sub">영입 시 ${grade}학년</div>
           <div class="sub">${strongText(u.element)}</div>
+          ${matchup(u.element)}
           <div style="margin-top:4px">${match}</div></button>`;
       }).join('')}</div></div>`);
     document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { Game.chooseBoss(run, +b.dataset.i); route(); });
@@ -190,6 +203,7 @@
     const b = run.chosenBoss; const u = U[b.id];
     show(`<div class="panel"><h2>보스전</h2>
       <p>${elTag(u.element)} <b>${roleName(u.role)}</b> ${stars(b.tier)} <span class="sub">${strongText(u.element)}</span></p>
+      ${matchup(u.element)}
       <button class="primary" id="fight">싸우기</button></div>`);
     $('fight').onclick = () => { const bt = Game.fightBoss(run); playBattle(bt, '보스전', route); };
   }
@@ -247,16 +261,19 @@
     const draw = () => {
       const f = bt.frames[Math.min(i, bt.frames.length - 1)];
       f.e.forEach(x => feed.unshift(x)); feed.length = Math.min(feed.length, 4);
-      const side = (team, st) => team.map((x, k) => {
+      const front = (team, st) => { const alive = team.filter((x, k) => st[k][0] > 0); if (!alive.length) return null; const r = Math.min(...alive.map(x => x.row)); return alive.filter(x => x.row === r); };
+      const side = (team, st, foes, fst) => { const ft = front(foes, fst) || []; return team.map((x, k) => {
         const [hp, sh, sp] = st[k]; const dead = hp <= 0;
-        return `<div class="fighter ${dead ? 'dead' : ''}">${elTag(x.element)} ${esc(x.shadow ? x.name : (x.boss ? x.name : roleName(x.role)))}${x.host ? ' <span class="sub">호스트</span>' : ''}
+        const adv = ft.some(y => beats(x.element, y.element)) ? ' <span class="ok" title="앞줄 상대에게 유리">▲</span>' : ft.some(y => beats(y.element, x.element)) ? ' <span class="no" title="앞줄 상대에게 불리">▼</span>' : '';
+        return `<div class="fighter ${dead ? 'dead' : ''}">${elTag(x.element)}${adv} ${esc(x.shadow ? x.name : (x.boss ? x.name : roleName(x.role)))}${x.host ? ' <span class="sub">호스트</span>' : ''}
           <span class="sub" style="float:right">${Math.ceil(hp)} / ${x.maxHp}</span>
           <div class="bar"><i style="width:${hp / x.maxHp * 100}%"></i>${sh > 0 ? `<b style="width:${Math.min(100, sh / x.maxHp * 100)}%"></b>` : ''}</div>
           <div class="sp"><i style="width:${sp}%"></i></div></div>`;
-      }).join('');
+      }).join(''); };
       const end = i >= bt.frames.length - 1;
       $('screen').innerHTML = `<div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${title}</h2><span class="sub">${f.t.toFixed(1)}초</span></div>
-        <div class="cols" style="margin-top:8px"><div><div class="sub">우리 파티</div>${side(bt.A, f.s.a)}</div><div><div class="sub">상대</div>${side(bt.B, f.s.b)}</div></div>
+        <div class="cols" style="margin-top:8px"><div><div class="sub">우리 파티</div>${side(bt.A, f.s.a, bt.B, f.s.b)}</div><div><div class="sub">상대</div>${side(bt.B, f.s.b, bt.A, f.s.a)}</div></div>
+        <div class="sub" style="margin-top:4px">▲ 앞줄 상대에게 유리 · ▼ 불리</div>
         <div class="feed">${feed.map(esc).join('<br>')}</div>
         <div class="row">${end
           ? `<b class="${bt.win ? 'ok' : 'no'}">${bt.win ? '승리' : bt.result === 'timeout' ? '시간 초과 (패배)' : '패배'}</b><button class="primary" id="next">계속</button>`
@@ -272,7 +289,7 @@
 
   // ─── 규칙 요약 / 시뮬레이션 ───
   $('rules').innerHTML = `<ul class="sub">
-    <li>성격 상성: 불 → 풀 → 물 → 불 (화살표 쪽에 강함), 빛 ↔ 어둠은 서로에게 강함. 유리 ×${C.T5.advantage}, 불리 ×${C.T5.disadvantage}</li>
+    <li>성격 상성: 광기 → 순수 → 냉정 → 광기 (화살표 쪽을 이김), 활발 ↔ 우울은 서로에게 강함. 유리 ×${C.T5.advantage}, 불리 ×${C.T5.disadvantage}</li>
     <li>같은 성격 ${C.T5.synergy.map(s => `${s.count}명 +${Math.round(s.bonus * 100)}%`).join(', ')} (공격·체력)</li>
     <li>배치: 탱커 전열, 딜러 중열, 서포터 후열. 적은 앞줄부터 공격</li>
     <li>스킬: SP가 차면 자동. 탱커 보호막, 딜러 강타, 서포터 회복</li>
