@@ -51,7 +51,7 @@
     },
   };
   // 갈림길만 다르게 고르는 비교용: 규칙 방식 + 항상 사기템 칸 / 항상 전투 칸
-  POLICIES.safe = Object.assign({}, POLICIES.greedy, { name: '규칙 + 항상 사기템 칸', node: (run) => Math.max(0, run.nodeChoices.indexOf('item')) });
+  POLICIES.safe = Object.assign({}, POLICIES.greedy, { name: '규칙 + 항상 쉬어 가기', node: (run) => Math.max(0, run.nodeChoices.indexOf('item')) });
   POLICIES.brave = Object.assign({}, POLICIES.greedy, { name: '규칙 + 항상 전투 칸', node: (run) => Math.max(0, run.nodeChoices.indexOf('battle')) });
 
   function playOne(policyKey, seed, maxStage) {

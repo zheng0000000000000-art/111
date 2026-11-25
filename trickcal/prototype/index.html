@@ -179,11 +179,13 @@
   // ─── R6 길 ───
   function pathScreen() {
     const b = run.chosenBoss; const u = U[b.id];
-    show(`<div class="panel"><h2>갈림길 (${run.step + 1} / ${C.T1.stepsPerStage})</h2>
+    const g = run.lastGain; run.lastGain = null;
+    const note = g && g.rested != null ? `<p class="ok">${g.rested ? '쉬어 가며 지침이 풀렸습니다.' : '쉬어 갔습니다.'}</p>` : g && g.lost ? `<p class="no">일반 전투에서 졌습니다. 지침 ${run.fatigue} (공격 -${Math.round(run.fatigue * C.T3.lossAtkPenalty * 100)}%)</p>` : '';
+    show(`<div class="panel"><h2>갈림길 (${run.step + 1} / ${C.T1.stepsPerStage})</h2>${note}
       <p class="sub">이번 구간 보스: ${elTag(u.element)} <b>${esc(u.name)}</b> ${roleName(u.role)} ${stars(b.tier)}</p>
       <div class="grid">${run.nodeChoices.map((n, i) => n === 'battle'
         ? `<button class="card" data-i="${i}"><b>⚔ 전투</b><div class="sub">이기면 경험 +1 (${C.T3.battleExpPerGrade}이면 월반) + 사기템 ${C.T3.pickFromBattle}개 중 1개, 희귀 확률 높음</div><div class="sub no">지면 보상 없음 + 지침 (공격 -${Math.round(C.T3.lossAtkPenalty * 100)}%)</div></button>`
-        : `<button class="card" data-i="${i}"><b>✦ 쉬어 가기</b><div class="sub">싸우지 않고 사기템 ${C.T3.pickFromNode}개 중 1개 (주로 일반)</div><div class="sub ok">지침 회복</div></button>`).join('')}</div></div>`);
+        : `<button class="card" data-i="${i}"><b>✦ 쉬어 가기</b><div class="sub">싸우지 않고 지나감. 보상 없음</div><div class="sub ok">지침 회복</div></button>`).join('')}</div></div>`);
     document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
       const res = Game.chooseNode(run, +b.dataset.i);
       if (res.battle) playBattle(res.battle, '일반 전투', route); else route();
@@ -195,7 +197,6 @@
     const g = run.lastGain; let gain = '';
     if (g && g.gradeUp) gain = `<p class="ok">승리! 월반: <b>${esc(U[g.gradeUp].name)}</b> ${g.grade}학년</p>`;
     else if (g && g.exp) gain = `<p class="ok">승리! 경험 ${g.exp} / ${C.T3.battleExpPerGrade}</p>`;
-    else if (g && g.rested) gain = `<p class="ok">쉬어 가며 지침이 풀렸습니다.</p>`;
     show(`<div class="panel"><h2>사기템을 고르세요</h2>${gain}
       <div class="grid">${run.itemChoices.map((it, i) => `<button class="card" data-i="${i}">
         <b>${esc(it.name)}</b> ${it.rare ? '<span class="tag">희귀</span>' : ''}<div class="sub">${esc(it.desc)}</div></button>`).join('')}</div>
@@ -298,7 +299,7 @@
     <li>같은 성격 ${C.T5.synergy.map(s => `${s.count}명 +${Math.round(s.bonus * 100)}%`).join(', ')} (공격·체력)</li>
     <li>배치: 탱커 전열, 딜러 중열, 서포터 후열. 적은 앞줄부터 공격</li>
     <li>스킬: SP가 차면 자동. 탱커 보호막, 딜러 강타, 서포터 회복</li>
-    <li>갈림길: ⚔ 전투(이기면 경험·좋은 사기템, 지면 지침) / ✦ 쉬어 가기(일반 사기템, 지침 회복). 판이 끝나는 건 보스전에서 졌을 때뿐</li>
+    <li>갈림길: ⚔ 전투(이기면 경험·좋은 사기템, 지면 지침) / ✦ 쉬어 가기(보상 없이 지침 회복). 판이 끝나는 건 보스전에서 졌을 때뿐</li>
     <li>전투는 ${C.T4.battleTimeLimit}초가 지나면 패배</li>
     <li>보상은 업적뿐. 무한 구간 기록은 순위용 (보상 없음)</li></ul>`;
   $('simRun').onclick = () => {

@@ -30,7 +30,7 @@
       pickFromNode: 2,   // 사기템 칸 후보 수
       rareRate: 0.25,    // (예전 값, 쓰지 않음)
       battleRareRate: 0.4, // 전투 칸 승리 보상의 희귀 사기템 비율
-      nodeRareRate: 0.15,  // 사기템 칸의 희귀 사기템 비율 (전투보다 낮음)
+      nodeRareRate: 0.15,  // (쉬어 가기에서 사기템을 뺀 뒤로 쓰지 않음)
       battleExpPerGrade: 2, // 전투 칸 승리마다 경험 1, 이만큼 모이면 월반 (학년이 가장 낮은 동료 +1학년)
       lossAtkPenalty: 0.30, // 전투 칸 패배 시 '지침': 공격 -30% (겹침). 사기템 칸이나 보스전에서 풀림
     },
@@ -366,9 +366,10 @@
     log(run, 'node', { node });
     run.lastGain = null;
     if (node === 'item') {
-      // 사기템 칸: 싸우지 않고 사기템 + 지침 회복 (쉬어 가는 칸)
-      if (run.fatigue > 0) { run.lastGain = { rested: run.fatigue }; run.fatigue = 0; }
-      run.phase = 'item'; rollItems(run, CONFIG.T3.pickFromNode, CONFIG.T3.nodeRareRate); return { node };
+      // 쉬어 가기: 싸우지 않고 지침만 회복. 사기템 없음
+      run.lastGain = { rested: run.fatigue }; run.fatigue = 0;
+      log(run, 'rest', {});
+      advanceStep(run); return { node };
     }
     const battle = simulateBattle(run, 'normal', run.opts.frames);
     log(run, 'battle', { kind: 'normal', result: battle.result, time: battle.time });
