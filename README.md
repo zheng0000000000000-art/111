@@ -32,10 +32,12 @@
 | [projects/](projects/) | 프로젝트별 개인 기여 정리 (팀 저장소에 넣지 않는 내용) |
 | [applications/](applications/) | 지원 현황과 회사별 메모, 과제, 면접 기록 |
 | [interview/](interview/) | 예상 질문과 답변 |
+| [research/](research/) | 목표 회사 게임 분석 자료 (플레이 기록, 역기획 재료) |
 
 ## 할 일
 
 - [ ] 시스템 기획 포트폴리오의 빈칸 채우기 ([목록](portfolio/system-design.md#남은-작업))
 - [x] 목표 회사 정하기 → **에피드게임즈** 한 곳 ([메모](applications/epidgames.md), 2026-11-25)
-- [ ] 트릭컬 리바이브 역기획서 1개 만들기
+- [ ] 트릭컬 리바이브 복귀 일지 14일 ([양식](research/trickcal-return-log.md))
+- [ ] 트릭컬 리바이브 역기획서 1개 만들기 (주제: 복귀 유저 흐름)
 - [ ] 포트폴리오 공유 설정 또는 PDF 내보내기
