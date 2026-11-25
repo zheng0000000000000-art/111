@@ -108,7 +108,8 @@
 
 ## 5. 아직 안 정한 것
 
-- [ ] **장르:** 오토배틀러 / 타워디펜스. 오락실에 이미 타워디펜스(「MOD」)가 있고, 본편 전투가 오토체스와 비슷하다는 평가가 있음 → 역기획서 3·6장 후 결정 ([자료](../research/trickcal-arcade-notes.md))
+- [ ] **장르:** 오토배틀러 / 타워디펜스. 타워디펜스류는 이미 두 번(MOD, 전략의 한수). 오토배틀러는 미니게임으로는 없지만 본편 전투가 오토체스와 비슷하다는 평가가 있음 → 역기획서 3·6장 후 결정 ([자료](../research/trickcal-arcade-notes.md))
+- [ ] **어느 캐릭터의 이야기인가:** 기존 미니게임 15종은 모두 극장 캐릭터의 이야기를 표현함. "전체 캐릭터 사용"과 어떻게 함께 갈지
 - [ ] **캐릭터 수:** 제안서는 "전체 캐릭터"인데, 프로토타입 범위는 "10~20명"으로 적혀 있음. → 제안서는 전체, 프로토타입은 일부만 구현하는 것으로 할지
 - [ ] 포트폴리오 분량
 - [ ] 공고 원문의 자격 요건·우대 사항·전형 옮겨 적기
@@ -130,4 +131,4 @@
 | 역기획서 목차 | [research/trickcal-reverse-design.md](../research/trickcal-reverse-design.md) |
 | 제안서 목차 | [research/trickcal-proposal.md](../research/trickcal-proposal.md) |
 | 복귀 일지 | [research/trickcal-return-log.md](../research/trickcal-return-log.md) |
-| 오락실 미니게임 자료 | [research/trickcal-arcade-notes.md](../research/trickcal-arcade-notes.md) |
+| 테마극장·오락실 미니게임 자료 | [research/trickcal-arcade-notes.md](../research/trickcal-arcade-notes.md) |
