@@ -39,6 +39,5 @@
 
 - [ ] 시스템 기획 포트폴리오의 빈칸 채우기 ([목록](portfolio/system-design.md#남은-작업))
 - [x] 목표 회사 정하기 → **에피드게임즈** 한 곳 ([메모](applications/epidgames.md), 2026-11-25)
-- [ ] 트릭컬 리바이브 복귀 일지 14일 ([양식](research/trickcal-return-log.md))
 - [ ] 트릭컬 리바이브 3단계: 역기획서 → 제안서 → 프로토타입 ([계획](applications/epidgames.md#포트폴리오-3단계-분석--제안--구현))
 - [ ] 포트폴리오 공유 설정 또는 PDF 내보내기
