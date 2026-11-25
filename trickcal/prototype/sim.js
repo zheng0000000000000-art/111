@@ -35,7 +35,8 @@
         });
         return best;
       },
-      node: (run) => { const i = run.nodeChoices.indexOf('battle'); return run.party.length >= 2 && i >= 0 ? i : run.nodeChoices.indexOf('item') >= 0 ? run.nodeChoices.indexOf('item') : 0; },
+      // 지쳐 있으면 사기템 칸(회복), 아니면 전투
+      node: (run) => { const b = run.nodeChoices.indexOf('battle'), it = run.nodeChoices.indexOf('item'); if (run.fatigue > 0 && it >= 0) return it; return b >= 0 ? b : 0; },
       item: (run) => {
         const pri = ['emblem', 'atk22', 'grade', 'adv', 'atk10', 'hp15', 'burst50', 'boss25', 'spd12', 'heal40', 'def3', 'sp40'];
         let best = 0; run.itemChoices.forEach((it, i) => { if (pri.indexOf(it.id) < pri.indexOf(run.itemChoices[best].id)) best = i; });
@@ -49,6 +50,9 @@
       endless: () => true,
     },
   };
+  // 갈림길만 다르게 고르는 비교용: 규칙 방식 + 항상 사기템 칸 / 항상 전투 칸
+  POLICIES.safe = Object.assign({}, POLICIES.greedy, { name: '규칙 + 항상 사기템 칸', node: (run) => Math.max(0, run.nodeChoices.indexOf('item')) });
+  POLICIES.brave = Object.assign({}, POLICIES.greedy, { name: '규칙 + 항상 전투 칸', node: (run) => Math.max(0, run.nodeChoices.indexOf('battle')) });
 
   function playOne(policyKey, seed, maxStage) {
     const P = POLICIES[policyKey];
@@ -76,6 +80,7 @@
       clearRate: 0, reachedAvg: 0, battlesAvg: 0,
       stageWin: {}, bossTierPick: { 1: 0, 2: 0, 3: 0 }, compositions: {}, elementMix: {},
       endlessReachAvg: 0, reachedDist: {},
+      nodeBattle: 0, nodeTotal: 0, normalWin: 0, normalTotal: 0,
     };
     let endlessRuns = 0, endlessSum = 0;
     const stageTry = {}, stageWinCount = {};
@@ -88,6 +93,8 @@
       stats.reachedDist[reached] = (stats.reachedDist[reached] || 0) + 1;
       for (const e of run.log) {
         if (e.type === 'boss') stats.bossTierPick[e.tier]++;
+        if (e.type === 'node') { stats.nodeTotal++; if (e.node === 'battle') stats.nodeBattle++; }
+        if (e.type === 'battle' && e.kind === 'normal') { stats.normalTotal++; if (e.result === 'win') stats.normalWin++; }
         if (e.type === 'battle' && e.kind === 'boss') {
           stageTry[e.stage] = (stageTry[e.stage] || 0) + 1;
           if (e.result === 'win') stageWinCount[e.stage] = (stageWinCount[e.stage] || 0) + 1;
@@ -133,6 +140,7 @@
     lines.push(`  기본 구간 완주율: ${pct(s.clearRate)}  평균 도달 구간: ${s.reachedAvg.toFixed(2)}  평균 전투 수: ${s.battlesAvg.toFixed(1)}`);
     lines.push(`  구간별 보스전 승률: ${Object.entries(s.stageWin).map(([k, v]) => `${k}구간 ${pct(v)}`).join(' / ')}`);
     const tp = s.bossTierPick; const tt = tp[1] + tp[2] + tp[3] || 1;
+    lines.push(`  갈림길에서 전투 선택: ${pct(s.nodeBattle / (s.nodeTotal || 1))}  일반 전투 승률: ${pct(s.normalWin / (s.normalTotal || 1))}`);
     lines.push(`  보스 선택(★): ★1 ${pct(tp[1] / tt)} / ★2 ${pct(tp[2] / tt)} / ★3 ${pct(tp[3] / tt)}`);
     lines.push(`  기본 구간 완주 파티 종류: ${s.uniqueParties}가지  가장 많은 파티: ${s.topParty ? s.topParty[0] + ' (' + s.topParty[1] + '판)' : '-'}`);
     lines.push(`  무한 구간 평균 도달: ${s.endlessReachAvg.toFixed(2)}`);

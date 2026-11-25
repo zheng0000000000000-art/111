@@ -28,7 +28,11 @@
     T3: {
       pickFromBattle: 3, // 전투 칸 승리 후 사기템 후보 수
       pickFromNode: 2,   // 사기템 칸 후보 수
-      rareRate: 0.25,    // 희귀 사기템 비율
+      rareRate: 0.25,    // (예전 값, 쓰지 않음)
+      battleRareRate: 0.4, // 전투 칸 승리 보상의 희귀 사기템 비율
+      nodeRareRate: 0.15,  // 사기템 칸의 희귀 사기템 비율 (전투보다 낮음)
+      battleExpPerGrade: 2, // 전투 칸 승리마다 경험 1, 이만큼 모이면 월반 (학년이 가장 낮은 동료 +1학년)
+      lossAtkPenalty: 0.30, // 전투 칸 패배 시 '지침': 공격 -30% (겹침). 사기템 칸이나 보스전에서 풀림
     },
     // T4. 유닛 능력치 (고정값, 계정 성장 미반영 R2)
     T4: {
@@ -62,9 +66,10 @@
     },
     // T6. 적·보스 강함
     T6: {
-      stageScale: 0.42,      // 구간 1 오를 때 적 능력치 증가율
+      stageScale: 0.6,      // 구간 1 오를 때 적 능력치 증가율
       endlessScale: 0.22,    // 무한 구간에서 추가 증가율 (R10)
-      normalEnemyMult: 0.62, // 일반 전투 적 기본 배율
+      normalEnemyMult: 0.9, // 일반 전투 적 기본 배율
+      normalExtra: 1,        // 일반 전투 적 수 = 파티 인원 + 이 값
       bossHpMult: 1.0,       // 보스 체력 배율
       bossAtkMult: 1.0,      // 보스 공격 배율
       bossHpBase: 0.4, bossHpPerMember: 0.6,   // 보스 체력 × (기본 + 파티 인원당)
@@ -150,7 +155,7 @@
       phase: 'boss-select', // boss-select → path → (battle → item) … → boss → recruit → boss-select …
       bossChoices: null, chosenBoss: null, nodeChoices: null, itemChoices: null,
       log: [], achievements: new Set(), over: false, cleared: false,
-      battles: 0, opts: opts || {},
+      battles: 0, fatigue: 0, exp: 0, lastGain: null, opts: opts || {},
     };
   }
 
@@ -208,10 +213,10 @@
     run.nodeChoices = nodes; return nodes;
   }
 
-  function rollItems(run, n) {
+  function rollItems(run, n, rareRate) {
     const r = run.r; const out = []; const used = new Set();
     while (out.length < n) {
-      const rare = r() < CONFIG.T3.rareRate;
+      const rare = r() < rareRate;
       const pool = ITEMS.filter(i => i.rare === rare && !used.has(i.id));
       const it = r.pick(pool.length ? pool : ITEMS.filter(i => !used.has(i.id)));
       used.add(it.id); out.push(it);
@@ -244,7 +249,7 @@
   function buildPlayerTeam(run) {
     const counts = partyCounts(run);
     const mods = {
-      atkPct: itemSum(run, 'atkPct'), hpPct: itemSum(run, 'hpPct'), tankDef: itemSum(run, 'tankDef'),
+      atkPct: itemSum(run, 'atkPct') - CONFIG.T3.lossAtkPenalty * run.fatigue, hpPct: itemSum(run, 'hpPct'), tankDef: itemSum(run, 'tankDef'),
       spdPct: itemSum(run, 'spdPct'), startSp: itemSum(run, 'startSp'),
     };
     return run.party.map(m => {
@@ -271,7 +276,7 @@
       const minions = CONFIG.T6.bossMinions + Math.floor((size - 1) / 2);  // 파티가 클수록 졸개가 늘어남
       for (let i = 0; i < minions; i++) team.push(minion(r, sm * CONFIG.T6.normalEnemyMult));
     } else {
-      const count = Math.min(6, size + (run.stage >= 2 ? 1 : 0));
+      const count = Math.min(6, size + CONFIG.T6.normalExtra);
       for (let i = 0; i < count; i++) team.push(minion(r, sm * CONFIG.T6.normalEnemyMult));
     }
     return team;
@@ -359,11 +364,32 @@
   function chooseNode(run, idx) { // R6
     const node = run.nodeChoices[idx];
     log(run, 'node', { node });
-    if (node === 'item') { run.phase = 'item'; rollItems(run, CONFIG.T3.pickFromNode); return { node }; }
+    run.lastGain = null;
+    if (node === 'item') {
+      // 사기템 칸: 싸우지 않고 사기템 + 지침 회복 (쉬어 가는 칸)
+      if (run.fatigue > 0) { run.lastGain = { rested: run.fatigue }; run.fatigue = 0; }
+      run.phase = 'item'; rollItems(run, CONFIG.T3.pickFromNode, CONFIG.T3.nodeRareRate); return { node };
+    }
     const battle = simulateBattle(run, 'normal', run.opts.frames);
     log(run, 'battle', { kind: 'normal', result: battle.result, time: battle.time });
-    if (!battle.win) { endRun(run); return { node, battle }; }
-    run.phase = 'item'; rollItems(run, CONFIG.T3.pickFromBattle);
+    if (!battle.win) {
+      // 일반 전투는 져도 판이 끝나지 않는다. 보상 없음 + 지침
+      run.fatigue++;
+      run.lastGain = { lost: true };
+      advanceStep(run);
+      return { node, battle };
+    }
+    // 이기면 경험 + 사기템 (희귀 확률 높음). 경험이 차면 월반
+    run.exp++;
+    run.lastGain = { exp: run.exp };
+    if (run.exp >= CONFIG.T3.battleExpPerGrade) {
+      run.exp = 0;
+      const low = run.party.slice().sort((a, b) => a.grade - b.grade)[0];
+      low.grade += 1;
+      run.lastGain = { gradeUp: low.id, grade: low.grade, exp: 0 };
+      log(run, 'gradeup', { id: low.id, grade: low.grade });
+    }
+    run.phase = 'item'; rollItems(run, CONFIG.T3.pickFromBattle, CONFIG.T3.battleRareRate);
     return { node, battle };
   }
 
@@ -384,6 +410,7 @@
   function fightBoss(run) {
     const battle = simulateBattle(run, 'boss', run.opts.frames);
     log(run, 'battle', { kind: 'boss', result: battle.result, time: battle.time, tier: run.chosenBoss.tier });
+    run.fatigue = 0; // 지침은 보스전까지
     if (!battle.win) { endRun(run); return battle; }
     run.phase = 'recruit';
     return battle;
