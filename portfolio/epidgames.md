@@ -2,7 +2,7 @@
 
 - **용도:** 트릭컬 리바이브 시스템 및 콘텐츠 기획 (신입) 지원
 - **상태:** 방향 확정, 세부는 3단계 작업을 하면서 채운다
-- **관련 문서:** [전체 정리](../applications/epidgames-overview.md) · [지원 메모](../applications/epidgames.md) · [역기획서 목차](../research/trickcal-reverse-design.md) · [제안서 목차](../research/trickcal-proposal.md) · [미니게임·반복 편성 자료](../research/trickcal-arcade-notes.md)
+- **관련 문서:** [전체 정리](../applications/epidgames-overview.md) · [지원 메모](../applications/epidgames.md) · [역기획서 목차](../trickcal/1-reverse-design.md) · [제안서 목차](../trickcal/2-proposal.md) · [미니게임·반복 편성 자료](../trickcal/notes/modes-and-minigames.md)
 
 ## 포트폴리오 구성 (결정)
 
