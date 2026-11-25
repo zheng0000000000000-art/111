@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영입 로그라이트 프로토타입</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1f; --sub: #6b6b70; --line: #e2e0da;
+    --accent: #3b5bdb; --good: #2b8a3e; --bad: #c92a2a; --warn: #e67700;
+    --e-불: #e8590c; --e-물: #1c7ed6; --e-풀: #2f9e44; --e-빛: #f2b705; --e-어둠: #7048e8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #16161a; --panel: #212127; --ink: #ececf1; --sub: #9a9aa3; --line: #34343c; --accent: #748ffc; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 4px 0 2px; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  .sub { color: var(--sub); font-size: 13px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 12px 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 10px; padding: 10px 14px; cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--panel); text-align: left; width: 100%; }
+  .card:hover:not(:disabled) { border-color: var(--accent); }
+  .el { display: inline-block; min-width: 2.4em; text-align: center; padding: 1px 6px; border-radius: 6px; color: #fff; font-size: 12px; font-weight: 600; }
+  .tag { display: inline-block; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); font-size: 12px; color: var(--sub); }
+  .stars { color: var(--warn); letter-spacing: 1px; }
+  .party { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--line); border-radius: 10px; padding: 4px 8px; font-size: 13px; background: var(--panel); }
+  .chip.host { border-color: var(--accent); }
+  .syn { font-size: 12px; color: var(--sub); }
+  .bar { height: 7px; background: var(--line); border-radius: 4px; overflow: hidden; margin-top: 3px; position: relative; }
+  .bar > i { display: block; height: 100%; background: var(--good); transition: width .08s linear; }
+  .bar > b { position: absolute; top: 0; left: 0; height: 100%; background: #74c0fc; opacity: .8; }
+  .sp { height: 3px; background: var(--line); border-radius: 2px; margin-top: 2px; }
+  .sp > i { display: block; height: 100%; background: var(--warn); }
+  .fighter { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; font-size: 13px; }
+  .fighter.dead { opacity: .35; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .feed { font-size: 12px; color: var(--sub); height: 4.5em; overflow: hidden; margin-top: 6px; }
+  .progress { display: flex; gap: 4px; margin-top: 6px; }
+  .progress span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+  .progress span.done { background: var(--accent); }
+  .code { font: 600 20px/1.2 ui-monospace, Menlo, monospace; letter-spacing: 1px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  td, th { border-bottom: 1px solid var(--line); padding: 6px 4px; text-align: left; vertical-align: top; }
+  .ok { color: var(--good); } .no { color: var(--bad); }
+  details summary { cursor: pointer; color: var(--sub); }
+  pre { white-space: pre-wrap; font-size: 12px; }
+  @media (max-width: 520px) { .cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>영입 로그라이트 <span class="sub">프로토타입</span></h1>
+  <div class="sub">호스트 혼자 출발 → 구간마다 쓰러뜨릴 보스를 골라 이기면 동료로 영입 → 그 파티로 계속</div>
+
+  <div id="hud" class="panel" hidden></div>
+  <div id="screen"></div>
+
+  <details class="panel">
+    <summary>규칙 요약</summary>
+    <div id="rules"></div>
+  </details>
+  <details class="panel">
+    <summary>반복 시뮬레이션 (균형 확인용)</summary>
+    <div class="row" style="margin-top:8px">
+      <label>판 수 <input id="simN" type="number" value="500" min="50" max="5000" step="50" style="width:90px"></label>
+      <button id="simRun">돌리기</button>
+    </div>
+    <pre id="simOut" class="sub"></pre>
+  </details>
+</main>
+
+<script src="game.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  const C = Game.CONFIG, U = Game.unitById;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let run = null, playing = null;
+
+  const elTag = el => `<span class="el" style="background:var(--e-${el})">${el}</span>`;
+  const stars = n => `<span class="stars">${'★'.repeat(n)}</span>`;
+  const roleName = r => C.T4.roles[r].name;
+  const rowName = r => ['전열', '중열', '후열'][C.T4.roles[r].row];
+  const strongText = el => {
+    const s = C.T5.strongAgainst; const weak = Object.keys(s).filter(k => s[k].includes(el));
+    return `강함: ${(s[el] || []).join(', ') || '-'} · 약함: ${weak.join(', ') || '-'}`;
+  };
+
+  function saveAch(set) {
+    try { const old = JSON.parse(localStorage.getItem('rl-ach') || '[]'); localStorage.setItem('rl-ach', JSON.stringify([...new Set([...old, ...set])])); } catch (e) {}
+  }
+  function loadAch() { try { return new Set(JSON.parse(localStorage.getItem('rl-ach') || '[]')); } catch (e) { return new Set(); } }
+
+  function hud() {
+    const h = $('hud'); if (!run) { h.hidden = true; return; }
+    h.hidden = false;
+    const counts = Game.partyCounts(run);
+    const syn = Object.entries(counts).filter(([, n]) => Game.synergyBonus(n) > 0)
+      .map(([el, n]) => `${elTag(el)} ${n}명 → +${Math.round(Game.synergyBonus(n) * 100)}%`).join(' ');
+    const base = C.T1.baseStages;
+    const prog = run.endless ? `무한 구간 ${run.stage}` : `${run.stage} / ${base} 구간`;
+    const steps = Array.from({ length: C.T1.stepsPerStage + 1 }, (_, i) => `<span class="${i < run.step || ['recruit', 'clear'].includes(run.phase) || (i === C.T1.stepsPerStage && run.phase === 'boss' && false) ? 'done' : ''}"></span>`).join('');
+    h.innerHTML = `
+      <div class="row" style="justify-content:space-between"><b>${prog}</b><span class="sub">파티 ${run.party.length} / ${C.T1.partyMax}</span></div>
+      <div class="progress">${steps}</div>
+      <div class="party" style="margin-top:8px">${run.party.map(m => {
+        const u = U[m.id];
+        return `<span class="chip ${m.host ? 'host' : ''}">${elTag(u.element)} ${roleName(u.role)} <span class="sub">${m.grade}학년${m.host ? ' · 호스트' : ''}</span></span>`;
+      }).join('')}</div>
+      <div class="syn" style="margin-top:6px">시너지: ${syn || '없음 (같은 성격 2명부터)'}${C.HOST.rule === 'bond' && run.party.some(m => !m.host && U[m.id].element === U[C.HOST.unitId].element) ? ' <span class="tag">호스트 규칙 +1 포함</span>' : ''}</div>
+      ${run.items.length ? `<div class="syn">사기템: ${run.items.map(i => esc(i.name)).join(', ')}</div>` : ''}`;
+  }
+
+  function show(html) { $('screen').innerHTML = html; hud(); }
+
+  // ─── 시작 화면 ───
+  function startScreen() {
+    run = null; const host = U[C.HOST.unitId]; const ach = loadAch();
+    show(`<div class="panel">
+      <h2>이번 회차</h2>
+      <p>호스트: ${elTag(host.element)} <b>${roleName(host.role)}</b> <span class="sub">(${rowName(host.role)}) · 혼자 출발하는 주인공이라 체력·공격이 높음</span></p>
+      <p><span class="tag">호스트 규칙</span> ${esc(C.HOST.ruleText)}</p>
+      <p class="sub">기본 ${C.T1.baseStages}구간. 구간마다 길 ${C.T1.stepsPerStage}칸을 지나 보스와 싸운다. 모두 같은 조건에서 시작한다.</p>
+      <button class="primary" id="go">출발</button>
+    </div>
+    <div class="panel"><h2>업적</h2>
+      <table>${C.T7.map(a => `<tr><td>${ach.has(a.id) ? '<span class="ok">달성</span>' : '<span class="sub">-</span>'}</td><td><b>${esc(a.name)}</b></td><td class="sub">${esc(a.desc)}</td></tr>`).join('')}</table>
+    </div>`);
+    $('go').onclick = () => { run = Game.start(null, { frames: true }); route(); };
+  }
+
+  function route() {
+    if (!run) return startScreen();
+    ({ 'boss-select': bossSelect, path: pathScreen, item: itemScreen, boss: bossReady, recruit: recruitScreen, clear: clearScreen, over: resultScreen })[run.phase]();
+  }
+
+  // ─── R3 보스 선택 ───
+  function bossSelect() {
+    const party = new Set(run.party.map(m => U[m.id].element));
+    show(`<div class="panel"><h2>쓰러뜨릴 보스를 고르세요</h2>
+      <p class="sub">이기면 이 사도가 동료가 됩니다. ★이 높을수록 보스도 강하지만, 영입하면 학년이 높습니다.</p>
+      <div class="grid">${run.bossChoices.map((b, i) => {
+        const u = U[b.id]; const grade = C.T6.tierGrade[b.tier - 1];
+        const match = party.has(u.element) ? '<span class="tag">파티와 같은 성격</span>' : '';
+        return `<button class="card" data-i="${i}">
+          <div class="row" style="justify-content:space-between">${elTag(u.element)} ${stars(b.tier)}</div>
+          <div style="margin:6px 0"><b>${roleName(u.role)}</b> <span class="sub">${rowName(u.role)}</span></div>
+          <div class="sub">영입 시 ${grade}학년</div>
+          <div class="sub">${strongText(u.element)}</div>
+          <div style="margin-top:4px">${match}</div></button>`;
+      }).join('')}</div></div>`);
+    document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { Game.chooseBoss(run, +b.dataset.i); route(); });
+  }
+
+  // ─── R6 길 ───
+  function pathScreen() {
+    const b = run.chosenBoss; const u = U[b.id];
+    show(`<div class="panel"><h2>갈림길 (${run.step + 1} / ${C.T1.stepsPerStage})</h2>
+      <p class="sub">이번 구간 보스: ${elTag(u.element)} ${roleName(u.role)} ${stars(b.tier)}</p>
+      <div class="grid">${run.nodeChoices.map((n, i) => n === 'battle'
+        ? `<button class="card" data-i="${i}"><b>⚔ 전투</b><div class="sub">이기면 사기템 ${C.T3.pickFromBattle}개 중 1개. 지면 판 종료</div></button>`
+        : `<button class="card" data-i="${i}"><b>✦ 사기템</b><div class="sub">싸우지 않고 사기템 ${C.T3.pickFromNode}개 중 1개</div></button>`).join('')}</div></div>`);
+    document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+      const res = Game.chooseNode(run, +b.dataset.i);
+      if (res.battle) playBattle(res.battle, '일반 전투', route); else route();
+    });
+  }
+
+  // ─── R7 사기템 ───
+  function itemScreen() {
+    show(`<div class="panel"><h2>사기템을 고르세요</h2>
+      <div class="grid">${run.itemChoices.map((it, i) => `<button class="card" data-i="${i}">
+        <b>${esc(it.name)}</b> ${it.rare ? '<span class="tag">희귀</span>' : ''}<div class="sub">${esc(it.desc)}</div></button>`).join('')}</div>
+      <div style="margin-top:8px"><button id="skip">고르지 않기</button></div></div>`);
+    document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { Game.chooseItem(run, +b.dataset.i); route(); });
+    $('skip').onclick = () => { Game.skipItem(run); route(); };
+  }
+
+  function bossReady() {
+    const b = run.chosenBoss; const u = U[b.id];
+    show(`<div class="panel"><h2>보스전</h2>
+      <p>${elTag(u.element)} <b>${roleName(u.role)}</b> ${stars(b.tier)} <span class="sub">${strongText(u.element)}</span></p>
+      <button class="primary" id="fight">싸우기</button></div>`);
+    $('fight').onclick = () => { const bt = Game.fightBoss(run); playBattle(bt, '보스전', route); };
+  }
+
+  // ─── R4 영입 / R5 교체 ───
+  function recruitScreen() {
+    const b = run.chosenBoss; const u = U[b.id]; const grade = C.T6.tierGrade[b.tier - 1];
+    const full = run.party.length >= C.T1.partyMax;
+    if (!full) {
+      show(`<div class="panel"><h2>영입!</h2>
+        <p>${elTag(u.element)} <b>${roleName(u.role)}</b> ${grade}학년이 동료가 되었습니다.</p>
+        <button class="primary" id="ok">다음 구간으로</button></div>`);
+      $('ok').onclick = () => { Game.recruit(run, null); route(); };
+      return;
+    }
+    show(`<div class="panel"><h2>파티가 가득 찼습니다</h2>
+      <p>${elTag(u.element)} <b>${roleName(u.role)}</b> ${grade}학년과 교체할 동료를 고르세요.</p>
+      <div class="grid">${run.party.filter(m => !m.host).map(m => { const v = U[m.id];
+        return `<button class="card" data-uid="${m.uid}">${elTag(v.element)} ${roleName(v.role)} <span class="sub">${m.grade}학년</span></button>`; }).join('')}</div>
+      <div style="margin-top:8px"><button id="keep">교체하지 않기</button></div></div>`);
+    document.querySelectorAll('[data-uid]').forEach(b => b.onclick = () => { Game.recruit(run, +b.dataset.uid); route(); });
+    $('keep').onclick = () => { Game.recruit(run, null); route(); };
+  }
+
+  function clearScreen() {
+    saveAch(run.achievements);
+    show(`<div class="panel"><h2>기본 구간 완주!</h2>
+      <p>업적 <b>첫 완주</b> 달성. 무한 구간으로 계속 가며 기록에 도전할 수 있습니다. (보상 없음, 기록만)</p>
+      <div class="row"><button class="primary" id="more">무한 구간으로</button><button id="stop">여기서 끝내기</button></div></div>`);
+    $('more').onclick = () => { Game.goEndless(run); route(); };
+    $('stop').onclick = () => { Game.endRun(run); run.stage++; route(); };
+  }
+
+  // ─── 결과 / 플레이 코드 ───
+  function resultScreen() {
+    saveAch(run.achievements);
+    const reached = Game.reachedStage(run);
+    const code = Game.playCode(run);
+    const record = JSON.stringify({ code, seed: run.seed, reached, party: run.party.map(m => [m.id, m.grade]), items: run.items.map(i => i.id), log: run.log });
+    try { const all = JSON.parse(localStorage.getItem('rl-runs') || '[]'); all.push(record); localStorage.setItem('rl-runs', JSON.stringify(all.slice(-50))); } catch (e) {}
+    show(`<div class="panel"><h2>${run.cleared ? '기록 종료' : '패배'}</h2>
+      <p>도달: <b>${reached}구간</b>${run.endless ? ' (무한 구간)' : ''} · 전투 ${run.battles}번</p>
+      <p>이번 판 업적: ${[...run.achievements].map(id => C.T7.find(a => a.id === id).name).join(', ') || '없음'}</p>
+      <p class="sub">플레이 코드 (설문에 적어 주세요)</p>
+      <div class="code">${code}</div>
+      <div class="row" style="margin-top:10px"><button class="primary" id="again">다시 하기</button><button id="copy">기록 복사</button></div>
+      <details style="margin-top:8px"><summary>이번 판 기록</summary><pre>${esc(JSON.stringify(run.log, null, 1))}</pre></details></div>`);
+    $('again').onclick = startScreen;
+    $('copy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(record); $('copy').textContent = '복사됨'; };
+  }
+
+  // ─── 전투 재생 ───
+  function playBattle(bt, title, done) {
+    let i = 0, speed = 1; const feed = [];
+    const draw = () => {
+      const f = bt.frames[Math.min(i, bt.frames.length - 1)];
+      f.e.forEach(x => feed.unshift(x)); feed.length = Math.min(feed.length, 4);
+      const side = (team, st) => team.map((x, k) => {
+        const [hp, sh, sp] = st[k]; const dead = hp <= 0;
+        return `<div class="fighter ${dead ? 'dead' : ''}">${elTag(x.element)} ${esc(x.shadow ? x.name : (x.boss ? x.name : roleName(x.role)))}${x.host ? ' <span class="sub">호스트</span>' : ''}
+          <span class="sub" style="float:right">${Math.ceil(hp)} / ${x.maxHp}</span>
+          <div class="bar"><i style="width:${hp / x.maxHp * 100}%"></i>${sh > 0 ? `<b style="width:${Math.min(100, sh / x.maxHp * 100)}%"></b>` : ''}</div>
+          <div class="sp"><i style="width:${sp}%"></i></div></div>`;
+      }).join('');
+      const end = i >= bt.frames.length - 1;
+      $('screen').innerHTML = `<div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${title}</h2><span class="sub">${f.t.toFixed(1)}초</span></div>
+        <div class="cols" style="margin-top:8px"><div><div class="sub">우리 파티</div>${side(bt.A, f.s.a)}</div><div><div class="sub">상대</div>${side(bt.B, f.s.b)}</div></div>
+        <div class="feed">${feed.map(esc).join('<br>')}</div>
+        <div class="row">${end
+          ? `<b class="${bt.win ? 'ok' : 'no'}">${bt.win ? '승리' : bt.result === 'timeout' ? '시간 초과 (패배)' : '패배'}</b><button class="primary" id="next">계속</button>`
+          : `<button id="sp">${speed === 1 ? '2배속' : '1배속'}</button><button id="skipB">결과 보기</button>`}</div></div>`;
+      if (end) { clearInterval(playing); playing = null; $('next').onclick = done; return; }
+      $('sp').onclick = () => { speed = speed === 1 ? 2 : 1; };
+      $('skipB').onclick = () => { i = bt.frames.length - 1; draw(); };
+    };
+    if (playing) clearInterval(playing);
+    playing = setInterval(() => { i += speed; draw(); }, 50);
+    hud(); draw();
+  }
+
+  // ─── 규칙 요약 / 시뮬레이션 ───
+  $('rules').innerHTML = `<ul class="sub">
+    <li>성격 상성: 불 → 풀 → 물 → 불 (화살표 쪽에 강함), 빛 ↔ 어둠은 서로에게 강함. 유리 ×${C.T5.advantage}, 불리 ×${C.T5.disadvantage}</li>
+    <li>같은 성격 ${C.T5.synergy.map(s => `${s.count}명 +${Math.round(s.bonus * 100)}%`).join(', ')} (공격·체력)</li>
+    <li>배치: 탱커 전열, 딜러 중열, 서포터 후열. 적은 앞줄부터 공격</li>
+    <li>스킬: SP가 차면 자동. 탱커 보호막, 딜러 강타, 서포터 회복</li>
+    <li>전투는 ${C.T4.battleTimeLimit}초가 지나면 패배</li>
+    <li>보상은 업적뿐. 무한 구간 기록은 순위용 (보상 없음)</li></ul>`;
+  $('simRun').onclick = () => {
+    const n = Math.max(50, Math.min(5000, +$('simN').value || 500));
+    $('simOut').textContent = '계산 중…';
+    setTimeout(() => { $('simOut').textContent = Object.keys(Sim.POLICIES).map(k => Sim.format(Sim.runMany(k, n))).join('\n\n'); }, 30);
+  };
+
+  startScreen();
+})();
+</script>
+</body>
+</html>

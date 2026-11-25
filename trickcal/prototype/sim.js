@@ -1,0 +1,148 @@
+/*
+ * 반복 시뮬레이션 (프로토타입 설계 6절)
+ * 자동 플레이 두 가지(무작위 / 규칙 기반)로 여러 판을 돌려 제안서 9장 지표를 낸다.
+ * 브라우저와 node 둘 다에서 쓴다:  node trickcal/prototype/sim.js 1000
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./game.js'));
+  else root.Sim = factory(root.Game);
+})(typeof self !== 'undefined' ? self : this, function (G) {
+  'use strict';
+
+  const POLICIES = {
+    random: {
+      name: '무작위로 고르기',
+      boss: (run, r) => r.int(run.bossChoices.length),
+      node: (run, r) => r.int(run.nodeChoices.length),
+      item: (run, r) => r.int(run.itemChoices.length),
+      swap: (run, r) => { const c = run.party.filter(m => !m.host); return r() < 0.5 ? null : r.pick(c).uid; },
+      endless: () => true,
+    },
+    greedy: {
+      name: '규칙으로 고르기',
+      // 시너지가 맞는 보스 우선, 파티가 작으면 약한 보스 우선
+      boss: (run) => {
+        const counts = G.partyCounts(run);
+        let best = 0, bestScore = -1e9;
+        run.bossChoices.forEach((b, i) => {
+          const el = G.unitById[b.id].element;
+          const syn = (counts[el] || 0) * 2;
+          const roleNeed = run.party.some(m => G.unitById[m.id].role === G.unitById[b.id].role) ? 0 : 1.5;
+          const risk = (b.tier - 1) * (run.party.length <= 2 ? 1.6 : 0.6);
+          const value = (b.tier - 1) * 1.0;
+          const score = syn + roleNeed + value - risk;
+          if (score > bestScore) { bestScore = score; best = i; }
+        });
+        return best;
+      },
+      node: (run) => { const i = run.nodeChoices.indexOf('battle'); return run.party.length >= 2 && i >= 0 ? i : run.nodeChoices.indexOf('item') >= 0 ? run.nodeChoices.indexOf('item') : 0; },
+      item: (run) => {
+        const pri = ['emblem', 'atk22', 'grade', 'adv', 'atk10', 'hp15', 'burst50', 'boss25', 'spd12', 'heal40', 'def3', 'sp40'];
+        let best = 0; run.itemChoices.forEach((it, i) => { if (pri.indexOf(it.id) < pri.indexOf(run.itemChoices[best].id)) best = i; });
+        return best;
+      },
+      swap: (run) => {
+        const grade = G.CONFIG.T6.tierGrade[run.chosenBoss.tier - 1];
+        const low = run.party.filter(m => !m.host).sort((a, b) => a.grade - b.grade)[0];
+        return low && low.grade < grade ? low.uid : null;
+      },
+      endless: () => true,
+    },
+  };
+
+  function playOne(policyKey, seed, maxStage) {
+    const P = POLICIES[policyKey];
+    const run = G.start(seed, {});
+    const r = (function (s) { let a = (s ^ 0x9e3779b9) >>> 0; const f = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; f.int = n => Math.floor(f() * n); f.pick = a2 => a2[Math.floor(f() * a2.length)]; return f; })(run.seed);
+    let guard = 0;
+    while (!run.over && guard++ < 500) {
+      if (run.phase === 'boss-select') G.chooseBoss(run, P.boss(run, r));
+      else if (run.phase === 'path') G.chooseNode(run, P.node(run, r));
+      else if (run.phase === 'item') G.chooseItem(run, P.item(run, r));
+      else if (run.phase === 'boss') G.fightBoss(run);
+      else if (run.phase === 'recruit') G.recruit(run, run.party.length >= G.CONFIG.T1.partyMax ? P.swap(run, r) : null);
+      else if (run.phase === 'clear') { if (maxStage > G.CONFIG.T1.baseStages && P.endless(run)) G.goEndless(run); else break; }
+      if (run.stage > maxStage) break;
+    }
+    return run;
+  }
+
+  function runMany(policyKey, n, opts) {
+    opts = opts || {};
+    const maxStage = opts.maxStage || 12;
+    const base = G.CONFIG.T1.baseStages;
+    const stats = {
+      policy: POLICIES[policyKey].name, runs: n,
+      clearRate: 0, reachedAvg: 0, battlesAvg: 0,
+      stageWin: {}, bossTierPick: { 1: 0, 2: 0, 3: 0 }, compositions: {}, elementMix: {},
+      endlessReachAvg: 0, reachedDist: {},
+    };
+    let endlessRuns = 0, endlessSum = 0;
+    const stageTry = {}, stageWinCount = {};
+    for (let i = 0; i < n; i++) {
+      const seed = (opts.seedBase || 12345) + i * 7919;
+      const run = playOne(policyKey, seed, maxStage);
+      const reached = Math.min(G.reachedStage(run), maxStage);
+      if (run.cleared) stats.clearRate++;
+      stats.reachedAvg += reached; stats.battlesAvg += run.battles;
+      stats.reachedDist[reached] = (stats.reachedDist[reached] || 0) + 1;
+      for (const e of run.log) {
+        if (e.type === 'boss') stats.bossTierPick[e.tier]++;
+        if (e.type === 'battle' && e.kind === 'boss') {
+          stageTry[e.stage] = (stageTry[e.stage] || 0) + 1;
+          if (e.result === 'win') stageWinCount[e.stage] = (stageWinCount[e.stage] || 0) + 1;
+        }
+      }
+      // 기본 구간 끝 시점 파티 구성 (성격 구성)
+      const atBase = partyAtStage(run, base);
+      if (atBase) {
+        const key = atBase.map(id => G.unitById[id].element).sort().join('');
+        stats.compositions[key] = (stats.compositions[key] || 0) + 1;
+        const exact = atBase.slice().sort().join(',');
+        stats.elementMix[exact] = (stats.elementMix[exact] || 0) + 1;
+      }
+      if (run.endless) { endlessRuns++; endlessSum += reached; }
+    }
+    stats.clearRate = stats.clearRate / n;
+    stats.reachedAvg = stats.reachedAvg / n;
+    stats.battlesAvg = stats.battlesAvg / n;
+    stats.endlessReachAvg = endlessRuns ? endlessSum / endlessRuns : 0;
+    for (const s of Object.keys(stageTry)) stats.stageWin[s] = (stageWinCount[s] || 0) / stageTry[s];
+    stats.uniqueParties = Object.keys(stats.elementMix).length;
+    stats.topParty = Object.entries(stats.elementMix).sort((a, b) => b[1] - a[1])[0] || null;
+    return stats;
+  }
+
+  function partyAtStage(run, stage) {
+    // 기록으로 파티를 다시 만든다 (host + 해당 구간까지 영입·교체)
+    const party = [G.CONFIG.HOST.unitId];
+    let ok = false;
+    for (const e of run.log) {
+      if (e.stage > stage) break;
+      if (e.type === 'recruit') party.push(e.id);
+      if (e.type === 'swap') { const i = party.indexOf(e.out); if (i >= 0) party[i] = e.in; }
+      if ((e.type === 'recruit' || e.type === 'swap' || e.type === 'recruit-skip') && e.stage === stage) ok = true;
+    }
+    return ok ? party : null;
+  }
+
+  function format(s) {
+    const pct = x => (x * 100).toFixed(1) + '%';
+    const lines = [];
+    lines.push(`[${s.policy}] ${s.runs}판`);
+    lines.push(`  기본 구간 완주율: ${pct(s.clearRate)}  평균 도달 구간: ${s.reachedAvg.toFixed(2)}  평균 전투 수: ${s.battlesAvg.toFixed(1)}`);
+    lines.push(`  구간별 보스전 승률: ${Object.entries(s.stageWin).map(([k, v]) => `${k}구간 ${pct(v)}`).join(' / ')}`);
+    const tp = s.bossTierPick; const tt = tp[1] + tp[2] + tp[3] || 1;
+    lines.push(`  보스 선택(★): ★1 ${pct(tp[1] / tt)} / ★2 ${pct(tp[2] / tt)} / ★3 ${pct(tp[3] / tt)}`);
+    lines.push(`  기본 구간 완주 파티 종류: ${s.uniqueParties}가지  가장 많은 파티: ${s.topParty ? s.topParty[0] + ' (' + s.topParty[1] + '판)' : '-'}`);
+    lines.push(`  무한 구간 평균 도달: ${s.endlessReachAvg.toFixed(2)}`);
+    return lines.join('\n');
+  }
+
+  if (typeof module === 'object' && module.exports && require.main === module) {
+    const n = parseInt(process.argv[2] || '500', 10);
+    for (const k of Object.keys(POLICIES)) console.log(format(runMany(k, n)) + '\n');
+  }
+
+  return { POLICIES, runMany, playOne, format };
+});
