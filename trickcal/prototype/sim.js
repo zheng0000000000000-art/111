@@ -43,7 +43,7 @@
         return best;
       },
       swap: (run) => {
-        const grade = G.CONFIG.T6.tierGrade[run.chosenBoss.tier - 1];
+        const grade = G.bossGrade(run.chosenBoss);
         const low = run.party.filter(m => !m.host).sort((a, b) => a.grade - b.grade)[0];
         return low && low.grade < grade ? low.uid : null;
       },
@@ -91,8 +91,12 @@
       if (run.cleared) stats.clearRate++;
       stats.reachedAvg += reached; stats.battlesAvg += run.battles;
       stats.reachedDist[reached] = (stats.reachedDist[reached] || 0) + 1;
+      let lastEldain = false;
       for (const e of run.log) {
         if (e.type === 'boss') stats.bossTierPick[e.tier]++;
+        if (e.type === 'boss' && e.eldain) { stats.eldainPick = (stats.eldainPick || 0) + 1; }
+        if (e.type === 'battle' && e.kind === 'boss' && lastEldain) { stats.eldainFight = (stats.eldainFight || 0) + 1; if (e.result === 'win') stats.eldainWin = (stats.eldainWin || 0) + 1; }
+        if (e.type === 'boss') lastEldain = !!e.eldain;
         if (e.type === 'node') { stats.nodeTotal++; if (e.node === 'battle') stats.nodeBattle++; }
         if (e.type === 'battle' && e.kind === 'normal') { stats.normalTotal++; if (e.result === 'win') stats.normalWin++; }
         if (e.type === 'battle' && e.kind === 'boss') {
@@ -142,6 +146,7 @@
     const tp = s.bossTierPick; const tt = tp[1] + tp[2] + tp[3] || 1;
     lines.push(`  갈림길에서 전투 선택: ${pct(s.nodeBattle / (s.nodeTotal || 1))}  일반 전투 승률: ${pct(s.normalWin / (s.normalTotal || 1))}`);
     lines.push(`  보스 선택(★): ★1 ${pct(tp[1] / tt)} / ★2 ${pct(tp[2] / tt)} / ★3 ${pct(tp[3] / tt)}`);
+    if (s.eldainPick) lines.push(`  엘다인(특별 보스) 선택: ${s.eldainPick}번  승률: ${pct((s.eldainWin || 0) / (s.eldainFight || 1))}`);
     lines.push(`  기본 구간 완주 파티 종류: ${s.uniqueParties}가지  가장 많은 파티: ${s.topParty ? s.topParty[0] + ' (' + s.topParty[1] + '판)' : '-'}`);
     lines.push(`  무한 구간 평균 도달: ${s.endlessReachAvg.toFixed(2)}`);
     return lines.join('\n');

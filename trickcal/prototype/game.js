@@ -23,7 +23,14 @@
     // T2. 보스 후보
     T2: {
       candidates: 3,               // 보스 후보 수 (R3)
-      tierWeights: [0.4, 0.4, 0.2] // ★1 / ★2 / ★3 후보가 나올 비율
+      tierWeights: [0.4, 0.4, 0.2], // ★1 / ★2 / ★3 후보가 나올 비율
+      // [가안] 엘다인 = 특별 보스. 구간이 오를수록 후보 한 자리가 엘다인으로 바뀔 확률이 오른다
+      // 확률 = min(max, perStage × (구간 - startStage + 1)), startStage 전에는 나오지 않음
+      eldain: {
+        startStage: 2, perStage: 0.12, max: 0.6,
+        mult: 1.15,      // ★3 보스보다 이만큼 더 강함 (실제 엘다인 데이터가 오면 다시 맞춤)
+        gradeBonus: 1,   // 영입하면 ★3 학년 + 이 값
+      },
     },
     // T3. 사기템
     T3: {
@@ -98,6 +105,7 @@
       { id: 'mono4', name: '한마음', desc: '같은 성격 동료 4명 이상으로 파티 완성' },
       { id: 'star3', name: '강자 영입', desc: '★3 보스를 쓰러뜨리고 영입' },
       { id: 'endless6', name: '끝없는 길', desc: '무한 구간 6구간 도달' },
+      { id: 'eldain', name: '엘다인 영입', desc: '특별 보스 엘다인을 쓰러뜨리고 영입' },
     ],
   };
 
@@ -129,6 +137,8 @@
     return [...tags];
   }
   const UNITS = UnitData.UNITS.map(u => Object.assign({}, u, { tags: unitTags(u) }));
+  const NORMAL_UNITS = UNITS.filter(u => !u.eldain);   // 일반 보스 후보와 그림자 졸개
+  const ELDAIN_UNITS = UNITS.filter(u => u.eldain);    // 특별 보스 (units.js에서 eldain: true)
   const unitById = Object.fromEntries(UNITS.map(u => [u.id, u]));
 
   // ───────────────────────── 난수 (판마다 무작위, 시드는 기록용) ─────────────────────────
@@ -192,7 +202,7 @@
   function rollBossChoices(run) {
     const r = run.r;
     const inParty = new Set(run.party.map(m => m.id));
-    let pool = r.shuffle(UNITS.filter(u => !inParty.has(u.id)));
+    let pool = r.shuffle(NORMAL_UNITS.filter(u => !inParty.has(u.id)));
     const choices = [];
     if (CONFIG.HOST.rule === 'bond') {
       const hostEl = unitById[CONFIG.HOST.unitId].element;
@@ -201,8 +211,23 @@
     }
     while (choices.length < CONFIG.T2.candidates && pool.length) choices.push(pool.shift());
     run.bossChoices = r.shuffle(choices).map(u => ({ id: u.id, tier: rollTier(r) }));
+    // 엘다인: 구간이 높을수록 잘 나온다. 후보 한 자리(호스트 성격 자리가 아닌 곳)를 바꾼다
+    const eld = ELDAIN_UNITS.filter(u => !inParty.has(u.id));
+    if (eld.length && r() < eldainRate(run.stage)) {
+      const keep = CONFIG.HOST.rule === 'bond' ? unitById[CONFIG.HOST.unitId].element : null;
+      const slots = run.bossChoices.map((b, i) => i).filter(i => unitById[run.bossChoices[i].id].element !== keep);
+      const i = slots.length ? r.pick(slots) : r.int(run.bossChoices.length);
+      run.bossChoices[i] = { id: r.pick(eld).id, tier: 3, eldain: true };
+    }
     return run.bossChoices;
   }
+  function eldainRate(stage) {
+    const E = CONFIG.T2.eldain; if (stage < E.startStage) return 0;
+    return Math.min(E.max, E.perStage * (stage - E.startStage + 1));
+  }
+  // 보스의 강함 배율과 영입했을 때 학년
+  function bossMult(b) { return CONFIG.T6.tierMult[b.tier - 1] * (b.eldain ? CONFIG.T2.eldain.mult : 1); }
+  function bossGrade(b) { return CONFIG.T6.tierGrade[b.tier - 1] + (b.eldain ? CONFIG.T2.eldain.gradeBonus : 0); }
   function rollTier(r) {
     const w = CONFIG.T2.tierWeights; let x = r() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < w.length; i++) { if ((x -= w[i]) < 0) return i + 1; }
@@ -296,14 +321,14 @@
     const r = run.r; const sm = stageMult(run); const team = [];
     const size = run.party.length;
     if (kind === 'boss') {
-      const b = run.chosenBoss; const tm = CONFIG.T6.tierMult[b.tier - 1];
-      const boss = makeFighter(b.id, CONFIG.T6.tierGrade[b.tier - 1], { boss: true });
+      const b = run.chosenBoss; const tm = bossMult(b);
+      const boss = makeFighter(b.id, bossGrade(b), { boss: true });
       // 보스는 파티 인원에 맞춰 강해진다 (혼자인 1구간도 이길 수 있게)
       const hpSize = CONFIG.T6.bossHpBase + CONFIG.T6.bossHpPerMember * size;
       const atkSize = CONFIG.T6.bossAtkBase + CONFIG.T6.bossAtkPerMember * size;
       boss.maxHp = boss.hp = Math.round(boss.maxHp * CONFIG.T6.bossHpMult * hpSize * tm * sm);
       boss.atk *= CONFIG.T6.bossAtkMult * atkSize * tm * sm;
-      boss.row = 1; boss.name = `★${b.tier} ${boss.name}`;
+      boss.row = 1; boss.name = `${b.eldain ? '엘다인' : '★' + b.tier} ${boss.name}`;
       team.push(boss);
       const minions = CONFIG.T6.bossMinions + Math.floor((size - 1) / 2);  // 파티가 클수록 졸개가 늘어남
       for (let i = 0; i < minions; i++) team.push(minion(r, sm * CONFIG.T6.normalEnemyMult));
@@ -314,7 +339,7 @@
     return team;
   }
   function minion(r, mult) {
-    const u = r.pick(UNITS);
+    const u = r.pick(NORMAL_UNITS);
     const f = makeFighter(u.id, 1, {}, UnitData.ROLE_KITS[u.role]);
     f.maxHp = f.hp = Math.round(f.maxHp * mult); f.atk *= mult;
     f.name = `그림자 ${CONFIG.T4.roles[u.role].name}`; f.shadow = true;
@@ -431,7 +456,7 @@
 
   function chooseBoss(run, idx) { // R3
     run.chosenBoss = run.bossChoices[idx];
-    log(run, 'boss', { id: run.chosenBoss.id, tier: run.chosenBoss.tier });
+    log(run, 'boss', { id: run.chosenBoss.id, tier: run.chosenBoss.tier, eldain: !!run.chosenBoss.eldain });
     run.step = 0; run.phase = 'path'; rollNodes(run);
   }
 
@@ -493,7 +518,7 @@
 
   // R4 영입 / R5 교체. replaceUid: null이면 추가(자리 있을 때) 또는 영입 안 함
   function recruit(run, replaceUid) {
-    const b = run.chosenBoss; const grade = CONFIG.T6.tierGrade[b.tier - 1];
+    const b = run.chosenBoss; const grade = bossGrade(b);
     const full = run.party.length >= CONFIG.T1.partyMax;
     if (!full) { run.party.push({ uid: run.nextUid++, id: b.id, grade }); log(run, 'recruit', { id: b.id, grade }); }
     else if (replaceUid != null) {
@@ -501,6 +526,7 @@
       if (i >= 0) { const out = run.party[i]; run.party[i] = { uid: run.nextUid++, id: b.id, grade }; log(run, 'swap', { in: b.id, out: out.id }); }
     } else log(run, 'recruit-skip', { id: b.id });
     if (b.tier === 3) run.achievements.add('star3');
+    if (b.eldain) run.achievements.add('eldain');
     const counts = {}; run.party.forEach(m => { const e = unitById[m.id].element; counts[e] = (counts[e] || 0) + 1; });
     if (Object.values(counts).some(c => c >= 4)) run.achievements.add('mono4');
     finishStage(run);
@@ -532,7 +558,7 @@
   function start(seed, opts) { const run = newRun(seed, opts); rollBossChoices(run); return run; }
 
   return {
-    CONFIG, ITEMS, UNITS, unitById, TAG_NAMES, tagCounts, tagAmp,
+    CONFIG, ITEMS, UNITS, NORMAL_UNITS, ELDAIN_UNITS, unitById, TAG_NAMES, tagCounts, tagAmp, eldainRate, bossMult, bossGrade,
     start, chooseBoss, chooseNode, chooseItem, skipItem, fightBoss, recruit, goEndless, endRun,
     partyCounts, synergyBonus, teamSynergy, elemMult, reachedStage, playCode, buildPlayerTeam, stageMult,
   };
