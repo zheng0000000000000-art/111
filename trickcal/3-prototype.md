@@ -46,7 +46,9 @@
 
 - **파일:** [prototype/index.html](prototype/index.html) (화면) · [prototype/units.js](prototype/units.js) (사도 데이터: 스킬·패시브 효과 블록) · [prototype/game.js](prototype/game.js) (규칙과 수치) · [prototype/sim.js](prototype/sim.js) (반복 시뮬레이션)
 - **사도 자료:** [notes/apostle-skills.md](notes/apostle-skills.md) (1단계 15명 명단, 효과 블록 목록, 사도별 정리)
-- **해보기:** `index.html`을 브라우저로 연다 (서버 필요 없음)
+- **링크로 해보기:** https://claude.ai/artifact/UH48qwKhJT8qgD2a7D4L6Q (설치 없이 브라우저에서. 비공개로 시작하므로 다른 사람에게는 페이지의 공유 메뉴에서 공유해야 열림)
+  - 링크를 고칠 때: `python3 trickcal/prototype/publish/build.py`로 `publish/page.html`을 다시 만들고 같은 페이지로 다시 올린다
+- **파일로 해보기:** `index.html`을 브라우저로 연다 (서버 필요 없음)
 - **시뮬레이션:** 화면 아래 「반복 시뮬레이션」, 또는 `node trickcal/prototype/sim.js 1000`
 - **수치 바꾸기:** `game.js` 맨 위 `CONFIG`의 T1~T7. 제안서 8장과 같은 이름
 
