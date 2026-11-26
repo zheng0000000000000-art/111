@@ -61,6 +61,7 @@
 <main>
   <h1>영입 로그라이트 <span class="sub">프로토타입</span></h1>
   <div class="sub">호스트 혼자 출발 → 구간마다 쓰러뜨릴 보스를 골라 이기면 동료로 영입 → 그 파티로 계속</div>
+  <div class="sub" style="font-size:12px">비공식 팬 제작 · 트릭컬 리바이브 지원용 프로토타입. 그림·리소스 없음, 수치는 프로토타입용</div>
 
   <div id="hud" class="panel" hidden></div>
   <div id="screen"></div>
@@ -79,6 +80,7 @@
   </details>
 </main>
 
+<script src="units.js"></script>
 <script src="game.js"></script>
 <script src="sim.js"></script>
 <script>
@@ -93,6 +95,15 @@
   const stars = n => `<span class="stars">${'★'.repeat(n)}</span>`;
   const roleName = r => C.T4.roles[r].name;
   const rowName = r => ['전열', '중열', '후열'][C.T4.roles[r].row];
+  // 사도의 스킬·패시브 한 줄 요약
+  const skillLine = u => {
+    const parts = [];
+    if (u.low) parts.push(`저학년: ${esc(u.low.name)}`);
+    if (u.high) parts.push(`고학년(${C.T4.highSkillGrade}학년~): ${esc(u.high.name)}`);
+    if (u.passive) parts.push(`패시브: ${esc(u.passive.name)}`);
+    const tags = (u.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join(' ');
+    return `<div class="sub">${parts.join(' · ')}</div>${tags ? `<div>${tags}</div>` : ''}`;
+  };
   const beats = (a, b) => (C.T5.strongAgainst[a] || []).includes(b);
   // 상성 한눈에 보기
   const legend = () => `<div class="legend">${elTag('광기')} → ${elTag('순수')} → ${elTag('냉정')} → ${elTag('광기')} <span class="sub" style="margin:0 6px">·</span> ${elTag('활발')} ↔ ${elTag('우울')} <span class="sub">(화살표 쪽을 이김)</span></div>`;
@@ -170,6 +181,7 @@
         return `<button class="card" data-i="${i}">
           <div class="row" style="justify-content:space-between">${elTag(u.element)} ${stars(b.tier)}</div>
           <div style="margin:6px 0"><b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${rowName(u.role)}</span></div>
+          ${skillLine(u)}
           <div class="sub">영입 시 ${grade}학년</div>
           <div class="sub">${strongText(u.element)}</div>
           ${matchup(u.element)}

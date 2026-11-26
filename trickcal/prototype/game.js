@@ -1,12 +1,13 @@
 /*
  * 영입 로그라이트 프로토타입 — 게임 규칙 (화면 없음)
  * 제안서: trickcal/2-proposal.md  (규칙 R1~R11, 수치 T1~T7)
- * 트릭컬 소스를 쓰지 않는다. 유닛은 성격(원소)·역할·학년으로만 구분한다.
+ * 사도 데이터는 units.js (실제 사도를 본뜸, 수치는 프로토타입용 — 프로토타입 0절).
+ * 스킬·패시브는 효과 블록(units.js 맨 위 설명)으로 돌아간다.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.Game = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./units.js'));
+  else root.Game = factory(root.Units);
+})(typeof self !== 'undefined' ? self : this, function (UnitData) {
   'use strict';
 
   // ───────────────────────── 수치 (제안서 8장 T번호) ─────────────────────────
@@ -42,10 +43,9 @@
         support: { name: '서포터', row: 2, hp: 85,  atk: 6,  def: 2, spd: 1.1 },
       },
       gradeStep: 0.22,   // 학년 1 오를 때 능력치 증가율
-      spPerHit: 25,      // 공격 1번에 쌓이는 SP (100이면 스킬)
-      tankShield: 0.3,   // 탱커 스킬: 최대 체력 대비 보호막
-      dealerBurst: 2.6,  // 딜러 스킬: 공격력 배율
-      supportHeal: 0.32, // 서포터 스킬: 대상 최대 체력 대비 회복
+      spPerHit: 25,      // 공격 1번에 쌓이는 SP (100이면 저학년 스킬)
+      // 스킬 계수는 사도마다 units.js에 있다 (자리 표시용: 탱커 보호막 0.3, 딜러 2.6배, 서포터 회복 0.32)
+      highSkillGrade: 3, // [가안] 이 학년부터 고학년 스킬이 열린다 (트릭컬은 4학년. 프로토타입 학년 범위에 맞춰 3)
       battleTimeLimit: 90, // 초. 넘기면 패배 (7장)
       defK: 10,            // 방어 계산: 피해 × defK / (defK + 방어)
       hostHpMult: 2.2,     // 호스트(주인공) 체력 배율: 혼자 출발하므로
@@ -66,6 +66,10 @@
         { count: 4, bonus: 0.55 },
         { count: 6, bonus: 1.00 },
       ],
+      // [가안] 태그 시너지: 같은 효과 태그를 가진 동료 수 → 그 태그 효과가 세짐 (피해 배율·회복량·지속 수치 등에 곱함)
+      // 자리 표시용 유닛은 역할마다 태그가 하나뿐이라 꺼 둔다. 실제 사도 데이터가 들어오면 켠다
+      // 예: [{ count: 2, bonus: 0.25 }, { count: 3, bonus: 0.5 }]
+      tagSynergy: [],
     },
     // T6. 적·보스 강함
     T6: {
@@ -105,7 +109,7 @@
     { id: 'spd12', name: '가벼운 신발', rare: false, desc: '전원 공격 속도 +12%', fx: { spdPct: 0.12 } },
     { id: 'sp40', name: '준비 운동', rare: false, desc: '전투 시작 SP +40', fx: { startSp: 40 } },
     { id: 'heal40', name: '따뜻한 차', rare: false, desc: '서포터 회복 +40%', fx: { healPct: 0.40 } },
-    { id: 'burst50', name: '필살 노트', rare: false, desc: '딜러 스킬 피해 +50%', fx: { burstPct: 0.50 } },
+    { id: 'burst50', name: '필살 노트', rare: false, desc: '스킬 피해 +50%', fx: { burstPct: 0.50 } },
     { id: 'boss25', name: '보스 사냥꾼', rare: false, desc: '보스전 피해 +25%', fx: { bossDmg: 0.25 } },
     { id: 'atk22', name: '빛나는 무기', rare: true, desc: '전원 공격 +22%', fx: { atkPct: 0.22 } },
     { id: 'grade', name: '월반권', rare: true, desc: '학년이 가장 낮은 동료 +1학년', fx: { gradeUp: 1 } },
@@ -113,21 +117,18 @@
     { id: 'adv', name: '약점 간파', rare: true, desc: '상성 유리 피해 배율 +0.2', fx: { advPlus: 0.2 } },
   ];
 
-  // ───────────────────────── 유닛 (추상 유닛 15종) ─────────────────────────
-  // 이름은 프로토타입용으로 새로 지은 것 (트릭컬 사도 이름 아님)
-  const NAMES = {
-    광기: { tank: '바르크', dealer: '카엔', support: '로젤' },
-    냉정: { tank: '그레인', dealer: '세린', support: '미르' },
-    순수: { tank: '토비', dealer: '핀', support: '라라' },
-    활발: { tank: '보보', dealer: '제타', support: '솔' },
-    우울: { tank: '모르', dealer: '녹스', support: '엘루' },
-  };
-  const UNITS = [];
-  for (const el of CONFIG.T5.elements) {
-    for (const role of Object.keys(CONFIG.T4.roles)) {
-      UNITS.push({ id: `${el}-${role}`, element: el, role, name: NAMES[el][role] });
-    }
+  // ───────────────────────── 사도 (units.js) ─────────────────────────
+  const TAG_NAMES = { shield: '보호막', heal: '회복', shock: '감전', down: '쓰러림', thorn: '가시', atkUp: '강화', spdUp: '강화', atkDown: '약화', sp: 'SP', cdr: '쿨감' };
+  const FOE_EFFECTS = new Set(['dmg', 'shock', 'down', 'atkDown']);
+  function unitTags(u) {
+    const tags = new Set();
+    const add = list => (list || []).forEach(e => { if (TAG_NAMES[e.type]) tags.add(TAG_NAMES[e.type]); });
+    if (u.low) add(u.low.effects);
+    if (u.high) add(u.high.effects);
+    if (u.passive) { add(u.passive.start); if (u.passive.onAttack) add(u.passive.onAttack.effects); }
+    return [...tags];
   }
+  const UNITS = UnitData.UNITS.map(u => Object.assign({}, u, { tags: unitTags(u) }));
   const unitById = Object.fromEntries(UNITS.map(u => [u.id, u]));
 
   // ───────────────────────── 난수 (판마다 무작위, 시드는 기록용) ─────────────────────────
@@ -234,19 +235,42 @@
     return 1 + CONFIG.T6.stageScale * (base - 1) + (CONFIG.T6.stageScale + CONFIG.T6.endlessScale) * (run.stage - base);
   }
 
-  function makeFighter(unitId, grade, mods) {
+  function makeFighter(unitId, grade, mods, kit) {
     const u = unitById[unitId]; const R = CONFIG.T4.roles[u.role];
+    const k = kit || u;                       // 스킬 묶음 (그림자 졸개는 역할 기본 스킬)
+    const st = (kit ? null : u.stat) || {};
+    const ps = (k.passive && k.passive.stats) || {};
     const g = 1 + CONFIG.T4.gradeStep * (grade - 1);
-    const hp = Math.round(R.hp * g * (1 + (mods.hpPct || 0)));
+    const hp = Math.round(R.hp * (st.hp || 1) * g * (1 + (mods.hpPct || 0) + (ps.hpPct || 0)));
     return {
-      id: unitId, name: u.name, element: u.element, role: u.role, row: R.row, grade,
+      id: unitId, name: u.name, element: u.element, role: u.role, row: u.row != null && !kit ? u.row : R.row, grade,
       maxHp: hp, hp, shield: 0,
-      atk: R.atk * g * (1 + (mods.atkPct || 0)),
-      def: R.def + (u.role === 'tank' ? (mods.tankDef || 0) : 0),
-      spd: R.spd / (1 + (mods.spdPct || 0)),
+      atk: R.atk * (st.atk || 1) * g * (1 + (mods.atkPct || 0) + (ps.atkPct || 0)),
+      def: R.def * (st.def || 1) + (ps.def || 0) + (u.role === 'tank' ? (mods.tankDef || 0) : 0),
+      spd: R.spd * (st.spd || 1) / (1 + (mods.spdPct || 0) + (ps.spdPct || 0)),
       cd: R.spd * 0.5, sp: mods.startSp || 0,
+      low: k.low || null,
+      high: k.high && grade >= CONFIG.T4.highSkillGrade ? k.high : null,
+      passive: k.passive || null,
+      hcd: k.high ? k.high.cd * 0.5 : 0,
+      status: [],
       boss: !!mods.boss, host: !!mods.host,
     };
+  }
+
+  // 태그 시너지: 파티에서 같은 태그를 가진 인원 수 → 태그별 배율
+  function tagCounts(run) {
+    const c = {};
+    for (const m of run.party) for (const t of unitById[m.id].tags) c[t] = (c[t] || 0) + 1;
+    return c;
+  }
+  function tagAmp(run) {
+    const amp = {}; const c = tagCounts(run);
+    for (const t of Object.keys(c)) {
+      let b = 0; for (const s of CONFIG.T5.tagSynergy) if (c[t] >= s.count) b = s.bonus;
+      if (b) amp[t] = 1 + b;
+    }
+    return amp;
   }
 
   // 덱 전원이 받는 시너지 합계 (트릭컬 방식)
@@ -291,7 +315,7 @@
   }
   function minion(r, mult) {
     const u = r.pick(UNITS);
-    const f = makeFighter(u.id, 1, {});
+    const f = makeFighter(u.id, 1, {}, UnitData.ROLE_KITS[u.role]);
     f.maxHp = f.hp = Math.round(f.maxHp * mult); f.atk *= mult;
     f.name = `그림자 ${CONFIG.T4.roles[u.role].name}`; f.shadow = true;
     return f;
@@ -313,42 +337,84 @@
 
   // 전투를 끝까지 계산하고, 화면 재생용 프레임을 돌려준다
   function simulateBattle(run, kind, wantFrames) {
-    const T4 = CONFIG.T4; const dt = 0.1;
+    const T4 = CONFIG.T4; const dt = 0.1; const r = run.r;
     const A = buildPlayerTeam(run); const B = buildEnemyTeam(run, kind);
     const burstPct = itemSum(run, 'burstPct'), healPct = itemSum(run, 'healPct');
     const bossDmg = kind === 'boss' ? itemSum(run, 'bossDmg') : 0;
     const advPlus = itemSum(run, 'advPlus');
+    const amp = tagAmp(run);
     const frames = []; const events = [];
     const snap = () => ({ a: A.map(f => [f.hp, f.shield, f.sp]), b: B.map(f => [f.hp, f.shield, f.sp]) });
     if (wantFrames) frames.push({ t: 0, s: snap(), e: [] });
     let t = 0;
-    const act = (f, allies, foes, isPlayer) => {
-      f.cd -= dt; if (f.cd > 0) return;
-      f.cd += f.spd;
-      const target = pickTarget(foes); if (!target) return;
-      const useSkill = f.sp >= 100;
-      if (useSkill) f.sp = 0; else f.sp = Math.min(100, f.sp + T4.spPerHit);
-      if (useSkill && f.role === 'tank') {
-        f.shield += Math.round(f.maxHp * T4.tankShield * (f.boss ? CONFIG.T6.bossHealMult : 1));
-        events.push(`${f.name} 보호막`); return;
-      }
-      if (useSkill && f.role === 'support') {
-        const hurt = allies.filter(x => x.hp > 0).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
-        const heal = Math.round(hurt.maxHp * T4.supportHeal * (1 + (isPlayer ? healPct : 0)) * (f.boss ? CONFIG.T6.bossHealMult : 1));
-        hurt.hp = Math.min(hurt.maxHp, hurt.hp + heal);
-        events.push(`${f.name} → ${hurt.name} 회복 ${heal}`); return;
-      }
-      let dmg = f.atk * elemMult(f, target, isPlayer ? advPlus : 0);
-      if (useSkill && f.role === 'dealer') dmg *= T4.dealerBurst * (1 + (isPlayer ? burstPct : 0));
+
+    const sumStatus = (f, kind2) => f.status.reduce((v, x) => v + (x.kind === kind2 ? x.value : 0), 0);
+    const has = (f, kind2) => f.status.some(x => x.kind === kind2);
+    const alive = list => list.filter(x => x.hp > 0);
+    const lowest = list => alive(list).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
+    const back = list => { const al = alive(list); if (!al.length) return null; const m = Math.max(...al.map(x => x.row)); return al.filter(x => x.row === m).sort((x, y) => x.hp - y.hp)[0]; };
+
+    // 피해 한 번 (평타·스킬 공통)
+    const hit = (f, target, mult, isPlayer, isSkill) => {
+      let dmg = f.atk * (1 + sumStatus(f, 'atkUp') - sumStatus(f, 'atkDown')) * mult * elemMult(f, target, isPlayer ? advPlus : 0);
+      if (isSkill && isPlayer) dmg *= 1 + burstPct;
       if (isPlayer && target.boss) dmg *= 1 + bossDmg;
+      dmg *= 1 + sumStatus(target, 'shock');
       dmg = Math.max(1, Math.round(dmg * CONFIG.T4.defK / (CONFIG.T4.defK + target.def))); // 방어는 비율로 줄인다
       const absorbed = Math.min(target.shield, dmg); target.shield -= absorbed;
-      target.hp = Math.max(0, target.hp - (dmg - absorbed));
-      if (useSkill) events.push(`${f.name} 필살기 → ${target.name} ${dmg}`);
+      const taken = dmg - absorbed;
+      target.hp = Math.max(0, target.hp - taken);
+      const thorn = sumStatus(target, 'thorn');
+      if (thorn > 0 && taken > 0 && f.hp > 0) { const back2 = Math.max(1, Math.round(taken * thorn)); f.hp = Math.max(0, f.hp - back2); }
+      return dmg;
     };
+
+    // 효과 블록 실행
+    const apply = (f, effects, allies, foes, isPlayer, front, label) => {
+      for (const e of effects) {
+        const tag = TAG_NAMES[e.type]; const k = (isPlayer && tag && amp[tag]) || 1;
+        const bossK = f.boss ? CONFIG.T6.bossHealMult : 1;
+        let targets;
+        if (FOE_EFFECTS.has(e.type)) targets = e.target === 'all' ? alive(foes) : [e.target === 'back' ? back(foes) : (front && front.hp > 0 ? front : pickTarget(foes))];
+        else targets = e.target === 'self' ? [f] : e.target === 'all' ? alive(allies) : [lowest(allies)];
+        targets = targets.filter(Boolean);
+        for (const tg of targets) {
+          if (e.type === 'dmg') { const d = hit(f, tg, e.mult * k, isPlayer, true); events.push(`${f.name} ${label} → ${tg.name} ${d}`); }
+          else if (e.type === 'heal') { const h = Math.round(tg.maxHp * e.pct * k * (1 + (isPlayer ? healPct : 0)) * bossK); tg.hp = Math.min(tg.maxHp, tg.hp + h); events.push(`${f.name} → ${tg.name} 회복 ${h}`); }
+          else if (e.type === 'shield') { tg.shield += Math.round(f.maxHp * e.pct * k * bossK); events.push(`${f.name} ${label}`); }
+          else if (e.type === 'sp') { tg.sp = Math.min(100, tg.sp + Math.round(e.amount * k)); }
+          else if (e.type === 'cdr') { tg.hcd -= e.value * k; }
+          else if (e.type === 'down') { tg.status.push({ kind: 'down', value: 1, t: e.dur * k }); events.push(`${tg.name} 쓰러림`); }
+          else tg.status.push({ kind: e.type, value: e.value * k, t: e.dur }); // shock, thorn, atkUp, atkDown, spdUp
+        }
+      }
+    };
+
+    const act = (f, allies, foes, isPlayer) => {
+      if (has(f, 'down')) return;
+      // 고학년 스킬: 쿨타임마다 (평타와 따로)
+      if (f.high) {
+        f.hcd -= dt;
+        if (f.hcd <= 0) { f.hcd += f.high.cd; apply(f, f.high.effects, allies, foes, isPlayer, pickTarget(foes), f.high.name); }
+      }
+      f.cd -= dt * (1 + sumStatus(f, 'spdUp')); if (f.cd > 0) return;
+      f.cd += f.spd;
+      const target = pickTarget(foes); if (!target) return;
+      const useSkill = f.low && f.sp >= 100;
+      if (useSkill) { f.sp = 0; apply(f, f.low.effects, allies, foes, isPlayer, target, f.low.name); return; }
+      f.sp = Math.min(100, f.sp + T4.spPerHit);
+      hit(f, target, 1, isPlayer, false);
+      const oa = f.passive && f.passive.onAttack;
+      if (oa && r() < oa.chance) apply(f, oa.effects, allies, foes, isPlayer, target, f.passive.name);
+    };
+
+    for (const f of A) if (f.passive && f.passive.start) apply(f, f.passive.start, A, B, true, null, f.passive.name);
+    for (const f of B) if (f.passive && f.passive.start) apply(f, f.passive.start, B, A, false, null, f.passive.name);
+
     let result = null;
     while (!result) {
       t += dt;
+      for (const f of A.concat(B)) if (f.status.length) f.status = f.status.filter(x => (x.t -= dt) > 0);
       for (const f of A) if (f.hp > 0) act(f, A, B, true);
       for (const f of B) if (f.hp > 0) act(f, B, A, false);
       if (B.every(f => f.hp <= 0)) result = 'win';
@@ -466,7 +532,7 @@
   function start(seed, opts) { const run = newRun(seed, opts); rollBossChoices(run); return run; }
 
   return {
-    CONFIG, ITEMS, UNITS, unitById,
+    CONFIG, ITEMS, UNITS, unitById, TAG_NAMES, tagCounts, tagAmp,
     start, chooseBoss, chooseNode, chooseItem, skipItem, fightBoss, recruit, goEndless, endRun,
     partyCounts, synergyBonus, teamSynergy, elemMult, reachedStage, playCode, buildPlayerTeam, stageMult,
   };
