@@ -116,8 +116,10 @@
     const h = $('hud'); if (!run) { h.hidden = true; return; }
     h.hidden = false;
     const counts = Game.partyCounts(run);
-    const syn = Object.entries(counts).filter(([, n]) => Game.synergyBonus(n) > 0)
-      .map(([el, n]) => `${elTag(el)} ${n}명 → +${Math.round(Game.synergyBonus(n) * 100)}%`).join(' ');
+    const parts = Object.entries(counts).filter(([, n]) => Game.synergyBonus(n) > 0)
+      .map(([el, n]) => `${elTag(el)} ${n}명 +${Math.round(Game.synergyBonus(n) * 100)}%`).join(' ');
+    const total = Math.round(Game.teamSynergy(run) * 100);
+    const syn = parts ? `${parts} → <b>전원 HP·공격 +${total}%</b>` : '';
     const base = C.T1.baseStages;
     const prog = run.endless ? `무한 구간 ${run.stage}` : `${run.stage} / ${base} 구간`;
     const steps = Array.from({ length: C.T1.stepsPerStage + 1 }, (_, i) => `<span class="${i < run.step || ['recruit', 'clear'].includes(run.phase) || (i === C.T1.stepsPerStage && run.phase === 'boss' && false) ? 'done' : ''}"></span>`).join('');
@@ -296,7 +298,7 @@
   // ─── 규칙 요약 / 시뮬레이션 ───
   $('rules').innerHTML = `<ul class="sub">
     <li>성격 상성: 광기 → 순수 → 냉정 → 광기 (화살표 쪽을 이김), 활발 ↔ 우울은 서로에게 강함. 유리 ×${C.T5.advantage}, 불리 ×${C.T5.disadvantage}</li>
-    <li>같은 성격 ${C.T5.synergy.map(s => `${s.count}명 +${Math.round(s.bonus * 100)}%`).join(', ')} (공격·체력)</li>
+    <li>시너지: 같은 성격 ${C.T5.synergy.map(s => `${s.count}명 +${Math.round(s.bonus * 100)}%`).join(', ')}. 성격 묶음별 보너스를 더해 <b>파티 전원</b>이 받음 (예: 4+2 = 75%)</li>
     <li>배치: 탱커 전열, 딜러 중열, 서포터 후열. 적은 앞줄부터 공격</li>
     <li>스킬: SP가 차면 자동. 탱커 보호막, 딜러 강타, 서포터 회복</li>
     <li>갈림길: ⚔ 전투(이기면 경험·좋은 사기템, 지면 지침) / ✦ 쉬어 가기(보상 없이 지침 회복). 판이 끝나는 건 보스전에서 졌을 때뿐</li>

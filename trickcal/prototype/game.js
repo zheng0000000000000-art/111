@@ -56,17 +56,20 @@
       elements: ['광기', '냉정', '순수', '활발', '우울'],
       // 광기 > 순수 > 냉정 > 광기, 활발 ↔ 우울은 서로에게 강함 (트릭컬 성격 구조와 같음)
       strongAgainst: { 광기: ['순수'], 순수: ['냉정'], 냉정: ['광기'], 활발: ['우울'], 우울: ['활발'] },
-      advantage: 1.3,
-      disadvantage: 0.8,
-      synergy: [ // 같은 성격 인원 → 공격·체력 보너스
-        { count: 2, bonus: 0.15 },
-        { count: 4, bonus: 0.35 },
-        { count: 6, bonus: 0.6 },
+      // 트릭컬 공개 기준값 (역기획서 2-3): 유리 ×1.5, 반대 ×0.75. 활발↔우울은 서로 ×1.5
+      advantage: 1.5,
+      disadvantage: 0.75,
+      // 같은 성격 인원 → HP·피해량 보너스. 트릭컬처럼 성격 묶음별 보너스를 더해서 덱 전원이 받는다
+      // (예: 4+2 = 55+20 = 75%, 2+2+2 = 60%, 6 = 100%)
+      synergy: [
+        { count: 2, bonus: 0.20 },
+        { count: 4, bonus: 0.55 },
+        { count: 6, bonus: 1.00 },
       ],
     },
     // T6. 적·보스 강함
     T6: {
-      stageScale: 0.6,      // 구간 1 오를 때 적 능력치 증가율
+      stageScale: 0.7,      // 구간 1 오를 때 적 능력치 증가율
       endlessScale: 0.22,    // 무한 구간에서 추가 증가율 (R10)
       normalEnemyMult: 0.9, // 일반 전투 적 기본 배율
       normalExtra: 1,        // 일반 전투 적 수 = 파티 인원 + 이 값
@@ -74,7 +77,7 @@
       bossAtkMult: 1.0,      // 보스 공격 배율
       bossHpBase: 0.4, bossHpPerMember: 0.6,   // 보스 체력 × (기본 + 파티 인원당)
       bossAtkBase: 0.6, bossAtkPerMember: 0.4, // 보스 공격 × (기본 + 파티 인원당)
-      tierMult: [1.0, 1.3, 1.65], // ★1~3 보스 강함
+      tierMult: [1.0, 1.4, 1.8], // ★1~3 보스 강함
       tierGrade: [1, 2, 3],        // ★1~3 보스를 영입했을 때 학년
       bossHealMult: 0.5,     // 보스의 회복·보호막 배율 (혼자 상대할 때 끝나지 않는 것 방지)
       bossMinions: 1,        // 보스와 함께 나오는 졸개 수 (+ 구간 수에 따라)
@@ -246,14 +249,19 @@
     };
   }
 
-  function buildPlayerTeam(run) {
+  // 덱 전원이 받는 시너지 합계 (트릭컬 방식)
+  function teamSynergy(run) {
     const counts = partyCounts(run);
+    return Object.values(counts).reduce((sum, n) => sum + synergyBonus(n), 0);
+  }
+
+  function buildPlayerTeam(run) {
+    const syn = teamSynergy(run);
     const mods = {
       atkPct: itemSum(run, 'atkPct') - CONFIG.T3.lossAtkPenalty * run.fatigue, hpPct: itemSum(run, 'hpPct'), tankDef: itemSum(run, 'tankDef'),
       spdPct: itemSum(run, 'spdPct'), startSp: itemSum(run, 'startSp'),
     };
     return run.party.map(m => {
-      const syn = synergyBonus(counts[unitById[m.id].element] || 0);
       const f = makeFighter(m.id, m.grade, { ...mods, atkPct: mods.atkPct + syn, hpPct: mods.hpPct + syn, host: m.host });
       if (m.host) { f.maxHp = f.hp = Math.round(f.maxHp * CONFIG.T4.hostHpMult); f.atk *= CONFIG.T4.hostAtkMult; }
       return f;
@@ -460,6 +468,6 @@
   return {
     CONFIG, ITEMS, UNITS, unitById,
     start, chooseBoss, chooseNode, chooseItem, skipItem, fightBoss, recruit, goEndless, endRun,
-    partyCounts, synergyBonus, elemMult, reachedStage, playCode, buildPlayerTeam, stageMult,
+    partyCounts, synergyBonus, teamSynergy, elemMult, reachedStage, playCode, buildPlayerTeam, stageMult,
   };
 });
