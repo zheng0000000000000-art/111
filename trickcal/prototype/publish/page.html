@@ -1,5 +1,5 @@
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>영입 로그라이트 프로토타입</title>
+<title>에르핀의 모험</title>
 <style>
   :root {
     --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1f; --sub: #6b6b70; --line: #e2e0da;
@@ -54,7 +54,7 @@
   @media (max-width: 520px) { .cols { grid-template-columns: 1fr; } }
 </style>
 <main>
-  <h1>영입 로그라이트 <span class="sub">프로토타입</span></h1>
+  <h1>에르핀의 모험 <span class="sub">프로토타입</span></h1>
   <div class="sub">호스트 혼자 출발 → 구간마다 쓰러뜨릴 보스를 골라 이기면 동료로 영입 → 그 파티로 계속</div>
   <div class="sub" style="font-size:12px">비공식 팬 제작 · 트릭컬 리바이브 지원용 프로토타입. 그림·리소스 없음, 수치는 프로토타입용</div>
 
@@ -248,6 +248,7 @@
     saveAch(run.achievements);
     show(`<div class="panel"><h2>기본 구간 완주!</h2>
       <p>업적 <b>첫 완주</b> 달성. 무한 구간으로 계속 가며 기록에 도전할 수 있습니다. (보상 없음, 기록만)</p>
+      ${C.HOST.promoteTo ? `<p>무한 구간에 들어가면 호스트 <b>${esc(U[C.HOST.unitId].name)}</b>이(가) 엘다인 <b>${esc(U[C.HOST.promoteTo].name)}</b>(으)로 승급합니다.</p>` : ''}
       <div class="row"><button class="primary" id="more">무한 구간으로</button><button id="stop">여기서 끝내기</button></div></div>`);
     $('more').onclick = () => { Game.goEndless(run); route(); };
     $('stop').onclick = () => { Game.endRun(run); run.stage++; route(); };

@@ -101,7 +101,8 @@
     },
     // R11. 호스트 규칙 (회차마다 바뀜)
     HOST: {
-      unitId: '티그',
+      unitId: '에르핀',
+      promoteTo: '에르핀(왕도)', // 기본 구간을 완주하면 이 사도로 승급 (같은 순수 성격)
       rule: 'bond', // bond: 호스트와 같은 성격 인원을 시너지 계산에서 +1, 보스 후보 1명은 항상 같은 성격
       ruleText: '결속: 호스트와 같은 성격 동료는 시너지 계산에서 1명 더 센다. 보스 후보 중 1명은 항상 호스트와 같은 성격이다.',
     },
@@ -143,8 +144,8 @@
     return [...tags];
   }
   const UNITS = UnitData.UNITS.map(u => Object.assign({}, u, { tags: unitTags(u) }));
-  const NORMAL_UNITS = UNITS.filter(u => !u.eldain);   // 일반 보스 후보와 그림자 졸개
-  const ELDAIN_UNITS = UNITS.filter(u => u.eldain);    // 특별 보스 (units.js에서 eldain: true)
+  const NORMAL_UNITS = UNITS.filter(u => !u.eldain && !u.hostOnly);   // 일반 보스 후보와 그림자 졸개
+  const ELDAIN_UNITS = UNITS.filter(u => u.eldain && !u.hostOnly);    // 특별 보스 (호스트 승급용 엘다인은 제외)
   const unitById = Object.fromEntries(UNITS.map(u => [u.id, u]));
 
   // ───────────────────────── 난수 (판마다 무작위, 시드는 기록용) ─────────────────────────
@@ -565,7 +566,13 @@
     run.stage++; if (run.endless && run.stage >= 6) run.achievements.add('endless6');
     run.phase = 'boss-select'; rollBossChoices(run);
   }
-  function goEndless(run) { run.endless = true; log(run, 'endless', {}); nextStage(run); }
+  function goEndless(run) {
+    run.endless = true; log(run, 'endless', {});
+    // 호스트 승급: 완주하면 엘다인 이격으로 (한 판 안에서만)
+    const to = CONFIG.HOST.promoteTo; const h = run.party.find(m => m.host);
+    if (to && h && h.id !== to) { log(run, 'promote', { from: h.id, to }); h.id = to; run.promoted = true; }
+    nextStage(run);
+  }
   function endRun(run) { run.over = true; run.phase = 'over'; }
   function reachedStage(run) { return run.over ? run.stage - 1 : run.stage; }
 

@@ -122,8 +122,19 @@
       low: { name: '궁극의 멜로디', effects: [{ type: 'atkUp', target: 'all', value: 0.2, dur: 6 }, { type: 'heal', target: 'all', pct: 0.1 }] },
       high: { name: '고! 고! 러브 스테이지!', cd: 7.8, effects: [{ type: 'dmg', target: 'weak', mult: 2.0 }, { type: 'atkDown', target: 'all', value: 0.2, dur: 5 }] },
       note: '팬 서비스 뺌. 공격력 감소(고학년 종료 시)를 바로 적용' }),
-    // ── 호스트 ──
-    U({ id: '티그', name: '티그', element: '활발', role: 'dealer', row: 0, host: true,
+    // ── 호스트 (이번 회차: 에르핀, 완주하면 에르핀(왕도)으로 승급) ──
+    U({ id: '에르핀', name: '에르핀', element: '순수', role: 'dealer', row: 2, hostOnly: true,
+      low: { name: '마력탄 폭주', effects: [{ type: 'dmg', target: 'all', mult: 1.4 }] },
+      high: { name: '돌겨어어어!!! 억…?', cd: 13.2, effects: [{ type: 'dmg', target: 'all', mult: 2.2 }] },
+      passive: { name: '강화 공격', onAttack: { chance: 0.25, effects: [{ type: 'sp', target: 'self', amount: 50 }] } },
+      note: '무작위 적 범위 피해를 전체 피해로. 강화 공격(확률 SP 회복)을 패시브로. 고학년 무적·주는 피해 감소는 A2라 뺌' }),
+    U({ id: '에르핀(왕도)', name: '에르핀(왕도)', element: '순수', role: 'dealer', row: 1, eldain: true, hostOnly: true,
+      stat: { hp: 1.15, atk: 1.2 },
+      low: { name: '마력 난타', effects: [{ type: 'dmg', target: 'all', mult: 2.5 }, { type: 'shield', target: 'self', pct: 0.2 }, { type: 'heal', target: 'self', pct: 0.2 }] },
+      high: { name: '에르피엔 펀치', cd: 18, effects: [{ type: 'dmg', target: 'all', mult: 4.0 }, { type: 'atkUp', target: 'self', value: 0.6, dur: 8 }] },
+      note: '연속 공격을 전체 피해 한 번으로. 시전 중 받는 피해 감소를 보호막으로. 스킬 피해 증가를 공격 증가로. 무적 뺌. 엘다인이라 능력치 ×1.15/×1.2 (가안)' }),
+    // ── 호스트 후보 (다른 회차용, 지금은 쓰지 않음) ──
+    U({ id: '티그', name: '티그', element: '활발', role: 'dealer', row: 0, hostOnly: true,
       low: { name: '소닉 블레이드', effects: [{ type: 'dmg', target: 'all', mult: 1.6 }] },
       high: { name: '오버드라이브', cd: 6.0, effects: [{ type: 'atkUp', target: 'self', value: 0.5, dur: 8 }, { type: 'spdUp', target: 'self', value: 0.3, dur: 8 }] },
       note: '오버드라이브 상태를 공격·공속 증가로 (실제 효과 확인 필요). 무적은 A2라 뺌' }),
