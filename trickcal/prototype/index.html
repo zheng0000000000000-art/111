@@ -106,6 +106,59 @@
     .health-cards .fighter-line > .hp-count { font-size: 12px; }
     .arena-label { font-size: 11px; }
   }
+
+  /* 에셋 없이도 말판·말·기록지가 구분되는 전투 화면 */
+  :root { --board-border:#514627; --board-paper:#fff9e9; --board-ink:#3e321f; --action-ink:#fff; }
+  @media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) { --action-ink:#16161a; } }
+  :root[data-theme="dark"] { --action-ink:#16161a; }
+  button.primary { color:var(--action-ink); }
+  button:focus-visible, summary:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+  .el[data-el="활발"], .el[data-el="순수"] { color:#1d1d1f; }
+  .el[data-el="광기"] { background:#bd2828; }
+  .el[data-el="냉정"] { background:#1467a9; }
+  .el[data-el="우울"] { background:#6434bd; }
+  .el[data-el="순수"] { background:var(--e-순수); }
+  .el[data-el="활발"] { background:var(--e-활발); }
+  .battle-panel { padding:14px; border-radius:18px; }
+  .battle-head h2 { font-size:23px; }
+  .battle-kicker { font-size:10px; font-weight:800; letter-spacing:.15em; color:var(--sub); text-transform:uppercase; }
+  #battleTime { padding:4px 9px; border:1px solid var(--line); border-radius:999px; font-variant-numeric:tabular-nums; }
+  .arena { height:clamp(192px,32vw,260px); border:2px solid var(--board-border); border-radius:14px;
+    box-shadow:0 3px 0 #51462750; background:linear-gradient(90deg,#e2ebd4b5 0 49.5%,transparent 49.5% 50.5%,#f1dfd4b0 50.5% 100%), #faf0d7; }
+  .arena::before { inset:0; transform:none; background:radial-gradient(#63523835 .9px,transparent 1px) 0 0/16px 16px; }
+  .arena::after { content:""; position:absolute; left:50%; top:16%; bottom:9%; border-left:1px dashed #51462765; }
+  .arena-label { border:1px solid #51462765; border-radius:999px; padding:2px 8px; background:var(--board-paper); color:var(--board-ink); }
+  .arena-unit { width:clamp(28px,8.5%,60px); }
+  .unit-token { width:clamp(24px,76%,46px); margin-bottom:4px; }
+  .arena-unit.live-heal .unit-token { outline:3px solid #30653b; outline-offset:2px; }
+  .arena-unit.live-guard .unit-token { outline:3px solid #17688a; outline-offset:2px; }
+  .arena-unit.live-hit .unit-token { outline:2px solid #9d5925; outline-offset:1px; }
+  .unit-number { bottom:-12px; font-family:var(--font-body); font-size:11px; padding:0 5px; }
+  .unit-number small { font-size:9px; margin-right:3px; opacity:.85; }
+  .battle-signal { margin-top:10px; padding:8px 10px; min-height:43px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px;
+    border-radius:10px; border:1px solid #d3bd84; background:var(--board-paper); color:var(--board-ink); }
+  .signal-label { font-size:11px; font-weight:800; border-radius:6px; padding:2px 5px; background:#eadbbc; white-space:nowrap; }
+  .signal-detail { font-size:13px; font-weight:650; overflow-wrap:anywhere; }
+  .health-head { font-size:16px; margin-top:13px; }
+  .health-cards .fighter { padding:7px; border-radius:9px; }
+  .health-side > .sub { font-weight:700; margin-bottom:4px; }
+  .health-cards .fighter.host { box-shadow:inset 3px 0 var(--accent); }
+  .health-cards .fighter.dead { opacity:1; border-style:dashed; }
+  .fighter-role { font-size:11px; color:var(--sub); }
+  .battle-recap { margin-top:12px; padding:12px; border:1px solid var(--line); border-radius:12px; }
+  .battle-recap[hidden], .battle-controls[hidden] { display:none; }
+  .recap-title { font-size:18px; }
+  .recap-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:8px 0; }
+  .recap-grid div { border:1px solid var(--line); border-radius:8px; padding:7px 9px; }
+  .recap-grid strong { display:block; font-size:17px; }
+  .recap-actions { justify-content:flex-end; margin-top:8px; }
+  @media (max-width:520px) {
+    .unit-number { font-size:10px; }
+    .unit-number small { display:none; }
+    .unit-token { width:clamp(22px,81%,35px); }
+    .arena-unit { width:clamp(27px,10%,48px); }
+    .health-cards .fighter { padding:5px; }
+  }
 </style>
 </head>
 <body>
@@ -146,7 +199,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let run = null, playing = null;
 
-  const elTag = el => `<span class="el" style="background:var(--e-${el})">${el}</span>`;
+  const elTag = el => `<span class="el" data-el="${el}">${el}</span>`;
   const stars = n => `<span class="stars">${'★'.repeat(n)}</span>`;
   const bossBadge = b => b.eldain ? '<span class="tag" style="border-color:var(--warn);color:var(--warn)">엘다인 · 특별 보스</span>' : stars(b.tier);
   const roleName = r => C.T4.roles[r].name;
@@ -349,7 +402,9 @@
   function playBattle(bt, title, done) {
     if (playing) clearInterval(playing);
     let i = 0, speed = 1, last = -1; const recent = [], effects = new Map();
-    let eventCount = 0;
+    let eventCount = 0, hostMoment = '';
+    const hostIndex = bt.A.findIndex(x => x.host);
+    const host = bt.A[hostIndex];
     const teams = [
       { team: bt.A, key: 'a', prefix: '아', label: '우리 파티', css: 'ally' },
       { team: bt.B, key: 'b', prefix: '적', label: '상대', css: 'enemy' },
@@ -359,8 +414,8 @@
       const rows = [0, 0, 0];
       g.slots = g.team.map((x, k) => {
         const n = rows[x.row]++;
-        const col = 40 - x.row * 12 + Math.floor(n / 3) * 4;
-        return { x, k, left: g.key === 'a' ? col : 100 - col, top: [69, 49, 88][n % 3], name: g.prefix + (k + 1) };
+        const col = 39 - x.row * 12 - Math.floor(n / 3) * 5;
+        return { x, k, left: g.key === 'a' ? col : 100 - col, top: [59, 37, 81][n % 3], name: g.prefix + (k + 1) };
       });
     }
     const history = $('battleHistory');
@@ -368,11 +423,13 @@
     const historyBox = $('battleHistoryList');
     historyBox.innerHTML = '<p>아직 기록된 주요 사건이 없습니다.</p>';
     $('screen').innerHTML = `<section class="panel battle-panel" aria-label="전투">
-      <div class="row battle-head"><h2>${esc(title)}</h2><span class="sub" id="battleTime"></span></div>
+      <div class="row battle-head"><div><div class="battle-kicker">Battle board</div><h2>${esc(title)}</h2></div><span class="sub" id="battleTime"></span></div>
       <div class="arena" id="battleStage" aria-hidden="true"></div>
+      <div class="battle-signal" id="battleSignal"><span class="signal-label">호스트 관찰</span><span class="signal-detail">호스트의 상태와 스킬 변화를 여기서 확인하세요.</span></div>
       <div class="row battle-controls" id="battleControls"><button id="sp">2배속</button><button id="skipB">결과 보기</button></div>
       <section class="health-cards" aria-label="체력 카드"><h3 class="health-head">체력 카드</h3><div class="cols" id="healthCards"></div>
       <div class="sub">▲ 앞줄 상대에게 유리 · ▼ 불리 · 파란 막대: 보호막 · 아래 가는 막대: SP</div></section>
+      <section class="battle-recap" id="battleRecap" aria-label="전투 요약" hidden></section>
     </section>`;
     const front = (team, st) => {
       const alive = team.filter((_, k) => st[k][0] > 0);
@@ -399,8 +456,20 @@
         }
         // 건너뛸 때는 종료 직전의 타격 이펙트를 재생하지 않는다.
         if (!end || at - last <= 2) bump(frame, bt.frames[j - 1]);
+        if (host && j > 0) {
+          const [hp, shield] = frame.s.a[hostIndex];
+          const [prevHp, prevShield] = bt.frames[j - 1].s.a[hostIndex];
+          const cast = [host.low, host.high].filter(Boolean).find(skill =>
+            frame.e.some(e => e.startsWith(host.name + ' ' + skill.name + ' → ')));
+          if (shield > prevShield) hostMoment = host.name + ' · 보호막 +' + Math.round(shield - prevShield);
+          else if (hp > prevHp) hostMoment = host.name + ' · 체력 +' + Math.round(hp - prevHp);
+          else if (cast) hostMoment = host.name + ' · ' + cast.name;
+          else if (hp === 0 && prevHp > 0) hostMoment = host.name + ' · 전투 불능';
+        }
       }
       last = at;
+      const signal = $('battleSignal').querySelector('.signal-detail');
+      if (hostMoment && signal.textContent !== hostMoment) signal.textContent = hostMoment;
       $('battleTime').textContent = f.t.toFixed(1) + '초';
       const active = (g, k) => {
         const v = effects.get(g.key + k);
@@ -411,8 +480,8 @@
           const [hp] = f.s[g.key][k], fx = end ? null : active(g, k);
           const age = fx ? (f.t - fx.at) / .45 : 0;
           const token = x.host ? '호스트' : ({ tank: '탱', dealer: '딜', support: '보조' }[x.role] || '적');
-          return `<span class="arena-unit ${x.host ? 'host' : ''} ${hp <= 0 ? 'down' : ''}" style="--x:${left}%;--y:${top}%;--z:${Math.round(top)}"><span class="unit-token ${x.host ? 'host' : ''} ${g.css} ${x.role}">${token}</span>
-            ${fx ? `<span class="arena-fx ${fx.type}" style="--fade:${1 - age};--lift:${-Math.round(age * 16)}px">${{hit:'✦',heal:'＋',guard:'▱'}[fx.type]}</span>` : ''}<span class="unit-number">${name}</span></span>`;
+          return `<span class="arena-unit   ${x.host ? 'host' : ''} ${hp <= 0 ? 'down' : ''} ${fx ? 'live-' + fx.type : ''}" style="--x:${left}%;--y:${top}%;--z:${Math.round(top)}"><span class="unit-token ${x.host ? 'host' : ''} ${g.css} ${x.role}">${token}</span>
+            ${fx ? `<span class="arena-fx ${fx.type}" style="--fade:${1 - age};--lift:${-Math.round(age * 16)}px">${{hit:'✦',heal:'＋',guard:'▱'}[fx.type]}</span>` : ''}<span class="unit-number">${x.host ? `<small>${name}</small>` : ''}${esc(x.host ? x.name : name)}</span></span>`;
         }).join('')
       ).join('');
       $('healthCards').innerHTML = teams.map((g, index) => {
@@ -421,7 +490,7 @@
           const [hp, sh, sp] = f.s[g.key][k], fx = end ? null : active(g, k);
           const adv = ft.some(y => beats(x.element, y.element)) ? ' <span class="ok" title="앞줄 상대에게 유리">▲</span>' : ft.some(y => beats(y.element, x.element)) ? ' <span class="no" title="앞줄 상대에게 불리">▼</span>' : '';
           return `<div class="fighter ${hp <= 0 ? 'dead' : ''} ${x.host ? 'host' : ''} ${fx ? 'effect-' + fx.type : ''}">
-            <div class="fighter-line"><span class="fighter-marker">${name}</span>${elTag(x.element)}${adv} <b>${esc(x.name)}</b>${x.host ? ' <span class="sub">호스트</span>' : ''}
+            <div class="fighter-line"><span class="fighter-marker">${name}</span>${elTag(x.element)}${adv} <b>${esc(x.name)}</b> <span class="fighter-role">${x.host ? '호스트' : roleName(x.role)}</span>
             <span class="sub hp-count">${Math.ceil(hp)} / ${x.maxHp}</span></div>
             <div class="bar"><i style="width:${hp / x.maxHp * 100}%"></i>${sh > 0 ? `<b style="width:${Math.min(100, sh / x.maxHp * 100)}%"></b>` : ''}</div>
             <div class="sp"><i style="width:${sp}%"></i></div></div>`;
@@ -438,7 +507,18 @@
       }
       if (!end) return;
       clearInterval(playing); playing = null;
-      $('battleControls').innerHTML = `<b class="${bt.win ? 'ok' : 'no'}">${outcome}</b>${!bt.win && title === '일반 전투' ? '<span class="sub">판은 계속됩니다. 보상 없음, 지침 (공격 -' + Math.round(C.T3.lossAtkPenalty * 100) + '%)</span>' : ''}<button class="primary" id="next">계속</button>`;
+      $('battleControls').hidden = true;
+      const recap = $('battleRecap');
+      recap.hidden = false;
+      const hostHP = host ? Math.ceil(f.s.a[hostIndex][0]) : 0;
+      const survivors = f.s.a.filter(unit => unit[0] > 0).length;
+      recap.innerHTML = `<div class="row" style="justify-content:space-between"><b class="recap-title">전투 요약</b>
+        <span class="tag ${bt.win ? 'ok' : 'no'}">${outcome}</span></div>
+        <div class="recap-grid"><div><span class="sub">호스트 남은 체력</span><strong>${host ? hostHP + ' / ' + host.maxHp : '–'}</strong></div>
+        <div><span class="sub">아군 생존</span><strong>${survivors} / ${bt.A.length}명</strong></div></div>
+        ${!bt.win && title === '일반 전투' ? '<div class="sub">판은 계속됩니다. 보상 없음, 지침 (공격 -' + Math.round(C.T3.lossAtkPenalty * 100) + '%)</div>' : ''}
+        <div class="row recap-actions"><button id="replayBattle">같은 전투 다시 보기</button><button class="primary" id="next">계속</button></div>`;
+      $('replayBattle').onclick = () => playBattle(bt, title, done);
       $('next').onclick = done;
     }
     $('sp').onclick = () => { speed = speed === 1 ? 2 : 1; $('sp').textContent = speed === 1 ? '2배속' : '1배속'; };
