@@ -21,6 +21,7 @@
 | [침략](notes/invasion.md) | 역기획서 3장 |
 | [모드·미니게임](notes/modes-and-minigames.md) (테마극장 17종, 오락실, 이세계 픽셀, 드림랜드) | 역기획서 4·5장 |
 | [테마극장 반응](notes/theater-reactions.md) (28개 극장, 디시·아카라이브 중심) | 역기획서 5장 |
+| [초보자 가이드 모음](notes/beginner-guides.md) (2023.10~2026.11, 시기별) | 역기획서 2장(덱), 6장(육성 순서, 막힐 때) |
 | [플레이 기록](notes/play-log.md) | 직접 확인한 것 전부 |
 
 ## 제안 한 줄 (가안)
