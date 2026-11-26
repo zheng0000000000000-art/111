@@ -19,6 +19,17 @@
 
 포트폴리오는 모두 비공개 상태입니다. 지원할 때 공유 설정을 바꾸거나 PDF로 내보내야 합니다.
 
+## 트릭컬 리바이브 자료 인덱스
+
+| 찾는 자료 | 바로가기 |
+| --- | --- |
+| 전체 구조와 진행 상황 | [트릭컬 작업 안내](trickcal/README.md) · [세 문서 목차](trickcal/toc.md) |
+| 분석·기획·구현 | [역기획서](trickcal/1-reverse-design.md) · [이벤트 제안서](trickcal/2-proposal.md) · [프로토타입 설계·검증](trickcal/3-prototype.md) |
+| 에르핀의 모험 | [실행 소스](trickcal/prototype/index.html) · [포트폴리오 구성안](portfolio/epidgames.md) |
+| 운영과 유저 반응 | [통합 연혁](trickcal/notes/timeline.md) · [모드·미니게임](trickcal/notes/modes-and-minigames.md) · [이세계 픽셀 반응](trickcal/notes/isekai-pixel-reactions.md) |
+| 전투·사도 데이터 | [침략 자료](trickcal/notes/invasion.md) · [한국판 태생 ★3 사도 스킬·패시브](trickcal/notes/research/kr-3star-skill-reference.md) |
+| 플레이·커뮤니티 기록 | [직접 플레이 기록](trickcal/notes/play-log.md) · [초보자 가이드](trickcal/notes/beginner-guides.md) · [시기별 티어표](trickcal/notes/tier-lists.md) · [테마극장 반응](trickcal/notes/theater-reactions.md) |
+
 ## 프로젝트
 
 | 프로젝트 | 기간 | 내 역할 | 정리 |
