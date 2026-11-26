@@ -52,7 +52,7 @@
   | 콘텐츠별 보상 방식 | PvP 콘텐츠 (이번 분석 대상 밖) |
 
 - **기준 시점:** 2026-11-26까지 공개된 한국판 자료. 게임 버전: (채울 것). 커뮤니티 자료는 작성 시점이 제각각이라 수치마다 시점을 적는다
-- **내 계정 상태:** 약 1년 사이 띄엄띄엄, 실제 플레이 합쳐서 약 3개월. 진행도: (채울 것)
+- **내 계정 상태:** 약 1년 사이 띄엄띄엄, 실제 플레이 합쳐서 약 3개월. 진행도: (채울 것: 교주 레벨 · 침략 진행도 · 보유 사도 수. 공개 출처 없음, 인게임 화면이 원본)
 - **자료:** 직접 플레이 · [플레이 기록](notes/play-log.md) · 공식 공지 · 커뮤니티 기록 ([침략 자료](notes/invasion.md), [모드·미니게임 자료](notes/modes-and-minigames.md))
 
 ## 1. 게임 한눈에
@@ -151,7 +151,7 @@
 | **합계** | **22** | **73** | **43** | **138** |
 
 - 집계 기준: 한국 서버 공개 사도 목록에 두두·아이리스를 반영하고, **따로 플레이할 수 있는 변형 사도는 별도로 셈** (사용자 조사, 2026-11-26)
-- 출처: 한국 서버 사도 목록, 공개 역할 분류, 죠안 한국 공식 PV (원문 링크는 다시 붙일 것)
+- 출처: [한국 서버 사도 목록](https://wiki.cheeky.tsuncloud.com/korea/apostles) · [가게더 한국 서버 역할 분류](https://gagether.wiki/ko/games/trickcal/characters?region=kr) · [EPID 죠안 PV](https://www.youtube.com/watch?v=EpjEaIHJSeI) · [EPID 두두 픽업 자료](https://epidgames.oqupie.com/portal/2399/article/51006) · [EPID 아이리스 픽업 공지](https://game.naver.com/lounge/Trickcal/board/detail/8475196). 138종은 이 자료를 대조한 집계로, 공식 도감 총계가 아님
 - 참고: 나무위키 아이리스 문서는 아이리스를 "85번째 추가 사도"로 적음 → 변형 사도를 따로 세는지에 따라 수가 다름
 - **"공명"** 성격이 2종 있음 (5성격 밖)
 
@@ -165,6 +165,8 @@
 | 서로 상성 | 활발 (노랑) · 우울 (보라) | 서로에게 강함 | 양쪽 모두 ×1.5 (받는 피해 감소는 없음) |
 
 - PvP에서는 주는 피해 ×1.2, 받는 피해 ×0.9로 약하게 보정
+- 출처 (시너지): [EPID 성격 시너지 개편 공지, 2024-02-01](https://cafe.naver.com/trickcal/57279) · [본문 보존본](https://www.newri.net/user_news/175287) · [6인 편성 예시, 유저 가이드](https://game.naver.com/lounge/Trickcal/board/detail/5820152)
+- 출처 (상성): [트릭컬 노트 피해량 계산 자료](https://tr.triple-lab.com/dealdesc) · 한국 서버 성격 상성표 (유저 위키)
 - **모드별 보정이 있어서**, 위 배율을 침략 실측값으로 쓰지 않는다 (일반 기준값)
 
 **시너지 (2024-02-01 패치 이후)**
@@ -282,8 +284,8 @@
 
 ### 확인할 것
 
-- [ ] 구매 단계에 카드가 몇 장 제시되나, 다시 뽑기가 있나. 공개 자료로는 "리롤 시 새 카드 3장"이 2022년 1차 CBT 공식 안내까지만 확인됨 (현행 미확인)
-- [ ] 웨이브마다 코인 수입 (카드 가격 일부는 위 표)
+- [ ] 구매 단계에 카드가 몇 장 제시되나, 다시 뽑기가 있나. 공개 자료로는 "리롤 시 새 카드 3장"이 2022년 1차 CBT 공식 안내까지만 확인됨 (현행 미확인) — [EPID 전투 시스템 변경 안내, 2022년 1차 CBT](https://cafe.naver.com/trickcal/12539) · [본문 보존본](https://www.newri.net/user_news/139496)
+- [ ] 웨이브마다 코인 수입 (카드 가격 일부는 위 표). 현행 코인 수입·판매 여부는 확인된 출처 없음
 - **확인 방법 (사용자 제안):** 순한맛에서 빠른 전투를 끄고 1웨이브 시작과 2웨이브 시작 화면을 찍는다. 그 사이 코인을 쓰지 않으면 카드 슬롯 수와 첫 구간 코인 증가량을 함께 볼 수 있다
 - [ ] 성격 시너지 효과 수치, 상성표
 - [ ] 사도 판매·환급이 있나 (공개 자료에서 찾지 못함). 배치한 사도를 눌렀을 때 나오는 조작을 확인
@@ -473,7 +475,7 @@
 | 사도 증명서 | 뽑기 재화 교환, 상점, 침략 | 승급, 뽑기권 |
 | 테마극장 교환 재화 | **이벤트 스테이지 클리어·면제 + 업적** (아이리스 회차 공식 공지). 보너스 사도 편성 시 스테이지 재화 최대 150% 추가. **면제는 클리어 때 기록한 보너스를 씀** → 편성을 바꾸면 다시 클리어해야 갱신. **이세계 픽셀 스테이지에서는 나오지 않음** | 테마극장 상점: 피규어, 최상급 크레파스, 사도 증명서, 골드 등. 극장 약 2주 후 1주는 교환 기간, 남은 재화는 골드로 바뀌어 우편 지급 |
 
-- 출처: 사용자 조사 (기본 충전 참고, 재화 도움말, 2026-09 패치, EPID 겟츄크레용 공지, 아이리스 테마극장 공식 공지. 원문 링크는 다시 붙일 것), [재화 정리](https://game.savetip.co.kr/trickcal-basic-currency-guide/), [아카라이브 별사탕](https://arca.live/b/trickcal/117041305), [나무위키 던전](https://namu.wiki/w/%ED%8A%B8%EB%A6%AD%EC%BB%AC%20%EB%A6%AC%EB%B0%94%EC%9D%B4%EB%B8%8C/%EC%BD%98%ED%85%90%EC%B8%A0/%EB%8D%98%EC%A0%84), [나무위키 이벤트](https://namu.wiki/w/%ED%8A%B8%EB%A6%AD%EC%BB%AC%20%EB%A6%AC%EB%B0%94%EC%9D%B4%EB%B8%8C/%EC%9D%B4%EB%B2%A4%ED%8A%B8), [아카라이브 테마극장 공지](https://arca.live/b/trickcal/123975628)
+- 출처: 별사탕 [EPID 재화 도움말](https://epidgames.oqupie.com/portal/2399/article/51363) · [EPID 충전 한도 변경 공지, 2026-09-24](https://game.naver.com/lounge/Trickcal/board/detail/8228598) · [04:00 기본 충전량, 유저 가이드](https://game.naver.com/lounge/Trickcal/board/detail/5820152) / 크레파스 [EPID 겟츄크레용 보상 변경 공지, 2025-08-28](https://game.naver.com/lounge/Trickcal/board/detail/6585614) / 테마극장 재화 [EPID 아이리스 테마극장 공지](https://game.naver.com/lounge/Trickcal/board/detail/8475194) / 그 밖에 [재화 정리](https://game.savetip.co.kr/trickcal-basic-currency-guide/), [아카라이브 별사탕](https://arca.live/b/trickcal/117041305), [나무위키 던전](https://namu.wiki/w/%ED%8A%B8%EB%A6%AD%EC%BB%AC%20%EB%A6%AC%EB%B0%94%EC%9D%B4%EB%B8%8C/%EC%BD%98%ED%85%90%EC%B8%A0/%EB%8D%98%EC%A0%84), [나무위키 이벤트](https://namu.wiki/w/%ED%8A%B8%EB%A6%AD%EC%BB%AC%20%EB%A6%AC%EB%B0%94%EC%9D%B4%EB%B8%8C/%EC%9D%B4%EB%B2%A4%ED%8A%B8), [아카라이브 테마극장 공지](https://arca.live/b/trickcal/123975628)
 
 ### 6-3. 도전과 파밍의 분리 `(확인 전)`
 
