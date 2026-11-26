@@ -165,7 +165,7 @@
 <main>
   <h1>에르핀의 모험 <span class="sub">프로토타입</span></h1>
   <div class="sub">두 사도 조합으로 같은 몬스터 전투를 비교하거나, 에르핀과 함께 모험을 시작하세요.</div>
-  <div class="sub" style="font-size:12px">비공식 팬 제작 · 트릭컬 리바이브 지원용 프로토타입. 캐릭터는 도형으로 표시, 수치는 프로토타입용</div>
+  <div class="sub" style="font-size:12px">비공식 팬 제작 · 트릭컬 리바이브 지원용 프로토타입. 캐릭터는 도형으로 표시 · 트릭컬 노트 피해 산식 참고 · 사도와 몬스터 수치는 데모용</div>
 
   <div id="hud" class="panel" hidden></div>
   <div id="screen"></div>
@@ -243,7 +243,7 @@
     const parts = Object.entries(counts).filter(([, n]) => Game.synergyBonus(n) > 0)
       .map(([el, n]) => `${elTag(el)} ${n}명 +${Math.round(Game.synergyBonus(n) * 100)}%`).join(' ');
     const total = Math.round(Game.teamSynergy(run) * 100);
-    const syn = parts ? `${parts} → <b>전원 HP·공격 +${total}%</b>` : '';
+    const syn = parts ? `${parts} → <b>전원 HP·주는 피해 +${total}%</b>` : '';
     const base = C.T1.baseStages;
     const prog = run.endless ? `무한 구간 ${run.stage}` : `${run.stage} / ${base} 구간`;
     const steps = Array.from({ length: C.T1.stepsPerStage + 1 }, (_, i) => `<span class="${i < run.step || ['recruit', 'clear'].includes(run.phase) || (i === C.T1.stepsPerStage && run.phase === 'boss' && false) ? 'done' : ''}"></span>`).join('');
@@ -585,6 +585,7 @@
   $('rules').innerHTML = `<ul class="sub">
     <li>성격 상성: 광기 → 순수 → 냉정 → 광기 (화살표 쪽을 이김), 활발 ↔ 우울은 서로에게 강함. 유리 ×${C.T5.advantage}, 불리 ×${C.T5.disadvantage}</li>
     <li>시너지: 같은 성격 ${C.T5.synergy.map(s => `${s.count}명 +${Math.round(s.bonus * 100)}%`).join(', ')}. 성격 묶음별 보너스를 더해 <b>파티 전원</b>이 받음 (예: 4+2 = 75%)</li>
+    <li>피해: <a href="https://tr.triple-lab.com/dealdesc" target="_blank" rel="noopener noreferrer">트릭컬 노트</a>의 공격력·방어력 공컷, 성격 상성, 피해 증감 합산을 참고. 치명타 발생 확률과 콘텐츠별 비공개 보정은 적용하지 않음.</li>
     <li>배치: 탱커 전열, 딜러 중열, 서포터 후열. 적은 앞줄부터 공격</li>
     <li>스킬은 자동 발동. 몬스터는 전열 강타·후열 견제·회복처럼 각자 다른 패턴을 사용</li>
     <li>갈림길: ⚔ 전투(이기면 경험·좋은 사기템, 지면 지침) / ✦ 쉬어 가기(보상 없이 지침 회복). 판이 끝나는 건 보스전에서 졌을 때뿐</li>

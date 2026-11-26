@@ -54,7 +54,8 @@
       // 스킬 계수는 사도마다 units.js에 있다 (자리 표시용: 탱커 보호막 0.3, 딜러 2.6배, 서포터 회복 0.32)
       highSkillGrade: 3, // [가안] 이 학년부터 고학년 스킬이 열린다 (트릭컬은 4학년. 프로토타입 학년 범위에 맞춰 3)
       battleTimeLimit: 90, // 초. 넘기면 패배 (7장)
-      defK: 10,            // 방어 계산: 피해 × defK / (defK + 방어)
+      referenceAtkUnit: 1000,  // 데모 수치 → 계산기 입력 단위, 본편 실측이 아닌 데모 보정
+      referenceDefUnit: 4000,
       hostHpMult: 2.2,     // 호스트(주인공) 체력 배율: 혼자 출발하므로
       hostAtkMult: 1.8,    // 호스트(주인공) 공격 배율
       // 역할별 호스트 추가 보정: 딜러 기준으로 맞춘 값이라, 탱커·서포터 호스트도 1구간을 혼자 넘을 수 있게 (11-26, 무작위 호스트)
@@ -318,7 +319,8 @@
       spdPct: itemSum(run, 'spdPct'), startSp: itemSum(run, 'startSp'),
     };
     return run.party.map(m => {
-      const f = makeFighter(m.id, m.grade, { ...mods, atkPct: mods.atkPct + syn, hpPct: mods.hpPct + syn, host: m.host });
+      const f = makeFighter(m.id, m.grade, { ...mods, hpPct: mods.hpPct + syn, host: m.host });
+      f.synergyDamage = syn; // 아군 피해량 증감에 포함. 공컷에 쓰는 공격력과 구분.
       if (m.host && !run.opts.trial) {
         const hr = (CONFIG.T4.hostRole && CONFIG.T4.hostRole[f.role]) || { hp: 1, atk: 1 }; // 역할별 호스트 보정 (무작위 호스트용)
         f.maxHp = f.hp = Math.round(f.maxHp * CONFIG.T4.hostHpMult * hr.hp); f.atk *= CONFIG.T4.hostAtkMult * hr.atk;
@@ -383,6 +385,26 @@
     return bt;
   }
 
+  // 한국판 공개 팬 계산기에서 대조한 곡선. 출처: https://tr.triple-lab.com/dealdesc
+  // 계산기와 같은 입력/계수만 재현. 본편 내부 구현이나 실측 사도/적 스탯을 뜻하지 않는다.
+  const combatReference = Object.freeze({
+    attackFactor(atk,def) {
+      const deficit=def/2-atk;
+      if(deficit<=393.75) return .8;
+      return Math.max(.05,3150/(3150+2*deficit));
+    },
+    criticalMultiplier(criticalDamage,criticalResist) {
+      const gap=criticalDamage-criticalResist;
+      if(gap<0) return Math.max(1.15,84375/(28125-gap)-1.7);
+      return Math.min(4,4.3-3375/(gap+1125));
+    },
+    damage({atk,def,mult=1,element=1,dealt=0,taken=0,attackScaled=true,critical=false,criticalDamage=0,criticalResist=0}) {
+      return atk*mult*element*(attackScaled?combatReference.attackFactor(atk,def):1)
+        *(critical?combatReference.criticalMultiplier(criticalDamage,criticalResist):1)
+        *Math.max(.25,1+dealt+taken);
+    },
+  });
+
   function elemMult(att, def, advPlus) {
     const s = CONFIG.T5.strongAgainst;
     if (s[att.element] && s[att.element].includes(def.element)) return CONFIG.T5.advantage + (advPlus || 0);
@@ -428,13 +450,21 @@
     const healCut = f => f.status.reduce((m, x) => x.kind === 'bleed' ? Math.max(m, x.heal) : m, 0);
     const back = list => { const al = alive(list); if (!al.length) return null; const m = Math.max(...al.map(x => x.row)); return al.filter(x => x.row === m).sort((x, y) => x.hp - y.hp)[0]; };
 
+    const adjustedAtk = f => Math.max(0, f.atk*(1+sumStatus(f,'atkUp')-sumStatus(f,'atkDown')));
+    const resolveDamage = (atk,f,target,mult,isPlayer,isSkill) => {
+      const result = combatReference.damage({
+        atk: atk*T4.referenceAtkUnit, def: target.def*T4.referenceDefUnit, mult,
+        element: elemMult(f,target,isPlayer?advPlus:0),
+        dealt: (f.synergyDamage||0)+(isSkill&&isPlayer?burstPct:0)+(isPlayer&&target.boss?bossDmg:0),
+        taken: sumStatus(target,'vuln'),
+      });
+      // 작은 정수 HP와 최소 1 피해는 데모 규칙. 검증되지 않은 한국판 치확은 사용하지 않는다.
+      return atk>0 && mult>0 ? Math.max(1,Math.round(result/T4.referenceAtkUnit)) : 0;
+    };
+
     // 피해 한 번 (평타·스킬 공통)
     const hit = (f, target, mult, isPlayer, isSkill) => {
-      let dmg = f.atk * (1 + sumStatus(f, 'atkUp') - sumStatus(f, 'atkDown')) * mult * elemMult(f, target, isPlayer ? advPlus : 0);
-      if (isSkill && isPlayer) dmg *= 1 + burstPct;
-      if (isPlayer && target.boss) dmg *= 1 + bossDmg;
-      dmg *= 1 + sumStatus(target, 'vuln');
-      dmg = Math.max(1, Math.round(dmg * CONFIG.T4.defK / (CONFIG.T4.defK + target.def))); // 방어는 비율로 줄인다
+      const dmg=resolveDamage(adjustedAtk(f),f,target,mult,isPlayer,isSkill);
       const absorbed = Math.min(target.shield, dmg); target.shield -= absorbed;
       if (absorbed) note('absorb', f, target, absorbed, '');
       const taken = dmg - absorbed;
@@ -460,7 +490,7 @@
           else if (e.type === 'shield') { const shield = Math.round(f.maxHp * e.pct * k * bossK); tg.shield += shield; note('shield', f, tg, shield, label); events.push(`${f.name} ${label}`); }
           else if (e.type === 'sp') { const previous = tg.sp; tg.sp = Math.min(100, tg.sp + Math.round(e.amount * k)); if (tg.sp>previous) note('sp', f, tg, tg.sp-previous, label); }
           else if (e.type === 'spDown') { tg.sp = Math.max(0, tg.sp - Math.round(e.amount * k)); }
-          else if (e.type === 'bleed') { tg.status.push({ kind: 'bleed', value: 0, dps: f.atk * e.value * k, heal: e.heal || 0, src: isPlayer, t: e.dur, acc: 0 }); }
+          else if (e.type === 'bleed') { tg.status.push({ kind: 'bleed', value: 0, atk: adjustedAtk(f), mult: e.value*k, source:f, heal: e.heal || 0, src: isPlayer, t: e.dur, acc: 0 }); }
           else if (e.type === 'cdr') { tg.hcd -= e.value * k; }
           else if (e.type === 'down') { tg.status.push({ kind: 'down', value: 1, t: e.dur * k }); events.push(`${tg.name} 기절`); }
           else tg.status.push({ kind: e.type, value: e.value * k, t: e.dur }); // shock, thorn, atkUp, atkDown, spdUp
@@ -497,7 +527,7 @@
         // 쓰라림: 1초마다 피해 (방어 비율 적용, 보호막이 먼저 받음)
         for (const x of f.status) if (x.kind === 'bleed' && f.hp > 0 && (x.acc += dt) >= 1) {
           x.acc -= 1;
-          let d = Math.max(1, Math.round(x.dps * CONFIG.T4.defK / (CONFIG.T4.defK + f.def)));
+          const d = resolveDamage(x.atk,x.source,f,x.mult,x.src,false);
           const ab = Math.min(f.shield, d); f.shield -= ab; f.hp = Math.max(0, f.hp - (d - ab));
         }
         f.status = f.status.filter(x => (x.t -= dt) > 0);
@@ -627,7 +657,7 @@
 
   return {
     CONFIG, ITEMS, UNITS, NORMAL_UNITS, ELDAIN_UNITS, HOST_POOL, unitById, TAG_NAMES, tagCounts, tagAmp, eldainRate, bossMult, bossGrade,
-    start, playTrial, TRIAL_PARTIES, enemyBoss, chooseBoss, chooseNode, chooseItem, skipItem, fightBoss, recruit, goEndless, endRun,
+    combatReference, start, playTrial, TRIAL_PARTIES, enemyBoss, chooseBoss, chooseNode, chooseItem, skipItem, fightBoss, recruit, goEndless, endRun,
     partyCounts, synergyBonus, teamSynergy, elemMult, reachedStage, playCode, buildPlayerTeam, stageMult,
   };
 });
