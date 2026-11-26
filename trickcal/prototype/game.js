@@ -103,8 +103,9 @@
     HOST: {
       unitId: '에르핀',
       promoteTo: '에르핀(왕도)', // 기본 구간을 완주하면 이 사도로 승급 (같은 순수 성격)
-      rule: 'bond', // bond: 호스트와 같은 성격 인원을 시너지 계산에서 +1, 보스 후보 1명은 항상 같은 성격
-      ruleText: '결속: 호스트와 같은 성격 동료는 시너지 계산에서 1명 더 센다. 보스 후보 중 1명은 항상 호스트와 같은 성격이다.',
+      rule: 'bond', // bond: 호스트와 같은 성격 인원을 시너지 계산에서 +1
+      guaranteeSame: false, // 보스 후보 1명을 호스트 성격으로 보장할지. 11-26: 후보는 완전 무작위로 (사용자)
+      ruleText: '결속: 호스트와 같은 성격 동료는 시너지 계산에서 1명 더 센다.',
     },
     // T7. 업적
     T7: [
@@ -211,7 +212,7 @@
     const inParty = new Set(run.party.map(m => m.id));
     let pool = r.shuffle(NORMAL_UNITS.filter(u => !inParty.has(u.id)));
     const choices = [];
-    if (CONFIG.HOST.rule === 'bond') {
+    if (CONFIG.HOST.rule === 'bond' && CONFIG.HOST.guaranteeSame) {
       const hostEl = unitById[CONFIG.HOST.unitId].element;
       const same = pool.find(u => u.element === hostEl);
       if (same) { choices.push(same); pool = pool.filter(u => u !== same); }
@@ -221,7 +222,7 @@
     // 엘다인: 구간이 높을수록 잘 나온다. 후보 한 자리(호스트 성격 자리가 아닌 곳)를 바꾼다
     const eld = ELDAIN_UNITS.filter(u => !inParty.has(u.id));
     if (eld.length && r() < eldainRate(run.stage)) {
-      const keep = CONFIG.HOST.rule === 'bond' ? unitById[CONFIG.HOST.unitId].element : null;
+      const keep = CONFIG.HOST.rule === 'bond' && CONFIG.HOST.guaranteeSame ? unitById[CONFIG.HOST.unitId].element : null;
       const slots = run.bossChoices.map((b, i) => i).filter(i => unitById[run.bossChoices[i].id].element !== keep);
       const i = slots.length ? r.pick(slots) : r.int(run.bossChoices.length);
       run.bossChoices[i] = { id: r.pick(eld).id, tier: 3, eldain: true };
