@@ -17,6 +17,7 @@
  *   low:  { name, effects: [...] },          // 저학년 스킬: SP 100이 되면 발동
  *   high: { name, cd: 초, effects: [...] },  // 고학년 스킬: 월반(3학년~, 가안) 후 쿨타임마다
  *   passive: { name, stats, onAttack: { chance, effects }, start: [...] },
+ *   promoteTo: '엘다인 이격 id',            // (호스트일 때) 완주하면 이 사도로 승급
  *   note: '단순화한 점', source: '출처', checked: false (게임에서 확인했는지)
  * }
  *
@@ -123,7 +124,7 @@
       high: { name: '고! 고! 러브 스테이지!', cd: 7.8, effects: [{ type: 'dmg', target: 'weak', mult: 2.0 }, { type: 'atkDown', target: 'all', value: 0.2, dur: 5 }] },
       note: '팬 서비스 뺌. 공격력 감소(고학년 종료 시)를 바로 적용' }),
     // ── 호스트 (이번 회차: 에르핀, 완주하면 에르핀(왕도)으로 승급) ──
-    U({ id: '에르핀', name: '에르핀', element: '순수', role: 'dealer', row: 2, hostOnly: true,
+    U({ id: '에르핀', name: '에르핀', element: '순수', role: 'dealer', row: 2, hostOnly: true, promoteTo: '에르핀(왕도)',
       low: { name: '마력탄 폭주', effects: [{ type: 'dmg', target: 'all', mult: 1.4 }] },
       high: { name: '돌겨어어어!!! 억…?', cd: 13.2, effects: [{ type: 'dmg', target: 'all', mult: 2.2 }] },
       passive: { name: '강화 공격', onAttack: { chance: 0.25, effects: [{ type: 'sp', target: 'self', amount: 50 }] } },

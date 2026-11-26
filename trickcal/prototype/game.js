@@ -57,6 +57,8 @@
       defK: 10,            // 방어 계산: 피해 × defK / (defK + 방어)
       hostHpMult: 2.2,     // 호스트(주인공) 체력 배율: 혼자 출발하므로
       hostAtkMult: 1.8,    // 호스트(주인공) 공격 배율
+      // 역할별 호스트 추가 보정: 딜러 기준으로 맞춘 값이라, 탱커·서포터 호스트도 1구간을 혼자 넘을 수 있게 (11-26, 무작위 호스트)
+      hostRole: { tank: { hp: 1, atk: 1.5 }, dealer: { hp: 1, atk: 1 }, support: { hp: 1.2, atk: 2.7 } },
     },
     // T5. 성격 시너지와 상성
     T5: {
@@ -102,7 +104,6 @@
     // R11. 호스트 규칙 (회차마다 바뀜)
     HOST: {
       unitId: '에르핀',
-      promoteTo: '에르핀(왕도)', // 기본 구간을 완주하면 이 사도로 승급 (같은 순수 성격)
       // R11 호스트 규칙: 비워 둠 (11-26). 예전 'bond'(결속: 같은 성격 +1, 후보 보장)는 첫 버전 때 자리를 채운 임시 규칙이라 뺌
       // 에르핀의 특징을 드러내는 규칙을 정하면 여기에 넣는다
       rule: 'none',
@@ -149,6 +150,7 @@
   const UNITS = UnitData.UNITS.map(u => Object.assign({}, u, { tags: unitTags(u) }));
   const NORMAL_UNITS = UNITS.filter(u => !u.eldain && !u.hostOnly);   // 일반 보스 후보와 그림자 졸개
   const ELDAIN_UNITS = UNITS.filter(u => u.eldain && !u.hostOnly);    // 특별 보스 (호스트 승급용 엘다인은 제외)
+  const HOST_POOL = UNITS.filter(u => !u.eldain);                     // 무작위 호스트 후보: 엘다인을 뺀 전체 (11-26)
   const unitById = Object.fromEntries(UNITS.map(u => [u.id, u]));
 
   // ───────────────────────── 난수 (판마다 무작위, 시드는 기록용) ─────────────────────────
@@ -170,16 +172,20 @@
   // ───────────────────────── 판 상태 ─────────────────────────
   function newRun(seed, opts) {
     seed = (seed == null ? Math.floor(Math.random() * 2 ** 31) : seed) >>> 0;
-    const host = { uid: 0, id: CONFIG.HOST.unitId, grade: 1, host: true };
+    opts = opts || {};
+    const r = rng(seed);
+    // 호스트: 기본은 이번 회차 호스트. 무작위 호스트(첫 완주 뒤 열림)는 엘다인을 뺀 전체에서
+    const hostId = opts.hostId || (opts.randomHost ? r.pick(HOST_POOL).id : CONFIG.HOST.unitId);
+    const host = { uid: 0, id: hostId, grade: 1, host: true };
     return {
-      seed, r: rng(seed),
+      seed, r, hostId, randomHost: !!opts.randomHost,
       stage: 1, step: 0, endless: false,
       party: [host], nextUid: 1,
       items: [],
       phase: 'boss-select', // boss-select → path → (battle → item) … → boss → recruit → boss-select …
       bossChoices: null, chosenBoss: null, nodeChoices: null, itemChoices: null,
       log: [], achievements: new Set(), over: false, cleared: false,
-      battles: 0, fatigue: 0, exp: 0, lastGain: null, opts: opts || {},
+      battles: 0, fatigue: 0, exp: 0, lastGain: null, opts,
     };
   }
 
@@ -188,7 +194,7 @@
     for (const m of run.party) { const el = unitById[m.id].element; counts[el] = (counts[el] || 0) + 1; }
     // R11 호스트 규칙: bond
     if (CONFIG.HOST.rule === 'bond') {
-      const hostEl = unitById[CONFIG.HOST.unitId].element;
+      const hostEl = unitById[run.hostId].element;
       const sameAsHost = run.party.filter(m => !m.host && unitById[m.id].element === hostEl).length;
       if (sameAsHost > 0) counts[hostEl] += 1;
     }
@@ -215,7 +221,7 @@
     let pool = r.shuffle(NORMAL_UNITS.filter(u => !inParty.has(u.id)));
     const choices = [];
     if (CONFIG.HOST.rule === 'bond' && CONFIG.HOST.guaranteeSame) {
-      const hostEl = unitById[CONFIG.HOST.unitId].element;
+      const hostEl = unitById[run.hostId].element;
       const same = pool.find(u => u.element === hostEl);
       if (same) { choices.push(same); pool = pool.filter(u => u !== same); }
     }
@@ -224,7 +230,7 @@
     // 엘다인: 구간이 높을수록 잘 나온다. 후보 한 자리(호스트 성격 자리가 아닌 곳)를 바꾼다
     const eld = ELDAIN_UNITS.filter(u => !inParty.has(u.id));
     if (eld.length && r() < eldainRate(run.stage)) {
-      const keep = CONFIG.HOST.rule === 'bond' && CONFIG.HOST.guaranteeSame ? unitById[CONFIG.HOST.unitId].element : null;
+      const keep = CONFIG.HOST.rule === 'bond' && CONFIG.HOST.guaranteeSame ? unitById[run.hostId].element : null;
       const slots = run.bossChoices.map((b, i) => i).filter(i => unitById[run.bossChoices[i].id].element !== keep);
       const i = slots.length ? r.pick(slots) : r.int(run.bossChoices.length);
       run.bossChoices[i] = { id: r.pick(eld).id, tier: 3, eldain: true };
@@ -322,7 +328,10 @@
     };
     return run.party.map(m => {
       const f = makeFighter(m.id, m.grade, { ...mods, atkPct: mods.atkPct + syn, hpPct: mods.hpPct + syn, host: m.host });
-      if (m.host) { f.maxHp = f.hp = Math.round(f.maxHp * CONFIG.T4.hostHpMult); f.atk *= CONFIG.T4.hostAtkMult; }
+      if (m.host) {
+        const hr = (CONFIG.T4.hostRole && CONFIG.T4.hostRole[f.role]) || { hp: 1, atk: 1 }; // 역할별 호스트 보정 (무작위 호스트용)
+        f.maxHp = f.hp = Math.round(f.maxHp * CONFIG.T4.hostHpMult * hr.hp); f.atk *= CONFIG.T4.hostAtkMult * hr.atk;
+      }
       return f;
     });
   }
@@ -572,7 +581,7 @@
   function goEndless(run) {
     run.endless = true; log(run, 'endless', {});
     // 호스트 승급: 완주하면 엘다인 이격으로 (한 판 안에서만)
-    const to = CONFIG.HOST.promoteTo; const h = run.party.find(m => m.host);
+    const h = run.party.find(m => m.host); const to = h && unitById[h.id].promoteTo; // units.js의 promoteTo
     if (to && h && h.id !== to) { log(run, 'promote', { from: h.id, to }); h.id = to; run.promoted = true; }
     nextStage(run);
   }
@@ -586,10 +595,10 @@
     return `${run.seed.toString(36)}-${reachedStage(run)}-${(h >>> 0).toString(36).slice(0, 5)}`.toUpperCase();
   }
 
-  function start(seed, opts) { const run = newRun(seed, opts); rollBossChoices(run); return run; }
+  function start(seed, opts) { const run = newRun(seed, opts); log(run, 'host', { id: run.hostId, random: run.randomHost }); rollBossChoices(run); return run; }
 
   return {
-    CONFIG, ITEMS, UNITS, NORMAL_UNITS, ELDAIN_UNITS, unitById, TAG_NAMES, tagCounts, tagAmp, eldainRate, bossMult, bossGrade,
+    CONFIG, ITEMS, UNITS, NORMAL_UNITS, ELDAIN_UNITS, HOST_POOL, unitById, TAG_NAMES, tagCounts, tagAmp, eldainRate, bossMult, bossGrade,
     start, chooseBoss, chooseNode, chooseItem, skipItem, fightBoss, recruit, goEndless, endRun,
     partyCounts, synergyBonus, teamSynergy, elemMult, reachedStage, playCode, buildPlayerTeam, stageMult,
   };

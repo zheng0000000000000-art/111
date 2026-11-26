@@ -114,10 +114,14 @@
     return `강함: ${(s[el] || []).join(', ') || '-'} · 약함: ${weak.join(', ') || '-'}`;
   };
 
-  function saveAch(set) {
-    try { const old = JSON.parse(localStorage.getItem('rl-ach') || '[]'); localStorage.setItem('rl-ach', JSON.stringify([...new Set([...old, ...set])])); } catch (e) {}
+  // 기록은 판 종류별로 따로: 에르핀 판(기본) / 무작위 호스트 판
+  const modeKey = r => (r && r.randomHost) ? '-random' : '';
+  function saveAch(set, r) {
+    try { const k = 'rl-ach' + modeKey(r); const old = JSON.parse(localStorage.getItem(k) || '[]'); localStorage.setItem(k, JSON.stringify([...new Set([...old, ...set])])); } catch (e) {}
   }
-  function loadAch() { try { return new Set(JSON.parse(localStorage.getItem('rl-ach') || '[]')); } catch (e) { return new Set(); } }
+  function loadAch(random) { try { return new Set(JSON.parse(localStorage.getItem('rl-ach' + (random ? '-random' : '')) || '[]')); } catch (e) { return new Set(); } }
+  function loadBest(random) { try { return +localStorage.getItem('rl-best' + (random ? '-random' : '')) || 0; } catch (e) { return 0; } }
+  function saveBest(r, reached) { try { const k = 'rl-best' + modeKey(r); if (reached > (+localStorage.getItem(k) || 0)) localStorage.setItem(k, String(reached)); } catch (e) {} }
 
   function hud() {
     const h = $('hud'); if (!run) { h.hidden = true; return; }
@@ -137,7 +141,7 @@
         const u = U[m.id];
         return `<span class="chip ${m.host ? 'host' : ''}">${elTag(u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${m.grade}학년${m.host ? ' · 호스트' : ''}</span></span>`;
       }).join('')}</div>
-      <div class="syn" style="margin-top:6px">시너지: ${syn || '없음 (같은 성격 2명부터)'}${C.HOST.rule === 'bond' && run.party.some(m => !m.host && U[m.id].element === U[C.HOST.unitId].element) ? ' <span class="tag">호스트 규칙 +1 포함</span>' : ''}</div>
+      <div class="syn" style="margin-top:6px">시너지: ${syn || '없음 (같은 성격 2명부터)'}${C.HOST.rule === 'bond' && run.party.some(m => !m.host && U[m.id].element === U[run.hostId].element) ? ' <span class="tag">호스트 규칙 +1 포함</span>' : ''}</div>
       <div class="syn">경험 ${run.exp} / ${C.T3.battleExpPerGrade}${run.fatigue ? ` · <span class="no">지침 ${run.fatigue} (공격 -${Math.round(run.fatigue * C.T3.lossAtkPenalty * 100)}%)</span>` : ''}</div>
       ${run.items.length ? `<div class="syn">사기템: ${run.items.map(i => esc(i.name)).join(', ')}</div>` : ''}`;
   }
@@ -146,18 +150,24 @@
 
   // ─── 시작 화면 ───
   function startScreen() {
-    run = null; const host = U[C.HOST.unitId]; const ach = loadAch();
+    run = null; const host = U[C.HOST.unitId]; const ach = loadAch(false); const achR = loadAch(true);
+    const unlocked = ach.has('clear');
+    const achTable = set => `<table>${C.T7.map(a => `<tr><td>${set.has(a.id) ? '<span class="ok">달성</span>' : '<span class="sub">-</span>'}</td><td><b>${esc(a.name)}</b></td><td class="sub">${esc(a.desc)}</td></tr>`).join('')}</table>`;
     show(`<div class="panel">
       <h2>이번 회차</h2>
-      <p>호스트: ${elTag(host.element)} <b>${esc(host.name)}</b> <span class="sub">${roleName(host.role)} · ${rowName(host)} · 혼자 출발하는 주인공이라 체력·공격이 높음</span></p>
+      <p>호스트: ${elTag(host.element)} <b>${esc(host.name)}</b> <span class="sub">${roleName(host.role)} · ${rowName(host)} · 혼자 출발하는 주인공이라 체력·공격이 높음${host.promoteTo ? ` · 완주하면 ${esc(U[host.promoteTo].name)}(으)로 승급` : ''}</span></p>
       ${C.HOST.ruleText ? `<p><span class="tag">호스트 규칙</span> ${esc(C.HOST.ruleText)}</p>` : ''}
       <p class="sub">기본 ${C.T1.baseStages}구간. 구간마다 길 ${C.T1.stepsPerStage}칸을 지나 보스와 싸운다. 모두 같은 조건에서 시작한다.</p>
-      <button class="primary" id="go">출발</button>
+      <div class="row"><button class="primary" id="go">${esc(host.name)}(으)로 출발</button>
+      <button id="goRandom" ${unlocked ? '' : 'disabled'}>무작위 호스트로 출발</button></div>
+      <p class="sub">${unlocked ? '무작위 호스트: 엘다인을 뺀 전체 사도 중 한 명이 호스트가 됩니다. 업적과 기록은 따로 남습니다.' : '무작위 호스트는 첫 완주 뒤에 열립니다.'}</p>
     </div>
-    <div class="panel"><h2>업적</h2>
-      <table>${C.T7.map(a => `<tr><td>${ach.has(a.id) ? '<span class="ok">달성</span>' : '<span class="sub">-</span>'}</td><td><b>${esc(a.name)}</b></td><td class="sub">${esc(a.desc)}</td></tr>`).join('')}</table>
-    </div>`);
+    <div class="panel"><h2>업적 · ${esc(host.name)} 판</h2>
+      <p class="sub">최고 도달 ${loadBest(false) || '-'}구간</p>${achTable(ach)}
+    </div>
+    ${unlocked ? `<div class="panel"><h2>업적 · 무작위 호스트 판</h2><p class="sub">최고 도달 ${loadBest(true) || '-'}구간</p>${achTable(achR)}</div>` : ''}`);
     $('go').onclick = () => { run = Game.start(null, { frames: true }); route(); };
+    if (unlocked) $('goRandom').onclick = () => { run = Game.start(null, { frames: true, randomHost: true }); route(); };
   }
 
   function route() {
@@ -245,10 +255,11 @@
   }
 
   function clearScreen() {
-    saveAch(run.achievements);
+    saveAch(run.achievements, run);
+    const hu = U[run.hostId];
     show(`<div class="panel"><h2>기본 구간 완주!</h2>
       <p>업적 <b>첫 완주</b> 달성. 무한 구간으로 계속 가며 기록에 도전할 수 있습니다. (보상 없음, 기록만)</p>
-      ${C.HOST.promoteTo ? `<p>무한 구간에 들어가면 호스트 <b>${esc(U[C.HOST.unitId].name)}</b>이(가) 엘다인 <b>${esc(U[C.HOST.promoteTo].name)}</b>(으)로 승급합니다.</p>` : ''}
+      ${hu.promoteTo ? `<p>무한 구간에 들어가면 호스트 <b>${esc(hu.name)}</b>이(가) 엘다인 <b>${esc(U[hu.promoteTo].name)}</b>(으)로 승급합니다.</p>` : ''}
       <div class="row"><button class="primary" id="more">무한 구간으로</button><button id="stop">여기서 끝내기</button></div></div>`);
     $('more').onclick = () => { Game.goEndless(run); route(); };
     $('stop').onclick = () => { Game.endRun(run); run.stage++; route(); };
@@ -256,13 +267,13 @@
 
   // ─── 결과 / 플레이 코드 ───
   function resultScreen() {
-    saveAch(run.achievements);
-    const reached = Game.reachedStage(run);
+    saveAch(run.achievements, run);
+    const reached = Game.reachedStage(run); saveBest(run, reached);
     const code = Game.playCode(run);
-    const record = JSON.stringify({ code, seed: run.seed, reached, party: run.party.map(m => [m.id, m.grade]), items: run.items.map(i => i.id), log: run.log });
+    const record = JSON.stringify({ code, seed: run.seed, host: run.hostId, randomHost: run.randomHost, reached, party: run.party.map(m => [m.id, m.grade]), items: run.items.map(i => i.id), log: run.log });
     try { const all = JSON.parse(localStorage.getItem('rl-runs') || '[]'); all.push(record); localStorage.setItem('rl-runs', JSON.stringify(all.slice(-50))); } catch (e) {}
     show(`<div class="panel"><h2>${run.cleared ? '기록 종료' : '패배'}</h2>
-      <p>도달: <b>${reached}구간</b>${run.endless ? ' (무한 구간)' : ''} · 전투 ${run.battles}번</p>
+      <p>${run.randomHost ? '<span class="tag">무작위 호스트 판</span> ' : ''}호스트 ${esc(U[run.hostId].name)} · 도달: <b>${reached}구간</b>${run.endless ? ' (무한 구간)' : ''} · 전투 ${run.battles}번</p>
       <p>이번 판 업적: ${[...run.achievements].map(id => C.T7.find(a => a.id === id).name).join(', ') || '없음'}</p>
       <p class="sub">플레이 코드 (설문에 적어 주세요)</p>
       <div class="code">${code}</div>

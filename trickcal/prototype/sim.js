@@ -54,9 +54,9 @@
   POLICIES.safe = Object.assign({}, POLICIES.greedy, { name: '규칙 + 항상 쉬어 가기', node: (run) => Math.max(0, run.nodeChoices.indexOf('item')) });
   POLICIES.brave = Object.assign({}, POLICIES.greedy, { name: '규칙 + 항상 전투 칸', node: (run) => Math.max(0, run.nodeChoices.indexOf('battle')) });
 
-  function playOne(policyKey, seed, maxStage) {
+  function playOne(policyKey, seed, maxStage, runOpts) {
     const P = POLICIES[policyKey];
-    const run = G.start(seed, {});
+    const run = G.start(seed, runOpts || {});
     const r = (function (s) { let a = (s ^ 0x9e3779b9) >>> 0; const f = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; f.int = n => Math.floor(f() * n); f.pick = a2 => a2[Math.floor(f() * a2.length)]; return f; })(run.seed);
     let guard = 0;
     while (!run.over && guard++ < 500) {
@@ -76,7 +76,7 @@
     const maxStage = opts.maxStage || 12;
     const base = G.CONFIG.T1.baseStages;
     const stats = {
-      policy: POLICIES[policyKey].name, runs: n,
+      policy: POLICIES[policyKey].name + (opts.randomHost ? ' · 무작위 호스트' : ''), runs: n,
       clearRate: 0, reachedAvg: 0, battlesAvg: 0,
       stageWin: {}, bossTierPick: { 1: 0, 2: 0, 3: 0 }, compositions: {}, elementMix: {},
       endlessReachAvg: 0, reachedDist: {},
@@ -86,7 +86,7 @@
     const stageTry = {}, stageWinCount = {};
     for (let i = 0; i < n; i++) {
       const seed = (opts.seedBase || 12345) + i * 7919;
-      const run = playOne(policyKey, seed, maxStage);
+      const run = playOne(policyKey, seed, maxStage, { randomHost: !!opts.randomHost });
       const reached = Math.min(G.reachedStage(run), maxStage);
       if (run.cleared) stats.clearRate++;
       stats.reachedAvg += reached; stats.battlesAvg += run.battles;
@@ -126,7 +126,7 @@
 
   function partyAtStage(run, stage) {
     // 기록으로 파티를 다시 만든다 (host + 해당 구간까지 영입·교체)
-    const party = [G.CONFIG.HOST.unitId];
+    const party = [run.hostId];
     let ok = false;
     for (const e of run.log) {
       if (e.stage > stage) break;
@@ -155,6 +155,8 @@
   if (typeof module === 'object' && module.exports && require.main === module) {
     const n = parseInt(process.argv[2] || '500', 10);
     for (const k of Object.keys(POLICIES)) console.log(format(runMany(k, n)) + '\n');
+    // 무작위 호스트 판 (첫 완주 뒤 열림, 기록은 따로)
+    for (const k of ['random', 'greedy']) console.log(format(runMany(k, n, { randomHost: true })) + '\n');
   }
 
   return { POLICIES, runMany, playOne, format };
