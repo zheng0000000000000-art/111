@@ -132,7 +132,7 @@
   ];
 
   // ───────────────────────── 사도 (units.js) ─────────────────────────
-  const TAG_NAMES = { shield: '보호막', heal: '회복', shock: '감전', down: '쓰러림', thorn: '가시', atkUp: '강화', spdUp: '강화', atkDown: '약화', sp: 'SP', cdr: '쿨감' };
+  const TAG_NAMES = { shield: '보호막', heal: '회복', shock: '감전', down: '기절', thorn: '가시', atkUp: '강화', spdUp: '강화', atkDown: '약화', sp: 'SP', cdr: '쿨감' };
   const FOE_EFFECTS = new Set(['dmg', 'shock', 'down', 'atkDown']);
   function unitTags(u) {
     const tags = new Set();
@@ -416,7 +416,7 @@
           else if (e.type === 'shield') { tg.shield += Math.round(f.maxHp * e.pct * k * bossK); events.push(`${f.name} ${label}`); }
           else if (e.type === 'sp') { tg.sp = Math.min(100, tg.sp + Math.round(e.amount * k)); }
           else if (e.type === 'cdr') { tg.hcd -= e.value * k; }
-          else if (e.type === 'down') { tg.status.push({ kind: 'down', value: 1, t: e.dur * k }); events.push(`${tg.name} 쓰러림`); }
+          else if (e.type === 'down') { tg.status.push({ kind: 'down', value: 1, t: e.dur * k }); events.push(`${tg.name} 기절`); }
           else tg.status.push({ kind: e.type, value: e.value * k, t: e.dur }); // shock, thorn, atkUp, atkDown, spdUp
         }
       }

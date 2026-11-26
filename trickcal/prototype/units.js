@@ -23,7 +23,7 @@
  *   { type: 'heal',   target: 'one|all|self', pct: 0.3 }             // 대상 최대 체력 × pct 회복 ('one' = 체력 비율이 가장 낮은 아군)
  *   { type: 'shield', target: 'self|one|all', pct: 0.3 }             // 시전자 최대 체력 × pct 보호막
  *   { type: 'shock',  target: 'one|all|back', value: 0.2, dur: 4 }   // 감전: 받는 피해 +value, dur초
- *   { type: 'down',   target: 'one|all|back', dur: 1.5 }             // 쓰러림: dur초 동안 행동 불가
+ *   { type: 'down',   target: 'one|all|back', dur: 1.5 }             // 기절: dur초 동안 행동 불가
  *   { type: 'thorn',  target: 'self|one|all', value: 0.3, dur: 6 }   // 가시: 받은 피해의 value만큼 되돌림
  *   { type: 'atkUp',  target: 'self|one|all', value: 0.2, dur: 5 }   // 공격 +value
  *   { type: 'atkDown',target: 'one|all|back', value: 0.2, dur: 5 }   // 적 공격 -value
@@ -31,7 +31,7 @@
  *   { type: 'sp',     target: 'self|one|all', amount: 30 }           // SP 회복
  *   { type: 'cdr',    target: 'self|all', value: 2 }                 // 고학년 스킬 쿨타임 value초 당김
  * 적에게 거는 효과(dmg, shock, down, atkDown)는 적을, 나머지는 아군을 대상으로 한다.
- * 효과 종류가 곧 태그다 (가시·감전·쓰러림·보호막·회복·강화·약화·SP·쿨감). 태그 시너지는 game.js T5.
+ * 효과 종류가 곧 태그다 (가시·감전·기절·보호막·회복·강화·약화·SP·쿨감). 태그 시너지는 game.js T5.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
