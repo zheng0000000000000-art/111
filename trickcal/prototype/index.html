@@ -106,12 +106,74 @@
     .health-cards .fighter-line > .hp-count { font-size: 12px; }
     .arena-label { font-size: 11px; }
   }
+
+  /* 에셋 없이도 말판·말·기록지가 구분되는 전투 화면 */
+  :root { --board-border:#514627; --board-paper:#fff9e9; --board-ink:#3e321f; --action-ink:#fff; }
+  @media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) { --action-ink:#16161a; } }
+  :root[data-theme="dark"] { --action-ink:#16161a; }
+  button.primary { color:var(--action-ink); }
+  button:focus-visible, summary:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+  .el[data-el="활발"], .el[data-el="순수"] { color:#1d1d1f; }
+  .el[data-el="광기"] { background:#bd2828; }
+  .el[data-el="냉정"] { background:#1467a9; }
+  .el[data-el="우울"] { background:#6434bd; }
+  .el[data-el="순수"] { background:var(--e-순수); }
+  .el[data-el="활발"] { background:var(--e-활발); }
+  .battle-panel { padding:14px; border-radius:18px; }
+  .battle-head h2 { font-size:23px; }
+  .battle-kicker { font-size:10px; font-weight:800; letter-spacing:.15em; color:var(--sub); text-transform:uppercase; }
+  #battleTime { padding:4px 9px; border:1px solid var(--line); border-radius:999px; font-variant-numeric:tabular-nums; }
+  .arena { height:clamp(192px,32vw,260px); border:2px solid var(--board-border); border-radius:14px;
+    box-shadow:0 3px 0 #51462750; background:linear-gradient(90deg,#e2ebd4b5 0 49.5%,transparent 49.5% 50.5%,#f1dfd4b0 50.5% 100%), #faf0d7; }
+  .arena::before { inset:0; transform:none; background:radial-gradient(#63523835 .9px,transparent 1px) 0 0/16px 16px; }
+  .arena::after { content:""; position:absolute; left:50%; top:16%; bottom:9%; border-left:1px dashed #51462765; }
+  .arena-label { border:1px solid #51462765; border-radius:999px; padding:2px 8px; background:var(--board-paper); color:var(--board-ink); }
+  .arena-unit { width:clamp(28px,8.5%,60px); }
+  .unit-token { width:clamp(24px,76%,46px); margin-bottom:4px; }
+  .arena-unit.live-heal .unit-token { outline:3px solid #30653b; outline-offset:2px; }
+  .arena-unit.live-guard .unit-token { outline:3px solid #17688a; outline-offset:2px; }
+  .arena-unit.live-hit .unit-token { outline:2px solid #9d5925; outline-offset:1px; }
+  .unit-number { bottom:-12px; font-family:var(--font-body); font-size:11px; padding:0 5px; }
+  .unit-number small { font-size:9px; margin-right:3px; opacity:.85; }
+  .battle-signal { margin-top:10px; padding:8px 10px; min-height:43px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px;
+    border-radius:10px; border:1px solid #d3bd84; background:var(--board-paper); color:var(--board-ink); }
+  .signal-label { font-size:11px; font-weight:800; border-radius:6px; padding:2px 5px; background:#eadbbc; white-space:nowrap; }
+  .signal-detail { font-size:13px; font-weight:650; overflow-wrap:anywhere; }
+  .health-head { font-size:16px; margin-top:13px; }
+  .health-cards .fighter { padding:7px; border-radius:9px; }
+  .health-side > .sub { font-weight:700; margin-bottom:4px; }
+  .health-cards .fighter.host { box-shadow:inset 3px 0 var(--accent); }
+  .health-cards .fighter.dead { opacity:1; border-style:dashed; }
+  .fighter-role { font-size:11px; color:var(--sub); }
+  .battle-recap { margin-top:12px; padding:12px; border:1px solid var(--line); border-radius:12px; }
+  .battle-recap[hidden], .battle-controls[hidden] { display:none; }
+  .recap-title { font-size:18px; }
+  .recap-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:8px 0; }
+  .recap-grid div { border:1px solid var(--line); border-radius:8px; padding:7px 9px; }
+  .recap-grid strong { display:block; font-size:17px; }
+  .recap-actions { justify-content:flex-end; margin-top:8px; }
+  @media (max-width:520px) {
+    .unit-number { font-size:10px; }
+    .unit-number small { display:none; }
+    .unit-token { width:clamp(22px,81%,35px); }
+    .arena-unit { width:clamp(27px,10%,48px); }
+    .health-cards .fighter { padding:5px; }
+  }
+
+  .trial-intro { background:var(--board-paper); border:1px solid #d3bd84; color:var(--board-ink); }
+  .trial-intro .sub { color:#66573b; }
+  .trial-name { margin:0 0 6px; font-size:22px; }
+  .trial-ally { border-color:var(--accent); }
+  .trial-recap .recap-grid { margin-bottom:3px; }
+  .unit-token.monster { border-radius:11px 11px 15px 15px; border-color:#6e4331; background:#fbe3d2; color:#583422; }
+  .unit-token.monster.leader { background:#f7c18b; border-width:3px; }
+  @media (max-width:520px) { .unit-number .monster-name { display:none; } }
 </style>
 </head>
 <body>
 <main>
   <h1>에르핀의 모험 <span class="sub">프로토타입</span></h1>
-  <div class="sub">호스트 혼자 출발 → 구간마다 쓰러뜨릴 보스를 골라 이기면 동료로 영입 → 그 파티로 계속</div>
+  <div class="sub">두 사도 조합으로 같은 몬스터 전투를 비교하거나, 에르핀과 함께 모험을 시작하세요.</div>
   <div class="sub" style="font-size:12px">비공식 팬 제작 · 트릭컬 리바이브 지원용 프로토타입. 캐릭터는 도형으로 표시, 수치는 프로토타입용</div>
 
   <div id="hud" class="panel" hidden></div>
@@ -146,9 +208,9 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let run = null, playing = null;
 
-  const elTag = el => `<span class="el" style="background:var(--e-${el})">${el}</span>`;
+  const elTag = el => `<span class="el" data-el="${el}">${el}</span>`;
   const stars = n => `<span class="stars">${'★'.repeat(n)}</span>`;
-  const bossBadge = b => b.eldain ? '<span class="tag" style="border-color:var(--warn);color:var(--warn)">엘다인 · 특별 보스</span>' : stars(b.tier);
+  const bossBadge = b => b.eldain ? '<span class="tag" style="border-color:var(--warn);color:var(--warn)">엘다인 · 특별 영입</span>' : stars(b.tier);
   const roleName = r => C.T4.roles[r].name;
   const rowName = u => ['전열', '중열', '후열'][u.row != null ? u.row : C.T4.roles[u.role].row];
   // 사도의 스킬·패시브 한 줄 요약
@@ -215,8 +277,13 @@
     run = null; const host = U[C.HOST.unitId]; const ach = loadAch(false); const achR = loadAch(true);
     const unlocked = ach.has('clear');
     const achTable = set => `<table>${C.T7.map(a => `<tr><td>${set.has(a.id) ? '<span class="ok">달성</span>' : '<span class="sub">-</span>'}</td><td><b>${esc(a.name)}</b></td><td class="sub">${esc(a.desc)}</td></tr>`).join('')}</table>`;
-    show(`<div class="panel">
-      <h2>이번 회차</h2>
+    show(`<section class="panel trial-intro">
+      <div class="battle-kicker">사도 조합 체험</div>
+      <h2 class="trial-name">같은 적, 다른 동료</h2>
+      <p class="sub">보유 사도와 상관없이, 에르핀과 두 파티로 같은 몬스터 무리를 만나 보세요.</p>
+      <button class="primary" id="trialIntro">조합 체험 시작</button>
+    </section><div class="panel">
+      <h2>모험 모드</h2>
       <p>호스트: ${elTag(host.element)} <b>${esc(host.name)}</b> <span class="sub">${roleName(host.role)} · ${rowName(host)} · 혼자 출발하는 주인공이라 체력·공격이 높음${host.promoteTo ? ` · 완주하면 ${esc(U[host.promoteTo].name)}(으)로 승급` : ''}</span></p>
       ${C.HOST.ruleText ? `<p><span class="tag">호스트 규칙</span> ${esc(C.HOST.ruleText)}</p>` : ''}
       <p class="sub">기본 ${C.T1.baseStages}구간. 구간마다 길 ${C.T1.stepsPerStage}칸을 지나 보스와 싸운다. 모두 같은 조건에서 시작한다.</p>
@@ -228,8 +295,50 @@
       <p class="sub">최고 도달 ${loadBest(false) || '-'}구간</p>${achTable(ach)}
     </div>
     ${unlocked ? `<div class="panel"><h2>업적 · 무작위 호스트 판</h2><p class="sub">최고 도달 ${loadBest(true) || '-'}구간</p>${achTable(achR)}</div>` : ''}`);
+    $('trialIntro').onclick = () => trialSelect({});
     $('go').onclick = () => { run = Game.start(null, { frames: true }); route(); };
     if (unlocked) $('goRandom').onclick = () => { run = Game.start(null, { frames: true, randomHost: true }); route(); };
+  }
+
+  function trialSelect(results) {
+    const other = key => key==='a' ? 'b' : 'a';
+    const label = key => key==='a' ? '셰럼 조합' : '뮤트 조합';
+    function play(key, previous=results) {
+      const bt=Game.playTrial(key);
+      const next={...previous,[key]:bt};
+      playBattle(bt,'가시덩굴 소탕 · '+label(key),() => compare(next),{
+        nextLabel:previous[other(key)] ? '두 조합 비교' : label(other(key))+' 체험',
+        next:()=>previous[other(key)] ? compare(next) : play(other(key),next),
+      });
+    }
+    function compare(next) {
+      const cards=Object.keys(Game.TRIAL_PARTIES).map(key=>{
+        const b=next[key];
+        if (!b) return '';
+        return `<div class="panel"><h2>${label(key)}</h2>
+          <p class="sub">${b.win ? '승리' : '패배'} · 에르핀 남은 체력 ${Math.ceil(b.A[0].hp)} / ${b.A[0].maxHp}</p>
+          <p>${key==='a' ? '셰럼이 부여한 보호막이 피해 <b>'+b.trial.absorbed+'</b> 흡수' : '뮤트가 에르핀에게 SP <b>+'+b.trial.sp+'</b> 제공'}</p>
+          <p>마력탄 폭주 <b>${b.trial.casts}회</b></p></div>`;
+      }).join('');
+      show(`<section class="panel trial-intro"><div class="battle-kicker">사도 조합 체험</div>
+        <h2 class="trial-name">두 조합 비교</h2><p class="sub">적 편성과 적의 초기 스탯은 같아요. 셰럼과 뮤트가 에르핀을 도운 방식이 달랐어요.</p></section>
+        <div class="cols" id="trialComparison">${cards}</div>
+        <div class="row"><button class="primary" id="trialPickAgain">조합 다시 고르기</button><button id="trialBack">처음 화면</button></div>`);
+      $('trialBack').onclick=startScreen;
+      $('trialPickAgain').onclick=()=>trialSelect({});
+      $('trialBack').focus();
+    }
+    show(`<section class="panel trial-intro"><div class="battle-kicker">사도 조합 체험</div>
+      <h2 class="trial-name">가시덩굴 소탕</h2>
+      <p>큰 가시덩굴의 광역 공격 · 가시씨앗의 후열 견제 · 포자버섯의 회복.</p>
+      <p class="sub">두 파티의 적은 동일해요. 모두 3학년으로 시작하며 계정 성장, 아이템, 단독 호스트 보정은 적용되지 않아요.</p></section>
+      <div class="cols">${Object.entries(Game.TRIAL_PARTIES).map(([key,units])=>`<div class="panel"><h2>${label(key)}</h2>
+        <div class="party">${units.map((id,i)=>`<span class="chip ${i===2?'trial-ally':''}">${elTag(U[id].element)} <b>${esc(id)}</b></span>`).join('')}</div>
+        <p class="sub">${key==='a'?'아군 보호막을 주는 동료':'아군 SP를 채워 주는 동료'}</p>
+        <button class="primary" data-trial="${key}">이 조합으로 전투</button></div>`).join('')}</div>
+      <button id="trialBack">처음 화면</button>`);
+    document.querySelectorAll('[data-trial]').forEach(btn=>btn.onclick=()=>play(btn.dataset.trial));
+    $('trialBack').onclick=startScreen;
   }
 
   function route() {
@@ -240,8 +349,8 @@
   // ─── R3 보스 선택 ───
   function bossSelect() {
     const party = new Set(run.party.map(m => U[m.id].element));
-    show(`<div class="panel"><h2>쓰러뜨릴 보스를 고르세요</h2>
-      <p class="sub">이기면 이 사도가 동료가 됩니다. ★이 높을수록 보스도 강하지만, 영입하면 학년이 높습니다.</p>
+    show(`<div class="panel"><h2>영입할 동료를 고르세요</h2>
+      <p class="sub">몬스터 <b>${esc(Game.enemyBoss(run).name)}</b>를 물리치면 선택한 사도가 합류합니다. ★이 높을수록 몬스터가 강하고 영입 학년도 높습니다.</p>
       ${legend()}
       <div class="grid">${run.bossChoices.map((b, i) => {
         const u = U[b.id]; const grade = Game.bossGrade(b);
@@ -252,7 +361,6 @@
           ${skillLine(u)}
           <div class="sub">영입 시 ${grade}학년</div>
           <div class="sub">${strongText(u.element)}</div>
-          ${matchup(u.element)}
           <div style="margin-top:4px">${match}</div></button>`;
       }).join('')}</div></div>`);
     document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { Game.chooseBoss(run, +b.dataset.i); route(); });
@@ -264,7 +372,7 @@
     const g = run.lastGain; run.lastGain = null;
     const note = g && g.rested != null ? `<p class="ok">${g.rested ? '쉬어 가며 지침이 풀렸습니다.' : '쉬어 갔습니다.'}</p>` : g && g.lost ? `<p class="no">일반 전투에서 졌습니다. 지침 ${run.fatigue} (공격 -${Math.round(run.fatigue * C.T3.lossAtkPenalty * 100)}%)</p>` : '';
     show(`<div class="panel"><h2>갈림길 (${run.step + 1} / ${C.T1.stepsPerStage})</h2>${note}
-      <p class="sub">이번 구간 보스: ${elTag(u.element)} <b>${esc(u.name)}</b> ${roleName(u.role)} ${bossBadge(b)}</p>
+      <p class="sub">이번 구간 몬스터: <b>${esc(Game.enemyBoss(run).name)}</b> · 영입 대상: ${esc(u.name)} ${bossBadge(b)}</p>
       <div class="grid">${run.nodeChoices.map((n, i) => n === 'battle'
         ? `<button class="card" data-i="${i}"><b>⚔ 전투</b><div class="sub">이기면 경험 +1 (${C.T3.battleExpPerGrade}이면 월반) + 사기템 ${C.T3.pickFromBattle}개 중 1개, 희귀 확률 높음</div><div class="sub no">지면 보상 없음 + 지침 (공격 -${Math.round(C.T3.lossAtkPenalty * 100)}%)</div></button>`
         : `<button class="card" data-i="${i}"><b>✦ 쉬어 가기</b><div class="sub">싸우지 않고 지나감. 보상 없음</div><div class="sub ok">지침 회복</div></button>`).join('')}</div></div>`);
@@ -288,10 +396,11 @@
   }
 
   function bossReady() {
-    const b = run.chosenBoss; const u = U[b.id];
-    show(`<div class="panel"><h2>보스전</h2>
-      <p>${elTag(u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)}</span> ${bossBadge(b)} <span class="sub">${strongText(u.element)}</span></p>
-      ${matchup(u.element)}
+    const b = run.chosenBoss; const u = U[b.id]; const m = Game.enemyBoss(run);
+    show(`<div class="panel"><h2>몬스터 보스전</h2>
+      <p>${elTag(m.element)} <b>${esc(m.name)}</b> <span class="sub">${esc(m.label)} · ${strongText(m.element)}</span></p>
+      <p class="sub">승리 후 영입: <b>${esc(u.name)}</b> ${bossBadge(b)}</p>
+      ${matchup(m.element)}
       <button class="primary" id="fight">싸우기</button></div>`);
     $('fight').onclick = () => { const bt = Game.fightBoss(run); playBattle(bt, '보스전', route); };
   }
@@ -346,21 +455,23 @@
   }
 
   // ─── 전투 재생 (전투 계산은 game.js의 기존 프레임을 그대로 사용) ───
-  function playBattle(bt, title, done) {
+  function playBattle(bt, title, done, options = {}) {
     if (playing) clearInterval(playing);
     let i = 0, speed = 1, last = -1; const recent = [], effects = new Map();
-    let eventCount = 0;
+    let eventCount = 0, hostMoment = '', assistUntil = 0;
+    const hostIndex = bt.A.findIndex(x => x.host);
+    const host = bt.A[hostIndex];
     const teams = [
       { team: bt.A, key: 'a', prefix: '아', label: '우리 파티', css: 'ally' },
-      { team: bt.B, key: 'b', prefix: '적', label: '상대', css: 'enemy' },
+      { team: bt.B, key: 'b', prefix: '적', label: '몬스터', css: 'enemy' },
     ];
     // 같은 줄 인원이 늘면 두 슬롯으로 분산한다. 카드 번호는 전장과 동일하다.
     for (const g of teams) {
       const rows = [0, 0, 0];
       g.slots = g.team.map((x, k) => {
         const n = rows[x.row]++;
-        const col = 40 - x.row * 12 + Math.floor(n / 3) * 4;
-        return { x, k, left: g.key === 'a' ? col : 100 - col, top: [69, 49, 88][n % 3], name: g.prefix + (k + 1) };
+        const col = 39 - x.row * 12 - Math.floor(n / 3) * 5;
+        return { x, k, left: g.key === 'a' ? col : 100 - col, top: [63, 35, 87][n % 3], name: g.prefix + (k + 1) };
       });
     }
     const history = $('battleHistory');
@@ -368,11 +479,13 @@
     const historyBox = $('battleHistoryList');
     historyBox.innerHTML = '<p>아직 기록된 주요 사건이 없습니다.</p>';
     $('screen').innerHTML = `<section class="panel battle-panel" aria-label="전투">
-      <div class="row battle-head"><h2>${esc(title)}</h2><span class="sub" id="battleTime"></span></div>
+      <div class="row battle-head"><div><div class="battle-kicker">Battle board</div><h2>${esc(title)}</h2></div><span class="sub" id="battleTime"></span></div>
       <div class="arena" id="battleStage" aria-hidden="true"></div>
+      <div class="battle-signal" id="battleSignal"><span class="signal-label">호스트 관찰</span><span class="signal-detail">호스트의 상태와 스킬 변화를 여기서 확인하세요.</span></div>
       <div class="row battle-controls" id="battleControls"><button id="sp">2배속</button><button id="skipB">결과 보기</button></div>
       <section class="health-cards" aria-label="체력 카드"><h3 class="health-head">체력 카드</h3><div class="cols" id="healthCards"></div>
       <div class="sub">▲ 앞줄 상대에게 유리 · ▼ 불리 · 파란 막대: 보호막 · 아래 가는 막대: SP</div></section>
+      <section class="battle-recap" id="battleRecap" aria-label="전투 요약" hidden></section>
     </section>`;
     const front = (team, st) => {
       const alive = team.filter((_, k) => st[k][0] > 0);
@@ -399,8 +512,26 @@
         }
         // 건너뛸 때는 종료 직전의 타격 이펙트를 재생하지 않는다.
         if (!end || at - last <= 2) bump(frame, bt.frames[j - 1]);
+        const assist=frame.m?.find(m=>m.type==='shield'||m.type==='sp');
+        if (assist) {
+          hostMoment=assist.source+' → '+assist.target+' · '+(assist.type==='sp'?'SP':'보호막')+' +'+assist.value;
+          assistUntil=frame.t+3;
+          recent.push([frame.t,hostMoment]); eventCount++; changed=true;
+          if(recent.length>40) recent.shift();
+        } else if (host && j > 0 && frame.t>=assistUntil) {
+          const [hp, shield] = frame.s.a[hostIndex];
+          const [prevHp, prevShield] = bt.frames[j - 1].s.a[hostIndex];
+          const cast = [host.low, host.high].filter(Boolean).find(skill =>
+            frame.e.some(e => e.startsWith(host.name + ' ' + skill.name + ' → ')));
+          if (shield > prevShield) hostMoment = host.name + ' · 보호막 +' + Math.round(shield - prevShield);
+          else if (hp > prevHp) hostMoment = host.name + ' · 체력 +' + Math.round(hp - prevHp);
+          else if (cast) hostMoment = host.name + ' · ' + cast.name;
+          else if (hp === 0 && prevHp > 0) hostMoment = host.name + ' · 전투 불능';
+        }
       }
       last = at;
+      const signal = $('battleSignal').querySelector('.signal-detail');
+      if (hostMoment && signal.textContent !== hostMoment) signal.textContent = hostMoment;
       $('battleTime').textContent = f.t.toFixed(1) + '초';
       const active = (g, k) => {
         const v = effects.get(g.key + k);
@@ -410,9 +541,9 @@
         `<span class="arena-label ${g.css}">${g.label}</span>` + g.slots.map(({ x, k, left, top, name }) => {
           const [hp] = f.s[g.key][k], fx = end ? null : active(g, k);
           const age = fx ? (f.t - fx.at) / .45 : 0;
-          const token = x.host ? '호스트' : ({ tank: '탱', dealer: '딜', support: '보조' }[x.role] || '적');
-          return `<span class="arena-unit ${x.host ? 'host' : ''} ${hp <= 0 ? 'down' : ''}" style="--x:${left}%;--y:${top}%;--z:${Math.round(top)}"><span class="unit-token ${x.host ? 'host' : ''} ${g.css} ${x.role}">${token}</span>
-            ${fx ? `<span class="arena-fx ${fx.type}" style="--fade:${1 - age};--lift:${-Math.round(age * 16)}px">${{hit:'✦',heal:'＋',guard:'▱'}[fx.type]}</span>` : ''}<span class="unit-number">${name}</span></span>`;
+          const token = x.host ? '호스트' : x.monster ? (x.boss ? '보스' : x.role==='support' ? '회복' : x.row===2 ? '원거리' : '전열') : ({ tank: '탱', dealer: '딜', support: '보조' }[x.role] || '적');
+          return `<span class="arena-unit   ${x.host ? 'host' : ''} ${hp <= 0 ? 'down' : ''} ${fx ? 'live-' + fx.type : ''}" style="--x:${left}%;--y:${top}%;--z:${Math.round(top)}"><span class="unit-token ${x.host ? 'host' : ''} ${g.css} ${x.role} ${x.monster ? 'monster' : ''} ${x.boss ? 'leader' : ''}">${token}</span>
+            ${fx ? `<span class="arena-fx ${fx.type}" style="--fade:${1 - age};--lift:${-Math.round(age * 16)}px">${{hit:'✦',heal:'＋',guard:'▱'}[fx.type]}</span>` : ''}<span class="unit-number">${x.host ? `<small>${name}</small>` : ''}${esc(x.host ? x.name : name)}${x.monster ? `<small class="monster-name"> · ${esc(x.name)}</small>` : ''}</span></span>`;
         }).join('')
       ).join('');
       $('healthCards').innerHTML = teams.map((g, index) => {
@@ -421,7 +552,7 @@
           const [hp, sh, sp] = f.s[g.key][k], fx = end ? null : active(g, k);
           const adv = ft.some(y => beats(x.element, y.element)) ? ' <span class="ok" title="앞줄 상대에게 유리">▲</span>' : ft.some(y => beats(y.element, x.element)) ? ' <span class="no" title="앞줄 상대에게 불리">▼</span>' : '';
           return `<div class="fighter ${hp <= 0 ? 'dead' : ''} ${x.host ? 'host' : ''} ${fx ? 'effect-' + fx.type : ''}">
-            <div class="fighter-line"><span class="fighter-marker">${name}</span>${elTag(x.element)}${adv} <b>${esc(x.name)}</b>${x.host ? ' <span class="sub">호스트</span>' : ''}
+            <div class="fighter-line"><span class="fighter-marker">${name}</span>${elTag(x.element)}${adv} <b>${esc(x.name)}</b> <span class="fighter-role">${esc(x.host ? '호스트' : x.label || roleName(x.role))}</span>
             <span class="sub hp-count">${Math.ceil(hp)} / ${x.maxHp}</span></div>
             <div class="bar"><i style="width:${hp / x.maxHp * 100}%"></i>${sh > 0 ? `<b style="width:${Math.min(100, sh / x.maxHp * 100)}%"></b>` : ''}</div>
             <div class="sp"><i style="width:${sp}%"></i></div></div>`;
@@ -438,8 +569,20 @@
       }
       if (!end) return;
       clearInterval(playing); playing = null;
-      $('battleControls').innerHTML = `<b class="${bt.win ? 'ok' : 'no'}">${outcome}</b>${!bt.win && title === '일반 전투' ? '<span class="sub">판은 계속됩니다. 보상 없음, 지침 (공격 -' + Math.round(C.T3.lossAtkPenalty * 100) + '%)</span>' : ''}<button class="primary" id="next">계속</button>`;
-      $('next').onclick = done;
+      $('battleControls').hidden = true;
+      const recap = $('battleRecap');
+      recap.hidden = false;
+      const hostHP = host ? Math.ceil(f.s.a[hostIndex][0]) : 0;
+      const survivors = f.s.a.filter(unit => unit[0] > 0).length;
+      recap.innerHTML = `<div class="row" style="justify-content:space-between"><b class="recap-title">전투 요약</b>
+        <span class="tag ${bt.win ? 'ok' : 'no'}">${outcome}</span></div>
+        <div class="recap-grid"><div><span class="sub">호스트 남은 체력</span><strong>${host ? hostHP + ' / ' + host.maxHp : '–'}</strong></div>
+        <div><span class="sub">아군 생존</span><strong>${survivors} / ${bt.A.length}명</strong></div></div>
+        ${!bt.win && title === '일반 전투' ? '<div class="sub">판은 계속됩니다. 보상 없음, 지침 (공격 -' + Math.round(C.T3.lossAtkPenalty * 100) + '%)</div>' : ''}
+        ${bt.trial ? `<p class="sub" id="trialEvidence">${bt.trial.key==='a' ? '셰럼 → 에르핀: 보호막으로 피해 '+bt.trial.absorbed+' 흡수' : '뮤트 → 에르핀: SP +'+bt.trial.sp} · 마력탄 폭주 ${bt.trial.casts}회</p>` : ''}
+        <div class="row recap-actions"><button id="replayBattle">같은 전투 다시 보기</button><button class="primary" id="next">${options.nextLabel || '계속'}</button></div>`;
+      $('replayBattle').onclick = () => playBattle(bt, title, done, options);
+      $('next').onclick = options.next || done;
     }
     $('sp').onclick = () => { speed = speed === 1 ? 2 : 1; $('sp').textContent = speed === 1 ? '2배속' : '1배속'; };
     $('skipB').onclick = () => { i = bt.frames.length - 1; draw(); };
@@ -452,7 +595,7 @@
     <li>성격 상성: 광기 → 순수 → 냉정 → 광기 (화살표 쪽을 이김), 활발 ↔ 우울은 서로에게 강함. 유리 ×${C.T5.advantage}, 불리 ×${C.T5.disadvantage}</li>
     <li>시너지: 같은 성격 ${C.T5.synergy.map(s => `${s.count}명 +${Math.round(s.bonus * 100)}%`).join(', ')}. 성격 묶음별 보너스를 더해 <b>파티 전원</b>이 받음 (예: 4+2 = 75%)</li>
     <li>배치: 탱커 전열, 딜러 중열, 서포터 후열. 적은 앞줄부터 공격</li>
-    <li>스킬: SP가 차면 자동. 탱커 보호막, 딜러 강타, 서포터 회복</li>
+    <li>스킬은 자동 발동. 몬스터는 전열 강타·후열 견제·회복처럼 각자 다른 패턴을 사용</li>
     <li>갈림길: ⚔ 전투(이기면 경험·좋은 사기템, 지면 지침) / ✦ 쉬어 가기(보상 없이 지침 회복). 판이 끝나는 건 보스전에서 졌을 때뿐</li>
     <li>전투는 ${C.T4.battleTimeLimit}초가 지나면 패배</li>
     <li>보상은 업적뿐. 무한 구간 기록은 순위용 (보상 없음)</li></ul>`;
