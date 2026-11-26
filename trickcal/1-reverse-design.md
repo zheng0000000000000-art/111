@@ -503,7 +503,14 @@
 - 표의 14일은 **신규 사도 픽업 한 회차**. 예: 두두 11/5~11/19, 아이리스 11/19~12/3
 - 복각은 더 짧을 수 있음. 예: 리뉴아 복각 11/26~12/3 (약 7일). 특정 사도의 복각 대기 기간에는 공통 고정값을 확인하지 못함
 
-- 출처: 사용자 조사 (EPID 재화 도움말, EPID 2026-09-24 패치, 플레이 가이드, EPID 과제 개편 공지, 11·12월 출석 공지와 이미지, 두두·아이리스·리뉴아 공지). 이 표의 원문 링크는 다시 붙일 것
+- 출처
+  - 왕사탕 자연 회복: [EPID 재화 도움말](https://epidgames.oqupie.com/portal/2399/article/51363)
+  - 무료 상자 · 무료 카드 뽑기: [EPID 2026-09-24 패치](https://game.naver.com/lounge/Trickcal/board/detail/8228598)
+  - 별사탕 기본 충전량: [2026년 9월 유저 기록](https://gall.dcinside.com/mgallery/board/view/?id=rollthechess&no=3768351)
+  - 엘리프 일일·주간 전체 과제 수급량: [2026년 플레이 가이드](https://pinkgamesesang.tistory.com/3577)
+  - 일일·주간 과제 구조: [EPID 과제 개편 공지](https://game.naver.com/lounge/Trickcal/board/detail/6053793)
+  - 출석: [11월 보상 이미지, EPID 공지 보존본](https://gall.dcinside.com/mgallery/board/view/?id=rollthechess&no=3883299&page=1) · [12월 출석 공식 공지](https://game.naver.com/lounge/Trickcal/board/detail/8503281) · [12월 보상 이미지](https://gagether.wiki/ko/games/trickcal/items/research-trickcal-kr-8503281-winter-login)
+  - 픽업 기간: [두두 공지](https://game.naver.com/lounge/Trickcal/board/detail/8404607) · [아이리스 공지](https://game.naver.com/lounge/Trickcal/board/detail/8475196) · [리뉴아 복각 공지](https://game.naver.com/lounge/Trickcal/board/detail/8503277)
 
 ### 6-3. 도전과 파밍의 분리 `(확인 전)`
 
