@@ -88,6 +88,12 @@
       bossAtkMult: 1.0,      // 보스 공격 배율
       bossHpBase: 0.4, bossHpPerMember: 0.6,   // 보스 체력 × (기본 + 파티 인원당)
       bossAtkBase: 0.6, bossAtkPerMember: 0.4, // 보스 공격 × (기본 + 파티 인원당)
+      // 역할별 보스 보정 (체력·공격 배율). 같은 ★·구간이면 역할과 상관없이 비슷하게 어렵게
+      roleBoss: {
+        tank:    { hp: 0.85, atk: 0.95 },
+        dealer:  { hp: 0.85, atk: 0.72 },
+        support: { hp: 1.3,  atk: 1.45 },
+      },
       tierMult: [1.0, 1.4, 1.8], // ★1~3 보스 강함
       tierGrade: [1, 2, 3],        // ★1~3 보스를 영입했을 때 학년
       bossHealMult: 0.5,     // 보스의 회복·보호막 배율 (혼자 상대할 때 끝나지 않는 것 방지)
@@ -326,8 +332,9 @@
       // 보스는 파티 인원에 맞춰 강해진다 (혼자인 1구간도 이길 수 있게)
       const hpSize = CONFIG.T6.bossHpBase + CONFIG.T6.bossHpPerMember * size;
       const atkSize = CONFIG.T6.bossAtkBase + CONFIG.T6.bossAtkPerMember * size;
-      boss.maxHp = boss.hp = Math.round(boss.maxHp * CONFIG.T6.bossHpMult * hpSize * tm * sm);
-      boss.atk *= CONFIG.T6.bossAtkMult * atkSize * tm * sm;
+      const rb = CONFIG.T6.roleBoss[boss.role] || { hp: 1, atk: 1 };
+      boss.maxHp = boss.hp = Math.round(boss.maxHp * CONFIG.T6.bossHpMult * hpSize * tm * sm * rb.hp);
+      boss.atk *= CONFIG.T6.bossAtkMult * atkSize * tm * sm * rb.atk;
       boss.row = 1; boss.name = `${b.eldain ? '엘다인' : '★' + b.tier} ${boss.name}`;
       team.push(boss);
       const minions = CONFIG.T6.bossMinions + Math.floor((size - 1) / 2);  // 파티가 클수록 졸개가 늘어남
