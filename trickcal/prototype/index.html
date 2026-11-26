@@ -68,11 +68,13 @@
   .arena-unit.down { opacity: .27; filter: grayscale(1); }
   .arena-unit::before { content: ""; position: absolute; inset: auto 5% 0; height: 16%; border-radius: 50%; background: #34433645; }
   .arena-unit.host::before { background: #fff2b888; border: 2px solid #a56722; }
-  .sprite { position: relative; width: 100%; height: auto; aspect-ratio: 200 / 210; z-index: 1; display: block; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 2px 1px #20251b50); }
-  .sprite.atlas { background: url('battle-placeholders.webp') no-repeat; background-size: 400% 100%; }
-  .sprite.atlas.ally { transform: scaleX(-1); }
-  .sprite.atlas.tank { background-position: 0% 0; } .sprite.atlas.dealer { background-position: 33.3333% 0; }
-  .sprite.atlas.support { background-position: 66.6667% 0; } .sprite.atlas.shadow { background-position: 100% 0; }
+  .unit-token { position: relative; z-index: 1; display: grid; place-items: center; width: clamp(25px, 80%, 49px); aspect-ratio: 1; margin-bottom: 6px;
+    border: 2px solid #24493e; border-radius: 36%; background: #e8f6e8; color: #24493e; box-shadow: 0 2px 0 #24493e70; font-weight: 800; font-size: clamp(10px, 2.4vw, 14px); }
+  .unit-token.tank { border-radius: 24%; }
+  .unit-token.dealer { border-radius: 50%; }
+  .unit-token.support { border-radius: 50% 22% 50% 22%; }
+  .unit-token.enemy { background: #f2e4f0; color: #543b60; border-color: #543b60; box-shadow: 0 2px 0 #543b6070; }
+  .unit-token.host { border: 2px solid #875521; background: #ffe9a7; color: #62401e; box-shadow: 0 2px 0 #87552170; }
   .unit-number { z-index: 2; position: absolute; bottom: -15px; padding: 0 4px; border-radius: 5px; background: #263b2d; color: white; white-space: nowrap; font: 700 10px/14px system-ui; }
   .arena-unit.host .unit-number { background: #754a1f; }
   .arena-fx { z-index: 3; position: absolute; left: 50%; bottom: 20%; font: 800 clamp(18px, 4vw, 38px)/1 system-ui; transform: translate(-50%, var(--lift)); opacity: var(--fade); text-shadow: 0 1px 2px #10241f, 0 0 5px #10241f; pointer-events: none; }
@@ -101,7 +103,7 @@
 <main>
   <h1>에르핀의 모험 <span class="sub">프로토타입</span></h1>
   <div class="sub">호스트 혼자 출발 → 구간마다 쓰러뜨릴 보스를 골라 이기면 동료로 영입 → 그 파티로 계속</div>
-  <div class="sub" style="font-size:12px">비공식 팬 제작 · 트릭컬 리바이브 지원용 프로토타입. 캐릭터 이미지는 AI 임시 이미지, 수치는 프로토타입용</div>
+  <div class="sub" style="font-size:12px">비공식 팬 제작 · 트릭컬 리바이브 지원용 프로토타입. 캐릭터는 도형으로 표시, 수치는 프로토타입용</div>
 
   <div id="hud" class="panel" hidden></div>
   <div id="screen"></div>
@@ -399,10 +401,8 @@
         `<span class="arena-label ${g.css}">${g.label}</span>` + g.slots.map(({ x, k, left, top, name }) => {
           const [hp] = f.s[g.key][k], fx = end ? null : active(g, k);
           const age = fx ? (f.t - fx.at) / .45 : 0;
-          const sprite = x.host && x.id === C.HOST.unitId
-            ? '<img class="sprite" src="battle-host.webp" alt="">'
-            : `<span class="sprite atlas ${g.css} ${x.shadow ? 'shadow' : x.role}"></span>`;
-          return `<span class="arena-unit ${x.host ? 'host' : ''} ${hp <= 0 ? 'down' : ''}" style="--x:${left}%;--y:${top}%;--z:${Math.round(top)}">${sprite}
+          const token = x.host ? '호스트' : ({ tank: '탱', dealer: '딜', support: '보조' }[x.role] || '적');
+          return `<span class="arena-unit ${x.host ? 'host' : ''} ${hp <= 0 ? 'down' : ''}" style="--x:${left}%;--y:${top}%;--z:${Math.round(top)}"><span class="unit-token ${x.host ? 'host' : ''} ${g.css} ${x.role}">${token}</span>
             ${fx ? `<span class="arena-fx ${fx.type}" style="--fade:${1 - age};--lift:${-Math.round(age * 16)}px">${{hit:'✦',heal:'＋',guard:'▱'}[fx.type]}</span>` : ''}<span class="unit-number">${name}</span></span>`;
         }).join('')
       ).join('');
