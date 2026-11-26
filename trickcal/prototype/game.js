@@ -101,7 +101,7 @@
     },
     // R11. 호스트 규칙 (회차마다 바뀜)
     HOST: {
-      unitId: '광기-dealer',
+      unitId: '티그',
       rule: 'bond', // bond: 호스트와 같은 성격 인원을 시너지 계산에서 +1, 보스 후보 1명은 항상 같은 성격
       ruleText: '결속: 호스트와 같은 성격 동료는 시너지 계산에서 1명 더 센다. 보스 후보 중 1명은 항상 호스트와 같은 성격이다.',
     },
@@ -132,8 +132,8 @@
   ];
 
   // ───────────────────────── 사도 (units.js) ─────────────────────────
-  const TAG_NAMES = { shield: '보호막', heal: '회복', shock: '감전', down: '기절', thorn: '가시', atkUp: '강화', spdUp: '강화', atkDown: '약화', sp: 'SP', cdr: '쿨감' };
-  const FOE_EFFECTS = new Set(['dmg', 'shock', 'down', 'atkDown']);
+  const TAG_NAMES = { shield: '보호막', heal: '회복', shock: '감전', bleed: '쓰라림', vuln: '취약', down: '기절', thorn: '가시', atkUp: '강화', spdUp: '강화', atkDown: '약화', sp: 'SP', spDown: 'SP 감소', cdr: '쿨감' };
+  const FOE_EFFECTS = new Set(['dmg', 'shock', 'bleed', 'vuln', 'down', 'atkDown', 'spDown']);
   function unitTags(u) {
     const tags = new Set();
     const add = list => (list || []).forEach(e => { if (TAG_NAMES[e.type]) tags.add(TAG_NAMES[e.type]); });
@@ -384,6 +384,8 @@
     const has = (f, kind2) => f.status.some(x => x.kind === kind2);
     const alive = list => list.filter(x => x.hp > 0);
     const lowest = list => alive(list).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
+    const weak = list => alive(list).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
+    const healCut = f => f.status.reduce((m, x) => x.kind === 'bleed' ? Math.max(m, x.heal) : m, 0);
     const back = list => { const al = alive(list); if (!al.length) return null; const m = Math.max(...al.map(x => x.row)); return al.filter(x => x.row === m).sort((x, y) => x.hp - y.hp)[0]; };
 
     // 피해 한 번 (평타·스킬 공통)
@@ -391,7 +393,7 @@
       let dmg = f.atk * (1 + sumStatus(f, 'atkUp') - sumStatus(f, 'atkDown')) * mult * elemMult(f, target, isPlayer ? advPlus : 0);
       if (isSkill && isPlayer) dmg *= 1 + burstPct;
       if (isPlayer && target.boss) dmg *= 1 + bossDmg;
-      dmg *= 1 + sumStatus(target, 'shock');
+      dmg *= 1 + sumStatus(target, 'vuln');
       dmg = Math.max(1, Math.round(dmg * CONFIG.T4.defK / (CONFIG.T4.defK + target.def))); // 방어는 비율로 줄인다
       const absorbed = Math.min(target.shield, dmg); target.shield -= absorbed;
       const taken = dmg - absorbed;
@@ -407,14 +409,17 @@
         const tag = TAG_NAMES[e.type]; const k = (isPlayer && tag && amp[tag]) || 1;
         const bossK = f.boss ? CONFIG.T6.bossHealMult : 1;
         let targets;
-        if (FOE_EFFECTS.has(e.type)) targets = e.target === 'all' ? alive(foes) : [e.target === 'back' ? back(foes) : (front && front.hp > 0 ? front : pickTarget(foes))];
+        if (FOE_EFFECTS.has(e.type)) targets = e.target === 'all' ? alive(foes) : [e.target === 'back' ? back(foes) : e.target === 'weak' ? weak(foes) : (front && front.hp > 0 ? front : pickTarget(foes))];
         else targets = e.target === 'self' ? [f] : e.target === 'all' ? alive(allies) : [lowest(allies)];
         targets = targets.filter(Boolean);
+        if (e.cond === 'shocked') targets = targets.filter(tg => has(tg, 'shock'));
         for (const tg of targets) {
           if (e.type === 'dmg') { const d = hit(f, tg, e.mult * k, isPlayer, true); events.push(`${f.name} ${label} → ${tg.name} ${d}`); }
-          else if (e.type === 'heal') { const h = Math.round(tg.maxHp * e.pct * k * (1 + (isPlayer ? healPct : 0)) * bossK); tg.hp = Math.min(tg.maxHp, tg.hp + h); events.push(`${f.name} → ${tg.name} 회복 ${h}`); }
+          else if (e.type === 'heal') { const h = Math.round(tg.maxHp * e.pct * k * (1 + (isPlayer ? healPct : 0)) * bossK * (1 - healCut(tg))); tg.hp = Math.min(tg.maxHp, tg.hp + h); events.push(`${f.name} → ${tg.name} 회복 ${h}`); }
           else if (e.type === 'shield') { tg.shield += Math.round(f.maxHp * e.pct * k * bossK); events.push(`${f.name} ${label}`); }
           else if (e.type === 'sp') { tg.sp = Math.min(100, tg.sp + Math.round(e.amount * k)); }
+          else if (e.type === 'spDown') { tg.sp = Math.max(0, tg.sp - Math.round(e.amount * k)); }
+          else if (e.type === 'bleed') { tg.status.push({ kind: 'bleed', value: 0, dps: f.atk * e.value * k, heal: e.heal || 0, src: isPlayer, t: e.dur, acc: 0 }); }
           else if (e.type === 'cdr') { tg.hcd -= e.value * k; }
           else if (e.type === 'down') { tg.status.push({ kind: 'down', value: 1, t: e.dur * k }); events.push(`${tg.name} 기절`); }
           else tg.status.push({ kind: e.type, value: e.value * k, t: e.dur }); // shock, thorn, atkUp, atkDown, spdUp
@@ -429,7 +434,7 @@
         f.hcd -= dt;
         if (f.hcd <= 0) { f.hcd += f.high.cd; apply(f, f.high.effects, allies, foes, isPlayer, pickTarget(foes), f.high.name); }
       }
-      f.cd -= dt * (1 + sumStatus(f, 'spdUp')); if (f.cd > 0) return;
+      f.cd -= dt * Math.max(0.2, 1 + sumStatus(f, 'spdUp') - sumStatus(f, 'shock')); if (f.cd > 0) return;
       f.cd += f.spd;
       const target = pickTarget(foes); if (!target) return;
       const useSkill = f.low && f.sp >= 100;
@@ -446,7 +451,16 @@
     let result = null;
     while (!result) {
       t += dt;
-      for (const f of A.concat(B)) if (f.status.length) f.status = f.status.filter(x => (x.t -= dt) > 0);
+      for (const f of A.concat(B)) {
+        if (!f.status.length) continue;
+        // 쓰라림: 1초마다 피해 (방어 비율 적용, 보호막이 먼저 받음)
+        for (const x of f.status) if (x.kind === 'bleed' && f.hp > 0 && (x.acc += dt) >= 1) {
+          x.acc -= 1;
+          let d = Math.max(1, Math.round(x.dps * CONFIG.T4.defK / (CONFIG.T4.defK + f.def)));
+          const ab = Math.min(f.shield, d); f.shield -= ab; f.hp = Math.max(0, f.hp - (d - ab));
+        }
+        f.status = f.status.filter(x => (x.t -= dt) > 0);
+      }
       for (const f of A) if (f.hp > 0) act(f, A, B, true);
       for (const f of B) if (f.hp > 0) act(f, B, A, false);
       if (B.every(f => f.hp <= 0)) result = 'win';

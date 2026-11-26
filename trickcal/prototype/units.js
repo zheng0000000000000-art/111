@@ -1,37 +1,43 @@
 /*
  * 영입 로그라이트 프로토타입 — 사도 데이터
- * 원칙 (프로토타입 0절, 11-26): 실제 사도 이름·성격·역할·배치, 스킬·패시브 효과를 본뜬다.
- * 수치(능력치·계수)는 프로토타입용 값. 그림·리소스는 쓰지 않는다.
+ * 원칙 (프로토타입 0절, 11-26): 실제 사도의 이름·성격·역할·배치, 스킬 효과를 본뜬다.
+ * 수치(능력치·계수·쿨타임)는 프로토타입용 값. 그림·리소스는 쓰지 않는다.
+ * 자료: trickcal/notes/research/kr-3star-skill-reference.md, 정리: trickcal/notes/apostle-skills.md
  *
- * 지금 들어 있는 15명은 자리 표시용 추상 유닛(placeholder: true)이다.
- * 실제 사도 데이터가 오면 같은 형식으로 바꿔 넣는다. 형식: trickcal/notes/apostle-skills.md
+ * 옮기는 규칙 (1단계)
+ *   - 어사이드(A1~A3)와 애착 아티팩트 조건 효과는 뺀다 → 계정 성장이므로 (제안서 R2)
+ *   - 블록이 없는 효과(도발, 넉백, 침묵, 무적, 이동 속도 등)는 빼거나 가까운 블록으로 바꾸고 note에 적는다
+ *   - 고학년 쿨타임 = 원작 PvE 대기 × 0.3 (프로토타입 전투가 짧아서)
  *
  * ── 사도 한 명의 형식 ──
  * {
- *   id: '고유 id', name: '이름', star: 3, element: '광기|냉정|순수|활발|우울',
- *   role: 'tank|dealer|support',            // 능력치 기본값과 줄(전·중·후열)을 정한다
- *   row: 0|1|2,                              // (선택) 줄을 역할과 다르게 둘 때
- *   stat: { hp: 1, atk: 1, def: 1, spd: 1 }, // (선택) 역할 기본값에 곱하는 배율 (사도끼리의 상대 차이)
+ *   id, name, star: 3, element: '광기|냉정|순수|활발|우울', role: 'tank|dealer|support',
+ *   row: 0|1|2,                              // 전열·중열·후열 (원작 배치)
+ *   stat: { hp, atk, def, spd },             // (선택) 역할 기본값에 곱하는 배율
  *   low:  { name, effects: [...] },          // 저학년 스킬: SP 100이 되면 발동
- *   high: { name, cd: 초, effects: [...] },  // 고학년 스킬: 월반(학년 조건) 후 열림, 쿨타임마다 발동 [가안]
- *   passive: { name, stats: {...}, onAttack: { chance, effects: [...] }, start: [...] },
- *   source: '출처', checked: false            // 게임에서 확인했는지
+ *   high: { name, cd: 초, effects: [...] },  // 고학년 스킬: 월반(3학년~, 가안) 후 쿨타임마다
+ *   passive: { name, stats, onAttack: { chance, effects }, start: [...] },
+ *   note: '단순화한 점', source: '출처', checked: false (게임에서 확인했는지)
  * }
  *
- * ── 효과 블록 (effects 안에 넣는 것) ──
- *   { type: 'dmg',    target: 'one|all|back', mult: 2.0 }            // 공격력 × mult 피해
- *   { type: 'heal',   target: 'one|all|self', pct: 0.3 }             // 대상 최대 체력 × pct 회복 ('one' = 체력 비율이 가장 낮은 아군)
- *   { type: 'shield', target: 'self|one|all', pct: 0.3 }             // 시전자 최대 체력 × pct 보호막
- *   { type: 'shock',  target: 'one|all|back', value: 0.2, dur: 4 }   // 감전: 받는 피해 +value, dur초
- *   { type: 'down',   target: 'one|all|back', dur: 1.5 }             // 기절: dur초 동안 행동 불가
- *   { type: 'thorn',  target: 'self|one|all', value: 0.3, dur: 6 }   // 가시: 받은 피해의 value만큼 되돌림
- *   { type: 'atkUp',  target: 'self|one|all', value: 0.2, dur: 5 }   // 공격 +value
- *   { type: 'atkDown',target: 'one|all|back', value: 0.2, dur: 5 }   // 적 공격 -value
- *   { type: 'spdUp',  target: 'self|one|all', value: 0.2, dur: 5 }   // 공격 속도 +value
- *   { type: 'sp',     target: 'self|one|all', amount: 30 }           // SP 회복
- *   { type: 'cdr',    target: 'self|all', value: 2 }                 // 고학년 스킬 쿨타임 value초 당김
- * 적에게 거는 효과(dmg, shock, down, atkDown)는 적을, 나머지는 아군을 대상으로 한다.
- * 효과 종류가 곧 태그다 (가시·감전·기절·보호막·회복·강화·약화·SP·쿨감). 태그 시너지는 game.js T5.
+ * ── 효과 블록 ──
+ *   { type: 'dmg',    target, mult }              // 공격력 × mult 피해
+ *   { type: 'heal',   target, pct }               // 대상 최대 체력 × pct 회복 (쓰라림이면 줄어듦)
+ *   { type: 'shield', target, pct }               // 시전자 최대 체력 × pct 보호막
+ *   { type: 'shock',  target, value, dur }        // 감전: 공격 속도 -value (원작은 이동 속도도 감소)
+ *   { type: 'bleed',  target, value, heal, dur }  // 쓰라림: 1초마다 시전자 공격력 × value 피해, 받는 회복량 -heal
+ *   { type: 'vuln',   target, value, dur }        // 받는 피해 +value
+ *   { type: 'down',   target, dur }               // 기절: 행동 불가
+ *   { type: 'atkUp' | 'spdUp', target, value, dur }   // 공격 / 공격 속도 +value
+ *   { type: 'atkDown', target, value, dur }       // 적 공격(주는 피해) -value
+ *   { type: 'sp',     target, amount }            // SP 회복
+ *   { type: 'spDown', target, amount }            // 적 SP 감소
+ *   { type: 'thorn',  target, value, dur }        // 가시: 받은 피해의 value만큼 되돌림
+ *   { type: 'cdr',    target, value }             // 고학년 쿨타임 value초 당김
+ *   target — 적에게: 'one'(앞줄) · 'all' · 'back'(가장 뒤) · 'weak'(체력 비율 가장 낮은 적)
+ *            아군에게: 'self' · 'one'(체력 비율 가장 낮은 아군) · 'all'
+ *   cond: 'shocked' → 감전된 대상에게만
+ * 효과 종류가 곧 태그다. 태그 시너지는 game.js T5.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -39,31 +45,89 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  // 역할별 기본 스킬 (자리 표시용 유닛과 그림자 졸개가 쓴다)
+  // 역할별 기본 스킬 (그림자 졸개가 쓴다)
   const ROLE_KITS = {
     tank:    { low: { name: '보호막', effects: [{ type: 'shield', target: 'self', pct: 0.3 }] } },
     dealer:  { low: { name: '필살기', effects: [{ type: 'dmg', target: 'one', mult: 2.6 }] } },
     support: { low: { name: '치유',   effects: [{ type: 'heal', target: 'one', pct: 0.32 }] } },
   };
 
-  // 자리 표시용 추상 유닛 15종 (실제 사도 데이터로 바꿀 것)
-  const NAMES = {
-    광기: { tank: '바르크', dealer: '카엔', support: '로젤' },
-    냉정: { tank: '그레인', dealer: '세린', support: '미르' },
-    순수: { tank: '토비', dealer: '핀', support: '라라' },
-    활발: { tank: '보보', dealer: '제타', support: '솔' },
-    우울: { tank: '모르', dealer: '녹스', support: '엘루' },
-  };
-  const UNITS = [];
-  for (const element of Object.keys(NAMES)) {
-    for (const role of ['tank', 'dealer', 'support']) {
-      UNITS.push({
-        id: `${element}-${role}`, name: NAMES[element][role], star: 3, element, role,
-        low: ROLE_KITS[role].low, high: null, passive: null,
-        placeholder: true, source: '자리 표시용', checked: false,
-      });
-    }
-  }
+  const SRC = 'research/kr-3star-skill-reference.md';
+  const U = (o) => Object.assign({ star: 3, passive: null, source: SRC, checked: false }, o);
+
+  // 1단계 15명 + 호스트 (apostle-skills.md 1단계 명단)
+  const UNITS = [
+    // ── 광기 ──
+    U({ id: '네티', name: '네티', element: '광기', role: 'tank', row: 0,
+      low: { name: '낙석 조심', effects: [{ type: 'shield', target: 'all', pct: 0.2 }] },
+      high: { name: '기가 드릴 차지', cd: 9.0, effects: [{ type: 'spdUp', target: 'self', value: 1.0, dur: 6 }] },
+      note: '저학년 방어력 증가 뺌. 고학년 집착(공속 +300%)을 공속 증가로' }),
+    U({ id: '시스트', name: '시스트', element: '광기', role: 'dealer', row: 1,
+      low: { name: '총알 배송', effects: [{ type: 'dmg', target: 'weak', mult: 2.4 }, { type: 'sp', target: 'self', amount: 30 }] },
+      high: { name: '플렉스 건', cd: 7.2, effects: [{ type: 'atkUp', target: 'self', value: 0.3, dur: 6 }, { type: 'sp', target: 'self', amount: 50 }] },
+      note: '처치 시 SP 회복을 항상 SP 회복으로' }),
+    U({ id: '네르', name: '네르', element: '광기', role: 'support', row: 0,
+      low: { name: '세계수의 계시', effects: [{ type: 'atkUp', target: 'all', value: 0.2, dur: 6 }] },
+      high: { name: '엘드르의 축복', cd: 10.8, effects: [{ type: 'dmg', target: 'all', mult: 1.0 }, { type: 'atkUp', target: 'all', value: 0.15, dur: 6 }] },
+      note: '치명 피해 증가를 공격 증가로' }),
+    // ── 냉정 ──
+    U({ id: '벨벳', name: '벨벳', element: '냉정', role: 'tank', row: 0,
+      low: { name: '그냥 다 덤벼!', effects: [{ type: 'dmg', target: 'one', mult: 1.0 }, { type: 'shield', target: 'self', pct: 0.3 }] },
+      high: { name: '마법 : 원심 분리', cd: 13.2, effects: [{ type: 'dmg', target: 'all', mult: 1.6 }] },
+      note: '도발·넉백 뺌. 받는 물리 피해 감소를 보호막으로' }),
+    U({ id: '엘레나', name: '엘레나', element: '냉정', role: 'dealer', row: 1,
+      low: { name: '전술 드론 MK-2', effects: [{ type: 'dmg', target: 'all', mult: 1.2 }, { type: 'shock', target: 'all', value: 0.3, dur: 4 }] },
+      high: { name: '코드네임 D - CAT', cd: 8.4, effects: [{ type: 'dmg', target: 'all', mult: 2.0 }] },
+      note: '' }),
+    U({ id: '아멜리아', name: '아멜리아', element: '냉정', role: 'support', row: 2,
+      low: { name: '새틀라이트 전술폭격', effects: [{ type: 'dmg', target: 'all', mult: 1.0 }, { type: 'shock', target: 'all', value: 0.3, dur: 4 }] },
+      high: { name: '초전도 레이저 캐논', cd: 8.7, effects: [{ type: 'dmg', target: 'all', mult: 2.2 }, { type: 'down', target: 'all', dur: 1.5, cond: 'shocked' }] },
+      note: '' }),
+    // ── 순수 ──
+    U({ id: '셰럼', name: '셰럼', element: '순수', role: 'tank', row: 0,
+      low: { name: '위치 아카이브', effects: [{ type: 'shield', target: 'all', pct: 0.15 }] },
+      high: { name: '생생한 흑역사', cd: 12.0, effects: [{ type: 'dmg', target: 'all', mult: 1.8 }, { type: 'atkDown', target: 'all', value: 0.1, dur: 6 }] },
+      note: '받는 피해 감소(주변)를 보호막으로, 받는 회복량 증가 뺌. 치명타 감소를 공격 감소로. 기절은 A2라 뺌' }),
+    U({ id: '다야', name: '다야', element: '순수', role: 'dealer', row: 2,
+      low: { name: '다이아 피어스', effects: [{ type: 'dmg', target: 'one', mult: 1.6 }, { type: 'bleed', target: 'all', value: 0.15, heal: 0.3, dur: 5 }] },
+      high: { name: '다이아 브레...츄!', cd: 12.0, effects: [{ type: 'dmg', target: 'all', mult: 2.0 }] },
+      note: '쓰라림 무작위 2~6명을 전체로. 고학년 기절은 A2라 뺌' }),
+    U({ id: '뮤트', name: '뮤트', element: '순수', role: 'support', row: 2,
+      low: { name: '웹트래핑', effects: [{ type: 'atkDown', target: 'one', value: 0.25, dur: 5 }] },
+      high: { name: '기초적인 해킹', cd: 13.5, effects: [{ type: 'sp', target: 'all', amount: 30 }, { type: 'vuln', target: 'one', value: 0.25, dur: 6 }] },
+      note: '홀로그램 포위를 공격 감소로. 침묵 뺌. 받는 스킬 피해 증가를 받는 피해 증가로' }),
+    // ── 활발 ──
+    U({ id: '레비(졸업)', name: '레비(졸업)', element: '활발', role: 'tank', row: 0,
+      low: { name: '패기 가득한 인재', effects: [{ type: 'dmg', target: 'all', mult: 0.8 }, { type: 'heal', target: 'self', pct: 0.2 }, { type: 'atkDown', target: 'all', value: 0.2, dur: 5 }] },
+      high: { name: '열정 넘치는 신입', cd: 9.0, effects: [{ type: 'dmg', target: 'one', mult: 2.5 }, { type: 'spDown', target: 'all', amount: 30 }] },
+      note: '디버프 면역·최대 HP 증가 뺌' }),
+    U({ id: '루포', name: '루포', element: '활발', role: 'dealer', row: 1,
+      low: { name: '루포류 신속베기', effects: [{ type: 'dmg', target: 'back', mult: 1.8 }, { type: 'bleed', target: 'back', value: 0.2, heal: 0.3, dur: 5 }] },
+      high: { name: '오의 여우회전!', cd: 10.2, effects: [{ type: 'dmg', target: 'back', mult: 3.0 }, { type: 'shield', target: 'self', pct: 0.15 }] },
+      note: '받는 피해 감소를 보호막으로, 넉백 뺌' }),
+    U({ id: '두두', name: '두두', element: '활발', role: 'support', row: 0,
+      low: { name: '안아두…!', effects: [{ type: 'spDown', target: 'one', amount: 40 }] },
+      high: { name: '놀아두!!', cd: 7.5, effects: [{ type: 'shield', target: 'self', pct: 0.3 }, { type: 'down', target: 'back', dur: 1.5 }, { type: 'atkDown', target: 'all', value: 0.15, dur: 5 }] },
+      note: '버프 해제·해제 시 SP 회복 뺌. 넉백 뺌' }),
+    // ── 우울 ──
+    U({ id: '스노키', name: '스노키', element: '우울', role: 'tank', row: 0,
+      low: { name: '불법 두유', effects: [{ type: 'shield', target: 'self', pct: 0.3 }, { type: 'vuln', target: 'all', value: 0.15, dur: 5 }] },
+      high: { name: '구역 점거', cd: 14.4, effects: [{ type: 'dmg', target: 'all', mult: 1.5 }] },
+      note: '전열 보호막을 자신 보호막으로. 받는 물리 피해 증가를 받는 피해 증가로. 넉백 뺌' }),
+    U({ id: '림', name: '림', element: '우울', role: 'dealer', row: 0,
+      low: { name: '스크래치 사이드', effects: [{ type: 'dmg', target: 'all', mult: 1.2 }, { type: 'heal', target: 'self', pct: 0.1 }, { type: 'bleed', target: 'all', value: 0.12, heal: 0.3, dur: 5 }] },
+      high: { name: '그림 하베스트', cd: 16.8, effects: [{ type: 'dmg', target: 'all', mult: 2.0 }, { type: 'heal', target: 'self', pct: 0.15 }] },
+      note: '넉백 뺌' }),
+    U({ id: '키샤', name: '키샤', element: '우울', role: 'support', row: 1,
+      low: { name: '궁극의 멜로디', effects: [{ type: 'atkUp', target: 'all', value: 0.2, dur: 6 }, { type: 'heal', target: 'all', pct: 0.1 }] },
+      high: { name: '고! 고! 러브 스테이지!', cd: 7.8, effects: [{ type: 'dmg', target: 'weak', mult: 2.0 }, { type: 'atkDown', target: 'all', value: 0.2, dur: 5 }] },
+      note: '팬 서비스 뺌. 공격력 감소(고학년 종료 시)를 바로 적용' }),
+    // ── 호스트 ──
+    U({ id: '티그', name: '티그', element: '활발', role: 'dealer', row: 0, host: true,
+      low: { name: '소닉 블레이드', effects: [{ type: 'dmg', target: 'all', mult: 1.6 }] },
+      high: { name: '오버드라이브', cd: 6.0, effects: [{ type: 'atkUp', target: 'self', value: 0.5, dur: 8 }, { type: 'spdUp', target: 'self', value: 0.3, dur: 8 }] },
+      note: '오버드라이브 상태를 공격·공속 증가로 (실제 효과 확인 필요). 무적은 A2라 뺌' }),
+  ];
 
   return { UNITS, ROLE_KITS };
 });

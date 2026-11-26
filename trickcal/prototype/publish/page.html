@@ -90,7 +90,7 @@
   const stars = n => `<span class="stars">${'★'.repeat(n)}</span>`;
   const bossBadge = b => b.eldain ? '<span class="tag" style="border-color:var(--warn);color:var(--warn)">엘다인 · 특별 보스</span>' : stars(b.tier);
   const roleName = r => C.T4.roles[r].name;
-  const rowName = r => ['전열', '중열', '후열'][C.T4.roles[r].row];
+  const rowName = u => ['전열', '중열', '후열'][u.row != null ? u.row : C.T4.roles[u.role].row];
   // 사도의 스킬·패시브 한 줄 요약
   const skillLine = u => {
     const parts = [];
@@ -149,7 +149,7 @@
     run = null; const host = U[C.HOST.unitId]; const ach = loadAch();
     show(`<div class="panel">
       <h2>이번 회차</h2>
-      <p>호스트: ${elTag(host.element)} <b>${esc(host.name)}</b> <span class="sub">${roleName(host.role)} · ${rowName(host.role)} · 혼자 출발하는 주인공이라 체력·공격이 높음</span></p>
+      <p>호스트: ${elTag(host.element)} <b>${esc(host.name)}</b> <span class="sub">${roleName(host.role)} · ${rowName(host)} · 혼자 출발하는 주인공이라 체력·공격이 높음</span></p>
       <p><span class="tag">호스트 규칙</span> ${esc(C.HOST.ruleText)}</p>
       <p class="sub">기본 ${C.T1.baseStages}구간. 구간마다 길 ${C.T1.stepsPerStage}칸을 지나 보스와 싸운다. 모두 같은 조건에서 시작한다.</p>
       <button class="primary" id="go">출발</button>
@@ -176,7 +176,7 @@
         const match = party.has(u.element) ? '<span class="tag">파티와 같은 성격</span>' : '';
         return `<button class="card" data-i="${i}">
           <div class="row" style="justify-content:space-between">${elTag(u.element)} ${bossBadge(b)}</div>
-          <div style="margin:6px 0"><b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${rowName(u.role)}</span></div>
+          <div style="margin:6px 0"><b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${rowName(u)}</span></div>
           ${skillLine(u)}
           <div class="sub">영입 시 ${grade}학년</div>
           <div class="sub">${strongText(u.element)}</div>
