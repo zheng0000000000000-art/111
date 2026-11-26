@@ -524,6 +524,24 @@
   - 출석: [11월 보상 이미지, EPID 공지 보존본](https://gall.dcinside.com/mgallery/board/view/?id=rollthechess&no=3883299&page=1) · [12월 출석 공식 공지](https://game.naver.com/lounge/Trickcal/board/detail/8503281) · [12월 보상 이미지](https://gagether.wiki/ko/games/trickcal/items/research-trickcal-kr-8503281-winter-login)
   - 픽업 기간: [두두 공지](https://game.naver.com/lounge/Trickcal/board/detail/8404607) · [아이리스 공지](https://game.naver.com/lounge/Trickcal/board/detail/8475196) · [리뉴아 복각 공지](https://game.naver.com/lounge/Trickcal/board/detail/8503277)
 
+#### 주년 행사 수급: 3주년 사례 `(사용자 조사, 한국 서버)`
+
+- 기간: **2026-09-24 ~ 10-22, 약 4주** ([EPID 3주년 이벤트 총괄](https://game.naver.com/lounge/Trickcal/board/detail/8223622))
+
+| 받는 조건 | 확인한 보상 | 출처 |
+| --- | --- | --- |
+| 기간 중 한 번 접속 | 사도 모집권 30장 + 취향 모집권 30장 | [EPID 웰컴 이벤트](https://game.naver.com/lounge/Trickcal/board/detail/8223576) |
+| 15일 누적 출석 | 사도 모집권 180장 + 취향 모집권 180장. 1일차 에르핀(왕도), 15일차 네르(빡침) 확정 모집권 별도 | [EPID 출석 공지](https://game.naver.com/lounge/Trickcal/board/detail/8223579) · [보상표 이미지](https://gagether.wiki/ko/games/trickcal/items/trickcal-kr-event-attendance-clover-20260924) |
+| 사전예약 후 쿠폰 등록 | 엘리프 3,000 + 전설 펫 쁘띠 네르 | [EPID 사전예약 안내 보존본](https://m.inven.co.kr/board/party/6303/369?iskin=party) |
+| 3주년 기념 쿠폰 등록 | 엘리프 927 + 영원살이 일곱자매 선택권 1개 | [EPID 쿠폰 보상 안내](https://game.naver.com/lounge/Trickcal/board/detail/8289926) |
+| 침략·이벤트 미션 | 일반 침략에서 빙고 재화, 일일·주간 미션으로 특별 상점 재화를 모아 교환. 모집권으로 환산한 전체 수치는 확인 못 함 | [EPID 빙고 공지](https://game.naver.com/lounge/Trickcal/board/detail/8223583) · [EPID 특별 상점 공지](https://game.naver.com/lounge/Trickcal/board/detail/8223588) |
+
+- **접속 + 15일 출석만으로 모집권 420장** = 사도 모집권 210 + 취향 모집권 210
+  - 취향 모집권은 당시 최애·성격 선택 모집에 쓰고, 안 쓴 분량은 종료 후 사도 모집권으로 전환 ([EPID 개발자 노트 보존본](https://www.inven.co.kr/board/party/6303/368?iskin=party&vtype=pc))
+- **공식 홍보의 "600뽑"은 한 픽업에 바로 쓸 수 있는 600장이 아니다.** 여러 이벤트를 합친 공식 안내 규모 ([EPID 3주년 홍보 영상](https://www.youtube.com/watch?v=lQV9l_Z_y0I)). 문서에서는 "420장 = 출석으로 확인한 실물 티켓", "600회 = 공식 안내 규모"로 나눠 적는다
+- **평시와 비교 (엘리프만):** 4주 과제 엘리프 3,620 + 사전예약·쿠폰 3,927 = **7,547**. 모집권·확정권은 엘리프로 환산하지 않음
+- **2.5주년에도** 4주 동안 600회 이상의 뽑기 기회를 안내 ([EPID 2.5주년 개발자 노트](https://game.naver.com/lounge/Trickcal/board/detail/7409294)) → 최근 대형 주년 행사 두 번의 홍보 규모
+
 ### 6-3. 도전과 파밍의 분리 `(확인 전)`
 
 | 콘텐츠 | 반복 보상 | 도전 보상 | 메모 |
