@@ -156,7 +156,7 @@
     show(`<div class="panel">
       <h2>이번 회차</h2>
       <p>호스트: ${elTag(host.element)} <b>${esc(host.name)}</b> <span class="sub">${roleName(host.role)} · ${rowName(host)} · 혼자 출발하는 주인공이라 체력·공격이 높음</span></p>
-      <p><span class="tag">호스트 규칙</span> ${esc(C.HOST.ruleText)}</p>
+      ${C.HOST.ruleText ? `<p><span class="tag">호스트 규칙</span> ${esc(C.HOST.ruleText)}</p>` : ''}
       <p class="sub">기본 ${C.T1.baseStages}구간. 구간마다 길 ${C.T1.stepsPerStage}칸을 지나 보스와 싸운다. 모두 같은 조건에서 시작한다.</p>
       <button class="primary" id="go">출발</button>
     </div>
