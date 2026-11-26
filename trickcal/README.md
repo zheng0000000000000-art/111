@@ -32,6 +32,7 @@
 | [초보자 가이드 모음](notes/beginner-guides.md) (2023.10~2026.11) | 처음에 무엇을 하라고 하나 | 역기획서 7-2 |
 | [티어표 시기별](notes/tier-lists.md) (2023.10~2026.11) | 무엇을 뽑고, 어디에 쓰나 | 역기획서 7-3 |
 | [테마극장 반응](notes/theater-reactions.md) (28개 극장) | 무엇에 반응했나 | 역기획서 7-4 |
+| [연혁도](notes/timeline.md) ([PDF](notes/timeline.pdf), 2021~2026.11) | 운영 변화와 커뮤니티 평가를 같은 시기로 나란히 | 역기획서 7장 전체, 1-2 |
 
 **직접 기록:** [플레이 기록](notes/play-log.md)
 
