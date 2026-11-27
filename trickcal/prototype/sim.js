@@ -100,6 +100,7 @@
       else if (run.phase === 'shop') P.shop(run, r);
       else if (run.phase === 'boss') G.fightBoss(run);
       else if (run.phase === 'recruit') G.recruit(run, run.party.length >= G.CONFIG.T1.partyMax ? P.swap(run, r) : null);
+      else if (run.phase === 'finale') G.fightFinale(run);
       else if (run.phase === 'clear') { if (maxStage > G.CONFIG.T1.baseStages && P.endless(run)) G.goEndless(run); else break; }
       if (run.stage > maxStage) break;
     }
@@ -112,7 +113,7 @@
     const base = G.CONFIG.T1.baseStages;
     const stats = {
       policy: POLICIES[policyKey].name + (opts.randomHost ? ' · 무작위 호스트' : ''), runs: n,
-      clearRate: 0, reachedAvg: 0, battlesAvg: 0,
+      clearRate: 0, finalePlayed: 0, listedFinalePlayed: 0, reachedAvg: 0, battlesAvg: 0,
       stageWin: {}, bossTierPick: { 1: 0, 2: 0, 3: 0 }, compositions: {}, elementMix: {},
       endlessReachAvg: 0, reachedDist: {},
       nodeBattle: 0, nodeTotal: 0, normalWin: 0, normalTotal: 0,
@@ -135,6 +136,10 @@
         if (e.type === 'boss') lastEldain = !!e.eldain;
         if (e.type === 'node') { stats.nodeTotal++; if (e.node === 'battle') stats.nodeBattle++; }
         if (e.type === 'battle' && e.kind === 'normal') { stats.normalTotal++; if (e.result === 'win') stats.normalWin++; if (e.stage === 1) { stats.s1Total = (stats.s1Total || 0) + 1; if (e.result === 'win') stats.s1Win = (stats.s1Win || 0) + 1; } }
+        if (e.type === 'battle' && e.kind === 'finale') {
+          stats.finalePlayed++;
+          if (e.listedParty) stats.listedFinalePlayed++;
+        }
         if (e.type === 'battle' && e.kind === 'boss') {
           stageTry[e.stage] = (stageTry[e.stage] || 0) + 1;
           if (e.result === 'win') stageWinCount[e.stage] = (stageWinCount[e.stage] || 0) + 1;
@@ -177,7 +182,7 @@
     const pct = x => (x * 100).toFixed(1) + '%';
     const lines = [];
     lines.push(`[${s.policy}] ${s.runs}판`);
-    lines.push(`  시너지 파티(R0 목록) 완성 후 완주: ${pct((s.partyDone || 0) / s.runs)}`);
+    lines.push(`  최종전 출전: ${pct(s.finalePlayed / s.runs)} · 목록 파티로 출전: ${pct(s.listedFinalePlayed / s.runs)} · 목록 파티로 완주: ${pct((s.partyDone || 0) / s.runs)} (전체 판 기준)`);
     lines.push(`  기본 구간 완주율: ${pct(s.clearRate)}  평균 도달 구간: ${s.reachedAvg.toFixed(2)}  평균 전투 수: ${s.battlesAvg.toFixed(1)}`);
     lines.push(`  구간별 보스전 승률: ${Object.entries(s.stageWin).map(([k, v]) => `${k}구간 ${pct(v)}`).join(' / ')}`);
     const tp = s.bossTierPick; const tt = tp[1] + tp[2] + tp[3] || 1;
@@ -198,3 +203,4 @@
 
   return { POLICIES, runMany, playOne, format };
 });
+

@@ -433,6 +433,11 @@
     ];
     const e=encounter(run), t=CONFIG.T6;
     const sm=stageMult(run)*(run.stage===1 && !run.endless ? t.firstStageMult : 1); // 1구간은 무조건 이기는 정도
+    if (kind==='finale') return [
+      makeMonster(e.boss,sm*(t.bossHpBase+t.bossHpPerMember*run.party.length),
+        sm*(t.bossAtkBase+t.bossAtkPerMember*run.party.length),true,3),
+      ...e.adds.map(id=>makeMonster(id,sm*t.addHp,sm*t.addAtk)),
+    ];
     if (kind!=='boss') return e.packs[run.step % e.packs.length].map(id=>makeMonster(id,sm*t.normalHp,sm*t.normalAtk));
     const size=run.party.length, b=run.chosenBoss, tm=bossMult(b);
     return [makeMonster(e.boss,sm*tm*(t.bossHpBase+t.bossHpPerMember*size),sm*tm*(t.bossAtkBase+t.bossAtkPerMember*size),true,bossGrade(b)),
@@ -495,7 +500,12 @@
     const frames = []; const events = []; const moments = [];
     const trial = kind==='trial' ? { shield:0, absorbed:0, sp:0, casts:0 } : null;
     const note = (type, src, dst, value, label) => {
-      if (!trial) return;
+      if (!trial) {
+        if (kind==='finale' && wantFrames && dst.host && src!==dst && value>0 &&
+            (type==='shield' || type==='sp' || type==='heal'))
+          moments.push({type,source:src.name,target:dst.name,value,label});
+        return;
+      }
       if (type==='cast' && src.host && label==='마력탄 폭주') trial.casts++;
       else if (type==='shield' && dst.host && src!==dst) trial.shield+=value;
       else if (type==='absorb' && dst.host) trial.absorbed+=value;
@@ -576,7 +586,7 @@
         if (e.cond === 'shocked') targets = targets.filter(tg => has(tg, 'shock'));
         for (const tg of targets) {
           if (e.type === 'dmg') { const d = hit(f, tg, e.mult * k, isPlayer, true); events.push(`${f.name} ${label} → ${tg.name} ${d}`); }
-          else if (e.type === 'heal') { const h = Math.round(tg.maxHp * e.pct * k * (1 + (isPlayer ? healPct : 0)) * bossK * (1 - healCut(tg))); tg.hp = Math.min(tg.maxHp, tg.hp + h); events.push(`${f.name} → ${tg.name} 회복 ${h}`); }
+          else if (e.type === 'heal') { const h = Math.round(tg.maxHp * e.pct * k * (1 + (isPlayer ? healPct : 0)) * bossK * (1 - healCut(tg))); const prevHp = tg.hp; tg.hp = Math.min(tg.maxHp, tg.hp + h); note('heal', f, tg, tg.hp - prevHp, label); events.push(`${f.name} → ${tg.name} 회복 ${h}`); }
           else if (e.type === 'shield') { const shield = Math.round(f.maxHp * e.pct * k * bossK * (1 + ((tg.art && tg.art.shieldRecv) || 0))); tg.shield += shield; note('shield', f, tg, shield, label); events.push(`${f.name} ${label}`); }
           else if (e.type === 'sp') { const previous = tg.sp; tg.sp = Math.min(100, tg.sp + Math.round(e.amount * k)); if (tg.sp>previous) note('sp', f, tg, tg.sp-previous, label); }
           else if (e.type === 'spDown') { tg.sp = Math.max(0, tg.sp - Math.round(e.amount * k)); }
@@ -643,7 +653,7 @@
       if (B.every(f => f.hp <= 0)) result = 'win';
       else if (A.every(f => f.hp <= 0)) result = 'lose';
       else if (t >= T4.battleTimeLimit) result = 'timeout';
-      if (wantFrames) { frames.push({ t: Math.round(t * 10) / 10, s: snap(), e: events.splice(0), ...(trial ? {m:moments.splice(0)} : {}) }); }
+      if (wantFrames) { frames.push({ t: Math.round(t * 10) / 10, s: snap(), e: events.splice(0), ...(moments.length ? {m:moments.splice(0)} : {}) }); }
     }
     run.battles++;
     return { result, win: result === 'win', time: Math.round(t * 10) / 10, A, B, frames, ...(trial ? {trial} : {}) };
@@ -752,12 +762,23 @@
 
   function finishStage(run) {
     if (!run.endless && run.stage >= CONFIG.T1.baseStages) {
-      run.cleared = true; run.achievements.add('clear');
-      for (const pr of r0Progress(run)) if (pr.count >= pr.total) run.achievements.add('party-' + pr.id);
-      run.phase = 'clear'; // 계속 가기(무한 구간) 또는 끝내기
+      run.phase = 'finale';
       return;
     }
     nextStage(run);
+  }
+
+  function fightFinale(run) {
+    if (run.phase !== 'finale') throw new Error('Finale requires the finale phase');
+    const battle = simulateBattle(run, 'finale', run.opts.frames);
+    log(run, 'battle', { kind: 'finale', result: battle.result, time: battle.time,
+      party: battle.A.map(f => f.id), listedParty: r0Progress(run).some(pr => pr.count >= pr.total) });
+    if (!battle.win) { endRun(run); return battle; }
+    run.cleared = true;
+    run.achievements.add('clear');
+    for (const pr of r0Progress(run)) if (pr.count >= pr.total) run.achievements.add('party-' + pr.id);
+    run.phase = 'clear';
+    return battle;
   }
   function nextStage(run) {
     run.stage++; if (run.endless && curseLevel(run) >= 6) run.achievements.add('endless6'); // 무한 구간 6구간 = 저주 6단계
@@ -771,7 +792,10 @@
     nextStage(run);
   }
   function endRun(run) { run.over = true; run.phase = 'over'; }
-  function reachedStage(run) { return run.over ? run.stage - 1 : run.stage; }
+  function reachedStage(run) {
+    if (run.over && !run.endless && run.log.some(e => e.kind === 'finale')) return CONFIG.T1.baseStages;
+    return run.over ? run.stage - 1 : run.stage;
+  }
 
   // 플레이 코드: 설문과 기록을 잇는 짧은 코드
   function playCode(run) {
@@ -784,7 +808,8 @@
 
   return {
     CONFIG, ITEMS, ARTIFACTS, SPELLS, UNITS, NORMAL_UNITS, ELDAIN_UNITS, HOST_POOL, unitById, TAG_NAMES, tagCounts, tagAmp, eldainRate, bossMult, bossGrade,
-    combatReference, start, playTrial, TRIAL_PARTIES, enemyBoss, chooseBoss, chooseNode, chooseItem, skipItem, buyArtifact, rerollShop, equipArtifact, unequipArtifact, leaveShop, fightBoss, recruit, goEndless, endRun,
+    combatReference, start, playTrial, TRIAL_PARTIES, enemyBoss, chooseBoss, chooseNode, chooseItem, skipItem, buyArtifact, rerollShop, equipArtifact, unequipArtifact, leaveShop, fightBoss, fightFinale, recruit, goEndless, endRun,
     partyCounts, synergyBonus, curseLevel, r0Parties, r0PartyOf, r0Progress, r0Needed, teamSynergy, elemMult, reachedStage, playCode, buildPlayerTeam, stageMult,
   };
 });
+

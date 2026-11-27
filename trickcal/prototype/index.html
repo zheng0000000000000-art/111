@@ -271,7 +271,7 @@
     const base = C.T1.baseStages;
     const lv = Game.curseLevel(run);
     const prog = run.endless ? `무한 구간 ${lv} <span class="no" style="font-size:13px">저주 ${lv}단계 · 적 체력·공격 ×${Math.pow(1 + C.T6.curse, lv).toFixed(2)}</span>` : `${run.stage} / ${base} 구간`;
-    const steps = Array.from({ length: C.T1.stepsPerStage + 1 }, (_, i) => `<span class="${i < run.step || ['recruit', 'clear'].includes(run.phase) || (i === C.T1.stepsPerStage && run.phase === 'boss' && false) ? 'done' : ''}"></span>`).join('');
+    const steps = Array.from({ length: C.T1.stepsPerStage + 1 }, (_, i) => `<span class="${i < run.step || ['recruit', 'finale', 'clear'].includes(run.phase) || (i === C.T1.stepsPerStage && run.phase === 'boss' && false) ? 'done' : ''}"></span>`).join('');
     h.innerHTML = `
       <div class="row" style="justify-content:space-between"><b>${prog}</b><span class="sub">파티 ${run.party.length} / ${C.T1.partyMax}</span></div>
       <div class="progress">${steps}</div>
@@ -306,7 +306,7 @@
       <p>호스트: ${elTag(host.element)} <b>${esc(host.name)}</b> <span class="sub">${roleName(host.role)} · ${rowName(host)} · 혼자 출발하는 주인공이라 체력·공격이 높음${host.promoteTo ? ` · 완주하면 ${esc(U[host.promoteTo].name)}(으)로 승급` : ''}</span></p>
       ${C.HOST.ruleText ? `<p><span class="tag">호스트 규칙</span> ${esc(C.HOST.ruleText)}</p>` : ''}
       ${C.R0.parties.map(p => `<p><span class="tag">시너지 파티 목록</span> <b>${esc(p.name)}</b>: ${esc(p.idea)}<br><span class="sub">${[host.name].concat(p.core.map(id => U[id].name)).join(' · ')} + ${p.oneOf.map(id => U[id].name).join('/')} 중 1명 · ${esc(p.why)}. 목록 사도가 보스 후보에 나오기 쉽다 (따라가지 않아도 됨)</span></p>`).join('')}
-      <p class="sub">기본 ${C.T1.baseStages}구간. 구간마다 길 ${C.T1.stepsPerStage}칸을 지나 보스와 싸운다. 전투에서 이기면 스펠 1장과 코인, 상점 칸에서 코인으로 아티팩트를 산다. 어느 전투든 지면 판이 끝난다. 1구간은 전투 칸만 나온다.</p>
+      <p class="sub">기본 ${C.T1.baseStages}구간. 구간마다 길 ${C.T1.stepsPerStage}칸을 지나 보스와 싸운다. 전투에서 이기면 스펠 1장과 코인, 상점 칸에서 코인으로 아티팩트를 산다. 어느 전투든 지면 판이 끝난다. 1구간은 전투 칸만 나온다. 마지막 영입 뒤에는 모은 파티로 최종전을 치른다.</p>
       <div class="row"><button class="primary" id="go">${esc(host.name)}(으)로 출발</button>
       <button id="goRandom" ${unlocked ? '' : 'disabled'}>무작위 호스트로 출발</button></div>
       <p class="sub">${unlocked ? '무작위 호스트: 엘다인을 뺀 전체 사도 중 한 명이 호스트가 됩니다. 업적과 기록은 따로 남습니다.' : '무작위 호스트는 첫 완주 뒤에 열립니다.'}</p>
@@ -363,7 +363,7 @@
 
   function route() {
     if (!run) return startScreen();
-    ({ 'boss-select': bossSelect, path: pathScreen, item: itemScreen, shop: shopScreen, boss: bossReady, recruit: recruitScreen, clear: clearScreen, over: resultScreen })[run.phase]();
+    ({ 'boss-select': bossSelect, path: pathScreen, item: itemScreen, shop: shopScreen, boss: bossReady, recruit: recruitScreen, finale: finaleReady, clear: clearScreen, over: resultScreen })[run.phase]();
   }
 
   // ─── R3 보스 선택 ───
@@ -451,7 +451,7 @@
     if (!full) {
       show(`<div class="panel"><h2>영입!</h2>
         <p>${elTag(u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${grade}학년</span>이(가) 동료가 되었습니다.</p>
-        <button class="primary" id="ok">다음 구간으로</button></div>`);
+        <button class="primary" id="ok">${!run.endless && run.stage === C.T1.baseStages ? '최종전 준비' : '다음 구간으로'}</button></div>`);
       $('ok').onclick = () => { Game.recruit(run, null); route(); };
       return;
     }
@@ -462,6 +462,19 @@
       <div style="margin-top:8px"><button id="keep">교체하지 않기</button></div></div>`);
     document.querySelectorAll('[data-uid]').forEach(b => b.onclick = () => { Game.recruit(run, +b.dataset.uid); route(); });
     $('keep').onclick = () => { Game.recruit(run, null); route(); };
+  }
+
+  function finaleReady() {
+    const m = Game.enemyBoss(run);
+    show(`<div class="panel"><h2>파티 최종전</h2>
+      <p>영입을 마쳤습니다. 지금까지 모은 사도 <b>${run.party.length}명</b>으로 한 번 더 싸웁니다.</p>
+      <p>${elTag(m.element)} <b>${esc(m.name)}</b> <span class="sub">${esc(m.label)}</span></p>
+      ${matchup(m.element)}
+      <button class="primary" id="fightFinale">최종전 시작</button></div>`);
+    $('fightFinale').onclick = () => {
+      const bt = Game.fightFinale(run);
+      playBattle(bt, '파티 최종전', route, { finale: true, nextLabel: bt.win ? '완주 확인' : '기록 보기' });
+    };
   }
 
   function clearScreen() {
@@ -498,6 +511,7 @@
   function playBattle(bt, title, done, options = {}) {
     if (playing) clearInterval(playing);
     let i = 0, speed = 1, last = -1; const recent = [], effects = new Map();
+    const finalAssists = new Map(), assistName = { shield: '보호막', sp: 'SP', heal: '회복' };
     let eventCount = 0, hostMoment = '', assistUntil = 0;
     const hostIndex = bt.A.findIndex(x => x.host);
     const host = bt.A[hostIndex];
@@ -552,9 +566,14 @@
         }
         // 건너뛸 때는 종료 직전의 타격 이펙트를 재생하지 않는다.
         if (!end || at - last <= 2) bump(frame, bt.frames[j - 1]);
-        const assist=frame.m?.find(m=>m.type==='shield'||m.type==='sp');
+        const assists = frame.m?.filter(m => assistName[m.type]) || [];
+        if (options.finale) for (const a of assists) {
+          const key = a.source + ' → ' + a.target + ' · ' + assistName[a.type];
+          finalAssists.set(key, (finalAssists.get(key) || 0) + a.value);
+        }
+        const assist = assists[0];
         if (assist) {
-          hostMoment=assist.source+' → '+assist.target+' · '+(assist.type==='sp'?'SP':'보호막')+' +'+assist.value;
+          hostMoment=assist.source+' → '+assist.target+' · '+assistName[assist.type]+' +'+assist.value;
           assistUntil=frame.t+3;
           recent.push([frame.t,hostMoment]); eventCount++; changed=true;
           if(recent.length>40) recent.shift();
@@ -620,6 +639,7 @@
         <div><span class="sub">아군 생존</span><strong>${survivors} / ${bt.A.length}명</strong></div></div>
         ${!bt.win && title === '일반 전투' ? '<div class="sub no">일반 전투에서 져서 판이 끝납니다.</div>' : ''}
         ${bt.trial ? `<p class="sub" id="trialEvidence">${bt.trial.key==='a' ? '셰럼 → 에르핀: 보호막으로 피해 '+bt.trial.absorbed+' 흡수' : '뮤트 → 에르핀: SP +'+bt.trial.sp} · 마력탄 폭주 ${bt.trial.casts}회</p>` : ''}
+        ${options.finale && finalAssists.size ? `<p class="sub" id="finaleEvidence"><b>호스트가 받은 지원</b><br>${[...finalAssists].map(([key, value]) => esc(key) + ' +' + value).join('<br>')}</p>` : ''}
         <div class="row recap-actions"><button id="replayBattle">같은 전투 다시 보기</button><button class="primary" id="next">${options.nextLabel || '계속'}</button></div>`;
       $('replayBattle').onclick = () => playBattle(bt, title, done, options);
       $('next').onclick = options.next || done;
@@ -638,7 +658,7 @@
     <li>배치: 탱커 전열, 딜러 중열, 서포터 후열. 적은 앞줄부터 공격</li>
     <li>스킬은 자동 발동. 몬스터는 전열 강타·후열 견제·회복처럼 각자 다른 패턴을 사용</li>
     <li>갈림길: ⚔ 전투(이기면 스펠 ${C.T3.spellPick}장 중 1장 + 코인 ${C.T3.battleCoins}) / 🛒 상점(코인으로 아티팩트 구매 · 장착, 사도마다 ${C.T3.artifactSlots}개). 1구간은 전투 칸만, 2구간부터 구간마다 상점 1번 이상</li>
-    <li>어느 전투든 지면 판이 끝남. 보스를 이기면 영입 + 코인 ${C.T3.bossCoins}</li>
+    <li>어느 전투든 지면 판이 끝남. 영입 보스에게 이기면 영입 + 코인 ${C.T3.bossCoins}. 마지막 영입 뒤 파티 최종전에 이기면 기본 구간 완주.</li>
     <li>아티팩트 · 스펠은 본편 침략 카드 (이름 · 등급 · 기본 코인 · Lv.1 수치). '각색'은 데모에 없는 치명타 · 물리/마법 구분을 뺀 카드</li>
     <li>전투는 ${C.T4.battleTimeLimit}초가 지나면 패배</li>
     <li>무한 구간: 구간마다 저주 1단계, 적 체력·공격 ×${1 + C.T6.curse}씩 곱으로 커짐 (언젠가는 끝남)</li>
@@ -654,3 +674,4 @@
 </script>
 </body>
 </html>
+
