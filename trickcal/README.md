@@ -16,7 +16,7 @@
 | 1 | [역기획서](1-reverse-design.md) | **자료 조사 끝.** 0~6장 시스템(사실·설계 의도), **7장 유저 환경**(수급·출발점·사도 평가·반응), **8장 추론한 전제 조건**(가설 H1~H8 후보), 9장 정리는 확인 목록과 질문까지. 의견 칸(잘 된 점·아쉬운 점·9-1~9-3)은 비워 둠 |
 | 1-덱 | [역기획서 슬라이드](https://claude.ai/artifact/BRe7oNxHRvEWrN2gQuJ6Wr) | 제출용 22장 초안 (2026-11-26). 의견 칸(잘 된 점·아쉬운 점·9장)은 [사용자 의견]으로 비워 둠 |
 | 2 | [제안서](2-proposal.md) | 0~11장 초안. [가안] 항목과 (채울 것) 몇 개 남음. 8·9장은 프로토타입 현재 값 |
-| 2-덱 | [제안서 슬라이드](https://claude.ai/artifact/JQvypLgbTXUmH6XjfUKabg) | 제출용 18장 초안 (2026-11-26). 마지막 장에 검토 중인 방향(호스트별 의도된 시너지 파티) 표시 |
+| 2-덱 | [제안서 슬라이드](https://claude.ai/artifact/JQvypLgbTXUmH6XjfUKabg) | 제출용 20장 초안 (2026-11-27, 시너지 파티 로그라이트 구조). 프로토타입 장은 본문(4장 조합 비교 뒤) |
 | 3 | [프로토타입 설계](3-prototype.md) | 동작함 ([링크](https://claude.ai/artifact/UH48qwKhJT8qgD2a7D4L6Q) · [파일](prototype/index.html)). 시너지·상성은 트릭컬 기준값으로 맞춤 (4차). 남은 문제: 무작위 완주율 6.6%, 쉬어 가기의 가치 |
 | - | [시트](https://docs.google.com/spreadsheets/d/1qm0UGwHCoITCNI_8YuM66M0QNuchuWJRJ3rHkeJSAQ4/edit) | 세 문서의 목차 · 작성 내용 · 표현 방식 · 의도. 문서와 맞춰 둠 |
 
