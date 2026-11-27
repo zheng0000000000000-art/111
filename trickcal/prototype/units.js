@@ -141,5 +141,45 @@
       note: '오버드라이브 상태를 공격·공속 증가로 (실제 효과 확인 필요). 무적은 A2라 뺌' }),
   ];
 
+  // 메이저 조합 체험 전용. 원작 스킬명·역할·배치를 바탕으로 데모용 효과·수치를 사용한다.
+  const dm=(target,mult)=>({type:'dmg',target,mult});
+  const pulse=(target,mult,dur)=>({type:'pulse',target,mult,dur});
+  const fx=(type,target,value,dur)=>({type,target,value,dur});
+  const heal=(target,pct)=>({type:'heal',target,pct});
+  const shield=(target,pct)=>({type:'shield',target,pct});
+  const sp=(target,amount)=>({type:'sp',target,amount});
+  const stop=(target,dur)=>({type:'down',target,dur});
+  const kit=(id,element,role,row,eldain,demoSp,low,high,note,passive=null)=>U({
+    id,name:id,element,role,row,eldain,demoSp,metaOnly:true,passive,note,
+    low:{name:low[0],effects:low.slice(1)}, high:{name:high[0],cd:high[1],effects:high.slice(2)},
+  });
+  UNITS.push(
+    kit('비비','순수','tank',0,true,15,['소녀에게 오시려구요?',shield('self',.28)],['퀵실버랜스',9,dm('back',1.8),fx('atkDown','all',.12,5)],'도발·보호막 파괴 연동과 어사이드 제외'),
+    kit('아일라','순수','support',1,false,65,['휴가 중 잠적',shield('all',.15)],['활활화산',9,dm('all',.6),stop('one',1),pulse('all',.24,3)],'화산 보호막은 일반 보호막, 정령 소환과 대분화 세부 효과 제외'),
+    kit('비비(신성)','공명','dealer',1,true,55,['작은 뜻이 빛이 되어',dm('all',.75),fx('atkUp','all',.22,6),fx('atkDown','all',.12,5)],['모든 이를 굽어살피리',12,dm('all',1.25),fx('skillUp','all',.20,6)],'주변을 전체로, 신성·치명 전환·무적 제외'),
+    kit('우로스','공명','support',2,true,40,['순환',fx('atkUp','all',.25,7)],['압도',12,dm('all',1.6)],'영역/공격력 참조를 고정 비율 공격 강화로, 무적 제외'),
+    kit('란','순수','dealer',2,true,40,['아랑의 여유',dm('all',.75),pulse('all',.20,5)],['몰이 사냥',12,dm('weak',2.5)],'늑대 표식은 지속 피해, 고학년 연타는 합산'),
+    kit('스패럿','순수','support',2,false,0,['오늘은 저 녀석이다!',dm('tough',1.2),heal('all',.10),fx('vuln','tough',.14,5)],['야아알~! 돌격!',9,dm('all',1.6)],'낙인은 취약으로, 장시간 돌격과 보호막 파괴는 합산 피해로'),
+    kit('네르(빡침)','활발','dealer',2,true,60,['성전 선포',dm('all',.55),fx('basicUp','all',.18,8)],['교단의 심판',12,dm('all',1.35),fx('extraBasic','self',.45,9)],'빡침 동안 평타에 추가타. 깃발 개체와 어사이드 효과 제외'),
+    kit('벨라','활발','tank',0,true,30,['경계선상의 유령',dm('all',.5),fx('atkUp','all',.17,7),shield('self',.18)],['앳된 존재의 증명',8,dm('all',.65),heal('all',.12)],'존속·영속은 단순 강화 및 보호막, 별도 부활·도발 제외'),
+    kit('우이','활발','support',1,true,40,['개굴비',dm('all',.38),heal('all',.09),sp('all',14)],['말하는대로!',10,heal('one',.25),shield('one',.16),sp('lowsp',30)],'장판의 지역·주기 효과를 즉시 적용'),
+    kit('모모','활발','dealer',2,false,38,['두배로 안아준닷',shield('front',.28),fx('shock','one',.25,3)],['초살 람쥐썬더',12,dm('back',1.9),shield('front',.25)],'분신 개체 대신 전열 피해를 먼저 받는 보호막으로 단순화'),
+    kit('슈로','활발','support',0,false,50,['조율',shield('all',.09),fx('basicUp','dealers',.24,6)],['종이 한장 차이',6,dm('all',1.15)],'영역을 전체로, 딜러 평타 강화만 유지. 공격 복사 제외'),
+    kit('요미','우울','dealer',1,true,52,['달바라기',pulse('all',.31,6),fx('atkDown','all',.18,5)],['지극정성의 마중',12,dm('all',.7),sp('all',15),{type:'spDown',target:'all',amount:15}],'장판은 적마다 남는 지속 피해로. 소환 및 이동 제외'),
+    kit('아사나','우울','tank',0,false,65,['마력 분출',dm('one',.75),shield('self',.24)],['명상 시간',12,dm('all',.9),heal('all',.17),{type:'spDown',target:'all',amount:15}],'주변 회복을 전체로, 세 번째 사용 기절·시간 증가 제외'),
+    kit('포셔','우울','support',2,false,0,['무슨 포션 줄까?',heal('one',.20)],['감자 고구마!',5,stop('two',1.8)],'회복 포션 고정, 고구마 변이는 두 적 행동 중단으로'),
+    kit('아멜리아(R41)','우울','support',2,false,50,['엘렌-A 오버차지',heal('all',.11),shield('all',.06)],['초고출력 전자포',12,dm('all',1),{...stop('all',1.6),cond:'shocked'}],'오버힐을 약한 보호막으로, 감전 대상 기절 유지',{name:'기본 레이저',onAttack:{chance:.5,effects:[fx('shock','one',.25,5)]}}),
+    kit('우이(기억)','냉정','support',2,true,55,['행복 전파자',heal('self',.22),shield('all',.10)],['이젠 피하지 않아',7,pulse('all',.42,4)],'클로버를 보호막으로, 연못 피해는 시전할 때마다 3단계까지 강화'),
+    kit('이드','냉정','tank',0,true,52,['흐릿한 경계',shield('self',.33)],['너와 나의 우주',13,dm('all',.7),fx('skillUp','all',.22,6),{type:'spDown',target:'all',amount:15}],'전투불능 시 보호와 어사이드 제외, 주변을 전체로'),
+    kit('디아나(왕년)','냉정','dealer',0,true,24,['찢는다',dm('all',.85),{type:'spDown',target:'all',amount:14}],['부순다',12,dm('all',1.6),shield('self',.20)],'물리 취약 및 백수공권 세부 효과 제외'),
+    kit('아라그니아','냉정','support',1,false,60,['마음속의 펄',heal('one',.29)],['파도 치는 피날레',8,dm('one',1.25),fx('atkDown','all',.20,6)],'진주 구슬의 피격 연동 회복을 즉시 적용'),
+    kit('스키아','광기','dealer',2,false,40,['오래된 맹세',pulse('all',.34,5)],['고대 사제의 기도',10,dm('back',2.3),stop('back',1.4)],'소환 대신 지속 피해, 반복 시 침묵 제외'),
+    kit('티그(영웅)','광기','dealer',2,true,0,['사슴류 베기',dm('all',1.1),fx('cdr','self',2)],['맹호류 결착',10,dm('all',1.9)],'전·중·후열 중 후열로 고정, 위치 이동·무적은 제외'),
+    kit('실비아','광기','tank',0,true,30,['궁극의 유희',fx('spdUp','all',.18,5),fx('cdr','all',1.5),heal('self',.14)],['소녀에게 오시려고요?',15,dm('all',.65),shield('all',.13)],'초청객의 공속·고학년 지원만 유지. A2 SP 회복 제외'),
+    kit('리뉴아','광기','dealer',1,true,35,['시공의 메아리',dm('all',.85)],['타임 브레이크',11,dm('all',1.0),fx('spdUp','all',.23,5),fx('shock','all',.25,4),fx('cdr','all',1.5)],'시간 가속을 공속·대기 단축으로, 물리 전용 공격 증가 등 제외'),
+    kit('폴랑','광기','support',2,false,0,['요정 왕국에 경례',heal('all',.14),fx('skillUp','all',.21,6)],['로얄 스트레이트',6,dm('all',.6),heal('all',.09)],'후열 무적 등을 제외하고 회복·스킬 피해 증가 유지'),
+    kit('롤렛','광기','dealer',2,false,25,['갈채를 먹는 엔터테이너',dm('back',1.55),fx('cdr','highest',1.5)],['관객을 사로잡는 트릭스터',11,dm('back',1.7),stop('back',1.6)],'최원거리 범위를 후열 한 명으로, 무작위 아군 대신 공격력 1위 지원')
+  );
+
   return { UNITS, ROLE_KITS };
 });

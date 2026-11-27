@@ -112,6 +112,7 @@
   .el[data-el="우울"] { background:#6434bd; }
   .el[data-el="순수"] { background:var(--e-순수); }
   .el[data-el="활발"] { background:var(--e-활발); }
+  .el[data-el="공명"] { background:#4c5363; color:#fff; }
   .battle-panel { padding:14px; border-radius:18px; }
   .battle-head h2 { font-size:23px; }
   .battle-kicker { font-size:10px; font-weight:800; letter-spacing:.15em; color:var(--sub); text-transform:uppercase; }
@@ -164,7 +165,7 @@
 </style>
 <main>
   <h1>에르핀의 모험 <span class="sub">프로토타입</span></h1>
-  <div class="sub">두 사도 조합으로 같은 몬스터 전투를 비교하거나, 에르핀과 함께 모험을 시작하세요.</div>
+  <div class="sub">본편을 참고한 6인 파티를 체험하거나, 에르핀과 함께 모험을 시작하세요.</div>
   <div class="sub" style="font-size:12px">비공식 팬 제작 · 트릭컬 리바이브 지원용 프로토타입. 캐릭터는 도형으로 표시 · 트릭컬 노트 피해 산식 참고 · 사도와 몬스터 수치는 데모용</div>
 
   <div id="hud" class="panel" hidden></div>
@@ -273,6 +274,10 @@
       <h2 class="trial-name">같은 적, 다른 동료</h2>
       <p class="sub">보유 사도와 상관없이, 에르핀과 두 파티로 같은 몬스터 무리를 만나 보세요.</p>
       <button class="primary" id="trialIntro">조합 체험 시작</button>
+    </section><section class="panel">
+      <div class="battle-kicker">본편 빌드 참고</div><h2>메이저 파티 체험</h2>
+      <p class="sub">다섯 성격의 6인 파티로 같은 몬스터를 상대합니다. 보유 사도나 계정 성장은 적용하지 않습니다.</p>
+      <button class="primary" id="metaIntro">파티 골라보기</button>
     </section><div class="panel">
       <h2>모험 모드</h2>
       <p>호스트: ${elTag(host.element)} <b>${esc(host.name)}</b> <span class="sub">${roleName(host.role)} · ${rowName(host)} · 혼자 출발하는 주인공이라 체력·공격이 높음${host.promoteTo ? ` · 완주하면 ${esc(U[host.promoteTo].name)}(으)로 승급` : ''}</span></p>
@@ -287,8 +292,37 @@
     </div>
     ${unlocked ? `<div class="panel"><h2>업적 · 무작위 호스트 판</h2><p class="sub">최고 도달 ${loadBest(true) || '-'}구간</p>${achTable(achR)}</div>` : ''}`);
     $('trialIntro').onclick = () => trialSelect({});
+    $('metaIntro').onclick = () => metaSelect();
     $('go').onclick = () => { run = Game.start(null, { frames: true }); route(); };
     if (unlocked) $('goRandom').onclick = () => { run = Game.start(null, { frames: true, randomHost: true }); route(); };
+  }
+
+  function metaSelect() {
+    const groups=C.T5.elements.map(element=>[element,Game.META_PARTIES.filter(p=>U[p.host].element===element)]);
+    const roleCard=id=>{const x=U[id];return `<span class="chip">${elTag(x.element)} <b>${esc(x.name)}</b></span>`;};
+    show(`<section class="panel trial-intro"><div class="battle-kicker">메이저 파티 체험</div>
+      <h2 class="trial-name">메인 딜러가 딜을 넣는 조건</h2>
+      <p>어느 파티든 같은 적과 싸워요. 모두 3학년 시작이며 공명은 체험 파티의 성격으로 편성합니다.</p>
+      <p class="sub">스킬 효과는 데모에 맞춰 단순화했습니다. <a href="https://gall.dcinside.com/mgallery/board/view/?id=rollthechess&amp;no=3958813" target="_blank" rel="noopener noreferrer">본편 편성 참고</a></p>
+      <button id="metaBack">처음 화면</button></section>
+      ${groups.map(([element,parties])=>`<section><h2>${elTag(element)} ${esc(element)}</h2><div class="cols">${parties.map(p=>`<article class="panel"><h3>${esc(p.label)}</h3>
+        <div class="party">${p.units.map(roleCard).join('')}</div><p class="sub">${esc(p.goal)}</p>
+        <button class="primary" data-meta="${p.id}" aria-label="${esc(p.label)}로 전투">이 파티로 전투</button></article>`).join('')}</div></section>`).join('')}`);
+    $('metaBack').onclick=startScreen;
+    document.querySelectorAll('[data-meta]').forEach(btn=>btn.onclick=()=>{
+      const b=Game.playMeta(btn.dataset.meta);
+      playBattle(b,b.meta.label,metaSelect,{nextLabel:'다른 파티 고르기'});
+    });
+  }
+  function metaSummary(b) {
+    const m=b.metrics, t=x=>x==null?'미발생':x+'초';
+    const general=`저학년 ${m.lowCasts}회 · 고학년 ${m.highCasts}회 · 호스트 피해 ${m.hostDamage}`;
+    const details={
+      '에르핀(왕도)':`첫 마력 난타 ${t(m.firstLow)} · 호스트 첫 처치 ${t(m.firstHostKill)} · 왕마력탄 ${m.royalShots}발 · 처치 SP +${m.royalRefund}`,
+      '네르(빡침)':`평타 ${m.basicHits}회 · 빡침 추가타 ${m.extraBasicHits}회`,
+      '우이(기억)':`고학년 예열 ${Math.min(3,m.highCasts)} / 3단계`,
+    };
+    return `<div class="sub" id="metaEvidence"><b>${esc(b.meta.goal)}</b><br>${general}${details[b.meta.host]?' <br>'+details[b.meta.host]:''}</div>`;
   }
 
   function trialSelect(results) {
@@ -570,6 +604,7 @@
         <div class="recap-grid"><div><span class="sub">호스트 남은 체력</span><strong>${host ? hostHP + ' / ' + host.maxHp : '–'}</strong></div>
         <div><span class="sub">아군 생존</span><strong>${survivors} / ${bt.A.length}명</strong></div></div>
         ${!bt.win && title === '일반 전투' ? '<div class="sub">판은 계속됩니다. 보상 없음, 지침 (공격 -' + Math.round(C.T3.lossAtkPenalty * 100) + '%)</div>' : ''}
+        ${bt.meta ? metaSummary(bt) : ''}
         ${bt.trial ? `<p class="sub" id="trialEvidence">${bt.trial.key==='a' ? '셰럼 → 에르핀: 보호막으로 피해 '+bt.trial.absorbed+' 흡수' : '뮤트 → 에르핀: SP +'+bt.trial.sp} · 마력탄 폭주 ${bt.trial.casts}회</p>` : ''}
         <div class="row recap-actions"><button id="replayBattle">같은 전투 다시 보기</button><button class="primary" id="next">${options.nextLabel || '계속'}</button></div>`;
       $('replayBattle').onclick = () => playBattle(bt, title, done, options);
@@ -600,3 +635,4 @@
   startScreen();
 })();
 </script>
+

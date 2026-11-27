@@ -1,0 +1,31 @@
+const assert = require('node:assert/strict');
+const G = require('./game');
+const expected = ['에르핀(왕도)','비비','아일라','비비(신성)','우로스','란','뮤트','스패럿','네르(빡침)','벨라','우이','모모','슈로','요미','스노키','아사나','포셔','아멜리아(R41)','우이(기억)','이드','디아나(왕년)','아라그니아','스키아','티그(영웅)','실비아','리뉴아'];
+assert.ok(G.META_PARTIES, '메이저 파티 전투 목록이 노출되어야 한다');
+assert.equal(typeof G.playMeta, 'function');
+const active = new Set();
+let opponents;
+for (const p of G.META_PARTIES) {
+  assert.equal(p.units.length, 6, p.id);
+  assert.equal(new Set(p.units).size, 6, p.id);
+  assert.equal(p.units[0], p.host);
+  p.units.forEach(id => active.add(id));
+  const b=G.playMeta(p.id);
+  assert.equal(b.A.find(x=>x.host).id, p.host);
+  assert.equal(b.A.length,6);
+  assert.ok(b.frames.length>2);
+  assert.ok(b.B.every(x=>x.monster));
+  const setup=b.B.map(x=>[x.id,x.maxHp,x.atk,x.def]);
+  if (!opponents) opponents=setup; else assert.deepEqual(setup,opponents);
+  assert.deepEqual(G.playMeta(p.id).metrics,b.metrics,'같은 파티 재현성');
+  assert.ok(b.metrics.lowCasts+b.metrics.highCasts+b.metrics.basicHits>0,p.id);
+  console.log(p.id,b.result,b.time,b.metrics);
+}
+assert.ok(expected.every(id=>active.has(id)),expected.filter(id=>!active.has(id)).join(', '));
+assert.equal(G.unitById['티그(영웅)'].element,'광기');
+assert.notEqual(G.unitById['네르(빡침)'].element,G.unitById['네르'].element);
+assert.ok(G.NORMAL_UNITS.every(u=>!u.metaOnly) && G.HOST_POOL.every(u=>!u.metaOnly));
+assert.equal(G.NORMAL_UNITS.length,15);
+assert.ok(G.playMeta('pure').metrics.royalShots>0,'왕마력탄이 실제로 반복 발사되어야 한다');
+assert.ok(G.playMeta('pure').metrics.royalRefund>0,'잡몹을 직접 처치하고 SP를 돌려받는 사례가 있어야 한다');
+assert.throws(()=>G.playMeta('unknown'),RangeError);

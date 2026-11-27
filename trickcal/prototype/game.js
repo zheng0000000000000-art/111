@@ -130,7 +130,7 @@
 
   // ───────────────────────── 사도 (units.js) ─────────────────────────
   const TAG_NAMES = { shield: '보호막', heal: '회복', shock: '감전', bleed: '쓰라림', vuln: '취약', down: '기절', thorn: '가시', atkUp: '강화', spdUp: '강화', atkDown: '약화', sp: 'SP', spDown: 'SP 감소', cdr: '쿨감' };
-  const FOE_EFFECTS = new Set(['dmg', 'shock', 'bleed', 'vuln', 'down', 'atkDown', 'spDown']);
+  const FOE_EFFECTS = new Set(['dmg', 'shock', 'bleed', 'vuln', 'down', 'atkDown', 'spDown', 'pulse']);
   function unitTags(u) {
     const tags = new Set();
     const add = list => (list || []).forEach(e => { if (TAG_NAMES[e.type]) tags.add(TAG_NAMES[e.type]); });
@@ -140,9 +140,9 @@
     return [...tags];
   }
   const UNITS = UnitData.UNITS.map(u => Object.assign({}, u, { tags: unitTags(u) }));
-  const NORMAL_UNITS = UNITS.filter(u => !u.eldain && !u.hostOnly);   // 일반 보스 후보와 그림자 졸개
-  const ELDAIN_UNITS = UNITS.filter(u => u.eldain && !u.hostOnly);    // 특별 보스 (호스트 승급용 엘다인은 제외)
-  const HOST_POOL = UNITS.filter(u => !u.eldain);                     // 무작위 호스트 후보: 엘다인을 뺀 전체 (11-26)
+  const NORMAL_UNITS = UNITS.filter(u => !u.eldain && !u.hostOnly && !u.metaOnly);   // 일반 보스 후보와 그림자 졸개
+  const ELDAIN_UNITS = UNITS.filter(u => u.eldain && !u.hostOnly && !u.metaOnly);    // 특별 보스 (호스트 승급용 엘다인은 제외)
+  const HOST_POOL = UNITS.filter(u => !u.eldain && !u.metaOnly);                     // 무작위 호스트 후보: 엘다인을 뺀 전체 (11-26)
   const unitById = Object.fromEntries(UNITS.map(u => [u.id, u]));
 
   // ───────────────────────── 난수 (판마다 무작위, 시드는 기록용) ─────────────────────────
@@ -183,7 +183,7 @@
 
   function partyCounts(run, extraEmblem) {
     const counts = {};
-    for (const m of run.party) { const el = unitById[m.id].element; counts[el] = (counts[el] || 0) + 1; }
+    for (const m of run.party) { const el = m.affinity || unitById[m.id].element; counts[el] = (counts[el] || 0) + 1; }
     // R11 호스트 규칙: bond
     if (CONFIG.HOST.rule === 'bond') {
       const hostEl = unitById[run.hostId].element;
@@ -320,6 +320,10 @@
     };
     return run.party.map(m => {
       const f = makeFighter(m.id, m.grade, { ...mods, hpPct: mods.hpPct + syn, host: m.host });
+      if (run.opts.meta) {
+        f.element = m.affinity || f.element;
+        f.sp = f.id === '에르핀(왕도)' ? 55 : (unitById[m.id].demoSp || 0);
+      }
       f.synergyDamage = syn; // 아군 피해량 증감에 포함. 공컷에 쓰는 공격력과 구분.
       if (m.host && !run.opts.trial) {
         const hr = (CONFIG.T4.hostRole && CONFIG.T4.hostRole[f.role]) || { hp: 1, atk: 1 }; // 역할별 호스트 보정 (무작위 호스트용)
@@ -362,6 +366,10 @@
   }
   function buildEnemyTeam(run, kind) {
     // 체험전은 적 편성·수치 모두 고정. 기존 모험도 구간·칸별로 편성 전체를 지정한다.
+    if (kind==='meta') return [
+      makeMonster('bramble',17,1.65,true,3),
+      makeMonster('root',2.15,1.65),makeMonster('seed',1.8,1.65),makeMonster('spore',1.8,1.45),
+    ];
     if (kind==='trial') return [
       makeMonster('bramble',2.75,1.25,true,3),
       makeMonster('seed',1.5,1.0), makeMonster('spore',1.4,1.15),
@@ -383,6 +391,29 @@
     const bt=simulateBattle(run,'trial',true);
     bt.trial.key=key;
     return bt;
+  }
+
+  // 플레이 기록에서 가져온 사도들을 먼저 써보는 고정 파티들. 일부 명단은 연구의 핵심만 남긴 데모용 재구성.
+  const META_PARTIES = [
+    {id:'pure',label:'순수 · 왕마력탄 연사',goal:'버티면서 첫 처치를 만들고, 처치로 되찾은 SP로 연사',units:['에르핀(왕도)','비비','아일라','비비(신성)','우로스','뮤트']},
+    {id:'pure-ran',label:'순수 · 란의 몰이 사냥',goal:'란의 늑대 표식으로 몬스터 체력을 깎고 왕마력탄으로 마무리',units:['에르핀(왕도)','비비','아일라','비비(신성)','우로스','란']},
+    {id:'pure-sparrow',label:'순수 · 스패럿의 표적',goal:'스패럿이 체력이 가장 큰 적에 낙인을 걸고 아군 회복 지원',units:['에르핀(왕도)','비비','아일라','비비(신성)','우로스','스패럿']},
+    {id:'lively',label:'활발 · 강화 평타',goal:'벨라와 모모가 전열을 돕는 동안 네르의 강화 평타 유지',units:['네르(빡침)','벨라','우이','비비(신성)','모모','우로스']},
+    {id:'lively-shuro',label:'활발 · 슈로의 조율',goal:'슈로가 딜러의 평타를 강화해 네르의 연속 공격 지원',units:['네르(빡침)','벨라','우이','슈로','모모','우로스']},
+    {id:'sad',label:'우울 · 달빛 장판',goal:'스노키가 버티고 포셔가 적 행동을 끊어 요미의 지속 피해가 쌓임',units:['요미','스노키','포셔','비비(신성)','우로스','키샤']},
+    {id:'sad-shock',label:'우울 · 감전으로 시간 벌기',goal:'아사나와 아멜리아(R41)가 버티는 시간에 달빛 피해 누적',units:['요미','아사나','아멜리아(R41)','비비(신성)','우로스','키샤']},
+    {id:'cold',label:'냉정 · 고학년 예열',goal:'이드와 아라그니아가 시간을 벌어 우이의 고학년을 단계별로 강화',units:['우이(기억)','이드','디아나(왕년)','아라그니아','비비(신성)','우로스']},
+    {id:'mad',label:'광기 · 두 딜러와 시간 가속',goal:'실비아와 리뉴아의 지원을 받으며 스키아와 티그가 공격',units:['스키아','실비아','리뉴아','비비(신성)','우로스','티그(영웅)']},
+    {id:'mad-guard',label:'광기 · 보호막과 후열 공략',goal:'네티의 보호막 뒤에서 스키아·티그·롤렛으로 밀어붙이는 실전 조합',units:['스키아','네티','실비아','롤렛','우로스','티그(영웅)']},
+    {id:'mad-folang',label:'광기 · 폴랑의 회복 지원',goal:'폴랑의 회복과 스킬 피해 강화로 두 딜러의 전투 지속',units:['스키아','실비아','리뉴아','폴랑','우로스','티그(영웅)']},
+  ].map(p=>({...p,host:p.units[0]}));
+  function playMeta(id) {
+    const p=META_PARTIES.find(x=>x.id===id);
+    if (!p) throw new RangeError('Unknown meta party');
+    const run=newRun(17,{hostId:p.host,frames:true,trial:true,meta:true});
+    const affinity=unitById[p.host].element;
+    run.party=p.units.map((id,uid)=>({id,uid,grade:3,host:uid===0,affinity:unitById[id].element==='공명'?affinity:undefined}));
+    const b=simulateBattle(run,'meta',true); b.meta=p; return b;
   }
 
   // 한국판 공개 팬 계산기에서 대조한 곡선. 출처: https://tr.triple-lab.com/dealdesc
@@ -428,6 +459,8 @@
     const advPlus = itemSum(run, 'advPlus');
     const amp = tagAmp(run);
     const frames = []; const events = []; const moments = [];
+    const meta = kind==='meta';
+    const metrics = meta ? {lowCasts:0,highCasts:0,basicHits:0,extraBasicHits:0,royalShots:0,royalRefund:0,firstLow:null,firstHostKill:null,hostDamage:0} : null;
     const trial = kind==='trial' ? { shield:0, absorbed:0, sp:0, casts:0 } : null;
     const note = (type, src, dst, value, label) => {
       if (!trial) return;
@@ -455,7 +488,7 @@
       const result = combatReference.damage({
         atk: atk*T4.referenceAtkUnit, def: target.def*T4.referenceDefUnit, mult,
         element: elemMult(f,target,isPlayer?advPlus:0),
-        dealt: (f.synergyDamage||0)+(isSkill&&isPlayer?burstPct:0)+(isPlayer&&target.boss?bossDmg:0),
+        dealt: (f.synergyDamage||0)+(isSkill&&isPlayer?burstPct:0)+(isPlayer&&target.boss?bossDmg:0)+sumStatus(f,isSkill?'skillUp':'basicUp'),
         taken: sumStatus(target,'vuln'),
       });
       // 작은 정수 HP와 최소 1 피해는 데모 규칙. 검증되지 않은 한국판 치확은 사용하지 않는다.
@@ -468,7 +501,12 @@
       const absorbed = Math.min(target.shield, dmg); target.shield -= absorbed;
       if (absorbed) note('absorb', f, target, absorbed, '');
       const taken = dmg - absorbed;
+      const hpBefore=target.hp;
       target.hp = Math.max(0, target.hp - taken);
+      if (meta && f.host && target !== f) {
+        metrics.hostDamage+=hpBefore-target.hp;
+        if (target.hp===0 && metrics.firstHostKill===null) metrics.firstHostKill=Math.round(t*10)/10;
+      }
       const thorn = sumStatus(target, 'thorn');
       if (thorn > 0 && taken > 0 && f.hp > 0) { const back2 = Math.max(1, Math.round(taken * thorn)); f.hp = Math.max(0, f.hp - back2); }
       return dmg;
@@ -483,9 +521,26 @@
         if (FOE_EFFECTS.has(e.type)) targets = e.target === 'all' ? alive(foes) : [e.target === 'back' ? back(foes) : e.target === 'weak' ? weak(foes) : (front && front.hp > 0 ? front : pickTarget(foes))];
         else targets = e.target === 'self' ? [f] : e.target === 'all' ? alive(allies) : [lowest(allies)];
         targets = targets.filter(Boolean);
+        if (meta) {
+          if (FOE_EFFECTS.has(e.type)) {
+            if (e.target==='tough') targets=alive(foes).sort((a,b)=>b.maxHp-a.maxHp).slice(0,1);
+            if (e.target==='two') targets=r.shuffle(alive(foes)).slice(0,2);
+          } else {
+            const team=alive(allies);
+            if (e.target==='lowsp') targets=team.sort((a,b)=>a.sp-b.sp).slice(0,1);
+            if (e.target==='front') targets=team.sort((a,b)=>a.row-b.row||a.hp-b.hp).slice(0,1);
+            if (e.target==='highest') targets=team.sort((a,b)=>adjustedAtk(b)-adjustedAtk(a)).slice(0,1);
+            if (e.target==='dealers') targets=team.filter(x=>x.role==='dealer');
+          }
+        }
         if (e.cond === 'shocked') targets = targets.filter(tg => has(tg, 'shock'));
         for (const tg of targets) {
           if (e.type === 'dmg') { const d = hit(f, tg, e.mult * k, isPlayer, true); events.push(`${f.name} ${label} → ${tg.name} ${d}`); }
+          else if (e.type === 'pulse') {
+            const mult=e.mult*(f.id==='우이(기억)'?1+.4*((f.memoryStage||1)-1):1);
+            tg.status.push({kind:'pulse',value:0,source:f,mult,src:isPlayer,t:e.dur,acc:0,label});
+            events.push(`${f.name} ${label} → ${tg.name}`);
+          }
           else if (e.type === 'heal') { const h = Math.round(tg.maxHp * e.pct * k * (1 + (isPlayer ? healPct : 0)) * bossK * (1 - healCut(tg))); tg.hp = Math.min(tg.maxHp, tg.hp + h); events.push(`${f.name} → ${tg.name} 회복 ${h}`); }
           else if (e.type === 'shield') { const shield = Math.round(f.maxHp * e.pct * k * bossK); tg.shield += shield; note('shield', f, tg, shield, label); events.push(`${f.name} ${label}`); }
           else if (e.type === 'sp') { const previous = tg.sp; tg.sp = Math.min(100, tg.sp + Math.round(e.amount * k)); if (tg.sp>previous) note('sp', f, tg, tg.sp-previous, label); }
@@ -498,20 +553,61 @@
       }
     };
 
+    const royalShot = (f, foes) => {
+      const live=alive(foes);
+      if (!live.length || f.sp<20) { f.barrage=0; return; }
+      f.sp-=20;
+      const primary=r.pick(live);
+      const targets=[primary,...live.filter(x=>x!==primary && x.row===primary.row)];
+      let killed=0;
+      for (const x of targets) {
+        hit(f,x,x===primary?1.20:.55,true,true);
+        if (x.hp===0) killed++;
+      }
+      metrics.royalShots++;
+      events.push(`${f.name} 왕마력탄 → ${primary.name}`);
+      if (killed) {
+        const before=f.sp;
+        f.sp=Math.min(100,f.sp+20*killed); metrics.royalRefund+=f.sp-before;
+        events.push(`왕마력탄 처치 · SP +${f.sp-before}`);
+      }
+      if (f.sp<20) {
+        f.barrage=0; apply(f,f.low.effects.filter(e=>e.type==='heal'),[f],foes,true,null,f.low.name);
+      } else f.barrage=.45;
+    };
     const act = (f, allies, foes, isPlayer) => {
       if (has(f, 'down')) return;
+      if (meta && f.barrage>0) { f.barrage-=dt; if(f.barrage<=0) royalShot(f,foes); return; }
       // 고학년 스킬: 쿨타임마다 (평타와 따로)
       if (f.high) {
         f.hcd -= dt;
-        if (f.hcd <= 0) { f.hcd += f.high.cd; apply(f, f.high.effects, allies, foes, isPlayer, pickTarget(foes), f.high.name); }
+        if (f.hcd <= 0) {
+          f.hcd += f.high.cd;
+          if(meta && f.host) metrics.highCasts++;
+          if(meta && f.id==='우이(기억)') f.memoryStage=Math.min(3,(f.memoryStage||0)+1);
+          apply(f, f.high.effects, allies, foes, isPlayer, pickTarget(foes), f.high.name);
+        }
       }
       f.cd -= dt * Math.max(0.2, 1 + sumStatus(f, 'spdUp') - sumStatus(f, 'shock')); if (f.cd > 0) return;
       f.cd += f.spd;
       const target = pickTarget(foes); if (!target) return;
       const useSkill = f.low && f.sp >= 100;
-      if (useSkill) { f.sp = 0; note('cast', f, f, 1, f.low.name); apply(f, f.low.effects, allies, foes, isPlayer, target, f.low.name); return; }
+      if (useSkill) {
+        if(meta && f.host) { metrics.lowCasts++; if(metrics.firstLow===null) metrics.firstLow=Math.round(t*10)/10; }
+        if(meta && f.id==='에르핀(왕도)') {
+          apply(f,f.low.effects.filter(e=>e.type==='shield'),allies,foes,isPlayer,target,f.low.name);
+          royalShot(f,foes); return;
+        }
+        f.sp = 0; note('cast', f, f, 1, f.low.name); apply(f, f.low.effects, allies, foes, isPlayer, target, f.low.name); return;
+      }
       f.sp = Math.min(100, f.sp + T4.spPerHit);
       hit(f, target, 1, isPlayer, false);
+      if(meta && f.host) metrics.basicHits++;
+      const extra = sumStatus(f,'extraBasic');
+      if(meta && extra>0) {
+        const next=target.hp>0?target:pickTarget(foes);
+        if(next) { hit(f,next,extra,isPlayer,false); if(f.host) metrics.extraBasicHits++; }
+      }
       const oa = f.passive && f.passive.onAttack;
       if (oa && r() < oa.chance) apply(f, oa.effects, allies, foes, isPlayer, target, f.passive.name);
     };
@@ -530,6 +626,9 @@
           const d = resolveDamage(x.atk,x.source,f,x.mult,x.src,false);
           const ab = Math.min(f.shield, d); f.shield -= ab; f.hp = Math.max(0, f.hp - (d - ab));
         }
+        for (const x of f.status) if (x.kind==='pulse' && f.hp>0 && (x.acc+=dt)>=.999) {
+          x.acc-=1; hit(x.source,f,x.mult,x.src,true);
+        }
         f.status = f.status.filter(x => (x.t -= dt) > 0);
       }
       for (const f of A) if (f.hp > 0) act(f, A, B, true);
@@ -540,7 +639,7 @@
       if (wantFrames) { frames.push({ t: Math.round(t * 10) / 10, s: snap(), e: events.splice(0), ...(trial ? {m:moments.splice(0)} : {}) }); }
     }
     run.battles++;
-    return { result, win: result === 'win', time: Math.round(t * 10) / 10, A, B, frames, ...(trial ? {trial} : {}) };
+    return { result, win: result === 'win', time: Math.round(t * 10) / 10, A, B, frames, ...(trial ? {trial} : {}), ...(meta ? {metrics} : {}) };
   }
 
   // ───────────────────────── 진행 (화면과 시뮬레이션이 같이 쓴다) ─────────────────────────
@@ -657,7 +756,7 @@
 
   return {
     CONFIG, ITEMS, UNITS, NORMAL_UNITS, ELDAIN_UNITS, HOST_POOL, unitById, TAG_NAMES, tagCounts, tagAmp, eldainRate, bossMult, bossGrade,
-    combatReference, start, playTrial, TRIAL_PARTIES, enemyBoss, chooseBoss, chooseNode, chooseItem, skipItem, fightBoss, recruit, goEndless, endRun,
+    combatReference, start, playTrial, TRIAL_PARTIES, playMeta, META_PARTIES, enemyBoss, chooseBoss, chooseNode, chooseItem, skipItem, fightBoss, recruit, goEndless, endRun,
     partyCounts, synergyBonus, teamSynergy, elemMult, reachedStage, playCode, buildPlayerTeam, stageMult,
   };
 });
