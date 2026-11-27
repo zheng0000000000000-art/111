@@ -118,6 +118,7 @@
   .el[data-el="광기"] { background:#bd2828; }
   .el[data-el="냉정"] { background:#1467a9; }
   .el[data-el="우울"] { background:#6434bd; }
+  .el[data-el="공명"] { background:#6b6b75; }
   .el[data-el="순수"] { background:var(--e-순수); }
   .el[data-el="활발"] { background:var(--e-활발); }
   .battle-panel { padding:14px; border-radius:18px; }
@@ -266,7 +267,8 @@
       }).join('')}</div>
       <div class="syn" style="margin-top:6px">시너지: ${syn || '없음 (같은 성격 2명부터)'}${C.HOST.rule === 'bond' && run.party.some(m => !m.host && U[m.id].element === U[run.hostId].element) ? ' <span class="tag">호스트 규칙 +1 포함</span>' : ''}</div>
       <div class="syn">코인 <b>${run.coins}</b>${run.bag.length ? ` · 가방: ${run.bag.map(a => esc(a.name)).join(', ')}` : ''}</div>
-      ${run.items.length ? `<div class="syn">스펠: ${run.items.map(i => esc(i.name)).join(', ')}</div>` : ''}`;
+      ${run.items.length ? `<div class="syn">스펠: ${run.items.map(i => esc(i.name)).join(', ')}</div>` : ''}
+      ${Game.r0Progress(run).map(p => `<div class="syn">시너지 파티 목록: <b>${esc(p.name)}</b> ${p.count} / ${p.total}${p.count >= p.total ? ' <span class="ok">완성!</span>' : ''} <span class="sub">${esc(p.idea)}</span></div>`).join('')}`;
   }
 
   function show(html) { $('screen').innerHTML = html; hud(); }
@@ -287,6 +289,7 @@
       <h2>모험 모드</h2>
       <p>호스트: ${elTag(host.element)} <b>${esc(host.name)}</b> <span class="sub">${roleName(host.role)} · ${rowName(host)} · 혼자 출발하는 주인공이라 체력·공격이 높음${host.promoteTo ? ` · 완주하면 ${esc(U[host.promoteTo].name)}(으)로 승급` : ''}</span></p>
       ${C.HOST.ruleText ? `<p><span class="tag">호스트 규칙</span> ${esc(C.HOST.ruleText)}</p>` : ''}
+      ${C.R0.parties.map(p => `<p><span class="tag">시너지 파티 목록</span> <b>${esc(p.name)}</b>: ${esc(p.idea)}<br><span class="sub">${[host.name].concat(p.core.map(id => U[id].name)).join(' · ')} + ${p.oneOf.map(id => U[id].name).join('/')} 중 1명 · ${esc(p.why)}. 목록 사도가 보스 후보에 나오기 쉽다 (따라가지 않아도 됨)</span></p>`).join('')}
       <p class="sub">기본 ${C.T1.baseStages}구간. 구간마다 길 ${C.T1.stepsPerStage}칸을 지나 보스와 싸운다. 전투에서 이기면 스펠 1장과 코인, 상점 칸에서 코인으로 아티팩트를 산다. 어느 전투든 지면 판이 끝난다. 1구간은 전투 칸만 나온다.</p>
       <div class="row"><button class="primary" id="go">${esc(host.name)}(으)로 출발</button>
       <button id="goRandom" ${unlocked ? '' : 'disabled'}>무작위 호스트로 출발</button></div>
@@ -355,7 +358,7 @@
       ${legend()}
       <div class="grid">${run.bossChoices.map((b, i) => {
         const u = U[b.id]; const grade = Game.bossGrade(b);
-        const match = party.has(u.element) ? '<span class="tag">파티와 같은 성격</span>' : '';
+        const match = (party.has(u.element) ? '<span class="tag">파티와 같은 성격</span>' : '') + Game.r0PartyOf(run, b.id).map(n => ` <span class="tag" style="border-color:var(--accent);color:var(--accent)">${esc(n)} 멤버</span>`).join('');
         return `<button class="card" data-i="${i}">
           <div class="row" style="justify-content:space-between">${elTag(u.element)} ${bossBadge(b)}</div>
           <div style="margin:6px 0"><b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${rowName(u)}</span></div>

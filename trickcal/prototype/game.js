@@ -64,7 +64,7 @@
       // 역할별 호스트 추가 보정: 딜러 기준으로 맞춘 값이라, 탱커·서포터 호스트도 1구간을 혼자 넘을 수 있게 (11-26, 무작위 호스트)
       hostRole: { tank: { hp: 1, atk: 1.5 }, dealer: { hp: 1, atk: 1 }, support: { hp: 1.2, atk: 2.7 } },
       // 엘다인 호스트 추가 보정: 원래 능력치가 높아 같은 호스트 보정을 받으면 너무 쉬움 (11-27, 에르핀(왕도) 호스트)
-      hostEldain: { hp: 0.58, atk: 0.58 }, // 완주율 약 75%에 맞춤
+      hostEldain: { hp: 0.48, atk: 0.48 }, // 완주율 약 75%에 맞춤 (왕르핀 파티 · 연사 넣은 뒤 0.58 → 0.48)
     },
     // T5. 성격 시너지와 상성
     T5: {
@@ -108,6 +108,16 @@
       guaranteeSame: false,
       ruleText: '',
     },
+    // R0. 회차의 시너지 파티 목록 (11-27 사용자: 전체 후보 풀 유지 + 목록 사도가 후보 1자리에 나오기 쉽게)
+    // 파티 = 호스트 + core 전원 + oneOf 중 한 명 (6명). 목록에 든 엘다인은 일반 후보처럼 나온다
+    R0: {
+      listSlotRate: 0.9, // 보스 후보 3명 중 1자리가 목록 사도일 확률 (가안: 0.7이면 따라가도 파티 완성 23%, 0.9면 53%, 1.0이면 '보장')
+      parties: [
+        { id: 'wangdo', name: '왕르핀 파티', idea: '첫 처치가 나면 연사가 이어진다',
+          why: '비비 · 아일라가 첫 마력 난타까지 버티고, 공격 지원으로 첫 처치를 당겨 연사를 잇는다 (상위 유저 집계, notes/r0-research.md 4-5)',
+          core: ['비비', '아일라', '비비(신성)', '우로스'], oneOf: ['란', '뮤트', '스패럿'] },
+      ],
+    },
     // T7. 업적
     T7: [
       { id: 'clear', name: '첫 완주', desc: '기본 구간을 끝까지 돌파' },
@@ -115,6 +125,7 @@
       { id: 'star3', name: '강자 영입', desc: '★3 보스를 쓰러뜨리고 영입' },
       { id: 'endless6', name: '끝없는 길', desc: '무한 구간 6구간 도달' },
       { id: 'eldain', name: '엘다인 영입', desc: '특별 보스 엘다인을 쓰러뜨리고 영입' },
+      { id: 'party-wangdo', name: '왕르핀 파티 완성', desc: '왕르핀 파티 6명을 모아 기본 구간 완주 (R0)' },
     ],
   };
 
@@ -201,7 +212,7 @@
 
   function partyCounts(run, extraEmblem) {
     const counts = {};
-    for (const m of run.party) { const el = unitById[m.id].element; counts[el] = (counts[el] || 0) + 1; }
+    for (const m of run.party) { const el = unitById[m.id].element; if (el === '공명') continue; counts[el] = (counts[el] || 0) + 1; } // 공명: 시너지 인원에 넣지 않음 (확인 전)
     // R11 호스트 규칙: bond
     if (CONFIG.HOST.rule === 'bond') {
       const hostEl = unitById[run.hostId].element;
@@ -221,6 +232,26 @@
 
   function itemSum(run, key) { return run.items.reduce((s, i) => s + (i.fx[key] || 0), 0); }
 
+  // R0. 시너지 파티 목록
+  function r0Parties(run) { return (run.hostId === CONFIG.HOST.unitId && !run.randomHost) ? CONFIG.R0.parties : []; }
+  function r0Members(p) { return p.core.concat(p.oneOf); }
+  function r0PartyOf(run, id) { return r0Parties(run).filter(p => r0Members(p).includes(id)).map(p => p.name); }
+  // 아직 필요한 목록 사도 (oneOf는 한 명이 이미 있으면 필요 없음)
+  function r0Needed(run) {
+    const have = new Set(run.party.map(m => m.id)); const need = new Set();
+    for (const p of r0Parties(run)) {
+      p.core.forEach(id => { if (!have.has(id)) need.add(id); });
+      if (!p.oneOf.some(id => have.has(id))) p.oneOf.forEach(id => need.add(id));
+    }
+    return [...need];
+  }
+  function r0Progress(run) {
+    const have = new Set(run.party.map(m => m.id));
+    return r0Parties(run).map(p => ({ id: p.id, name: p.name, idea: p.idea, why: p.why,
+      count: 1 + p.core.filter(id => have.has(id)).length + (p.oneOf.some(id => have.has(id)) ? 1 : 0), total: 2 + p.core.length }));
+  }
+  const R0_ALL = new Set(CONFIG.R0.parties.flatMap(p => p.core.concat(p.oneOf)));
+
   // R3. 보스 후보 만들기
   function rollBossChoices(run) {
     const r = run.r;
@@ -232,10 +263,13 @@
       const same = pool.find(u => u.element === hostEl);
       if (same) { choices.push(same); pool = pool.filter(u => u !== same); }
     }
+    // R0: 후보 1자리는 목록 사도가 나오기 쉽다 (목록에 든 엘다인도 일반 후보처럼)
+    const need = r0Needed(run).filter(id => !inParty.has(id));
+    if (need.length && r() < CONFIG.R0.listSlotRate) { const id = r.pick(need); choices.push(unitById[id]); pool = pool.filter(u => u.id !== id); }
     while (choices.length < CONFIG.T2.candidates && pool.length) choices.push(pool.shift());
     run.bossChoices = r.shuffle(choices).map(u => ({ id: u.id, tier: rollTier(r) }));
     // 엘다인: 구간이 높을수록 잘 나온다. 후보 한 자리(호스트 성격 자리가 아닌 곳)를 바꾼다
-    const eld = ELDAIN_UNITS.filter(u => !inParty.has(u.id));
+    const eld = ELDAIN_UNITS.filter(u => !inParty.has(u.id) && !R0_ALL.has(u.id)); // 목록에 든 엘다인은 특별 보스에서 뺌
     if (eld.length && r() < eldainRate(run.stage)) {
       const keep = CONFIG.HOST.rule === 'bond' && CONFIG.HOST.guaranteeSame ? unitById[run.hostId].element : null;
       const slots = run.bossChoices.map((b, i) => i).filter(i => unitById[run.bossChoices[i].id].element !== keep);
@@ -516,6 +550,15 @@
     // 효과 블록 실행
     const apply = (f, effects, allies, foes, isPlayer, front, label) => {
       for (const e of effects) {
+        if (e.type === 'barrage') { // 연사: 처치할 때마다 더 이어진다 (에르핀(왕도) 마력 난타)
+          let hits = e.hits, extra = 0, done = 0, kills = 0;
+          for (; done < hits && alive(foes).length; done++) {
+            for (const tg of alive(foes)) { hit(f, tg, e.mult, isPlayer, true); if (tg.hp <= 0) { kills++; if (extra < e.maxExtra) { hits += e.perKill; extra += e.perKill; } } }
+          }
+          events.push(`${f.name} ${label} ${done}연타${kills ? ` · 처치 ${kills} → 연사 +${extra}` : ''}`);
+          if (trial) note('cast', f, f, 1, label);
+          continue;
+        }
         const tag = TAG_NAMES[e.type]; const k = (isPlayer && tag && amp[tag]) || 1;
         const bossK = f.boss ? CONFIG.T6.bossHealMult : 1;
         let targets;
@@ -692,7 +735,7 @@
     } else log(run, 'recruit-skip', { id: b.id });
     if (b.tier === 3) run.achievements.add('star3');
     if (b.eldain) run.achievements.add('eldain');
-    const counts = {}; run.party.forEach(m => { const e = unitById[m.id].element; counts[e] = (counts[e] || 0) + 1; });
+    const counts = {}; run.party.forEach(m => { const e = unitById[m.id].element; if (e !== '공명') counts[e] = (counts[e] || 0) + 1; });
     if (Object.values(counts).some(c => c >= 4)) run.achievements.add('mono4');
     finishStage(run);
   }
@@ -700,6 +743,7 @@
   function finishStage(run) {
     if (!run.endless && run.stage >= CONFIG.T1.baseStages) {
       run.cleared = true; run.achievements.add('clear');
+      for (const pr of r0Progress(run)) if (pr.count >= pr.total) run.achievements.add('party-' + pr.id);
       run.phase = 'clear'; // 계속 가기(무한 구간) 또는 끝내기
       return;
     }
@@ -731,6 +775,6 @@
   return {
     CONFIG, ITEMS, ARTIFACTS, SPELLS, UNITS, NORMAL_UNITS, ELDAIN_UNITS, HOST_POOL, unitById, TAG_NAMES, tagCounts, tagAmp, eldainRate, bossMult, bossGrade,
     combatReference, start, playTrial, TRIAL_PARTIES, enemyBoss, chooseBoss, chooseNode, chooseItem, skipItem, buyArtifact, rerollShop, equipArtifact, unequipArtifact, leaveShop, fightBoss, recruit, goEndless, endRun,
-    partyCounts, synergyBonus, teamSynergy, elemMult, reachedStage, playCode, buildPlayerTeam, stageMult,
+    partyCounts, synergyBonus, r0Parties, r0PartyOf, r0Progress, r0Needed, teamSynergy, elemMult, reachedStage, playCode, buildPlayerTeam, stageMult,
   };
 });

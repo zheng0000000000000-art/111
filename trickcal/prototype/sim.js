@@ -81,6 +81,12 @@
   // 칸만 다르게 고르는 비교용: 규칙 방식 + 상점 칸 우선 / 항상 전투 칸
   POLICIES.safe = Object.assign({}, POLICIES.greedy, { name: '규칙 + 상점 칸 우선', node: (run) => Math.max(0, run.nodeChoices.indexOf('shop')) });
   POLICIES.brave = Object.assign({}, POLICIES.greedy, { name: '규칙 + 항상 전투 칸', node: (run) => Math.max(0, run.nodeChoices.indexOf('battle')) });
+  // R0 목록을 따라가는 유저: 목록 사도가 후보에 있으면 그 사도, 없으면 규칙대로. 교체도 목록 사도 우선으로 남김
+  POLICIES.follow = Object.assign({}, POLICIES.greedy, {
+    name: '규칙 + 시너지 파티 목록 따라가기',
+    boss: (run, r) => { const need = new Set(G.r0Needed(run)); const i = run.bossChoices.findIndex(b => need.has(b.id)); return i >= 0 ? i : POLICIES.greedy.boss(run, r); },
+    swap: (run) => { const list = new Set(G.r0Parties(run).flatMap(p => p.core.concat(p.oneOf))); if (!list.has(run.chosenBoss.id)) return null; const out = run.party.find(m => !m.host && !list.has(m.id)); return out ? out.uid : null; },
+  });
 
   function playOne(policyKey, seed, maxStage, runOpts) {
     const P = POLICIES[policyKey];
@@ -118,6 +124,7 @@
       const run = playOne(policyKey, seed, maxStage, { randomHost: !!opts.randomHost });
       const reached = Math.min(G.reachedStage(run), maxStage);
       if (run.cleared) stats.clearRate++;
+      if ([...run.achievements].some(a => a.startsWith('party-'))) stats.partyDone = (stats.partyDone || 0) + 1;
       stats.reachedAvg += reached; stats.battlesAvg += run.battles;
       stats.reachedDist[reached] = (stats.reachedDist[reached] || 0) + 1;
       let lastEldain = false;
@@ -170,6 +177,7 @@
     const pct = x => (x * 100).toFixed(1) + '%';
     const lines = [];
     lines.push(`[${s.policy}] ${s.runs}판`);
+    lines.push(`  시너지 파티(R0 목록) 완성 후 완주: ${pct((s.partyDone || 0) / s.runs)}`);
     lines.push(`  기본 구간 완주율: ${pct(s.clearRate)}  평균 도달 구간: ${s.reachedAvg.toFixed(2)}  평균 전투 수: ${s.battlesAvg.toFixed(1)}`);
     lines.push(`  구간별 보스전 승률: ${Object.entries(s.stageWin).map(([k, v]) => `${k}구간 ${pct(v)}`).join(' / ')}`);
     const tp = s.bossTierPick; const tt = tp[1] + tp[2] + tp[3] || 1;
