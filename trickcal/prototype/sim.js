@@ -9,12 +9,32 @@
 })(typeof self !== 'undefined' ? self : this, function (G) {
   'use strict';
 
+  // 상점: 아티팩트 사기 + 장착 (11-27 카드 체계)
+  const emptyMembers = run => run.party.filter(m => !m.art);
+  function shopGreedy(run) {
+    // 빈 장착 칸이 남아 있는 동안 살 수 있는 가장 비싼 아티팩트를 산다
+    for (;;) {
+      const need = emptyMembers(run).length - run.bag.length; if (need <= 0) break;
+      const opts = run.shop.map((s, i) => ({ s, i })).filter(o => !o.s.sold && o.s.card.cost <= run.coins).sort((a, b) => b.s.card.cost - a.s.card.cost);
+      if (!opts.length) break; G.buyArtifact(run, opts[0].i);
+    }
+    // 장착: 비싼 것부터 호스트 → 나머지 순서
+    const order = run.party.slice().sort((a, b) => (b.host ? 1 : 0) - (a.host ? 1 : 0));
+    for (const art of run.bag.slice().sort((a, b) => b.cost - a.cost)) { const m = order.find(x => !x.art); if (!m) break; G.equipArtifact(run, art.uid, m.uid); }
+    G.leaveShop(run);
+  }
+  function shopRandom(run, r) {
+    for (let k = 0; k < 4; k++) { const opts = run.shop.map((s, i) => i).filter(i => !run.shop[i].sold && run.shop[i].card.cost <= run.coins); if (!opts.length || r() < 0.4) break; G.buyArtifact(run, r.pick(opts)); }
+    for (const art of run.bag.slice()) { if (r() < 0.8) G.equipArtifact(run, art.uid, r.pick(run.party).uid); }
+    G.leaveShop(run);
+  }
   const POLICIES = {
     random: {
       name: '무작위로 고르기',
       boss: (run, r) => r.int(run.bossChoices.length),
       node: (run, r) => r.int(run.nodeChoices.length),
       item: (run, r) => r.int(run.itemChoices.length),
+      shop: shopRandom,
       swap: (run, r) => { const c = run.party.filter(m => !m.host); return r() < 0.5 ? null : r.pick(c).uid; },
       endless: () => true,
     },
@@ -35,13 +55,21 @@
         });
         return best;
       },
-      // 지쳐 있으면 사기템 칸(회복), 아니면 전투
-      node: (run) => { const b = run.nodeChoices.indexOf('battle'), it = run.nodeChoices.indexOf('item'); if (run.fatigue > 0 && it >= 0) return it; return b >= 0 ? b : 0; },
+      // 빈 장착 칸이 있고 코인이 있으면 상점, 아니면 전투
+      node: (run) => {
+        const b = run.nodeChoices.indexOf('battle'), sh = run.nodeChoices.indexOf('shop');
+        if (sh >= 0 && emptyMembers(run).length > run.bag.length && run.coins >= 12) return sh;
+        return b >= 0 ? b : 0;
+      },
+      // 스펠: 월반 > 홀수 성격을 짝수로 > 스킬 피해 > 공격 속도 > 회복 > 체력
       item: (run) => {
-        const pri = ['emblem', 'atk22', 'grade', 'adv', 'atk10', 'hp15', 'burst50', 'boss25', 'spd12', 'heal40', 'def3', 'sp40'];
-        let best = 0; run.itemChoices.forEach((it, i) => { if (pri.indexOf(it.id) < pri.indexOf(run.itemChoices[best].id)) best = i; });
+        const counts = G.partyCounts(run);
+        const score = sp => sp.fx.gradeAll ? 9 : sp.fx.gradeLow ? 7 : sp.fx.elementPlus ? ((counts[sp.fx.elementPlus] || 0) % 2 === 1 ? 6.5 : 1)
+          : sp.id === 'master' ? 6 : sp.id === 'morale' ? 5 : sp.id === 'warm' ? 3 : sp.id === 'hp2' ? 2 : 1.5;
+        let best = 0; run.itemChoices.forEach((sp, i) => { if (score(sp) > score(run.itemChoices[best])) best = i; });
         return best;
       },
+      shop: shopGreedy,
       swap: (run) => {
         const grade = G.bossGrade(run.chosenBoss);
         const low = run.party.filter(m => !m.host).sort((a, b) => a.grade - b.grade)[0];
@@ -50,8 +78,8 @@
       endless: () => true,
     },
   };
-  // 갈림길만 다르게 고르는 비교용: 규칙 방식 + 항상 사기템 칸 / 항상 전투 칸
-  POLICIES.safe = Object.assign({}, POLICIES.greedy, { name: '규칙 + 항상 쉬어 가기', node: (run) => Math.max(0, run.nodeChoices.indexOf('item')) });
+  // 칸만 다르게 고르는 비교용: 규칙 방식 + 상점 칸 우선 / 항상 전투 칸
+  POLICIES.safe = Object.assign({}, POLICIES.greedy, { name: '규칙 + 상점 칸 우선', node: (run) => Math.max(0, run.nodeChoices.indexOf('shop')) });
   POLICIES.brave = Object.assign({}, POLICIES.greedy, { name: '규칙 + 항상 전투 칸', node: (run) => Math.max(0, run.nodeChoices.indexOf('battle')) });
 
   function playOne(policyKey, seed, maxStage, runOpts) {
@@ -63,6 +91,7 @@
       if (run.phase === 'boss-select') G.chooseBoss(run, P.boss(run, r));
       else if (run.phase === 'path') G.chooseNode(run, P.node(run, r));
       else if (run.phase === 'item') G.chooseItem(run, P.item(run, r));
+      else if (run.phase === 'shop') P.shop(run, r);
       else if (run.phase === 'boss') G.fightBoss(run);
       else if (run.phase === 'recruit') G.recruit(run, run.party.length >= G.CONFIG.T1.partyMax ? P.swap(run, r) : null);
       else if (run.phase === 'clear') { if (maxStage > G.CONFIG.T1.baseStages && P.endless(run)) G.goEndless(run); else break; }
@@ -98,7 +127,7 @@
         if (e.type === 'battle' && e.kind === 'boss' && lastEldain) { stats.eldainFight = (stats.eldainFight || 0) + 1; if (e.result === 'win') stats.eldainWin = (stats.eldainWin || 0) + 1; }
         if (e.type === 'boss') lastEldain = !!e.eldain;
         if (e.type === 'node') { stats.nodeTotal++; if (e.node === 'battle') stats.nodeBattle++; }
-        if (e.type === 'battle' && e.kind === 'normal') { stats.normalTotal++; if (e.result === 'win') stats.normalWin++; }
+        if (e.type === 'battle' && e.kind === 'normal') { stats.normalTotal++; if (e.result === 'win') stats.normalWin++; if (e.stage === 1) { stats.s1Total = (stats.s1Total || 0) + 1; if (e.result === 'win') stats.s1Win = (stats.s1Win || 0) + 1; } }
         if (e.type === 'battle' && e.kind === 'boss') {
           stageTry[e.stage] = (stageTry[e.stage] || 0) + 1;
           if (e.result === 'win') stageWinCount[e.stage] = (stageWinCount[e.stage] || 0) + 1;
@@ -144,7 +173,7 @@
     lines.push(`  기본 구간 완주율: ${pct(s.clearRate)}  평균 도달 구간: ${s.reachedAvg.toFixed(2)}  평균 전투 수: ${s.battlesAvg.toFixed(1)}`);
     lines.push(`  구간별 보스전 승률: ${Object.entries(s.stageWin).map(([k, v]) => `${k}구간 ${pct(v)}`).join(' / ')}`);
     const tp = s.bossTierPick; const tt = tp[1] + tp[2] + tp[3] || 1;
-    lines.push(`  갈림길에서 전투 선택: ${pct(s.nodeBattle / (s.nodeTotal || 1))}  일반 전투 승률: ${pct(s.normalWin / (s.normalTotal || 1))}`);
+    lines.push(`  갈림길에서 전투 선택: ${pct(s.nodeBattle / (s.nodeTotal || 1))}  일반 전투 승률: ${pct(s.normalWin / (s.normalTotal || 1))}  1구간 일반 전투 승률: ${pct((s.s1Win || 0) / (s.s1Total || 1))}`);
     lines.push(`  보스 선택(★): ★1 ${pct(tp[1] / tt)} / ★2 ${pct(tp[2] / tt)} / ★3 ${pct(tp[3] / tt)}`);
     if (s.eldainPick) lines.push(`  엘다인(특별 보스) 선택: ${s.eldainPick}번  승률: ${pct((s.eldainWin || 0) / (s.eldainFight || 1))}`);
     lines.push(`  기본 구간 완주 파티 종류: ${s.uniqueParties}가지  가장 많은 파티: ${s.topParty ? s.topParty[0] + ' (' + s.topParty[1] + '판)' : '-'}`);

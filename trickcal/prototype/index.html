@@ -30,6 +30,7 @@
   h2 { font-size: 17px; margin: 0 0 10px; }
   .sub { color: var(--sub); font-size: 13px; }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 12px 0; }
+  button.mini { padding: 3px 8px; font-size: 13px; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
   button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 10px; padding: 10px 14px; cursor: pointer; }
@@ -261,11 +262,11 @@
       <div class="progress">${steps}</div>
       <div class="party" style="margin-top:8px">${run.party.map(m => {
         const u = U[m.id];
-        return `<span class="chip ${m.host ? 'host' : ''}">${elTag(u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${m.grade}학년${m.host ? ' · 호스트' : ''}</span></span>`;
+        return `<span class="chip ${m.host ? 'host' : ''}">${elTag(u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${m.grade}학년${m.host ? ' · 호스트' : ''}${m.art ? ` · 🗡 ${esc(m.art.name)}` : ''}</span></span>`;
       }).join('')}</div>
       <div class="syn" style="margin-top:6px">시너지: ${syn || '없음 (같은 성격 2명부터)'}${C.HOST.rule === 'bond' && run.party.some(m => !m.host && U[m.id].element === U[run.hostId].element) ? ' <span class="tag">호스트 규칙 +1 포함</span>' : ''}</div>
-      <div class="syn">경험 ${run.exp} / ${C.T3.battleExpPerGrade}${run.fatigue ? ` · <span class="no">지침 ${run.fatigue} (공격 -${Math.round(run.fatigue * C.T3.lossAtkPenalty * 100)}%)</span>` : ''}</div>
-      ${run.items.length ? `<div class="syn">사기템: ${run.items.map(i => esc(i.name)).join(', ')}</div>` : ''}`;
+      <div class="syn">코인 <b>${run.coins}</b>${run.bag.length ? ` · 가방: ${run.bag.map(a => esc(a.name)).join(', ')}` : ''}</div>
+      ${run.items.length ? `<div class="syn">스펠: ${run.items.map(i => esc(i.name)).join(', ')}</div>` : ''}`;
   }
 
   function show(html) { $('screen').innerHTML = html; hud(); }
@@ -286,7 +287,7 @@
       <h2>모험 모드</h2>
       <p>호스트: ${elTag(host.element)} <b>${esc(host.name)}</b> <span class="sub">${roleName(host.role)} · ${rowName(host)} · 혼자 출발하는 주인공이라 체력·공격이 높음${host.promoteTo ? ` · 완주하면 ${esc(U[host.promoteTo].name)}(으)로 승급` : ''}</span></p>
       ${C.HOST.ruleText ? `<p><span class="tag">호스트 규칙</span> ${esc(C.HOST.ruleText)}</p>` : ''}
-      <p class="sub">기본 ${C.T1.baseStages}구간. 구간마다 길 ${C.T1.stepsPerStage}칸을 지나 보스와 싸운다. 모두 같은 조건에서 시작한다.</p>
+      <p class="sub">기본 ${C.T1.baseStages}구간. 구간마다 길 ${C.T1.stepsPerStage}칸을 지나 보스와 싸운다. 전투에서 이기면 스펠 1장과 코인, 상점 칸에서 코인으로 아티팩트를 산다. 어느 전투든 지면 판이 끝난다. 1구간은 전투 칸만 나온다.</p>
       <div class="row"><button class="primary" id="go">${esc(host.name)}(으)로 출발</button>
       <button id="goRandom" ${unlocked ? '' : 'disabled'}>무작위 호스트로 출발</button></div>
       <p class="sub">${unlocked ? '무작위 호스트: 엘다인을 뺀 전체 사도 중 한 명이 호스트가 됩니다. 업적과 기록은 따로 남습니다.' : '무작위 호스트는 첫 완주 뒤에 열립니다.'}</p>
@@ -343,7 +344,7 @@
 
   function route() {
     if (!run) return startScreen();
-    ({ 'boss-select': bossSelect, path: pathScreen, item: itemScreen, boss: bossReady, recruit: recruitScreen, clear: clearScreen, over: resultScreen })[run.phase]();
+    ({ 'boss-select': bossSelect, path: pathScreen, item: itemScreen, shop: shopScreen, boss: bossReady, recruit: recruitScreen, clear: clearScreen, over: resultScreen })[run.phase]();
   }
 
   // ─── R3 보스 선택 ───
@@ -366,33 +367,52 @@
     document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { Game.chooseBoss(run, +b.dataset.i); route(); });
   }
 
-  // ─── R6 길 ───
+  // ─── R6 길 (11-27 개정: 전투 · 상점) ───
+  const gradeTag = c => `<span class="tag">${esc(c.grade)}</span>${c.adapted ? ' <span class="tag" title="데모에 없는 스탯을 뺀 각색">각색</span>' : ''}`;
   function pathScreen() {
     const b = run.chosenBoss; const u = U[b.id];
-    const g = run.lastGain; run.lastGain = null;
-    const note = g && g.rested != null ? `<p class="ok">${g.rested ? '쉬어 가며 지침이 풀렸습니다.' : '쉬어 갔습니다.'}</p>` : g && g.lost ? `<p class="no">일반 전투에서 졌습니다. 지침 ${run.fatigue} (공격 -${Math.round(run.fatigue * C.T3.lossAtkPenalty * 100)}%)</p>` : '';
-    show(`<div class="panel"><h2>갈림길 (${run.step + 1} / ${C.T1.stepsPerStage})</h2>${note}
-      <p class="sub">이번 구간 몬스터: <b>${esc(Game.enemyBoss(run).name)}</b> · 영입 대상: ${esc(u.name)} ${bossBadge(b)}</p>
+    const first = run.stage === 1 && !run.endless && C.T1.firstStageBattleOnly;
+    show(`<div class="panel"><h2>갈림길 (${run.step + 1} / ${C.T1.stepsPerStage})</h2>
+      <p class="sub">이번 구간 몬스터: <b>${esc(Game.enemyBoss(run).name)}</b> · 영입 대상: ${esc(u.name)} ${bossBadge(b)}${first ? ' · 1구간은 전투 칸만' : ''}</p>
       <div class="grid">${run.nodeChoices.map((n, i) => n === 'battle'
-        ? `<button class="card" data-i="${i}"><b>⚔ 전투</b><div class="sub">이기면 경험 +1 (${C.T3.battleExpPerGrade}이면 월반) + 사기템 ${C.T3.pickFromBattle}개 중 1개, 희귀 확률 높음</div><div class="sub no">지면 보상 없음 + 지침 (공격 -${Math.round(C.T3.lossAtkPenalty * 100)}%)</div></button>`
-        : `<button class="card" data-i="${i}"><b>✦ 쉬어 가기</b><div class="sub">싸우지 않고 지나감. 보상 없음</div><div class="sub ok">지침 회복</div></button>`).join('')}</div></div>`);
+        ? `<button class="card" data-i="${i}"><b>⚔ 전투</b><div class="sub">이기면 스펠 ${C.T3.spellPick}장 중 1장 + 코인 ${C.T3.battleCoins}</div><div class="sub no">지면 판 종료</div></button>`
+        : `<button class="card" data-i="${i}"><b>🛒 상점</b><div class="sub">코인으로 아티팩트(장비) 구매 · 장착</div><div class="sub">지금 코인 ${run.coins}</div></button>`).join('')}</div></div>`);
     document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
       const res = Game.chooseNode(run, +b.dataset.i);
       if (res.battle) playBattle(res.battle, '일반 전투', route); else route();
     });
   }
 
-  // ─── R7 사기템 ───
+  // ─── R7 스펠 (전투 칸 보상) ───
   function itemScreen() {
-    const g = run.lastGain; let gain = '';
-    if (g && g.gradeUp) gain = `<p class="ok">승리! 월반: <b>${esc(U[g.gradeUp].name)}</b> ${g.grade}학년</p>`;
-    else if (g && g.exp) gain = `<p class="ok">승리! 경험 ${g.exp} / ${C.T3.battleExpPerGrade}</p>`;
-    show(`<div class="panel"><h2>사기템을 고르세요</h2>${gain}
+    const g = run.lastGain; const gain = g && g.coins ? `<p class="ok">승리! 코인 +${g.coins} (지금 ${run.coins})</p>` : '';
+    show(`<div class="panel"><h2>스펠을 고르세요</h2>${gain}
+      <p class="sub">스펠은 파티 전체에 걸린다 (월반 스펠은 바로 적용)</p>
       <div class="grid">${run.itemChoices.map((it, i) => `<button class="card" data-i="${i}">
-        <b>${esc(it.name)}</b> ${it.rare ? '<span class="tag">희귀</span>' : ''}<div class="sub">${esc(it.desc)}</div></button>`).join('')}</div>
+        <b>${esc(it.name)}</b> ${gradeTag(it)}<div class="sub">${esc(it.desc)}</div></button>`).join('')}</div>
       <div style="margin-top:8px"><button id="skip">고르지 않기</button></div></div>`);
     document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { Game.chooseItem(run, +b.dataset.i); route(); });
     $('skip').onclick = () => { Game.skipItem(run); route(); };
+  }
+
+  // ─── R6 · R7 상점 칸: 아티팩트 ───
+  function shopScreen() {
+    const memberBtns = art => run.party.map(m => `<button data-eq="${art.uid}" data-to="${m.uid}" class="mini">${esc(U[m.id].name)}${m.art ? ' (교체)' : ''}</button>`).join(' ');
+    show(`<div class="panel"><h2>🛒 상점</h2>
+      <p>코인 <b>${run.coins}</b> · 아티팩트는 사도마다 ${C.T3.artifactSlots}개 장착</p>
+      <div class="grid">${run.shop.map((s, i) => `<button class="card" data-buy="${i}" ${s.sold || s.card.cost > run.coins ? 'disabled' : ''}>
+        <div class="row" style="justify-content:space-between"><b>${esc(s.card.name)}</b> <span>${s.sold ? '판매됨' : s.card.cost + ' 코인'}</span></div>
+        <div>${gradeTag(s.card)}${s.card.owner ? ` <span class="tag">애착: ${esc(s.card.owner)}</span>` : ''}</div>
+        <div class="sub">${esc(s.card.desc)}</div></button>`).join('')}</div>
+      <div class="row" style="margin-top:8px"><button id="reroll" ${run.coins < C.T3.rerollCost ? 'disabled' : ''}>다시 뽑기 (${C.T3.rerollCost} 코인)</button></div>
+      ${run.bag.length ? `<h3 style="margin-top:12px">가방 → 장착할 동료</h3>${run.bag.map(a => `<div style="margin:6px 0"><b>${esc(a.name)}</b> <span class="sub">${esc(a.desc)}</span><div class="row">${memberBtns(a)}</div></div>`).join('')}` : ''}
+      ${run.party.some(m => m.art) ? `<h3 style="margin-top:12px">장착 중</h3><div class="row">${run.party.filter(m => m.art).map(m => `<span class="chip">${esc(U[m.id].name)}: ${esc(m.art.name)} <button class="mini" data-off="${m.uid}">빼기</button></span>`).join('')}</div>` : ''}
+      <div style="margin-top:12px"><button class="primary" id="leave">상점 나가기</button></div></div>`);
+    document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { Game.buyArtifact(run, +b.dataset.buy); route(); });
+    document.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { Game.equipArtifact(run, +b.dataset.eq, +b.dataset.to); route(); });
+    document.querySelectorAll('[data-off]').forEach(b => b.onclick = () => { Game.unequipArtifact(run, +b.dataset.off); route(); });
+    $('reroll').onclick = () => { Game.rerollShop(run); route(); };
+    $('leave').onclick = () => { Game.leaveShop(run); route(); };
   }
 
   function bossReady() {
@@ -441,7 +461,7 @@
     saveAch(run.achievements, run);
     const reached = Game.reachedStage(run); saveBest(run, reached);
     const code = Game.playCode(run);
-    const record = JSON.stringify({ code, seed: run.seed, host: run.hostId, randomHost: run.randomHost, reached, party: run.party.map(m => [m.id, m.grade]), items: run.items.map(i => i.id), log: run.log });
+    const record = JSON.stringify({ code, seed: run.seed, host: run.hostId, randomHost: run.randomHost, reached, party: run.party.map(m => [m.id, m.grade]), spells: run.items.map(i => i.id), artifacts: run.party.filter(m => m.art).map(m => [m.id, m.art.id]), log: run.log });
     try { const all = JSON.parse(localStorage.getItem('rl-runs') || '[]'); all.push(record); localStorage.setItem('rl-runs', JSON.stringify(all.slice(-50))); } catch (e) {}
     show(`<div class="panel"><h2>${run.cleared ? '기록 종료' : '패배'}</h2>
       <p>${run.randomHost ? '<span class="tag">무작위 호스트 판</span> ' : ''}호스트 ${esc(U[run.hostId].name)} · 도달: <b>${reached}구간</b>${run.endless ? ' (무한 구간)' : ''} · 전투 ${run.battles}번</p>
@@ -578,7 +598,7 @@
         <span class="tag ${bt.win ? 'ok' : 'no'}">${outcome}</span></div>
         <div class="recap-grid"><div><span class="sub">호스트 남은 체력</span><strong>${host ? hostHP + ' / ' + host.maxHp : '–'}</strong></div>
         <div><span class="sub">아군 생존</span><strong>${survivors} / ${bt.A.length}명</strong></div></div>
-        ${!bt.win && title === '일반 전투' ? '<div class="sub">판은 계속됩니다. 보상 없음, 지침 (공격 -' + Math.round(C.T3.lossAtkPenalty * 100) + '%)</div>' : ''}
+        ${!bt.win && title === '일반 전투' ? '<div class="sub no">일반 전투에서 져서 판이 끝납니다.</div>' : ''}
         ${bt.trial ? `<p class="sub" id="trialEvidence">${bt.trial.key==='a' ? '셰럼 → 에르핀: 보호막으로 피해 '+bt.trial.absorbed+' 흡수' : '뮤트 → 에르핀: SP +'+bt.trial.sp} · 마력탄 폭주 ${bt.trial.casts}회</p>` : ''}
         <div class="row recap-actions"><button id="replayBattle">같은 전투 다시 보기</button><button class="primary" id="next">${options.nextLabel || '계속'}</button></div>`;
       $('replayBattle').onclick = () => playBattle(bt, title, done, options);
@@ -597,7 +617,9 @@
     <li>피해: <a href="https://tr.triple-lab.com/dealdesc" target="_blank" rel="noopener noreferrer">트릭컬 노트</a>의 공격력·방어력 공컷, 성격 상성, 피해 증감 합산을 참고. 치명타 발생 확률과 콘텐츠별 비공개 보정은 적용하지 않음.</li>
     <li>배치: 탱커 전열, 딜러 중열, 서포터 후열. 적은 앞줄부터 공격</li>
     <li>스킬은 자동 발동. 몬스터는 전열 강타·후열 견제·회복처럼 각자 다른 패턴을 사용</li>
-    <li>갈림길: ⚔ 전투(이기면 경험·좋은 사기템, 지면 지침) / ✦ 쉬어 가기(보상 없이 지침 회복). 판이 끝나는 건 보스전에서 졌을 때뿐</li>
+    <li>갈림길: ⚔ 전투(이기면 스펠 ${C.T3.spellPick}장 중 1장 + 코인 ${C.T3.battleCoins}) / 🛒 상점(코인으로 아티팩트 구매 · 장착, 사도마다 ${C.T3.artifactSlots}개). 1구간은 전투 칸만, 2구간부터 구간마다 상점 1번 이상</li>
+    <li>어느 전투든 지면 판이 끝남. 보스를 이기면 영입 + 코인 ${C.T3.bossCoins}</li>
+    <li>아티팩트 · 스펠은 본편 침략 카드 (이름 · 등급 · 기본 코인 · Lv.1 수치). '각색'은 데모에 없는 치명타 · 물리/마법 구분을 뺀 카드</li>
     <li>전투는 ${C.T4.battleTimeLimit}초가 지나면 패배</li>
     <li>보상은 업적뿐. 무한 구간 기록은 순위용 (보상 없음)</li></ul>`;
   $('simRun').onclick = () => {
