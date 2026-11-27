@@ -119,14 +119,18 @@
           core: ['비비', '아일라', '비비(신성)', '우로스'], oneOf: ['란', '뮤트', '스패럿'] },
       ],
     },
-    // T7. 업적
+    // T7. 업적 (11-27 개정: 시너지 파티를 모으는 것 자체가 보상). 업적마다 보상은 한 번, 크기 소 · 중 · 대 (내용은 정할 것)
+    // group: collect = 시너지 파티 수집(핵심) · dex = 판을 넘어 누적 · challenge = 도전(보조)
     T7: [
-      { id: 'clear', name: '첫 완주', desc: '기본 구간을 끝까지 돌파' },
-      { id: 'mono4', name: '한마음', desc: '같은 성격 동료 4명 이상으로 파티 완성' },
-      { id: 'star3', name: '강자 영입', desc: '★3 보스를 쓰러뜨리고 영입' },
-      { id: 'endless6', name: '끝없는 길', desc: '무한 구간 6구간 도달' },
-      { id: 'eldain', name: '엘다인 영입', desc: '특별 보스 엘다인을 쓰러뜨리고 영입' },
-      { id: 'party-wangdo', name: '왕르핀 파티 완성', desc: '왕르핀 파티 6명을 모아 기본 구간 완주 (R0)' },
+      { id: 'pt-wangdo-2', group: 'collect', reward: '소', name: '왕르핀 파티 2 / 6', desc: '왕르핀 파티원 1명을 영입 (호스트 포함 2명)' },
+      { id: 'pt-wangdo-4', group: 'collect', reward: '중', name: '왕르핀 파티 4 / 6', desc: '왕르핀 파티원 3명을 영입 (호스트 포함 4명)' },
+      { id: 'party-wangdo', group: 'collect', reward: '대', name: '왕르핀 파티 완성', desc: '왕르핀 파티 6명을 모아 기본 구간 완주' },
+      { id: 'dex-parties', group: 'dex', reward: '대', name: '회차 도감', desc: '이번 회차 목록의 시너지 파티를 모두 완성 (판을 넘어 누적)' },
+      { id: 'dex-apostles', group: 'dex', reward: '중', name: '사도 도감', desc: '목록 사도를 한 번씩 모두 영입 (판을 넘어 누적)' },
+      { id: 'clear', group: 'challenge', reward: '소', name: '첫 완주', desc: '기본 구간을 끝까지 돌파' },
+      { id: 'star3', group: 'challenge', reward: '소', name: '강자 영입', desc: '★3 보스를 쓰러뜨리고 영입' },
+      { id: 'eldain', group: 'challenge', reward: '소', name: '엘다인 영입', desc: '엘다인 사도를 동료로 영입' },
+      { id: 'endless6', group: 'challenge', reward: '중', name: '끝없는 길', desc: '무한 구간 저주 6단계 도달' },
     ],
   };
 
@@ -738,9 +742,11 @@
       if (i >= 0) { const out = run.party[i]; if (out.art) run.bag.push(out.art); run.party[i] = { uid: run.nextUid++, id: b.id, grade }; log(run, 'swap', { in: b.id, out: out.id }); }
     } else log(run, 'recruit-skip', { id: b.id });
     if (b.tier === 3) run.achievements.add('star3');
-    if (b.eldain) run.achievements.add('eldain');
+    if (b.eldain || (unitById[b.id] && unitById[b.id].eldain)) run.achievements.add('eldain');
+    // 시너지 파티 수집: 목록 파티원이 모일 때마다 (호스트 포함 2 · 4명)
+    for (const pr of r0Progress(run)) { if (pr.count >= 2) run.achievements.add(`pt-${pr.id}-2`); if (pr.count >= 4) run.achievements.add(`pt-${pr.id}-4`); }
     const counts = {}; run.party.forEach(m => { const e = unitById[m.id].element; if (e !== '공명') counts[e] = (counts[e] || 0) + 1; });
-    if (Object.values(counts).some(c => c >= 4)) run.achievements.add('mono4');
+    if (Object.values(counts).some(c => c >= 4)) run.achievements.add('mono4'); // (11-27 업적 목록에서 뺌, 기록만)
     finishStage(run);
   }
 
