@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),G=require('./game');
+const D=G.combatReference;
+const near=(a,b)=>assert(Math.abs(a-b)<1e-10, a+' != '+b);
+near(D.attackFactor(10000,20000),.8);
+near(D.attackFactor(6850,20000),1/3);
+near(D.attackFactor(0,100000),.05);
+near(D.damage({atk:6850,def:20000,mult:1.5,element:1.5,dealt:.4,taken:-.3}),5651.25);
+near(D.damage({atk:1000,def:80000,dealt:-.8,taken:-.5}),12.5);
+near(D.damage({atk:1000,def:80000,attackScaled:false}),1000);
+near(D.criticalMultiplier(10000,10000),1.3);
+near(D.criticalMultiplier(0,100000),1.15);
+near(D.criticalMultiplier(100000,0),4);
+near(D.damage({atk:10000,def:20000,criticalDamage:10000,criticalResist:10000,critical:true}),10400);
+const a=G.playTrial('a'), b=G.playTrial('b');
+assert(a.win&&b.win);
+assert(a.trial.absorbed>0 && b.trial.sp>0 && b.trial.casts>a.trial.casts);
+console.log(a.trial,b.trial,a.A[0].hp,b.A[0].hp);
