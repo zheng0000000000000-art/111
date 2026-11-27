@@ -63,6 +63,8 @@
       hostAtkMult: 1.8,    // 호스트(주인공) 공격 배율
       // 역할별 호스트 추가 보정: 딜러 기준으로 맞춘 값이라, 탱커·서포터 호스트도 1구간을 혼자 넘을 수 있게 (11-26, 무작위 호스트)
       hostRole: { tank: { hp: 1, atk: 1.5 }, dealer: { hp: 1, atk: 1 }, support: { hp: 1.2, atk: 2.7 } },
+      // 엘다인 호스트 추가 보정: 원래 능력치가 높아 같은 호스트 보정을 받으면 너무 쉬움 (11-27, 에르핀(왕도) 호스트)
+      hostEldain: { hp: 0.58, atk: 0.58 }, // 완주율 약 75%에 맞춤
     },
     // T5. 성격 시너지와 상성
     T5: {
@@ -99,7 +101,7 @@
     },
     // R11. 호스트 규칙 (회차마다 바뀜)
     HOST: {
-      unitId: '에르핀',
+      unitId: '에르핀(왕도)', // 11-27: 첫 회차 호스트를 에르핀(왕도)로 (사용자). 처음부터 엘다인이라 완주 승급 없음
       // R11 호스트 규칙: 비워 둠 (11-26). 예전 'bond'(결속: 같은 성격 +1, 후보 보장)는 첫 버전 때 자리를 채운 임시 규칙이라 뺌
       // 에르핀의 특징을 드러내는 규칙을 정하면 여기에 넣는다
       rule: 'none',
@@ -343,7 +345,8 @@
       f.synergyDamage = syn; // 아군 피해량 증감에 포함. 공컷에 쓰는 공격력과 구분.
       if (m.host && !run.opts.trial) {
         const hr = (CONFIG.T4.hostRole && CONFIG.T4.hostRole[f.role]) || { hp: 1, atk: 1 }; // 역할별 호스트 보정 (무작위 호스트용)
-        f.maxHp = f.hp = Math.round(f.maxHp * CONFIG.T4.hostHpMult * hr.hp); f.atk *= CONFIG.T4.hostAtkMult * hr.atk;
+        const he = unitById[m.id].eldain ? (CONFIG.T4.hostEldain || { hp: 1, atk: 1 }) : { hp: 1, atk: 1 };
+        f.maxHp = f.hp = Math.round(f.maxHp * CONFIG.T4.hostHpMult * hr.hp * he.hp); f.atk *= CONFIG.T4.hostAtkMult * hr.atk * he.atk;
       }
       return f;
     });
