@@ -14,7 +14,7 @@
   const CONFIG = {
     // T1. 구간·칸 구성, 파티 최대 인원
     T1: {
-      baseStages: 3,        // 기본 구간 수 (R1)
+      baseStages: 5,        // 기본 구간 수 (R1). 11-27: 3 → 5 (시너지 파티 6명 = 호스트 + 5명 영입)
       stepsPerStage: 3,     // 구간당 길 칸 수 (R1, R6)
       nodeChoices: 2,       // 갈림길마다 고를 칸 수 (R6)
       battleNodeRate: 0.55, // 칸이 전투일 확률 (나머지는 사기템)
