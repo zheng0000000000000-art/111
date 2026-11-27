@@ -247,7 +247,8 @@
     const total = Math.round(Game.teamSynergy(run) * 100);
     const syn = parts ? `${parts} → <b>전원 HP·주는 피해 +${total}%</b>` : '';
     const base = C.T1.baseStages;
-    const prog = run.endless ? `무한 구간 ${run.stage}` : `${run.stage} / ${base} 구간`;
+    const lv = Game.curseLevel(run);
+    const prog = run.endless ? `무한 구간 ${lv} <span class="no" style="font-size:13px">저주 ${lv}단계 · 적 체력·공격 ×${Math.pow(1 + C.T6.curse, lv).toFixed(2)}</span>` : `${run.stage} / ${base} 구간`;
     const steps = Array.from({ length: C.T1.stepsPerStage + 1 }, (_, i) => `<span class="${i < run.step || ['recruit', 'clear'].includes(run.phase) || (i === C.T1.stepsPerStage && run.phase === 'boss' && false) ? 'done' : ''}"></span>`).join('');
     h.innerHTML = `
       <div class="row" style="justify-content:space-between"><b>${prog}</b><span class="sub">파티 ${run.party.length} / ${C.T1.partyMax}</span></div>
@@ -444,6 +445,7 @@
     const hu = U[run.hostId];
     show(`<div class="panel"><h2>기본 구간 완주!</h2>
       <p>업적 <b>첫 완주</b> 달성. 무한 구간으로 계속 가며 기록에 도전할 수 있습니다. (보상 없음, 기록만)</p>
+      <p class="no">무한 구간에서는 구간마다 <b>저주</b>가 한 단계씩 쌓여 적 체력·공격이 ×${1 + C.T6.curse}씩 커집니다.</p>
       ${hu.promoteTo ? `<p>무한 구간에 들어가면 호스트 <b>${esc(hu.name)}</b>이(가) 엘다인 <b>${esc(U[hu.promoteTo].name)}</b>(으)로 승급합니다.</p>` : ''}
       <div class="row"><button class="primary" id="more">무한 구간으로</button><button id="stop">여기서 끝내기</button></div></div>`);
     $('more').onclick = () => { Game.goEndless(run); route(); };
@@ -615,6 +617,7 @@
     <li>어느 전투든 지면 판이 끝남. 보스를 이기면 영입 + 코인 ${C.T3.bossCoins}</li>
     <li>아티팩트 · 스펠은 본편 침략 카드 (이름 · 등급 · 기본 코인 · Lv.1 수치). '각색'은 데모에 없는 치명타 · 물리/마법 구분을 뺀 카드</li>
     <li>전투는 ${C.T4.battleTimeLimit}초가 지나면 패배</li>
+    <li>무한 구간: 구간마다 저주 1단계, 적 체력·공격 ×${1 + C.T6.curse}씩 곱으로 커짐 (언젠가는 끝남)</li>
     <li>보상은 업적뿐. 무한 구간 기록은 순위용 (보상 없음)</li></ul>`;
   $('simRun').onclick = () => {
     const n = Math.max(50, Math.min(5000, +$('simN').value || 500));

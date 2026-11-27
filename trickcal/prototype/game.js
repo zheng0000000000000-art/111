@@ -89,7 +89,8 @@
     // T6. 적·보스 강함
     T6: {
       stageScale: 0.65,     // 구간 1 오를 때 적 능력치 증가율 (11-27: 0.7 → 0.65, 완주율 목표 약 75%)
-      endlessScale: 0.22,    // 무한 구간에서 추가 증가율 (R10)
+      endlessScale: 0.22,    // (예전 값: 무한 구간 선형 추가 증가율. 11-27 저주로 바꿈)
+      curse: 0.3,            // 무한 구간 저주: 구간마다 저주 1단계, 적 체력 · 공격 ×(1 + curse)^단계 (11-27 사용자)
       normalHp: .82, normalAtk: .78,
       addHp: .72, addAtk: .77,
       bossHpBase: .65, bossHpPerMember: .35,
@@ -320,8 +321,11 @@
   function stageMult(run) {
     const s = run.stage - 1; const base = CONFIG.T1.baseStages;
     if (run.stage <= base) return 1 + CONFIG.T6.stageScale * s;
-    return 1 + CONFIG.T6.stageScale * (base - 1) + (CONFIG.T6.stageScale + CONFIG.T6.endlessScale) * (run.stage - base);
+    // 무한 구간: 기본 구간 끝의 강함에서 구간마다 저주가 한 단계씩 쌓여 곱으로 커진다 → 언젠가는 끝난다
+    return (1 + CONFIG.T6.stageScale * (base - 1)) * Math.pow(1 + CONFIG.T6.curse, curseLevel(run));
   }
+
+  function curseLevel(run) { return Math.max(0, run.stage - CONFIG.T1.baseStages); }
 
   function makeFighter(unitId, grade, mods) {
     const u = unitById[unitId]; const R = CONFIG.T4.roles[u.role];
@@ -750,7 +754,7 @@
     nextStage(run);
   }
   function nextStage(run) {
-    run.stage++; if (run.endless && run.stage >= 6) run.achievements.add('endless6');
+    run.stage++; if (run.endless && curseLevel(run) >= 6) run.achievements.add('endless6'); // 무한 구간 6구간 = 저주 6단계
     run.phase = 'boss-select'; rollBossChoices(run);
   }
   function goEndless(run) {
@@ -775,6 +779,6 @@
   return {
     CONFIG, ITEMS, ARTIFACTS, SPELLS, UNITS, NORMAL_UNITS, ELDAIN_UNITS, HOST_POOL, unitById, TAG_NAMES, tagCounts, tagAmp, eldainRate, bossMult, bossGrade,
     combatReference, start, playTrial, TRIAL_PARTIES, enemyBoss, chooseBoss, chooseNode, chooseItem, skipItem, buyArtifact, rerollShop, equipArtifact, unequipArtifact, leaveShop, fightBoss, recruit, goEndless, endRun,
-    partyCounts, synergyBonus, r0Parties, r0PartyOf, r0Progress, r0Needed, teamSynergy, elemMult, reachedStage, playCode, buildPlayerTeam, stageMult,
+    partyCounts, synergyBonus, curseLevel, r0Parties, r0PartyOf, r0Progress, r0Needed, teamSynergy, elemMult, reachedStage, playCode, buildPlayerTeam, stageMult,
   };
 });
