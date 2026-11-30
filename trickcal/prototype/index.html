@@ -30,6 +30,7 @@
   h2 { font-size: 17px; margin: 0 0 10px; }
   .sub { color: var(--sub); font-size: 13px; }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 12px 0; }
+  button.mini { padding: 3px 8px; font-size: 13px; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
   button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 10px; padding: 10px 14px; cursor: pointer; }
@@ -117,6 +118,7 @@
   .el[data-el="광기"] { background:#bd2828; }
   .el[data-el="냉정"] { background:#1467a9; }
   .el[data-el="우울"] { background:#6434bd; }
+  .el[data-el="공명"] { background:#6b6b75; }
   .el[data-el="순수"] { background:var(--e-순수); }
   .el[data-el="활발"] { background:var(--e-활발); }
   .battle-panel { padding:14px; border-radius:18px; }
@@ -159,13 +161,22 @@
     .arena-unit { width:clamp(27px,10%,48px); }
     .health-cards .fighter { padding:5px; }
   }
+
+  .trial-intro { background:var(--board-paper); border:1px solid #d3bd84; color:var(--board-ink); }
+  .trial-intro .sub { color:#66573b; }
+  .trial-name { margin:0 0 6px; font-size:22px; }
+  .trial-ally { border-color:var(--accent); }
+  .trial-recap .recap-grid { margin-bottom:3px; }
+  .unit-token.monster { border-radius:11px 11px 15px 15px; border-color:#6e4331; background:#fbe3d2; color:#583422; }
+  .unit-token.monster.leader { background:#f7c18b; border-width:3px; }
+  @media (max-width:520px) { .unit-number .monster-name { display:none; } }
 </style>
 </head>
 <body>
 <main>
   <h1>에르핀의 모험 <span class="sub">프로토타입</span></h1>
-  <div class="sub">호스트 혼자 출발 → 구간마다 쓰러뜨릴 보스를 골라 이기면 동료로 영입 → 그 파티로 계속</div>
-  <div class="sub" style="font-size:12px">비공식 팬 제작 · 트릭컬 리바이브 지원용 프로토타입. 캐릭터는 도형으로 표시, 수치는 프로토타입용</div>
+  <div class="sub">두 사도 조합으로 같은 몬스터 전투를 비교하거나, 에르핀과 함께 모험을 시작하세요.</div>
+  <div class="sub" style="font-size:12px">비공식 팬 제작 · 트릭컬 리바이브 지원용 프로토타입. 캐릭터는 도형으로 표시 · 트릭컬 노트 피해 산식 참고 · 사도와 몬스터 수치는 데모용</div>
 
   <div id="hud" class="panel" hidden></div>
   <div id="screen"></div>
@@ -201,7 +212,7 @@
 
   const elTag = el => `<span class="el" data-el="${el}">${el}</span>`;
   const stars = n => `<span class="stars">${'★'.repeat(n)}</span>`;
-  const bossBadge = b => b.eldain ? '<span class="tag" style="border-color:var(--warn);color:var(--warn)">엘다인 · 특별 보스</span>' : stars(b.tier);
+  const bossBadge = b => b.eldain ? '<span class="tag" style="border-color:var(--warn);color:var(--warn)">엘다인 · 특별 영입</span>' : stars(b.tier);
   const roleName = r => C.T4.roles[r].name;
   const rowName = u => ['전열', '중열', '후열'][u.row != null ? u.row : C.T4.roles[u.role].row];
   // 사도의 스킬·패시브 한 줄 요약
@@ -229,8 +240,21 @@
 
   // 기록은 판 종류별로 따로: 에르핀 판(기본) / 무작위 호스트 판
   const modeKey = r => (r && r.randomHost) ? '-random' : '';
+  // 도감 (판을 넘어 누적, 회차 호스트 판만): 영입해 본 목록 사도
+  const listMembers = () => [...new Set(C.R0.parties.flatMap(p => p.core.concat(p.oneOf)))];
+  function loadDex() { try { return new Set(JSON.parse(localStorage.getItem('rl-dex') || '[]')); } catch (e) { return new Set(); } }
   function saveAch(set, r) {
-    try { const k = 'rl-ach' + modeKey(r); const old = JSON.parse(localStorage.getItem(k) || '[]'); localStorage.setItem(k, JSON.stringify([...new Set([...old, ...set])])); } catch (e) {}
+    try {
+      const k = 'rl-ach' + modeKey(r); const all = new Set([...JSON.parse(localStorage.getItem(k) || '[]'), ...set]);
+      if (r && !r.randomHost) {
+        const dex = loadDex(); const L = new Set(listMembers());
+        r.log.forEach(e => { if ((e.type === 'recruit' && L.has(e.id)) || (e.type === 'swap' && L.has(e.in))) dex.add(e.type === 'swap' ? e.in : e.id); });
+        localStorage.setItem('rl-dex', JSON.stringify([...dex]));
+        if (listMembers().every(id => dex.has(id))) all.add('dex-apostles');
+        if (C.R0.parties.every(p => all.has('party-' + p.id))) all.add('dex-parties');
+      }
+      localStorage.setItem(k, JSON.stringify([...all]));
+    } catch (e) {}
   }
   function loadAch(random) { try { return new Set(JSON.parse(localStorage.getItem('rl-ach' + (random ? '-random' : '')) || '[]')); } catch (e) { return new Set(); } }
   function loadBest(random) { try { return +localStorage.getItem('rl-best' + (random ? '-random' : '')) || 0; } catch (e) { return 0; } }
@@ -243,20 +267,22 @@
     const parts = Object.entries(counts).filter(([, n]) => Game.synergyBonus(n) > 0)
       .map(([el, n]) => `${elTag(el)} ${n}명 +${Math.round(Game.synergyBonus(n) * 100)}%`).join(' ');
     const total = Math.round(Game.teamSynergy(run) * 100);
-    const syn = parts ? `${parts} → <b>전원 HP·공격 +${total}%</b>` : '';
+    const syn = parts ? `${parts} → <b>전원 HP·주는 피해 +${total}%</b>` : '';
     const base = C.T1.baseStages;
-    const prog = run.endless ? `무한 구간 ${run.stage}` : `${run.stage} / ${base} 구간`;
+    const lv = Game.curseLevel(run);
+    const prog = run.endless ? `무한 구간 ${lv} <span class="no" style="font-size:13px">저주 ${lv}단계 · 적 체력·공격 ×${Math.pow(1 + C.T6.curse, lv).toFixed(2)}</span>` : `${run.stage} / ${base} 구간`;
     const steps = Array.from({ length: C.T1.stepsPerStage + 1 }, (_, i) => `<span class="${i < run.step || ['recruit', 'clear'].includes(run.phase) || (i === C.T1.stepsPerStage && run.phase === 'boss' && false) ? 'done' : ''}"></span>`).join('');
     h.innerHTML = `
       <div class="row" style="justify-content:space-between"><b>${prog}</b><span class="sub">파티 ${run.party.length} / ${C.T1.partyMax}</span></div>
       <div class="progress">${steps}</div>
       <div class="party" style="margin-top:8px">${run.party.map(m => {
         const u = U[m.id];
-        return `<span class="chip ${m.host ? 'host' : ''}">${elTag(u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${m.grade}학년${m.host ? ' · 호스트' : ''}</span></span>`;
+        return `<span class="chip ${m.host ? 'host' : ''}">${elTag(Game.memberEl(m))} <b>${esc(u.name)}</b>${u.element === '공명' ? ' <span class="sub">(공명)</span>' : ''} <span class="sub">${roleName(u.role)} · ${m.grade}학년${m.host ? ' · 호스트' : ''}${m.art ? ` · 🗡 ${esc(m.art.name)}` : ''}</span></span>`;
       }).join('')}</div>
       <div class="syn" style="margin-top:6px">시너지: ${syn || '없음 (같은 성격 2명부터)'}${C.HOST.rule === 'bond' && run.party.some(m => !m.host && U[m.id].element === U[run.hostId].element) ? ' <span class="tag">호스트 규칙 +1 포함</span>' : ''}</div>
-      <div class="syn">경험 ${run.exp} / ${C.T3.battleExpPerGrade}${run.fatigue ? ` · <span class="no">지침 ${run.fatigue} (공격 -${Math.round(run.fatigue * C.T3.lossAtkPenalty * 100)}%)</span>` : ''}</div>
-      ${run.items.length ? `<div class="syn">사기템: ${run.items.map(i => esc(i.name)).join(', ')}</div>` : ''}`;
+      <div class="syn">코인 <b>${run.coins}</b>${run.bag.length ? ` · 가방: ${run.bag.map(a => esc(a.name)).join(', ')}` : ''}</div>
+      ${run.items.length ? `<div class="syn">스펠: ${run.items.map(i => esc(i.name)).join(', ')}</div>` : ''}
+      ${Game.r0Progress(run).map(p => `<div class="syn">시너지 파티 목록: <b>${esc(p.name)}</b> ${p.count} / ${p.total}${p.count >= p.total ? ' <span class="ok">완성!</span>' : ''} <span class="sub">${esc(p.idea)}</span></div>`).join('')}`;
   }
 
   function show(html) { $('screen').innerHTML = html; hud(); }
@@ -267,12 +293,20 @@
     $('battleHistoryList').innerHTML = '<p>전투를 시작하면 주요 사건과 결과가 여기에 표시됩니다.</p>';
     run = null; const host = U[C.HOST.unitId]; const ach = loadAch(false); const achR = loadAch(true);
     const unlocked = ach.has('clear');
-    const achTable = set => `<table>${C.T7.map(a => `<tr><td>${set.has(a.id) ? '<span class="ok">달성</span>' : '<span class="sub">-</span>'}</td><td><b>${esc(a.name)}</b></td><td class="sub">${esc(a.desc)}</td></tr>`).join('')}</table>`;
-    show(`<div class="panel">
-      <h2>이번 회차</h2>
+    const GROUPS = { collect: '시너지 파티 수집 (핵심)', dex: '도감 (판을 넘어 누적)', challenge: '도전' };
+    const dexN = loadDex().size, dexT = listMembers().length;
+    const achTable = (set, random) => Object.keys(GROUPS).filter(g => !random || g === 'challenge').map(g => `<h3 style="margin:10px 0 4px">${GROUPS[g]}</h3><table>${C.T7.filter(a => a.group === g).map(a => `<tr><td>${set.has(a.id) ? '<span class="ok">달성</span>' : '<span class="sub">-</span>'}</td><td><b>${esc(a.name)}</b></td><td class="sub">${esc(a.desc)}${a.id === 'dex-apostles' ? ` (${dexN} / ${dexT})` : ''}</td><td><span class="tag">보상 ${esc(a.reward)}</span></td></tr>`).join('')}</table>`).join('');
+    show(`<section class="panel trial-intro">
+      <div class="battle-kicker">사도 조합 체험</div>
+      <h2 class="trial-name">같은 적, 다른 동료</h2>
+      <p class="sub">보유 사도와 상관없이, 에르핀과 두 파티로 같은 몬스터 무리를 만나 보세요.</p>
+      <button class="primary" id="trialIntro">조합 체험 시작</button>
+    </section><div class="panel">
+      <h2>모험 모드</h2>
       <p>호스트: ${elTag(host.element)} <b>${esc(host.name)}</b> <span class="sub">${roleName(host.role)} · ${rowName(host)} · 혼자 출발하는 주인공이라 체력·공격이 높음${host.promoteTo ? ` · 완주하면 ${esc(U[host.promoteTo].name)}(으)로 승급` : ''}</span></p>
       ${C.HOST.ruleText ? `<p><span class="tag">호스트 규칙</span> ${esc(C.HOST.ruleText)}</p>` : ''}
-      <p class="sub">기본 ${C.T1.baseStages}구간. 구간마다 길 ${C.T1.stepsPerStage}칸을 지나 보스와 싸운다. 모두 같은 조건에서 시작한다.</p>
+      ${C.R0.parties.map(p => `<p><span class="tag">시너지 파티 목록</span> <b>${esc(p.name)}</b>: ${esc(p.idea)}<br><span class="sub">${[host.name].concat(p.core.map(id => U[id].name)).join(' · ')} + ${p.oneOf.map(id => U[id].name).join('/')} 중 1명 · ${esc(p.why)}. 목록 사도가 보스 후보에 나오기 쉽다 (따라가지 않아도 됨)</span></p>`).join('')}
+      <p class="sub">기본 ${C.T1.baseStages}구간. 구간마다 길 ${C.T1.stepsPerStage}칸을 지나 보스와 싸운다. 전투에서 이기면 스펠 1장과 코인, 상점 칸에서 코인으로 아티팩트를 산다. 어느 전투든 지면 판이 끝난다. 1구간은 전투 칸만 나온다.</p>
       <div class="row"><button class="primary" id="go">${esc(host.name)}(으)로 출발</button>
       <button id="goRandom" ${unlocked ? '' : 'disabled'}>무작위 호스트로 출발</button></div>
       <p class="sub">${unlocked ? '무작위 호스트: 엘다인을 뺀 전체 사도 중 한 명이 호스트가 됩니다. 업적과 기록은 따로 남습니다.' : '무작위 호스트는 첫 완주 뒤에 열립니다.'}</p>
@@ -280,71 +314,140 @@
     <div class="panel"><h2>업적 · ${esc(host.name)} 판</h2>
       <p class="sub">최고 도달 ${loadBest(false) || '-'}구간</p>${achTable(ach)}
     </div>
-    ${unlocked ? `<div class="panel"><h2>업적 · 무작위 호스트 판</h2><p class="sub">최고 도달 ${loadBest(true) || '-'}구간</p>${achTable(achR)}</div>` : ''}`);
+    ${unlocked ? `<div class="panel"><h2>업적 · 무작위 호스트 판</h2><p class="sub">최고 도달 ${loadBest(true) || '-'}구간</p>${achTable(achR, true)}</div>` : ''}`);
+    $('trialIntro').onclick = () => trialSelect({});
     $('go').onclick = () => { run = Game.start(null, { frames: true }); route(); };
     if (unlocked) $('goRandom').onclick = () => { run = Game.start(null, { frames: true, randomHost: true }); route(); };
   }
 
+  function trialSelect(results) {
+    const other = key => key==='a' ? 'b' : 'a';
+    const label = key => key==='a' ? '셰럼 조합' : '뮤트 조합';
+    function play(key, previous=results) {
+      const bt=Game.playTrial(key);
+      const next={...previous,[key]:bt};
+      playBattle(bt,'가시덩굴 소탕 · '+label(key),() => compare(next),{
+        nextLabel:previous[other(key)] ? '두 조합 비교' : label(other(key))+' 체험',
+        next:()=>previous[other(key)] ? compare(next) : play(other(key),next),
+      });
+    }
+    function compare(next) {
+      const cards=Object.keys(Game.TRIAL_PARTIES).map(key=>{
+        const b=next[key];
+        if (!b) return '';
+        return `<div class="panel"><h2>${label(key)}</h2>
+          <p class="sub">${b.win ? '승리' : '패배'} · 에르핀 남은 체력 ${Math.ceil(b.A[0].hp)} / ${b.A[0].maxHp}</p>
+          <p>${key==='a' ? '셰럼이 부여한 보호막이 피해 <b>'+b.trial.absorbed+'</b> 흡수' : '뮤트가 에르핀에게 SP <b>+'+b.trial.sp+'</b> 제공'}</p>
+          <p>마력탄 폭주 <b>${b.trial.casts}회</b></p></div>`;
+      }).join('');
+      const a=next.a?.trial, b=next.b?.trial;
+      const interpretation=a && b ? `<section class="panel" id="trialInterpretation" aria-label="파티 지원 효과 비교">
+        <h3>왜 전투 결과가 달라졌을까?</h3>
+        <p>셰럼 조합은 보호막으로 피해 <b>${a.absorbed}</b>를 흡수했고, 뮤트 조합은 에르핀에게 SP <b>+${b.sp}</b>를 제공했어요.</p>
+        <p><b>스킬 발동 횟수 차이: ${Math.abs(a.casts-b.casts)}회</b> · 셰럼 조합 ${a.casts}회 / 뮤트 조합 ${b.casts}회</p>
+        <p class="sub">이 전투의 관찰 결과입니다. 생존 지원과 SP 지원이 스킬 사용 및 남은 체력에 미치는 영향을 비교해 보세요. 모든 전투에서 한 조합이 더 좋다는 뜻은 아닙니다.</p>
+      </section>` : '';
+      show(`<section class="panel trial-intro"><div class="battle-kicker">사도 조합 체험</div>
+        <h2 class="trial-name">두 조합 비교</h2><p class="sub">적 편성과 적의 초기 스탯은 같아요. 셰럼과 뮤트가 에르핀을 도운 방식이 달랐어요.</p></section>
+        <div class="cols" id="trialComparison">${cards}</div>
+        ${interpretation}
+        <div class="row"><button class="primary" id="trialPickAgain">조합 다시 고르기</button><button id="trialBack">처음 화면</button></div>`);
+      $('trialBack').onclick=startScreen;
+      $('trialPickAgain').onclick=()=>trialSelect({});
+      $('trialBack').focus();
+    }
+    show(`<section class="panel trial-intro"><div class="battle-kicker">사도 조합 체험</div>
+      <h2 class="trial-name">가시덩굴 소탕</h2>
+      <p>큰 가시덩굴의 광역 공격 · 가시씨앗의 후열 견제 · 포자버섯의 회복.</p>
+      <p class="sub">두 파티의 적은 동일해요. 모두 3학년으로 시작하며 계정 성장, 아이템, 단독 호스트 보정은 적용되지 않아요.</p></section>
+      <div class="cols">${Object.entries(Game.TRIAL_PARTIES).map(([key,units])=>`<div class="panel"><h2>${label(key)}</h2>
+        <div class="party">${units.map((id,i)=>`<span class="chip ${i===2?'trial-ally':''}">${elTag(U[id].element)} <b>${esc(id)}</b></span>`).join('')}</div>
+        <p class="sub">${key==='a'?'아군 보호막을 주는 동료':'아군 SP를 채워 주는 동료'}</p>
+        <button class="primary" data-trial="${key}">이 조합으로 전투</button></div>`).join('')}</div>
+      <button id="trialBack">처음 화면</button>`);
+    document.querySelectorAll('[data-trial]').forEach(btn=>btn.onclick=()=>play(btn.dataset.trial));
+    $('trialBack').onclick=startScreen;
+  }
+
   function route() {
     if (!run) return startScreen();
-    ({ 'boss-select': bossSelect, path: pathScreen, item: itemScreen, boss: bossReady, recruit: recruitScreen, clear: clearScreen, over: resultScreen })[run.phase]();
+    ({ 'boss-select': bossSelect, path: pathScreen, item: itemScreen, shop: shopScreen, boss: bossReady, recruit: recruitScreen, clear: clearScreen, over: resultScreen })[run.phase]();
   }
 
   // ─── R3 보스 선택 ───
   function bossSelect() {
     const party = new Set(run.party.map(m => U[m.id].element));
-    show(`<div class="panel"><h2>쓰러뜨릴 보스를 고르세요</h2>
-      <p class="sub">이기면 이 사도가 동료가 됩니다. ★이 높을수록 보스도 강하지만, 영입하면 학년이 높습니다.</p>
+    show(`<div class="panel"><h2>영입할 동료를 고르세요</h2>
+      <p class="sub">몬스터 <b>${esc(Game.enemyBoss(run).name)}</b>를 물리치면 선택한 사도가 합류합니다. ★이 높을수록 몬스터가 강하고 영입 학년도 높습니다.</p>
       ${legend()}
       <div class="grid">${run.bossChoices.map((b, i) => {
         const u = U[b.id]; const grade = Game.bossGrade(b);
-        const match = party.has(u.element) ? '<span class="tag">파티와 같은 성격</span>' : '';
+        const match = (party.has(u.element) ? '<span class="tag">파티와 같은 성격</span>' : '') + Game.r0PartyOf(run, b.id).map(n => ` <span class="tag" style="border-color:var(--accent);color:var(--accent)">${esc(n)} 멤버</span>`).join('');
         return `<button class="card" data-i="${i}">
           <div class="row" style="justify-content:space-between">${elTag(u.element)} ${bossBadge(b)}</div>
           <div style="margin:6px 0"><b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${rowName(u)}</span></div>
           ${skillLine(u)}
-          <div class="sub">영입 시 ${grade}학년</div>
+          <div class="sub">영입 시 ${grade}학년${u.element === '공명' ? ' · 영입할 때 성격을 고른다' : ''}</div>
           <div class="sub">${strongText(u.element)}</div>
-          ${matchup(u.element)}
           <div style="margin-top:4px">${match}</div></button>`;
       }).join('')}</div></div>`);
     document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { Game.chooseBoss(run, +b.dataset.i); route(); });
   }
 
-  // ─── R6 길 ───
+  // ─── R6 길 (11-27 개정: 전투 · 상점) ───
+  const gradeTag = c => `<span class="tag">${esc(c.grade)}</span>${c.adapted ? ' <span class="tag" title="데모에 없는 스탯을 뺀 각색">각색</span>' : ''}`;
   function pathScreen() {
     const b = run.chosenBoss; const u = U[b.id];
-    const g = run.lastGain; run.lastGain = null;
-    const note = g && g.rested != null ? `<p class="ok">${g.rested ? '쉬어 가며 지침이 풀렸습니다.' : '쉬어 갔습니다.'}</p>` : g && g.lost ? `<p class="no">일반 전투에서 졌습니다. 지침 ${run.fatigue} (공격 -${Math.round(run.fatigue * C.T3.lossAtkPenalty * 100)}%)</p>` : '';
-    show(`<div class="panel"><h2>갈림길 (${run.step + 1} / ${C.T1.stepsPerStage})</h2>${note}
-      <p class="sub">이번 구간 보스: ${elTag(u.element)} <b>${esc(u.name)}</b> ${roleName(u.role)} ${bossBadge(b)}</p>
+    const first = run.stage === 1 && !run.endless && C.T1.firstStageBattleOnly;
+    show(`<div class="panel"><h2>갈림길 (${run.step + 1} / ${C.T1.stepsPerStage})</h2>
+      <p class="sub">이번 구간 몬스터: <b>${esc(Game.enemyBoss(run).name)}</b> · 영입 대상: ${esc(u.name)} ${bossBadge(b)}${first ? ' · 1구간은 전투 칸만' : ''}</p>
       <div class="grid">${run.nodeChoices.map((n, i) => n === 'battle'
-        ? `<button class="card" data-i="${i}"><b>⚔ 전투</b><div class="sub">이기면 경험 +1 (${C.T3.battleExpPerGrade}이면 월반) + 사기템 ${C.T3.pickFromBattle}개 중 1개, 희귀 확률 높음</div><div class="sub no">지면 보상 없음 + 지침 (공격 -${Math.round(C.T3.lossAtkPenalty * 100)}%)</div></button>`
-        : `<button class="card" data-i="${i}"><b>✦ 쉬어 가기</b><div class="sub">싸우지 않고 지나감. 보상 없음</div><div class="sub ok">지침 회복</div></button>`).join('')}</div></div>`);
+        ? `<button class="card" data-i="${i}"><b>⚔ 전투</b><div class="sub">이기면 스펠 ${C.T3.spellPick}장 중 1장 + 코인 ${C.T3.battleCoins}</div><div class="sub no">지면 판 종료</div></button>`
+        : `<button class="card" data-i="${i}"><b>🛒 상점</b><div class="sub">코인으로 아티팩트(장비) 구매 · 장착</div><div class="sub">지금 코인 ${run.coins}</div></button>`).join('')}</div></div>`);
     document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
       const res = Game.chooseNode(run, +b.dataset.i);
       if (res.battle) playBattle(res.battle, '일반 전투', route); else route();
     });
   }
 
-  // ─── R7 사기템 ───
+  // ─── R7 스펠 (전투 칸 보상) ───
   function itemScreen() {
-    const g = run.lastGain; let gain = '';
-    if (g && g.gradeUp) gain = `<p class="ok">승리! 월반: <b>${esc(U[g.gradeUp].name)}</b> ${g.grade}학년</p>`;
-    else if (g && g.exp) gain = `<p class="ok">승리! 경험 ${g.exp} / ${C.T3.battleExpPerGrade}</p>`;
-    show(`<div class="panel"><h2>사기템을 고르세요</h2>${gain}
+    const g = run.lastGain; const gain = g && g.coins ? `<p class="ok">승리! 코인 +${g.coins} (지금 ${run.coins})</p>` : '';
+    show(`<div class="panel"><h2>스펠을 고르세요</h2>${gain}
+      <p class="sub">스펠은 파티 전체에 걸린다 (월반 스펠은 바로 적용)</p>
       <div class="grid">${run.itemChoices.map((it, i) => `<button class="card" data-i="${i}">
-        <b>${esc(it.name)}</b> ${it.rare ? '<span class="tag">희귀</span>' : ''}<div class="sub">${esc(it.desc)}</div></button>`).join('')}</div>
+        <b>${esc(it.name)}</b> ${gradeTag(it)}<div class="sub">${esc(it.desc)}</div></button>`).join('')}</div>
       <div style="margin-top:8px"><button id="skip">고르지 않기</button></div></div>`);
     document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { Game.chooseItem(run, +b.dataset.i); route(); });
     $('skip').onclick = () => { Game.skipItem(run); route(); };
   }
 
+  // ─── R6 · R7 상점 칸: 아티팩트 ───
+  function shopScreen() {
+    const memberBtns = art => run.party.map(m => `<button data-eq="${art.uid}" data-to="${m.uid}" class="mini">${esc(U[m.id].name)}${m.art ? ' (교체)' : ''}</button>`).join(' ');
+    show(`<div class="panel"><h2>🛒 상점</h2>
+      <p>코인 <b>${run.coins}</b> · 아티팩트는 사도마다 ${C.T3.artifactSlots}개 장착</p>
+      <div class="grid">${run.shop.map((s, i) => `<button class="card" data-buy="${i}" ${s.sold || s.card.cost > run.coins ? 'disabled' : ''}>
+        <div class="row" style="justify-content:space-between"><b>${esc(s.card.name)}</b> <span>${s.sold ? '판매됨' : s.card.cost + ' 코인'}</span></div>
+        <div>${gradeTag(s.card)}${s.card.owner ? ` <span class="tag">애착: ${esc(s.card.owner)}</span>` : ''}</div>
+        <div class="sub">${esc(s.card.desc)}</div></button>`).join('')}</div>
+      <div class="row" style="margin-top:8px"><button id="reroll" ${run.coins < C.T3.rerollCost ? 'disabled' : ''}>다시 뽑기 (${C.T3.rerollCost} 코인)</button></div>
+      ${run.bag.length ? `<h3 style="margin-top:12px">가방 → 장착할 동료</h3>${run.bag.map(a => `<div style="margin:6px 0"><b>${esc(a.name)}</b> <span class="sub">${esc(a.desc)}</span><div class="row">${memberBtns(a)}</div></div>`).join('')}` : ''}
+      ${run.party.some(m => m.art) ? `<h3 style="margin-top:12px">장착 중</h3><div class="row">${run.party.filter(m => m.art).map(m => `<span class="chip">${esc(U[m.id].name)}: ${esc(m.art.name)} <button class="mini" data-off="${m.uid}">빼기</button></span>`).join('')}</div>` : ''}
+      <div style="margin-top:12px"><button class="primary" id="leave">상점 나가기</button></div></div>`);
+    document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { Game.buyArtifact(run, +b.dataset.buy); route(); });
+    document.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { Game.equipArtifact(run, +b.dataset.eq, +b.dataset.to); route(); });
+    document.querySelectorAll('[data-off]').forEach(b => b.onclick = () => { Game.unequipArtifact(run, +b.dataset.off); route(); });
+    $('reroll').onclick = () => { Game.rerollShop(run); route(); };
+    $('leave').onclick = () => { Game.leaveShop(run); route(); };
+  }
+
   function bossReady() {
-    const b = run.chosenBoss; const u = U[b.id];
-    show(`<div class="panel"><h2>보스전</h2>
-      <p>${elTag(u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)}</span> ${bossBadge(b)} <span class="sub">${strongText(u.element)}</span></p>
-      ${matchup(u.element)}
+    const b = run.chosenBoss; const u = U[b.id]; const m = Game.enemyBoss(run);
+    show(`<div class="panel"><h2>몬스터 보스전</h2>
+      <p>${elTag(m.element)} <b>${esc(m.name)}</b> <span class="sub">${esc(m.label)} · ${strongText(m.element)}</span></p>
+      <p class="sub">승리 후 영입: <b>${esc(u.name)}</b> ${bossBadge(b)}</p>
+      ${matchup(m.element)}
       <button class="primary" id="fight">싸우기</button></div>`);
     $('fight').onclick = () => { const bt = Game.fightBoss(run); playBattle(bt, '보스전', route); };
   }
@@ -353,20 +456,36 @@
   function recruitScreen() {
     const b = run.chosenBoss; const u = U[b.id]; const grade = Game.bossGrade(b);
     const full = run.party.length >= C.T1.partyMax;
+    // 공명 사도: 영입할 때 성격을 고른다 (그 성격으로 시너지 · 상성에 들어간다)
+    const res = u.element === '공명';
+    let chosenEl = res ? Game.suggestEl(run) : null;
+    const elPicker = () => res ? `<div style="margin:10px 0"><p><b>공명</b> 사도는 성격을 하나 골라 그 성격으로 싸운다. 시너지와 상성도 고른 성격으로 계산한다.</p>
+      <div class="row">${C.T5.elements.map(e => `<button class="mini ${e === chosenEl ? 'primary' : ''}" data-el-pick="${e}">${e}${e === Game.suggestEl(run) ? ' (추천)' : ''}</button>`).join('')}</div></div>` : '';
+    const bindPicker = rerender => document.querySelectorAll('[data-el-pick]').forEach(b => b.onclick = () => { chosenEl = b.dataset.elPick; rerender(); });
     if (!full) {
-      show(`<div class="panel"><h2>영입!</h2>
-        <p>${elTag(u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${grade}학년</span>이(가) 동료가 되었습니다.</p>
-        <button class="primary" id="ok">다음 구간으로</button></div>`);
-      $('ok').onclick = () => { Game.recruit(run, null); route(); };
+      const render = () => {
+        show(`<div class="panel"><h2>영입!</h2>
+          <p>${elTag(res ? chosenEl : u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${grade}학년</span>이(가) 동료가 되었습니다.</p>
+          ${elPicker()}
+          <button class="primary" id="ok">다음 구간으로</button></div>`);
+        bindPicker(render);
+        $('ok').onclick = () => { Game.recruit(run, null, chosenEl); route(); };
+      };
+      render();
       return;
     }
-    show(`<div class="panel"><h2>파티가 가득 찼습니다</h2>
-      <p>${elTag(u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${grade}학년</span>과(와) 교체할 동료를 고르세요.</p>
-      <div class="grid">${run.party.filter(m => !m.host).map(m => { const v = U[m.id];
-        return `<button class="card" data-uid="${m.uid}">${elTag(v.element)} <b>${esc(v.name)}</b> <span class="sub">${roleName(v.role)} · ${m.grade}학년</span></button>`; }).join('')}</div>
-      <div style="margin-top:8px"><button id="keep">교체하지 않기</button></div></div>`);
-    document.querySelectorAll('[data-uid]').forEach(b => b.onclick = () => { Game.recruit(run, +b.dataset.uid); route(); });
-    $('keep').onclick = () => { Game.recruit(run, null); route(); };
+    const renderFull = () => {
+      show(`<div class="panel"><h2>파티가 가득 찼습니다</h2>
+        <p>${elTag(res ? chosenEl : u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${grade}학년</span>과(와) 교체할 동료를 고르세요.</p>
+        ${elPicker()}
+        <div class="grid">${run.party.filter(m => !m.host).map(m => { const v = U[m.id];
+          return `<button class="card" data-uid="${m.uid}">${elTag(Game.memberEl(m))} <b>${esc(v.name)}</b> <span class="sub">${roleName(v.role)} · ${m.grade}학년</span></button>`; }).join('')}</div>
+        <div style="margin-top:8px"><button id="keep">교체하지 않기</button></div></div>`);
+      bindPicker(renderFull);
+      document.querySelectorAll('[data-uid]').forEach(b => b.onclick = () => { Game.recruit(run, +b.dataset.uid, res ? chosenEl : undefined); route(); });
+      $('keep').onclick = () => { Game.recruit(run, null); route(); };
+    };
+    renderFull();
   }
 
   function clearScreen() {
@@ -374,6 +493,7 @@
     const hu = U[run.hostId];
     show(`<div class="panel"><h2>기본 구간 완주!</h2>
       <p>업적 <b>첫 완주</b> 달성. 무한 구간으로 계속 가며 기록에 도전할 수 있습니다. (보상 없음, 기록만)</p>
+      <p class="no">무한 구간에서는 구간마다 <b>저주</b>가 한 단계씩 쌓여 적 체력·공격이 ×${1 + C.T6.curse}씩 커집니다.</p>
       ${hu.promoteTo ? `<p>무한 구간에 들어가면 호스트 <b>${esc(hu.name)}</b>이(가) 엘다인 <b>${esc(U[hu.promoteTo].name)}</b>(으)로 승급합니다.</p>` : ''}
       <div class="row"><button class="primary" id="more">무한 구간으로</button><button id="stop">여기서 끝내기</button></div></div>`);
     $('more').onclick = () => { Game.goEndless(run); route(); };
@@ -385,11 +505,11 @@
     saveAch(run.achievements, run);
     const reached = Game.reachedStage(run); saveBest(run, reached);
     const code = Game.playCode(run);
-    const record = JSON.stringify({ code, seed: run.seed, host: run.hostId, randomHost: run.randomHost, reached, party: run.party.map(m => [m.id, m.grade]), items: run.items.map(i => i.id), log: run.log });
+    const record = JSON.stringify({ code, seed: run.seed, host: run.hostId, randomHost: run.randomHost, reached, party: run.party.map(m => [m.id, m.grade]), spells: run.items.map(i => i.id), artifacts: run.party.filter(m => m.art).map(m => [m.id, m.art.id]), log: run.log });
     try { const all = JSON.parse(localStorage.getItem('rl-runs') || '[]'); all.push(record); localStorage.setItem('rl-runs', JSON.stringify(all.slice(-50))); } catch (e) {}
     show(`<div class="panel"><h2>${run.cleared ? '기록 종료' : '패배'}</h2>
       <p>${run.randomHost ? '<span class="tag">무작위 호스트 판</span> ' : ''}호스트 ${esc(U[run.hostId].name)} · 도달: <b>${reached}구간</b>${run.endless ? ' (무한 구간)' : ''} · 전투 ${run.battles}번</p>
-      <p>이번 판 업적: ${[...run.achievements].map(id => C.T7.find(a => a.id === id).name).join(', ') || '없음'}</p>
+      <p>이번 판 업적: ${[...run.achievements].map(id => C.T7.find(a => a.id === id)).filter(Boolean).map(a => `${a.name} (보상 ${a.reward})`).join(', ') || '없음'}</p>
       <p class="sub">플레이 코드 (설문에 적어 주세요)</p>
       <div class="code">${code}</div>
       <div class="row" style="margin-top:10px"><button class="primary" id="again">다시 하기</button><button id="copy">기록 복사</button></div>
@@ -399,15 +519,15 @@
   }
 
   // ─── 전투 재생 (전투 계산은 game.js의 기존 프레임을 그대로 사용) ───
-  function playBattle(bt, title, done) {
+  function playBattle(bt, title, done, options = {}) {
     if (playing) clearInterval(playing);
     let i = 0, speed = 1, last = -1; const recent = [], effects = new Map();
-    let eventCount = 0, hostMoment = '';
+    let eventCount = 0, hostMoment = '', assistUntil = 0;
     const hostIndex = bt.A.findIndex(x => x.host);
     const host = bt.A[hostIndex];
     const teams = [
       { team: bt.A, key: 'a', prefix: '아', label: '우리 파티', css: 'ally' },
-      { team: bt.B, key: 'b', prefix: '적', label: '상대', css: 'enemy' },
+      { team: bt.B, key: 'b', prefix: '적', label: '몬스터', css: 'enemy' },
     ];
     // 같은 줄 인원이 늘면 두 슬롯으로 분산한다. 카드 번호는 전장과 동일하다.
     for (const g of teams) {
@@ -415,7 +535,7 @@
       g.slots = g.team.map((x, k) => {
         const n = rows[x.row]++;
         const col = 39 - x.row * 12 - Math.floor(n / 3) * 5;
-        return { x, k, left: g.key === 'a' ? col : 100 - col, top: [59, 37, 81][n % 3], name: g.prefix + (k + 1) };
+        return { x, k, left: g.key === 'a' ? col : 100 - col, top: [63, 35, 87][n % 3], name: g.prefix + (k + 1) };
       });
     }
     const history = $('battleHistory');
@@ -456,7 +576,13 @@
         }
         // 건너뛸 때는 종료 직전의 타격 이펙트를 재생하지 않는다.
         if (!end || at - last <= 2) bump(frame, bt.frames[j - 1]);
-        if (host && j > 0) {
+        const assist=frame.m?.find(m=>m.type==='shield'||m.type==='sp');
+        if (assist) {
+          hostMoment=assist.source+' → '+assist.target+' · '+(assist.type==='sp'?'SP':'보호막')+' +'+assist.value;
+          assistUntil=frame.t+3;
+          recent.push([frame.t,hostMoment]); eventCount++; changed=true;
+          if(recent.length>40) recent.shift();
+        } else if (host && j > 0 && frame.t>=assistUntil) {
           const [hp, shield] = frame.s.a[hostIndex];
           const [prevHp, prevShield] = bt.frames[j - 1].s.a[hostIndex];
           const cast = [host.low, host.high].filter(Boolean).find(skill =>
@@ -479,9 +605,9 @@
         `<span class="arena-label ${g.css}">${g.label}</span>` + g.slots.map(({ x, k, left, top, name }) => {
           const [hp] = f.s[g.key][k], fx = end ? null : active(g, k);
           const age = fx ? (f.t - fx.at) / .45 : 0;
-          const token = x.host ? '호스트' : ({ tank: '탱', dealer: '딜', support: '보조' }[x.role] || '적');
-          return `<span class="arena-unit   ${x.host ? 'host' : ''} ${hp <= 0 ? 'down' : ''} ${fx ? 'live-' + fx.type : ''}" style="--x:${left}%;--y:${top}%;--z:${Math.round(top)}"><span class="unit-token ${x.host ? 'host' : ''} ${g.css} ${x.role}">${token}</span>
-            ${fx ? `<span class="arena-fx ${fx.type}" style="--fade:${1 - age};--lift:${-Math.round(age * 16)}px">${{hit:'✦',heal:'＋',guard:'▱'}[fx.type]}</span>` : ''}<span class="unit-number">${x.host ? `<small>${name}</small>` : ''}${esc(x.host ? x.name : name)}</span></span>`;
+          const token = x.host ? '호스트' : x.monster ? (x.boss ? '보스' : x.role==='support' ? '회복' : x.row===2 ? '원거리' : '전열') : ({ tank: '탱', dealer: '딜', support: '보조' }[x.role] || '적');
+          return `<span class="arena-unit   ${x.host ? 'host' : ''} ${hp <= 0 ? 'down' : ''} ${fx ? 'live-' + fx.type : ''}" style="--x:${left}%;--y:${top}%;--z:${Math.round(top)}"><span class="unit-token ${x.host ? 'host' : ''} ${g.css} ${x.role} ${x.monster ? 'monster' : ''} ${x.boss ? 'leader' : ''}">${token}</span>
+            ${fx ? `<span class="arena-fx ${fx.type}" style="--fade:${1 - age};--lift:${-Math.round(age * 16)}px">${{hit:'✦',heal:'＋',guard:'▱'}[fx.type]}</span>` : ''}<span class="unit-number">${x.host ? `<small>${name}</small>` : ''}${esc(x.host ? x.name : name)}${x.monster ? `<small class="monster-name"> · ${esc(x.name)}</small>` : ''}</span></span>`;
         }).join('')
       ).join('');
       $('healthCards').innerHTML = teams.map((g, index) => {
@@ -490,7 +616,7 @@
           const [hp, sh, sp] = f.s[g.key][k], fx = end ? null : active(g, k);
           const adv = ft.some(y => beats(x.element, y.element)) ? ' <span class="ok" title="앞줄 상대에게 유리">▲</span>' : ft.some(y => beats(y.element, x.element)) ? ' <span class="no" title="앞줄 상대에게 불리">▼</span>' : '';
           return `<div class="fighter ${hp <= 0 ? 'dead' : ''} ${x.host ? 'host' : ''} ${fx ? 'effect-' + fx.type : ''}">
-            <div class="fighter-line"><span class="fighter-marker">${name}</span>${elTag(x.element)}${adv} <b>${esc(x.name)}</b> <span class="fighter-role">${x.host ? '호스트' : roleName(x.role)}</span>
+            <div class="fighter-line"><span class="fighter-marker">${name}</span>${elTag(x.element)}${adv} <b>${esc(x.name)}</b> <span class="fighter-role">${esc(x.host ? '호스트' : x.label || roleName(x.role))}</span>
             <span class="sub hp-count">${Math.ceil(hp)} / ${x.maxHp}</span></div>
             <div class="bar"><i style="width:${hp / x.maxHp * 100}%"></i>${sh > 0 ? `<b style="width:${Math.min(100, sh / x.maxHp * 100)}%"></b>` : ''}</div>
             <div class="sp"><i style="width:${sp}%"></i></div></div>`;
@@ -516,10 +642,11 @@
         <span class="tag ${bt.win ? 'ok' : 'no'}">${outcome}</span></div>
         <div class="recap-grid"><div><span class="sub">호스트 남은 체력</span><strong>${host ? hostHP + ' / ' + host.maxHp : '–'}</strong></div>
         <div><span class="sub">아군 생존</span><strong>${survivors} / ${bt.A.length}명</strong></div></div>
-        ${!bt.win && title === '일반 전투' ? '<div class="sub">판은 계속됩니다. 보상 없음, 지침 (공격 -' + Math.round(C.T3.lossAtkPenalty * 100) + '%)</div>' : ''}
-        <div class="row recap-actions"><button id="replayBattle">같은 전투 다시 보기</button><button class="primary" id="next">계속</button></div>`;
-      $('replayBattle').onclick = () => playBattle(bt, title, done);
-      $('next').onclick = done;
+        ${!bt.win && title === '일반 전투' ? '<div class="sub no">일반 전투에서 져서 판이 끝납니다.</div>' : ''}
+        ${bt.trial ? `<p class="sub" id="trialEvidence">${bt.trial.key==='a' ? '셰럼 → 에르핀: 보호막으로 피해 '+bt.trial.absorbed+' 흡수' : '뮤트 → 에르핀: SP +'+bt.trial.sp} · 마력탄 폭주 ${bt.trial.casts}회</p>` : ''}
+        <div class="row recap-actions"><button id="replayBattle">같은 전투 다시 보기</button><button class="primary" id="next">${options.nextLabel || '계속'}</button></div>`;
+      $('replayBattle').onclick = () => playBattle(bt, title, done, options);
+      $('next').onclick = options.next || done;
     }
     $('sp').onclick = () => { speed = speed === 1 ? 2 : 1; $('sp').textContent = speed === 1 ? '2배속' : '1배속'; };
     $('skipB').onclick = () => { i = bt.frames.length - 1; draw(); };
@@ -530,11 +657,16 @@
   // ─── 규칙 요약 / 시뮬레이션 ───
   $('rules').innerHTML = `<ul class="sub">
     <li>성격 상성: 광기 → 순수 → 냉정 → 광기 (화살표 쪽을 이김), 활발 ↔ 우울은 서로에게 강함. 유리 ×${C.T5.advantage}, 불리 ×${C.T5.disadvantage}</li>
+    <li>공명 사도(비비(신성), 우로스)는 영입할 때 성격을 하나 골라 그 성격으로 시너지와 상성에 들어간다</li>
     <li>시너지: 같은 성격 ${C.T5.synergy.map(s => `${s.count}명 +${Math.round(s.bonus * 100)}%`).join(', ')}. 성격 묶음별 보너스를 더해 <b>파티 전원</b>이 받음 (예: 4+2 = 75%)</li>
+    <li>피해: <a href="https://tr.triple-lab.com/dealdesc" target="_blank" rel="noopener noreferrer">트릭컬 노트</a>의 공격력·방어력 공컷, 성격 상성, 피해 증감 합산을 참고. 치명타 발생 확률과 콘텐츠별 비공개 보정은 적용하지 않음.</li>
     <li>배치: 탱커 전열, 딜러 중열, 서포터 후열. 적은 앞줄부터 공격</li>
-    <li>스킬: SP가 차면 자동. 탱커 보호막, 딜러 강타, 서포터 회복</li>
-    <li>갈림길: ⚔ 전투(이기면 경험·좋은 사기템, 지면 지침) / ✦ 쉬어 가기(보상 없이 지침 회복). 판이 끝나는 건 보스전에서 졌을 때뿐</li>
+    <li>스킬은 자동 발동. 몬스터는 전열 강타·후열 견제·회복처럼 각자 다른 패턴을 사용</li>
+    <li>갈림길: ⚔ 전투(이기면 스펠 ${C.T3.spellPick}장 중 1장 + 코인 ${C.T3.battleCoins}) / 🛒 상점(코인으로 아티팩트 구매 · 장착, 사도마다 ${C.T3.artifactSlots}개). 1구간은 전투 칸만, 2구간부터 구간마다 상점 1번 이상</li>
+    <li>어느 전투든 지면 판이 끝남. 보스를 이기면 영입 + 코인 ${C.T3.bossCoins}</li>
+    <li>아티팩트 · 스펠은 본편 침략 카드 (이름 · 등급 · 기본 코인 · Lv.1 수치). '각색'은 데모에 없는 치명타 · 물리/마법 구분을 뺀 카드</li>
     <li>전투는 ${C.T4.battleTimeLimit}초가 지나면 패배</li>
+    <li>무한 구간: 구간마다 저주 1단계, 적 체력·공격 ×${1 + C.T6.curse}씩 곱으로 커짐 (언젠가는 끝남)</li>
     <li>보상은 업적뿐. 무한 구간 기록은 순위용 (보상 없음)</li></ul>`;
   $('simRun').onclick = () => {
     const n = Math.max(50, Math.min(5000, +$('simN').value || 500));

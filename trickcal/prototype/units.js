@@ -38,6 +38,8 @@
  *   target — 적에게: 'one'(앞줄) · 'all' · 'back'(가장 뒤) · 'weak'(체력 비율 가장 낮은 적)
  *            아군에게: 'self' · 'one'(체력 비율 가장 낮은 아군) · 'all'
  *   cond: 'shocked' → 감전된 대상에게만
+ *   dmg에 perSame: n → 같은 성격 아군 1명당 mult + n
+ *   { type: 'barrage', hits, mult, perKill, maxExtra } // 연사: 적 전체에 mult 피해를 hits번, 처치할 때마다 perKill번 더 (에르핀(왕도) 마력 난타)
  * 효과 종류가 곧 태그다. 태그 시너지는 game.js T5.
  */
 (function (root, factory) {
@@ -123,6 +125,40 @@
       low: { name: '궁극의 멜로디', effects: [{ type: 'atkUp', target: 'all', value: 0.2, dur: 6 }, { type: 'heal', target: 'all', pct: 0.1 }] },
       high: { name: '고! 고! 러브 스테이지!', cd: 7.8, effects: [{ type: 'dmg', target: 'weak', mult: 2.0 }, { type: 'atkDown', target: 'all', value: 0.2, dur: 5 }] },
       note: '팬 서비스 뺌. 공격력 감소(고학년 종료 시)를 바로 적용' }),
+    // ── 왕르핀 파티 (11-27, 제안서 R0 · notes/r0-research.md 4-5) ──
+    // 성격은 공개 팬 가이드 DB.csv 기준. 비비(신성) · 우로스는 '공명': 영입할 때 성격을 하나 골라 그 성격으로 시너지 · 상성에 들어간다 (11-30 확인)
+    // 시작 SP는 원작 시작 SP / 최대 SP 비율로 (passive.start의 sp)
+    U({ id: '비비', name: '비비', element: '순수', role: 'tank', row: 0, eldain: true,
+      low: { name: '소녀에게 오시려구요?', effects: [{ type: 'shield', target: 'self', pct: 0.45 }, { type: 'vuln', target: 'all', value: 0.15, dur: 8 }] },
+      high: { name: '퀵실버랜스', cd: 9.0, effects: [{ type: 'dmg', target: 'back', mult: 3.0 }, { type: 'atkDown', target: 'all', value: 0.125, dur: 7 }] },
+      passive: { name: '흡혈 공격', start: [{ type: 'sp', target: 'self', amount: 13 }], onAttack: { chance: 0.3, effects: [{ type: 'heal', target: 'self', pct: 0.15 }] } },
+      note: '보호막 파괴 시 범위 피해·방어력 감소를 받는 피해 증가로. 도발 뺌. 강화 공격의 자기 회복을 패시브로. 시작 SP 40/300' }),
+    U({ id: '아일라', name: '아일라', element: '순수', role: 'support', row: 1,
+      low: { name: '휴가 중 잠적', effects: [{ type: 'shield', target: 'all', pct: 0.3 }, { type: 'atkDown', target: 'all', value: 0.2, dur: 6 }] },
+      high: { name: '활활화산', cd: 18.0, effects: [{ type: 'dmg', target: 'all', mult: 1.5 }, { type: 'spdUp', target: 'all', value: 0.3, dur: 8 }] },
+      passive: { name: '돌봄', start: [{ type: 'sp', target: 'self', amount: 71 }], onAttack: { chance: 0.3, effects: [{ type: 'heal', target: 'one', pct: 0.1 }] } },
+      note: '화산 보호막(아군 전체)을 그대로, 보호막 파괴 시 주는 피해 감소를 공격 감소로. 대분화(공격 속도)만 남기고 화상 · 기절 뺌. 시작 SP 250/350이라 첫 보호막이 빠름' }),
+    U({ id: '비비(신성)', name: '비비(신성)', element: '공명', role: 'dealer', row: 1, eldain: true,
+      low: { name: '작은 뜻이 빛이 되어', effects: [{ type: 'atkUp', target: 'all', value: 0.3, dur: 8 }, { type: 'dmg', target: 'all', mult: 2.5 }, { type: 'atkDown', target: 'all', value: 0.15, dur: 8 }] },
+      high: { name: '모든 이를 굽어살피리', cd: 18.0, effects: [{ type: 'atkUp', target: 'all', value: 0.4, dur: 8 }, { type: 'dmg', target: 'all', mult: 2.0 }, { type: 'vuln', target: 'all', value: 0.15, dur: 8 }] },
+      passive: { name: '세 번째 일격', start: [{ type: 'sp', target: 'self', amount: 75 }], onAttack: { chance: 0.33, effects: [{ type: 'dmg', target: 'one', mult: 2.0 }] } },
+      note: '주변 아군 공격력 증가를 전체로. 신성 · 가피해 증가를 공격 증가로, 방어력 감소를 받는 피해 증가로. 무적 · 치명 관련 뺌. 공명 성격(영입할 때 성격 선택). 시작 SP 300/400' }),
+    U({ id: '우로스', name: '우로스', element: '공명', role: 'support', row: 2, eldain: true,
+      stat: { atk: 1.3 },
+      low: { name: '순환', effects: [{ type: 'atkUp', target: 'all', value: 0.25, dur: 10 }] },
+      high: { name: '압도', cd: 12.0, effects: [{ type: 'dmg', target: 'all', mult: 3.0, perSame: 0.5 }] },
+      passive: { name: '소환 공격', start: [{ type: 'sp', target: 'self', amount: 50 }], onAttack: { chance: 0.25, effects: [{ type: 'dmg', target: 'all', mult: 1.2, perSame: 0.2 }] } },
+      note: '영역 안 공격력 부여를 아군 전체 공격 증가로. 같은 성격 아군 1명당 추가 피해(고학년 +0.5, 강화 공격 +0.2)는 고른 성격 기준. 무적 뺌. 물리 서포터라 공격 ×1.3. 시작 SP 200/400' }),
+    U({ id: '란', name: '란', element: '순수', role: 'dealer', row: 2, eldain: true,
+      low: { name: '아랑의 여유', effects: [{ type: 'dmg', target: 'all', mult: 2.0 }, { type: 'bleed', target: 'all', value: 0.3, heal: 0, dur: 10 }, { type: 'atkDown', target: 'all', value: 0.2, dur: 10 }] },
+      high: { name: '몰이 사냥', cd: 12.0, effects: [{ type: 'dmg', target: 'weak', mult: 4.0 }] },
+      passive: { name: '네 번째 일격', start: [{ type: 'sp', target: 'self', amount: 54 }], onAttack: { chance: 0.25, effects: [{ type: 'dmg', target: 'all', mult: 2.4 }] } },
+      note: '늑대 표식(지속 피해 · 피해량 감소)을 쓰라림(회복 감소 없음)과 공격 감소로. 고학년 추가 사용 뺌. 시작 SP 210/390' }),
+    U({ id: '스패럿', name: '스패럿', element: '순수', role: 'support', row: 2,
+      low: { name: '오늘은 저 녀석이다!', effects: [{ type: 'dmg', target: 'weak', mult: 2.0 }, { type: 'heal', target: 'all', pct: 0.15 }] },
+      high: { name: '야아알~! 돌격!', cd: 9.0, effects: [{ type: 'dmg', target: 'all', mult: 2.5 }] },
+      passive: { name: '소음', onAttack: { chance: 0.25, effects: [{ type: 'dmg', target: 'one', mult: 3.2 }, { type: 'spDown', target: 'one', amount: 20 }] } },
+      note: '낮은 아군 5명 회복을 전체 회복으로, 해적의 낙인 · 넉백 뺌. 강화 공격 소음(SP 감소)을 패시브로' }),
     // ── 호스트 (이번 회차: 에르핀, 완주하면 에르핀(왕도)으로 승급) ──
     U({ id: '에르핀', name: '에르핀', element: '순수', role: 'dealer', row: 2, hostOnly: true, promoteTo: '에르핀(왕도)',
       low: { name: '마력탄 폭주', effects: [{ type: 'dmg', target: 'all', mult: 1.4 }] },
@@ -131,9 +167,10 @@
       note: '무작위 적 범위 피해를 전체 피해로. 강화 공격(확률 SP 회복)을 패시브로. 고학년 무적·주는 피해 감소는 A2라 뺌' }),
     U({ id: '에르핀(왕도)', name: '에르핀(왕도)', element: '순수', role: 'dealer', row: 1, eldain: true, hostOnly: true,
       stat: { hp: 1.15, atk: 1.2 },
-      low: { name: '마력 난타', effects: [{ type: 'dmg', target: 'all', mult: 2.5 }, { type: 'shield', target: 'self', pct: 0.2 }, { type: 'heal', target: 'self', pct: 0.2 }] },
+      low: { name: '마력 난타', effects: [{ type: 'shield', target: 'self', pct: 0.2 }, { type: 'barrage', hits: 4, mult: 0.65, perKill: 2, maxExtra: 8 }, { type: 'heal', target: 'self', pct: 0.2 }] },
+      passive: { name: '여왕의 시작', start: [{ type: 'sp', target: 'self', amount: 67 }] },
       high: { name: '에르피엔 펀치', cd: 18, effects: [{ type: 'dmg', target: 'all', mult: 4.0 }, { type: 'atkUp', target: 'self', value: 0.6, dur: 8 }] },
-      note: '연속 공격을 전체 피해 한 번으로. 시전 중 받는 피해 감소를 보호막으로. 스킬 피해 증가를 공격 증가로. 무적 뺌. 엘다인이라 능력치 ×1.15/×1.2 (가안)' }),
+      note: '마력 난타: 연속 공격(전체 0.65 × 4번), 적을 처치할 때마다 2번 더(최대 +8) = 처치로 SP 재충전 → 연사 (11-27). 시작 SP 400/600. 시전 중 받는 피해 감소를 보호막으로. 스킬 피해 증가를 공격 증가로. 무적 뺌. 엘다인이라 능력치 ×1.15/×1.2 (가안)' }),
     // ── 호스트 후보 (다른 회차용, 지금은 쓰지 않음) ──
     U({ id: '티그', name: '티그', element: '활발', role: 'dealer', row: 0, hostOnly: true,
       low: { name: '소닉 블레이드', effects: [{ type: 'dmg', target: 'all', mult: 1.6 }] },
