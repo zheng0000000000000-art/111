@@ -504,12 +504,13 @@
     const bossDmg = 0, advPlus = 0; // (예전 사기템 효과, 카드 체계에는 없음)
     const amp = tagAmp(run);
     const frames = []; const events = []; const moments = [];
-    const trial = kind==='trial' ? { shield:0, absorbed:0, sp:0, casts:0 } : null;
+    const trial = kind==='trial' ? { shield:0, absorbed:0, mitigated:0, sp:0, casts:0 } : null;
     const note = (type, src, dst, value, label) => {
       if (!trial) return;
       if (type==='cast' && src.host && label==='마력탄 폭주') trial.casts++;
       else if (type==='shield' && dst.host && src!==dst) trial.shield+=value;
       else if (type==='absorb' && dst.host) trial.absorbed+=value;
+      else if (type==='mitigate' && dst.host) trial.mitigated+=value;
       else if (type==='sp' && dst.host && src!==dst) trial.sp+=value;
       else return;
       moments.push({type,source:src.name,target:dst.name,value,label});
@@ -553,7 +554,20 @@
 
     // 피해 한 번 (평타·스킬 공통)
     const hit = (f, target, mult, isPlayer, isSkill) => {
-      const dmg=resolveDamage(adjustedAtk(f),f,target,mult,isPlayer,isSkill);
+      let dmg=resolveDamage(adjustedAtk(f),f,target,mult,isPlayer,isSkill);
+      const guards=target.status.filter(x=>x.kind==='mitigate' && x.hits>0);
+      const protection=1-guards.reduce((remain,x)=>remain*(1-x.value),1);
+      if(target.channel?.reduction) {
+        const before=dmg; dmg=Math.max(0,Math.round(dmg*(1-target.channel.reduction)));
+        note('mitigate',target,target,before-dmg,'시전 중 피해 감소');
+      }
+      if(protection>0) {
+        const before=dmg; dmg=Math.max(0,Math.round(dmg*(1-protection)));
+        const src=guards[0]?.source||target;
+        note('mitigate',src,target,before-dmg,'받는 피해 감소');
+        for(const x of guards)x.hits--;
+        target.status=target.status.filter(x=>x.kind!=='mitigate'||x.hits>0);
+      }
       const absorbed = Math.min(target.shield, dmg); target.shield -= absorbed;
       if (absorbed) note('absorb', f, target, absorbed, '');
       const taken = dmg - absorbed;
@@ -570,6 +584,15 @@
     // 효과 블록 실행
     const apply = (f, effects, allies, foes, isPlayer, front, label) => {
       for (const e of effects) {
+        if (e.type === 'channel') {
+          // SP 소모와 처치 회복을 한 발씩 적용한다. 다른 사도도 사용할 수 있는 지속 시전 블록.
+          f.channel={source:f,targets:foes,mult:e.mult,interval:e.interval||0.2,acc:0,
+            spCost:e.spCost,killRefund:e.killRefund||0,reduction:e.reduction||0,endHeal:e.endHeal||0,
+            shotCount:0,killCount:0,label};
+          f.sp=100; // 충전 완료한 SP를 채널 시전의 연료로 사용
+          events.push(`${f.name} ${label} 시전 시작 · SP 소모형 연사`);
+          continue;
+        }
         if (e.type === 'barrage') { // 연사: 처치할 때마다 더 이어진다 (에르핀(왕도) 마력 난타)
           let hits = e.hits, extra = 0, done = 0, kills = 0;
           for (; done < hits && alive(foes).length; done++) {
@@ -590,6 +613,14 @@
           if (e.type === 'dmg') { const same = e.perSame ? allies.filter(x => x !== f && x.hp > 0 && x.element === f.element).length : 0; const d = hit(f, tg, (e.mult + (e.perSame || 0) * same) * k, isPlayer, true); events.push(`${f.name} ${label} → ${tg.name} ${d}`); }
           else if (e.type === 'heal') { const h = Math.round(tg.maxHp * e.pct * k * (1 + (isPlayer ? healPct : 0)) * bossK * (1 - healCut(tg))); tg.hp = Math.min(tg.maxHp, tg.hp + h); events.push(`${f.name} → ${tg.name} 회복 ${h}`); }
           else if (e.type === 'shield') { const shield = Math.round(f.maxHp * e.pct * k * bossK * (1 + ((tg.art && tg.art.shieldRecv) || 0))); tg.shield += shield; note('shield', f, tg, shield, label); events.push(`${f.name} ${label}`); }
+          else if (e.type === 'spRegen') {
+            tg.status.push({kind:'spRegen',pct:e.pct,dur:e.dur,t:e.dur,source:f,acc:0,value:0});
+            events.push(`${f.name} → ${tg.name} SP 지속 회복 시작`);
+          }
+          else if (e.type === 'mitigate') {
+            tg.status.push({kind:'mitigate',value:e.rate,hits:e.hits||7,t:e.dur||10,source:f});
+            events.push(`${f.name} → ${tg.name} 받는 피해 감소`);
+          }
           else if (e.type === 'sp') { const previous = tg.sp; tg.sp = Math.min(100, tg.sp + Math.round(e.amount * k)); if (tg.sp>previous) note('sp', f, tg, tg.sp-previous, label); }
           else if (e.type === 'spDown') { tg.sp = Math.max(0, tg.sp - Math.round(e.amount * k)); }
           else if (e.type === 'bleed') { tg.status.push({ kind: 'bleed', value: 0, atk: adjustedAtk(f), mult: e.value*k, source:f, heal: e.heal || 0, src: isPlayer, t: e.dur, acc: 0 }); }
@@ -601,7 +632,7 @@
     };
 
     const act = (f, allies, foes, isPlayer) => {
-      if (has(f, 'down')) return;
+      if (has(f, 'down') || f.channel) return;
       // 고학년 스킬: 쿨타임마다 (평타와 따로)
       if (f.high) {
         f.hcd -= dt;
@@ -630,12 +661,34 @@
     for (const f of A) if (f.passive && f.passive.start) apply(f, f.passive.start, A, B, true, null, f.passive.name);
     for (const f of B) if (f.passive && f.passive.start) apply(f, f.passive.start, B, A, false, null, f.passive.name);
 
+    function advanceChannel(f,dt) {
+      const c=f.channel;if(!c)return;
+      c.acc+=dt;
+      if(c.acc<c.interval)return;
+      c.acc-=c.interval;
+      if(f.sp+1e-8>=c.spCost && alive(c.targets).length) {
+        f.sp=Math.max(0,f.sp-c.spCost);
+        const living=alive(c.targets),aim=living[Math.floor(r()*living.length)];
+        // 원작의 무작위 대상 범위타격을 동일 열의 적에게 적용한 데모용 근사
+        for(const target of living.filter(x=>x.row===aim.row)){
+          hit(f,target,c.mult,true,true);
+          if(target.hp<=0){c.killCount++;f.sp=Math.min(100,f.sp+c.killRefund);}
+        }
+        c.shotCount++;
+        if(c.shotCount%5===0)events.push(`${f.name} ${c.label} ${c.shotCount}발 · 처치 ${c.killCount} · SP ${Math.round(f.sp)}`);
+      } else {
+        f.channel=null;
+        if(c.endHeal){const amount=Math.round(f.maxHp*c.endHeal);f.hp=Math.min(f.maxHp,f.hp+amount);}
+        events.push(`${f.name} ${c.label} 종료 · ${c.shotCount}발 · 처치 ${c.killCount}`);
+      }
+    }
     let result = null;
     while (!result) {
       t += dt;
       for (const f of A.concat(B)) {
-        if (f.hp > 0) f.sp = Math.min(100, f.sp + (f.spRegenPerSec || 0) * dt);
+        if (f.hp > 0 && !f.channel) f.sp = Math.min(100, f.sp + (f.spRegenPerSec || 0) * dt);
         if (f.art && f.hp > 0) lowCheck(f);
+        if (f.hp > 0 && f.channel) advanceChannel(f,dt);
         if (!f.status.length) continue;
         // 쓰라림: 1초마다 피해 (방어 비율 적용, 보호막이 먼저 받음)
         for (const x of f.status) if (x.kind === 'bleed' && f.hp > 0 && (x.acc += dt) >= 1) {
@@ -644,6 +697,11 @@
           const ab = Math.min(f.shield, d); f.shield -= ab; f.hp = Math.max(0, f.hp - (d - ab));
         }
         for (const x of f.status) {
+          if (x.kind === 'spRegen' && f.hp > 0) {
+            const before=f.sp;f.sp=Math.min(100,f.sp+x.pct*100*dt);
+            x.acc=(x.acc||0)+dt;x.granted=(x.granted||0)+(f.sp-before);
+            if(x.acc>=0.999){if(x.granted>0)note('sp',x.source,f,x.granted,'지속 회복');x.acc=0;x.granted=0;}
+          }
           if (x.kind === 'regen' && f.hp > 0 && (x.acc += dt) >= 1) { x.acc -= 1; f.hp = Math.min(f.maxHp, f.hp + Math.round(f.maxHp * x.pct * (1 - healCut(f)))); }
           if (x.kind === 'tshield' && x.t - dt <= 0) f.shield = Math.max(0, f.shield - x.amt); // 7초 보호막 만료 (남은 만큼)
         }
