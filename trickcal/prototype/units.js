@@ -640,5 +640,22 @@
 
   const MAGIC_ATTACK_IDS = ["네르","다야","뮤트","비비","비비(신성)","셰럼","아일라","에르핀","에르핀(왕도)","키샤","란"];
   for (const unit of UNITS) unit.attackType = MAGIC_ATTACK_IDS.includes(unit.id) ? 'magic' : 'physical';
-  return { UNITS, ROLE_KITS, ASIDES, MAX_SKILLS };
+  // 학년별 규칙은 현재의 6학년 고정 체험 설정과 독립적으로 보관한다.
+  // 아직 확인되지 않은 성장 능력치 계수는 null로 두며 임의 보간하지 않는다.
+  const GRADE_TABLE = Object.freeze(Array.from({length:6}, (_,i) => Object.freeze({
+    grade:i+1, lowUnlocked:true, highUnlocked:i+1>=4, growthMultiplier:null,
+  })));
+  const GRADE_EXCEPTIONS = Object.freeze({
+    '다야': {
+      1:{lowTargetCount:2,source:'트릭컬 노트 Lv.13 스킬 설명'},
+      2:{lowTargetCount:3,source:'트릭컬 노트 Lv.13 스킬 설명'},
+      4:{lowTargetCount:4,killExtraAttacks:1,source:'트릭컬 노트 Lv.13 스킬 설명'},
+      6:{lowTargetCount:6,killExtraAttacks:2,source:'트릭컬 노트 Lv.13 스킬 설명'},
+    },
+  });
+  for (const unit of UNITS) {
+    const overrides = GRADE_EXCEPTIONS[unit.id] || {};
+    unit.grades = GRADE_TABLE.map(g => Object.assign({},g,overrides[g.grade]||{}));
+  }
+  return { UNITS, ROLE_KITS, ASIDES, MAX_SKILLS, GRADE_TABLE, GRADE_EXCEPTIONS };
 });
