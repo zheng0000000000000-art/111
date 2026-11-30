@@ -5,9 +5,9 @@
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports)
-    module.exports = factory(require('./data/apostles.json'));
-  else root.Units = factory(root.ApostleTable);
-})(typeof self !== 'undefined' ? self : this, function (table) {
+    module.exports = factory(require('./data/apostles.json'), require('./data/apostle-stats.json'));
+  else root.Units = factory(root.ApostleTable, root.ApostleStats);
+})(typeof self !== 'undefined' ? self : this, function (table, statTable) {
   'use strict';
 
   // 사도 데이터와 별개인 몬스터 역할 기본 키트.
@@ -17,7 +17,7 @@
     support: { low: { name:'치유', effects:[{type:'heal',target:'one',pct:.32}] } },
   };
 
-  function fromTable(source) {
+  function fromTable(source, stats = statTable) {
     if (!source || source.schemaVersion !== 1 || !Array.isArray(source.characters))
       throw new Error('사도 데이터 테이블이 없거나 지원하지 않는 버전입니다.');
     if (source.characters.length !== 24)
@@ -28,7 +28,10 @@
       ids.add(record.id);
       const { verification, ...data } = record;
       // 전투 엔진이 상태를 변경해도 원본 테이블은 오염되지 않게 복제한다.
-      return JSON.parse(JSON.stringify(data));
+      const unit = JSON.parse(JSON.stringify(data));
+      const measured = stats && stats.characters && stats.characters[unit.id];
+      unit.baseline = measured ? JSON.parse(JSON.stringify(measured)) : null;
+      return unit;
     });
     const aside = Object.fromEntries(units.map(u=>[u.id,u.aside]));
     const skills = Object.fromEntries(units.map(u=>[u.id,u.officialMax]));
