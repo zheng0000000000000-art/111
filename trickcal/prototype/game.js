@@ -5,165 +5,21 @@
  * 스킬·패시브는 효과 블록(units.js 맨 위 설명)으로 돌아간다.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./units.js'), require('./combat-core.js'));
-  else root.Game = factory(root.Units, root.TrickcalCombat);
-})(typeof self !== 'undefined' ? self : this, function (UnitData, CombatCore) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./units.js'), require('./combat-core.js'), require('./data/combat-content.json'));
+  else root.Game = factory(root.Units, root.TrickcalCombat, root.CombatContent);
+})(typeof self !== 'undefined' ? self : this, function (UnitData, CombatCore, Content) {
   'use strict';
 
   // ───────────────────────── 수치 (제안서 8장 T번호) ─────────────────────────
-  const CONFIG = {
-    // T1. 구간·칸 구성, 파티 최대 인원
-    T1: {
-      baseStages: 5,        // 기본 구간 수 (R1). 11-27: 3 → 5 (시너지 파티 6명 = 호스트 + 5명 영입)
-      stepsPerStage: 3,     // 구간당 길 칸 수 (R1, R6)
-      nodeChoices: 2,       // 갈림길마다 고를 칸 수 (R6)
-      battleNodeRate: 0.65, // 칸이 전투일 확률 (나머지는 상점). 11-27 개정
-      firstStageBattleOnly: true, // 1구간은 전투 칸만 (11-27 사용자: 1구간 전투 고정, 무조건 이기는 정도)
-      shopPerStage: 1,      // 2구간부터 구간마다 상점 칸이 적어도 이만큼 나온다
-      partyMax: 6,          // 파티 최대 인원 (R4)
-    },
-    // T2. 보스 후보
-    T2: {
-      candidates: 3,               // 보스 후보 수 (R3)
-      tierWeights: [0.4, 0.4, 0.2], // ★1 / ★2 / ★3 후보가 나올 비율
-      // [가안] 엘다인 = 특별 보스. 구간이 오를수록 후보 한 자리가 엘다인으로 바뀔 확률이 오른다
-      // 확률 = min(max, perStage × (구간 - startStage + 1)), startStage 전에는 나오지 않음
-      eldain: {
-        startStage: 2, perStage: 0.12, max: 0.6,
-        mult: 1.15,      // ★3 보스보다 이만큼 더 강함 (실제 엘다인 데이터가 오면 다시 맞춤)
-        gradeBonus: 1,   // 영입하면 ★3 학년 + 이 값
-      },
-    },
-    // T3. 칸 보상과 카드 (R6, R7) — 11-27 개정: 본편 침략의 아티팩트 · 스펠
-    T3: {
-      startCoins: 10,   // 시작 코인
-      battleCoins: 8,   // 전투 칸 승리
-      bossCoins: 12,    // 보스 승리
-      spellPick: 3,     // 전투 칸 승리 후 스펠 후보 수 (1장 고름)
-      shopSize: 4,      // 상점 칸 아티팩트 진열 수
-      rerollCost: 3,    // 상점 다시 뽑기
-      artifactSlots: 1, // 사도마다 아티팩트 장착 칸 (1 → 괜찮으면 3)
-      gradeWeights: { 일반: 4, 고급: 3, 희귀: 2, 전설: 1 }, // 카드가 나오는 비중
-    },
-    // T4. 유닛 능력치 (고정값, 계정 성장 미반영 R2)
-    T4: {
-      roles: {
-        tank:    { name: '탱커',   row: 0, hp: 130, atk: 8,  def: 4, spd: 1.2 },
-        dealer:  { name: '딜러',   row: 1, hp: 75,  atk: 15, def: 1, spd: 1.0 },
-        support: { name: '서포터', row: 2, hp: 85,  atk: 6,  def: 2, spd: 1.1 },
-      },
-      gradeStep: 0.22,
-      fixedApostleGrade: 6, // 체험 시작부터 모든 사도 6학년, 육성 없음   // 학년 1 오를 때 능력치 증가율
-      spRegenPerSec: 10, // 데모 정규화: 일반 사도 SP 300 / 초당 30 = 10%/초. 평타와 무관
-      // 스킬 계수는 사도마다 units.js에 있다 (자리 표시용: 탱커 보호막 0.3, 딜러 2.6배, 서포터 회복 0.32)
-      highSkillGrade: 4, // 실제 전투의 고학년 스킬 해금 조건
-      battleTimeLimit: 90, // 초. 넘기면 패배 (7장)
-      referenceAtkUnit: 1000,  // 데모 수치 → 계산기 입력 단위, 본편 실측이 아닌 데모 보정
-      referenceDefUnit: 4000,
-      hostHpMult: 2.2,     // 호스트(주인공) 체력 배율: 혼자 출발하므로
-      hostAtkMult: 1.8,    // 호스트(주인공) 공격 배율
-      // 역할별 호스트 추가 보정: 딜러 기준으로 맞춘 값이라, 탱커·서포터 호스트도 1구간을 혼자 넘을 수 있게 (11-26, 무작위 호스트)
-      hostRole: { tank: { hp: 1, atk: 1.5 }, dealer: { hp: 1, atk: 1 }, support: { hp: 1.2, atk: 2.7 } },
-      // 엘다인 호스트 추가 보정: 원래 능력치가 높아 같은 호스트 보정을 받으면 너무 쉬움 (11-27, 에르핀(왕도) 호스트)
-      hostEldain: { hp: 0.48, atk: 0.48 }, // 완주율 약 75%에 맞춤 (왕르핀 파티 · 연사 넣은 뒤 0.58 → 0.48)
-    },
-    // T5. 성격 시너지와 상성
-    T5: {
-      elements: ['광기', '냉정', '순수', '활발', '우울'],
-      // 광기 > 순수 > 냉정 > 광기, 활발 ↔ 우울은 서로에게 강함 (트릭컬 성격 구조와 같음)
-      strongAgainst: { 광기: ['순수'], 순수: ['냉정'], 냉정: ['광기'], 활발: ['우울'], 우울: ['활발'] },
-      // 트릭컬 공개 기준값 (역기획서 2-3): 유리 ×1.5, 반대 ×0.75. 활발↔우울은 서로 ×1.5
-      advantage: 1.5,
-      disadvantage: 0.75,
-      // 같은 성격 인원 → HP·피해량 보너스. 트릭컬처럼 성격 묶음별 보너스를 더해서 덱 전원이 받는다
-      // (예: 4+2 = 55+20 = 75%, 2+2+2 = 60%, 6 = 100%)
-      synergy: [
-        { count: 2, bonus: 0.20 },
-        { count: 4, bonus: 0.55 },
-        { count: 6, bonus: 1.00 },
-      ],
-      // [가안] 태그 시너지: 같은 효과 태그를 가진 동료 수 → 그 태그 효과가 세짐 (피해 배율·회복량·지속 수치 등에 곱함)
-      // 자리 표시용 유닛은 역할마다 태그가 하나뿐이라 꺼 둔다. 실제 사도 데이터가 들어오면 켠다
-      // 예: [{ count: 2, bonus: 0.25 }, { count: 3, bonus: 0.5 }]
-      tagSynergy: [],
-    },
-    // T6. 적·보스 강함
-    T6: {
-      stageScale: 0.65,     // 구간 1 오를 때 적 능력치 증가율 (11-27: 0.7 → 0.65, 완주율 목표 약 75%)
-      endlessScale: 0.22,    // (예전 값: 무한 구간 선형 추가 증가율. 11-27 저주로 바꿈)
-      curse: 0.3,            // 무한 구간 저주: 구간마다 저주 1단계, 적 체력 · 공격 ×(1 + curse)^단계 (11-27 사용자)
-      normalHp: .82, normalAtk: .78,
-      addHp: .72, addAtk: .77,
-      bossHpBase: .65, bossHpPerMember: .35,
-      bossAtkBase: .73, bossAtkPerMember: .27,
-      tierMult: [1.0, 1.4, 1.8], // ★1~3 보스 강함
-      tierGrade: [1, 2, 3],        // ★1~3 보스를 영입했을 때 학년
-      bossHealMult: 0.5,     // 보스의 회복·보호막 배율 (혼자 상대할 때 끝나지 않는 것 방지)
-      firstStageMult: 0.55,  // 1구간 적 전체(일반·보스) 배율. 1구간은 무조건 이기는 정도 (11-27 사용자, 가안)
-    },
-    // R11. 호스트 규칙 (회차마다 바뀜)
-    HOST: {
-      unitId: '에르핀(왕도)', // 11-27: 첫 회차 호스트를 에르핀(왕도)로 (사용자). 처음부터 엘다인이라 완주 승급 없음
-      // R11 호스트 규칙: 비워 둠 (11-26). 예전 'bond'(결속: 같은 성격 +1, 후보 보장)는 첫 버전 때 자리를 채운 임시 규칙이라 뺌
-      // 에르핀의 특징을 드러내는 규칙을 정하면 여기에 넣는다
-      rule: 'none',
-      guaranteeSame: false,
-      ruleText: '',
-    },
-    // R0. 회차의 시너지 파티 목록 (11-27 사용자: 전체 후보 풀 유지 + 목록 사도가 후보 1자리에 나오기 쉽게)
-    // 파티 = 호스트 + core 전원 + oneOf 중 한 명 (6명). 목록에 든 엘다인은 일반 후보처럼 나온다
-    R0: {
-      listSlotRate: 0.9, // 보스 후보 3명 중 1자리가 목록 사도일 확률 (가안: 0.7이면 따라가도 파티 완성 23%, 0.9면 53%, 1.0이면 '보장')
-      parties: [
-        { id: 'wangdo', name: '왕르핀 파티', idea: '첫 처치가 나면 연사가 이어진다',
-          why: '비비 · 아일라가 첫 마력 난타까지 버티고, 공격 지원으로 첫 처치를 당겨 연사를 잇는다 (상위 유저 집계, notes/r0-research.md 4-5)',
-          core: ['비비', '아일라', '비비(신성)', '우로스'], oneOf: ['란', '뮤트', '스패럿'] },
-      ],
-    },
-    // T7. 업적 (11-27 개정: 시너지 파티를 모으는 것 자체가 보상). 업적마다 보상은 한 번, 크기 소 · 중 · 대 (내용은 정할 것)
-    // group: collect = 시너지 파티 수집(핵심) · dex = 판을 넘어 누적 · challenge = 도전(보조)
-    T7: [
-      { id: 'pt-wangdo-2', group: 'collect', reward: '소', name: '왕르핀 파티 2 / 6', desc: '왕르핀 파티원 1명을 영입 (호스트 포함 2명)' },
-      { id: 'pt-wangdo-4', group: 'collect', reward: '중', name: '왕르핀 파티 4 / 6', desc: '왕르핀 파티원 3명을 영입 (호스트 포함 4명)' },
-      { id: 'party-wangdo', group: 'collect', reward: '대', name: '왕르핀 파티 완성', desc: '왕르핀 파티 6명을 모아 기본 구간 완주' },
-      { id: 'dex-parties', group: 'dex', reward: '대', name: '회차 도감', desc: '이번 회차 목록의 시너지 파티를 모두 완성 (판을 넘어 누적)' },
-      { id: 'dex-apostles', group: 'dex', reward: '중', name: '사도 도감', desc: '목록 사도를 한 번씩 모두 영입 (판을 넘어 누적)' },
-      { id: 'clear', group: 'challenge', reward: '소', name: '첫 완주', desc: '기본 구간을 끝까지 돌파' },
-      { id: 'star3', group: 'challenge', reward: '소', name: '강자 영입', desc: '★3 보스를 쓰러뜨리고 영입' },
-      { id: 'eldain', group: 'challenge', reward: '소', name: '엘다인 영입', desc: '엘다인 사도를 동료로 영입' },
-      { id: 'endless6', group: 'challenge', reward: '중', name: '끝없는 길', desc: '무한 구간 저주 6단계 도달' },
-    ],
-  };
-
-  // ───────────────────────── 아티팩트 · 스펠 (T3, R7) ─────────────────────────
-  // 본편 침략 카드. 출처: 사용자 정리 「본편 카드 · 데모 적용 후보」 (공개 가이드 2026-11-26 스냅샷, Lv.1)
-  // 이름 · 등급 · 기본 코인 · 수치는 원본, 설명은 요약. adapted = 데모에 없는 스탯(치명타, 물리/마법)을 뺀 각색
-  const ARTIFACTS = [
-    { id: 'towel', name: '수건 머리띠', grade: '일반', cost: 7, desc: '착용자 최대 HP +9.24%', fx: { hpPct: 0.0924 } },
-    { id: 'arrow', name: '낡은 화살', grade: '고급', cost: 9, desc: '착용자 공격 속도 +12.94%', fx: { spdPct: 0.1294 } },
-    { id: 'tiara', name: '찬란한 티아라', grade: '고급', cost: 11, desc: '착용자 HP +12.35%, 받는 보호막 +28%', fx: { hpPct: 0.1235, shieldRecv: 0.28 } },
-    { id: 'censer', name: '제사장의 향로', grade: '희귀', cost: 14, desc: '착용자 HP +17.29%, 받는 보호막 +52%', fx: { hpPct: 0.1729, shieldRecv: 0.52 } },
-    { id: 'pillow', name: '코미의 베개', grade: '희귀', cost: 18, owner: '코미', desc: '착용자 HP +22.23%, HP 30% 이하가 되면 5초간 매초 최대 HP 44% 회복 (한 번)', fx: { hpPct: 0.2223, lowRegen: { th: 0.3, dur: 5, pct: 0.44 } } },
-    { id: 'flag', name: '네르의 엘드르 깃발', grade: '전설', cost: 23, owner: '네르', desc: '착용자 HP +34.57%, 저학년 스킬을 쓸 때 착용자 HP 21% 회복', fx: { hpPct: 0.3457, skillHeal: 0.21 } },
-    { id: 'balloon', name: '풍선 갑옷', grade: '희귀', cost: 17, adapted: true, desc: '착용자 HP +14.27%, HP 50% 이하가 되면 7초 보호막 (최대 HP 53%, 한 번)', fx: { hpPct: 0.1427, lowShield: { th: 0.5, dur: 7, pct: 0.53 } } },
-    { id: 'mace', name: '참회의 메이스', grade: '희귀', cost: 18, adapted: true, desc: '착용자 HP +22.23%, 6번 맞으면 다음 평타 +133% 피해 · 기절 4초', fx: { hpPct: 0.2223, mace: { n: 6, mult: 1.33, stun: 4 } } },
-    { id: 'weather', name: '날씨는 맑음 카드', grade: '전설', cost: 22, adapted: true, desc: '평타 3번마다 번개 (공격력 150%), 공격 속도 +17.98%', fx: { spdPct: 0.1798, everyN: { n: 3, mult: 1.5 } } },
-    { id: 'pendant', name: '치유의 펜던트', grade: '희귀', cost: 12, adapted: true, desc: '평타 피해의 178%만큼 착용자 회복 (5초 간격), 공격 +10.7%', fx: { atkPct: 0.107, lifesteal: { pct: 1.78, cd: 5 } } },
-  ];
-  const SPELLS = [
-    { id: 'hp1', name: '체력증진', grade: '일반', cost: 7, desc: '아군 전체 최대 HP +2.86%', fx: { hpPct: 0.0286 } },
-    { id: 'hp2', name: '개인 트레이닝', grade: '고급', cost: 10, desc: '아군 전체 최대 HP +4.57%', fx: { hpPct: 0.0457 } },
-    { id: 'warm', name: '따뜻한 마음씨', grade: '희귀', cost: 10, desc: '아군 HP +3.93%, 주는 치유량 +33%', fx: { hpPct: 0.0393, healPct: 0.33 } },
-    { id: 'morale', name: '사기진작', grade: '희귀', cost: 14, adapted: true, desc: '아군 공격 속도 +22%', fx: { spdPct: 0.22 } },
-    { id: 'master', name: '전투의 달인', grade: '전설', cost: 18, adapted: true, desc: '아군 스킬 피해 +27%', fx: { burstPct: 0.27 } },
-    ...['광기', '순수', '냉정', '활발', '우울'].map(el => ({ id: 'el-' + el, name: `성격의 카드[${el}]`, grade: '고급', cost: 14, adapted: true, weight: 0.3, desc: `시너지 계산에 ${el} 1명 추가`, fx: { elementPlus: el } })),
-    
-  ];
-  const ITEMS = SPELLS; // (예전 이름, 호환용)
+  // 전투/콘텐츠 규칙은 데이터 테이블에서 읽는다. 코드 변경 없이 수치 갱신 가능.
+  const CONFIG = Content.config;
+  const ARTIFACTS = Content.artifacts;
+  const SPELLS = Content.spells;
+  const ITEMS = SPELLS;
 
   // ───────────────────────── 사도 (units.js) ─────────────────────────
-  const TAG_NAMES = { shield: '보호막', heal: '회복', shock: '감전', bleed: '쓰라림', vuln: '취약', down: '기절', thorn: '가시', atkUp: '강화', spdUp: '강화', atkDown: '약화', sp: 'SP', spDown: 'SP 감소', cdr: '쿨감' };
-  const FOE_EFFECTS = new Set(['dmg', 'shock', 'bleed', 'vuln', 'down', 'atkDown', 'spDown', 'dispel', 'silence']);
+  const TAG_NAMES = Content.tagNames;
+  const FOE_EFFECTS = new Set(Content.status.foeEffects);
   function unitTags(u) {
     const tags = new Set();
     const add = list => (list || []).forEach(e => { if (TAG_NAMES[e.type]) tags.add(TAG_NAMES[e.type]); });
