@@ -178,5 +178,464 @@
       note: '오버드라이브 상태를 공격·공속 증가로 (실제 효과 확인 필요). 무적은 A2라 뺌' }),
   ];
 
-  return { UNITS, ROLE_KITS };
+  // 트릭컬 노트 어사이드 A1/A2/A3 (24명 전원). A2 고유 동작은 공통 엔진의 지원 범위 내에서 단계적으로 적용.
+  const ASIDES = {
+  "네르": {
+    "a1": {
+      "hpPct": 0.06,
+      "defPct": 0.06
+    },
+    "a2": {
+      "description": "공격 시 체력 회복, 스킬 사용 중 무적"
+    },
+    "a3": {
+      "scope": "all",
+      "damage": 0.15,
+      "reduction": 0.075
+    }
+  },
+  "네티": {
+    "a1": {
+      "hpPct": 0.06,
+      "defPct": 0.06
+    },
+    "a2": {
+      "description": "광물 효과 아군 4명 공유, 집착 연장"
+    },
+    "a3": {
+      "scope": "all",
+      "reduction": 0.1
+    }
+  },
+  "다야": {
+    "a1": {
+      "hpPct": 0.06,
+      "atkPct": 0.06
+    },
+    "a2": {
+      "description": "평타 속도 +40%, 평타 피해 +75%, 고학년 쿨 -10초·기절"
+    },
+    "a3": {
+      "scope": "all",
+      "damage": 0.225
+    }
+  },
+  "두두": {
+    "a1": {
+      "hpPct": 0.06,
+      "atkPct": 0.06
+    },
+    "a2": {
+      "description": "웨이브 고학년 즉시 발동, 버프 해제 시 회복"
+    },
+    "a3": {
+      "scope": "row",
+      "row": 0,
+      "damage": 0.195,
+      "reduction": 0.0975
+    }
+  },
+  "란": {
+    "a1": {
+      "hpPct": 0.06,
+      "atkPct": 0.06
+    },
+    "a2": {
+      "description": "강화 늑대발톱·재사용 대기시간 감소"
+    },
+    "a3": {
+      "scope": "all",
+      "damage": 0.15,
+      "reduction": 0.075
+    }
+  },
+  "레비(졸업)": {
+    "a1": {
+      "hpPct": 0.06,
+      "defPct": 0.06
+    },
+    "a2": {
+      "description": "치유 강화, 강화 평타 SP 회복"
+    },
+    "a3": {
+      "scope": "all",
+      "hpPct": 0.22
+    }
+  },
+  "루포": {
+    "a1": {
+      "hpPct": 0.06,
+      "atkPct": 0.06
+    },
+    "a2": {
+      "description": "피해량 +60%, SP 회복, 고학년 쿨 -8초"
+    },
+    "a3": {
+      "scope": "all",
+      "spdPct": 0.16
+    }
+  },
+  "림": {
+    "a1": {
+      "hpPct": 0.06,
+      "atkPct": 0.06
+    },
+    "a2": {
+      "description": "공격 속도 +60%"
+    },
+    "a3": {
+      "scope": "all",
+      "physicalReduction": 0.17
+    }
+  },
+  "뮤트": {
+    "a1": {
+      "hpPct": 0.06,
+      "atkPct": 0.06
+    },
+    "a2": {
+      "description": "고학년 이후 홀로그램 대상 스킬 피해량 버프 및 방어력 감소"
+    },
+    "a3": {
+      "scope": "all",
+      "damage": 0.225
+    }
+  },
+  "벨벳": {
+    "a1": {
+      "hpPct": 0.06,
+      "defPct": 0.06
+    },
+    "a2": {
+      "description": "직접 피해 대응 보호막, 고학년 쿨 감소"
+    },
+    "a3": {
+      "scope": "all",
+      "physicalReduction": 0.17
+    }
+  },
+  "비비": {
+    "a1": {
+      "hpPct": 0.06,
+      "defPct": 0.06
+    },
+    "a2": {
+      "description": "받는 스킬 피해 -33%, 기본공격 SP 감소, 대상 보호막"
+    },
+    "a3": {
+      "scope": "all",
+      "reduction": 0.1,
+      "spdPct": 0.07
+    }
+  },
+  "비비(신성)": {
+    "a1": {
+      "hpPct": 0.06,
+      "atkPct": 0.06
+    },
+    "a2": {
+      "description": "신성 보유 시 전체 비비의 은총"
+    },
+    "a3": {
+      "scope": "all",
+      "damage": 0.225,
+      "reduction": 0.06
+    }
+  },
+  "셰럼": {
+    "a1": {
+      "hpPct": 0.06,
+      "defPct": 0.06
+    },
+    "a2": {
+      "description": "무적·기절·고학년 쿨 감소·적 피해량 감소"
+    },
+    "a3": {
+      "scope": "all",
+      "reduction": 0.1
+    }
+  },
+  "스노키": {
+    "a1": {
+      "hpPct": 0.06,
+      "defPct": 0.06
+    },
+    "a2": {
+      "description": "시작 보호막·아군 체력 추가·피해 감소"
+    },
+    "a3": {
+      "scope": "all",
+      "reduction": 0.1
+    }
+  },
+  "스패럿": {
+    "a1": {
+      "hpPct": 0.06,
+      "atkPct": 0.06
+    },
+    "a2": {
+      "description": "SP 100% 회복, 스킬 피해 증감"
+    },
+    "a3": {
+      "scope": "all",
+      "crit": 0.075,
+      "critDamage": 0.075
+    }
+  },
+  "시스트": {
+    "a1": {
+      "hpPct": 0.06,
+      "atkPct": 0.06
+    },
+    "a2": {
+      "description": "저학년 스킬 +25%, 고학년 +15%, SP 회복"
+    },
+    "a3": {
+      "scope": "all",
+      "skill": 0.33
+    }
+  },
+  "아멜리아": {
+    "a1": {
+      "hpPct": 0.06,
+      "atkPct": 0.06
+    },
+    "a2": {
+      "description": "공격 속도·강화 평타 확률 상승"
+    },
+    "a3": {
+      "scope": "row",
+      "row": 2,
+      "spRegen": 4
+    }
+  },
+  "아일라": {
+    "a1": {
+      "hpPct": 0.06,
+      "defPct": 0.06
+    },
+    "a2": {
+      "description": "화상·공격속도 저하"
+    },
+    "a3": {
+      "scope": "all",
+      "hpPct": 0.22
+    }
+  },
+  "에르핀": {
+    "a1": {
+      "hpPct": 0.06,
+      "atkPct": 0.06
+    },
+    "a2": {
+      "description": "HP 15%·SP 75% 회복·피해량 감소"
+    },
+    "a3": {
+      "scope": "row",
+      "row": 2,
+      "damage": 0.195,
+      "reduction": 0.0975
+    }
+  },
+  "에르핀(왕도)": {
+    "a1": {
+      "hpPct": 0.06,
+      "atkPct": 0.06
+    },
+    "a2": {
+      "description": "순수 카운트 +1, 난타 중 행동방해 면역"
+    },
+    "a3": {
+      "scope": "all",
+      "damage": 0.225,
+      "reduction": 0.06
+    }
+  },
+  "엘레나": {
+    "a1": {
+      "hpPct": 0.06,
+      "atkPct": 0.06
+    },
+    "a2": {
+      "description": "공격속도 +25%, 저학년 +33%, 고학년 +50%, SP 감소"
+    },
+    "a3": {
+      "scope": "all",
+      "spdPct": 0.07,
+      "reduction": 0.075
+    }
+  },
+  "우로스": {
+    "a1": {
+      "hpPct": 0.06,
+      "atkPct": 0.06
+    },
+    "a2": {
+      "description": "동일 성격 2명 취급 추가 비수·받는 피해 증가"
+    },
+    "a3": {
+      "scope": "same",
+      "damage": 0.45,
+      "reduction": 0.12
+    }
+  },
+  "키샤": {
+    "a1": {
+      "hpPct": 0.06,
+      "atkPct": 0.06
+    },
+    "a2": {
+      "description": "최대 HP +15%·아군 체력 회복"
+    },
+    "a3": {
+      "scope": "row",
+      "row": 1,
+      "damage": 0.195,
+      "reduction": 0.0975
+    }
+  },
+  "티그": {
+    "a1": {
+      "hpPct": 0.06,
+      "atkPct": 0.06
+    },
+    "a2": {
+      "description": "피해량 +25%·공속 +20%·무적"
+    },
+    "a3": {
+      "scope": "all",
+      "reduction": 0.1
+    }
+  }
+};
+  const MAX_SKILLS = {
+  "네르": {
+    "low": "64% 피해량 증가 7초",
+    "high": "1220% 마법 피해, 치명 피해 +55% 12초",
+    "highCooldownSeconds": 36
+  },
+  "네티": {
+    "low": "최대 HP 105% 보호막, 방어력 +46%",
+    "high": "공격 속도 +330%, 집착 15초",
+    "highCooldownSeconds": 30
+  },
+  "다야": {
+    "low": "마법 피해 556%, 쓰라림 8초",
+    "high": "마법 피해 760%",
+    "highCooldownSeconds": 40
+  },
+  "두두": {
+    "low": "물리 피해 908%, SP -50",
+    "high": "물리 피해 1800%, 야광 보호막 100%",
+    "highCooldownSeconds": 25
+  },
+  "란": {
+    "low": "늑대 표식 604%, 표식 피해 476%",
+    "high": "늑대 발톱 250%, 강화 400%",
+    "highCooldownSeconds": 0
+  },
+  "레비(졸업)": {
+    "low": "HP 회복 56%, 총 물리 피해 1335%",
+    "high": "초당 물리 피해 274%",
+    "highCooldownSeconds": 30
+  },
+  "루포": {
+    "low": "타격당 물리 피해 248%",
+    "high": "총 물리 피해 2088%",
+    "highCooldownSeconds": 34
+  },
+  "림": {
+    "low": "HP 회복 22%, 물리 피해 780%",
+    "high": "총 물리 피해 842%",
+    "highCooldownSeconds": 56
+  },
+  "뮤트": {
+    "low": "지속 마법 피해 122%/중첩",
+    "high": "받는 스킬 피해 +56%, 최대 SP 10%/초 회복",
+    "highCooldownSeconds": 45
+  },
+  "벨벳": {
+    "low": "받는 물리 피해 -31%·추가 -13%",
+    "high": "물리 피해 2152% + 마지막 538%",
+    "highCooldownSeconds": 44
+  },
+  "비비": {
+    "low": "보호막 6초, 파괴 마법 피해 459%",
+    "high": "마법 피해 2400%",
+    "highCooldownSeconds": 30
+  },
+  "비비(신성)": {
+    "low": "공격력 +66%, 총 마법 피해 2800%",
+    "high": "신성 확장 스킬",
+    "highCooldownSeconds": 60
+  },
+  "셰럼": {
+    "low": "7회 피격 감소 5%, 받는 회복량 +23%",
+    "high": "초당 마법 피해 250%",
+    "highCooldownSeconds": 40
+  },
+  "스노키": {
+    "low": "지속 HP 회복 공격력 533%, 보호막",
+    "high": "물리 피해 760%, 강화 1011%",
+    "highCooldownSeconds": 48
+  },
+  "스패럿": {
+    "low": "낙인 및 물리 피해",
+    "high": "총 물리 피해 1630%",
+    "highCooldownSeconds": 0
+  },
+  "시스트": {
+    "low": "물리 피해 1000~2820%",
+    "high": "피해량 +39%, SP 회복 71%",
+    "highCooldownSeconds": 24
+  },
+  "아멜리아": {
+    "low": "물리 피해 640%, 감전 6초",
+    "high": "물리 피해 275% + 최종 1100%",
+    "highCooldownSeconds": 29
+  },
+  "아일라": {
+    "low": "보호막 8초, 화산 정령 피해 216%",
+    "high": "화산 정령 추가 효과",
+    "highCooldownSeconds": 60
+  },
+  "에르핀": {
+    "low": "총 마법 피해 780%",
+    "high": "마법 피해 1130%",
+    "highCooldownSeconds": 44
+  },
+  "에르핀(왕도)": {
+    "low": "타수당 마법 피해 880%, SP 20 소모, 처치 시 SP 10 회복",
+    "high": "마법 피해 3850% + 최종 1185%, 스킬 피해 +67.5%",
+    "highCooldownSeconds": 60
+  },
+  "엘레나": {
+    "low": "물리 피해 675%, 감전",
+    "high": "물리 피해 569% + 마지막 폭파 569%",
+    "highCooldownSeconds": 28
+  },
+  "우로스": {
+    "low": "피해량 +62%",
+    "high": "지배 영역 강화",
+    "highCooldownSeconds": 40
+  },
+  "키샤": {
+    "low": "피해량 +36%, HP 회복 46%",
+    "high": "마법 피해 4920% + 폭발 2010%",
+    "highCooldownSeconds": 26
+  },
+  "티그": {
+    "low": "물리 피해 765%",
+    "high": "오버드라이브",
+    "highCooldownSeconds": 20
+  }
+};
+  for (const unit of UNITS) {
+    unit.skillLevel = 13;
+    unit.officialMax = MAX_SKILLS[unit.id];
+    unit.aside = ASIDES[unit.id];
+    unit.asideEquipped = true;
+  }
+
+  return { UNITS, ROLE_KITS, ASIDES, MAX_SKILLS };
 });
