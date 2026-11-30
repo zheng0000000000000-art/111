@@ -96,3 +96,14 @@ assert.equal(status.forcedTauntTarget(foes),foes[1]);
 
 assert.throws(()=>G.combatReference.validateEffect({type:'unimplemented-new-mechanic'}),RangeError);
 assert.equal(G.combatReference.validateEffect({type:'heal',target:'all',pct:.1}),true);
+
+// 카드 토큰 대신 프레임 상태로 움직이는 캐릭터 전투 뷰.
+const V=require('./battle-visuals');
+const actor=V.renderActor({name:'왕도 <에르핀>',element:'순수',role:'dealer',row:1,maxHp:100,host:true}, {hp:70,shield:10,sp:45}, {side:'ally',left:30,top:58,phase:1.3,action:'cast'});
+assert(actor.includes('actor-sprite'));
+assert(actor.includes('actor-hp'));
+assert(actor.includes('actor-sp'));
+assert(actor.includes('action-cast'));
+assert(!actor.includes('<에르핀>'));
+assert(actor.includes('&lt;에르핀&gt;'));
+assert(V.renderActor({name:'적',element:'광기',role:'tank',row:0,maxHp:50,monster:true},{hp:0,shield:0,sp:0},{side:'enemy',left:70,top:62,phase:0}).includes('down'));
