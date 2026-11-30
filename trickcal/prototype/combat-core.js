@@ -18,6 +18,42 @@
     if (gap < 0) return Math.max(1.15, 84375 / (28125 - gap) - 1.7);
     return Math.min(4, 4.3 - 3375 / (gap + 1125));
   }
+  // 실측 팬 분석 추정식. 공식 피해 계산식과 달리 게임사가 확정 공개한 공식이 아니다.
+  // https://note.com/innocentroad/n/ne3855f3b685c
+  function estimatedCriticalRate(critical, resistance) {
+    if (!(critical > 0) || !(resistance > 0)) return 0;
+    const x = critical / resistance;
+    return Math.min(.75, Math.max(.05, x >= 1
+      ? .30 + .50 * (x - 1) / (x + 2)
+      : .30 - .50 * (1 - x) / (2 - x)));
+  }
+  // chance는 확률 자체를 직접 더하는 스킬용, 스탯 기반 판정과 구별한다.
+  function rollCritical({chance, critical, resistance, additiveChance=0}, random=Math.random) {
+    const p = chance != null ? chance : estimatedCriticalRate(critical, resistance);
+    return random() < Math.min(1, Math.max(0, p + additiveChance));
+  }
+  // 전투 상태의 적용/해제 공통 규칙. 각 스킬의 면역 종류는 사도 데이터에서 제공한다.
+  const POSITIVE_STATUSES = new Set(['atkUp','spdUp','spRegen','regen','mitigate','thorn','tshield']);
+  const NEGATIVE_STATUSES = new Set(['down','shock','bleed','atkDown','vuln','silence','taunt','curiosity','surprise']);
+  const statusRules = Object.freeze({
+    isImmune(target, kind) {
+      return !!(target.immunity?.includes(kind) || target.channel?.immunity?.includes(kind));
+    },
+    apply(target, status) {
+      if (this.isImmune(target,status.kind)) return false;
+      target.status.push(status); return true;
+    },
+    dispel(target,{polarity='buff',count=1}={}) {
+      const whitelist=polarity==='buff'?POSITIVE_STATUSES:polarity==='debuff'?NEGATIVE_STATUSES:null;
+      if(!whitelist) throw new RangeError('Unknown dispel polarity');
+      let removed=0;
+      target.status=target.status.filter(x=>{
+        if(removed<count&&whitelist.has(x.kind)){removed++;return false;}
+        return true;
+      });
+      return removed;
+    },
+  });
   function breakdown(input) {
     const {atk, def=0, attackType='physical', physicalDef, magicDef, mult=1,
       element=1, dealt=0, taken=0, takenReduction=0, attackScaled=true,
@@ -37,5 +73,5 @@
     };
   }
   function damage(input) { return breakdown(input).finalDamage; }
-  return Object.freeze({ attackFactor, criticalMultiplier, breakdown, damage });
+  return Object.freeze({ attackFactor, criticalMultiplier, estimatedCriticalRate, rollCritical, statusRules, breakdown, damage });
 });
