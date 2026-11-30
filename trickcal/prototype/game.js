@@ -5,9 +5,9 @@
  * 스킬·패시브는 효과 블록(units.js 맨 위 설명)으로 돌아간다.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./units.js'));
-  else root.Game = factory(root.Units);
-})(typeof self !== 'undefined' ? self : this, function (UnitData) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./units.js'), require('./combat-core.js'));
+  else root.Game = factory(root.Units, root.TrickcalCombat);
+})(typeof self !== 'undefined' ? self : this, function (UnitData, CombatCore) {
   'use strict';
 
   // ───────────────────────── 수치 (제안서 8장 T번호) ─────────────────────────
@@ -483,24 +483,7 @@
 
   // 트릭컬 노트 공개 계산기에서 대조한 곡선. 출처: https://tr.triple-lab.com/dealdesc
   // 계산기와 같은 입력/계수만 재현. 본편 내부 구현이나 실측 사도/적 스탯을 뜻하지 않는다.
-  const combatReference = Object.freeze({
-    attackFactor(atk,def) {
-      const deficit=def/2-atk;
-      if(deficit<=393.75) return .8;
-      return Math.max(.05,3150/(3150+2*deficit));
-    },
-    criticalMultiplier(criticalDamage,criticalResist) {
-      const gap=criticalDamage-criticalResist;
-      if(gap<0) return Math.max(1.15,84375/(28125-gap)-1.7);
-      return Math.min(4,4.3-3375/(gap+1125));
-    },
-    damage({atk,def,attackType='physical',physicalDef,magicDef,mult=1,element=1,dealt=0,taken=0,takenReduction=0,attackScaled=true,critical=false,criticalDamage=0,criticalResist=0,finalReduction=0}) {
-      const relevantDef=attackType==='magic'?(magicDef??def??0):(physicalDef??def??0);
-      return atk*mult*element*(attackScaled?combatReference.attackFactor(atk,relevantDef):1)
-        *(critical?combatReference.criticalMultiplier(criticalDamage,criticalResist):1)
-        *Math.max(.25,1+dealt+taken-takenReduction)*(1-Math.min(1,Math.max(0,finalReduction)));
-    },
-  });
+  const combatReference = CombatCore;
 
   function elemMult(att, def, advPlus) {
     const s = CONFIG.T5.strongAgainst;
