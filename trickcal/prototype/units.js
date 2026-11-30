@@ -443,7 +443,8 @@
       "atkPct": 0.06
     },
     "a2": {
-      "description": "순수 카운트 +1, 난타 중 행동방해 면역"
+      "description": "순수 카운트 +1, 난타 중 행동방해 면역",
+      "immunityDuringChannel": ["down","taunt","silence","curiosity","surprise"]
     },
     "a3": {
       "scope": "all",
