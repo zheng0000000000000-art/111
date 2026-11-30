@@ -205,6 +205,12 @@
   .actor-pop {position:absolute;z-index:8;top:4%;left:50%;font:900 clamp(16px,3vw,26px)/1 var(--font-display);
     color:#fff0b1;-webkit-text-stroke:1px #814822;text-shadow:0 2px 3px #713c28;animation:actor-pop .43s ease-out both;animation-delay:var(--action-delay);white-space:nowrap;}
   .actor-pop.heal {color:#bcffd0;-webkit-text-stroke:1px #2f7c46;}.actor-pop.guard {color:#c5edff;-webkit-text-stroke:1px #38718c;}
+  .actor-pop.boost {color:#fff8a0;-webkit-text-stroke:1.5px #b04416;font-size:clamp(20px,3.5vw,31px);}
+  .actor-pop.spgain {color:#8de8ff;-webkit-text-stroke:1px #19618c;font-size:clamp(12px,2vw,19px);}
+  .actor-pop.buff {color:#e8ffbc;-webkit-text-stroke:1px #30763c;font-size:clamp(12px,2vw,18px);}
+  .actor.action-boost .actor-sprite {filter:drop-shadow(0 0 10px #ffbd4d);}
+  .actor.action-spgain .actor-sprite {filter:drop-shadow(0 0 8px #67d7ff);}
+  .actor.action-buff .actor-sprite {filter:drop-shadow(0 0 8px #8ae6a2);}
   .battle-stats {margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;}
   .battle-stats summary {font-weight:700;cursor:pointer;}
   .battle-stats .health-cards {margin-top:8px;}
@@ -630,6 +636,16 @@
         }
         // 건너뛸 때는 종료 직전의 타격 이펙트를 재생하지 않는다.
         if (!end || at - last <= 2) bump(frame, bt.frames[j - 1]);
+        // 실제 엔진 판정에서 넘어온 피해·버프·SP 사건을 기존 차이값 표시보다 우선한다.
+        if (!end || at - last <= 2) for (const fx of frame.fx || []) {
+          if (!Number.isInteger(fx.index) || !['a','b'].includes(fx.side)) continue;
+          const action=fx.type==='damage'?(fx.boosted?'boost':'hit'):fx.type==='sp'?'spgain':fx.type==='buff'?'buff':null;
+          if (action) effects.set(fx.side+fx.index,{type:action,at:frame.t,amount:fx.amount||0});
+          if (fx.type==='damage' && fx.boosted && fx.source===host?.name)
+            hostMoment=host.name+' · 강화 피해 '+Math.round(fx.amount||0);
+          if (fx.type==='sp' && fx.source===host?.name)
+            hostMoment=host.name+' · SP +'+Math.round(fx.amount||0);
+        }
         const assist=frame.m?.find(m=>m.type==='mitigate'||m.type==='sp'||m.type==='shield');
         if (assist) {
           hostMoment=assist.source+' → '+assist.target+' · '+(assist.type==='sp'?'SP 회복':assist.type==='mitigate'?'피해 경감':'보호막')+' +'+Math.round(assist.value);
@@ -653,7 +669,7 @@
       $('battleTime').textContent = f.t.toFixed(1) + '초';
       const active = (g, k) => {
         const v = effects.get(g.key + k);
-        return v && f.t - v.at < .45 ? v : null;
+        return v && f.t - v.at < .55 ? v : null;
       };
       $('battleStage').innerHTML = teams.map(g =>
         `<span class="arena-label ${g.css}">${g.label}</span>` + g.slots.map(({ x, k, left, top, name }) => {
