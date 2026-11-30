@@ -86,3 +86,10 @@ assert.equal(status.dispel(fighter,{polarity:'buff',count:1}),1);
 assert.deepEqual(fighter.status.map(x=>x.kind),['atkDown']);
 assert.equal(status.dispel(fighter,{polarity:'debuff',count:1}),1);
 assert.equal(fighter.status.length,0);
+
+assert.equal(status.canAct({status:[{kind:'down'}]}),false);
+assert.equal(status.canAct({status:[{kind:'silence'}]}),true);
+assert.equal(status.canCast({status:[{kind:'silence'}]}),false);
+assert.equal(status.canCast({status:[]}),true);
+const foes=[{hp:100,row:0,status:[]},{hp:100,row:2,status:[{kind:'taunt'}]}];
+assert.equal(status.forcedTauntTarget(foes),foes[1]);
