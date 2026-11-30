@@ -3,6 +3,7 @@ const path=require('node:path');
 // JSON은 단일 원본이며, 브라우저용 파일은 여기서 자동 생성한다.
 for(const {name,globalName} of [
   {name:'apostles',globalName:'ApostleTable'},
+  {name:'apostle-stats',globalName:'ApostleStats'},
   {name:'combat-content',globalName:'CombatContent'},
 ]){
   const input=path.join(__dirname,name+'.json');
