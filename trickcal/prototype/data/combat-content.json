@@ -99,7 +99,16 @@
       "hostEldain": {
         "hp": 0.48,
         "atk": 0.48
-      }
+      },
+      "statScale": {
+        "hp": 400,
+        "atk": 200,
+        "def": 1200
+      },
+      "fixedSkillLevel": 10,
+      "enableAside": false,
+      "enableArtifacts": false,
+      "enableSpells": false
     },
     "T5": {
       "elements": [
