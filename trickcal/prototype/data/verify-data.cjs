@@ -25,8 +25,11 @@ for(const c of table.characters) {
   assert(current,c.id+' missing from engine');
   for(const field of ['star','element','role','row','attackType','skillLevel'])
     assert.deepEqual(c[field],current[field],c.id+' '+field+' mismatch');
-  for(const field of ['low','high','passive','officialMax','aside','grades'])
-    assert.deepEqual(c[field],current[field],c.id+' '+field+' mismatch');
+  for(const field of ['low','high','passive','officialMax','aside','grades']) {
+    const override=G.unitById[c.id].skillReference?.combatOverrides?.[field];
+    const expected=override?{...c[field],...override}:c[field];
+    assert.deepEqual(expected,current[field],c.id+' '+field+' mismatch');
+  }
 }
 assert.equal(G.CONFIG.T4.fixedApostleGrade,6);
 console.log('PASS: 24 apostle table records match current engine; unknown stats are not invented');
@@ -79,3 +82,22 @@ assert.equal(partial.statSource,'measured');
 assert.equal(partial.spSource,'fallback');
 assert.equal(G.unitById['네르'].baseline.base.hp,33798);
 console.log('PASS: baseline stat/SP integration and fallback statuses');
+
+// 4단계: 스킬 Lv.10 수치 출처 24명 연결 및 엔진 지원 효과 검증.
+const skills10=require('./skill-lv10.json');
+assert.equal(skills10.level,10);
+assert.equal(Object.keys(skills10.characters).length,24);
+assert.deepEqual(require('./skill-lv10.browser.js'),skills10);
+for(const unit of G.UNITS) {
+  assert(unit.skillReference,'missing level 10 skill reference: '+unit.id);
+  assert(unit.skillReference.low.lv10 && unit.skillReference.high.lv10,unit.id+' low/high reference');
+}
+const ner10=G.unitById['네르'];
+assert.deepEqual(ner10.low.effects[0],{type:'damageUp',target:'all',value:0.51,dur:7});
+assert(ner10.high.effects.some(x=>x.type==='critDamageUp'&&x.value===0.47));
+assert(G.combatReference.statusRules.supportedEffects.has('damageUp'));
+assert(G.combatReference.statusRules.supportedEffects.has('critDamageUp'));
+const royale10=G.unitById['에르핀(왕도)'];
+assert.equal(royale10.low.effects[0].mult,7.6);
+assert.equal(royale10.low.effects[0].spCost,20/600*100);
+console.log('PASS: 24 source skill records, three partial combat mappings');
