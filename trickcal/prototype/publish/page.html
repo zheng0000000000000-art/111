@@ -268,7 +268,7 @@
       <div class="progress">${steps}</div>
       <div class="party" style="margin-top:8px">${run.party.map(m => {
         const u = U[m.id];
-        return `<span class="chip ${m.host ? 'host' : ''}">${elTag(u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${m.grade}학년${m.host ? ' · 호스트' : ''}${m.art ? ` · 🗡 ${esc(m.art.name)}` : ''}</span></span>`;
+        return `<span class="chip ${m.host ? 'host' : ''}">${elTag(Game.memberEl(m))} <b>${esc(u.name)}</b>${u.element === '공명' ? ' <span class="sub">(공명)</span>' : ''} <span class="sub">${roleName(u.role)} · ${m.grade}학년${m.host ? ' · 호스트' : ''}${m.art ? ` · 🗡 ${esc(m.art.name)}` : ''}</span></span>`;
       }).join('')}</div>
       <div class="syn" style="margin-top:6px">시너지: ${syn || '없음 (같은 성격 2명부터)'}${C.HOST.rule === 'bond' && run.party.some(m => !m.host && U[m.id].element === U[run.hostId].element) ? ' <span class="tag">호스트 규칙 +1 포함</span>' : ''}</div>
       <div class="syn">코인 <b>${run.coins}</b>${run.bag.length ? ` · 가방: ${run.bag.map(a => esc(a.name)).join(', ')}` : ''}</div>
@@ -370,7 +370,7 @@
           <div class="row" style="justify-content:space-between">${elTag(u.element)} ${bossBadge(b)}</div>
           <div style="margin:6px 0"><b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${rowName(u)}</span></div>
           ${skillLine(u)}
-          <div class="sub">영입 시 ${grade}학년</div>
+          <div class="sub">영입 시 ${grade}학년${u.element === '공명' ? ' · 영입할 때 성격을 고른다' : ''}</div>
           <div class="sub">${strongText(u.element)}</div>
           <div style="margin-top:4px">${match}</div></button>`;
       }).join('')}</div></div>`);
@@ -439,20 +439,36 @@
   function recruitScreen() {
     const b = run.chosenBoss; const u = U[b.id]; const grade = Game.bossGrade(b);
     const full = run.party.length >= C.T1.partyMax;
+    // 공명 사도: 영입할 때 성격을 고른다 (그 성격으로 시너지 · 상성에 들어간다)
+    const res = u.element === '공명';
+    let chosenEl = res ? Game.suggestEl(run) : null;
+    const elPicker = () => res ? `<div style="margin:10px 0"><p><b>공명</b> 사도는 성격을 하나 골라 그 성격으로 싸운다. 시너지와 상성도 고른 성격으로 계산한다.</p>
+      <div class="row">${C.T5.elements.map(e => `<button class="mini ${e === chosenEl ? 'primary' : ''}" data-el-pick="${e}">${e}${e === Game.suggestEl(run) ? ' (추천)' : ''}</button>`).join('')}</div></div>` : '';
+    const bindPicker = rerender => document.querySelectorAll('[data-el-pick]').forEach(b => b.onclick = () => { chosenEl = b.dataset.elPick; rerender(); });
     if (!full) {
-      show(`<div class="panel"><h2>영입!</h2>
-        <p>${elTag(u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${grade}학년</span>이(가) 동료가 되었습니다.</p>
-        <button class="primary" id="ok">다음 구간으로</button></div>`);
-      $('ok').onclick = () => { Game.recruit(run, null); route(); };
+      const render = () => {
+        show(`<div class="panel"><h2>영입!</h2>
+          <p>${elTag(res ? chosenEl : u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${grade}학년</span>이(가) 동료가 되었습니다.</p>
+          ${elPicker()}
+          <button class="primary" id="ok">다음 구간으로</button></div>`);
+        bindPicker(render);
+        $('ok').onclick = () => { Game.recruit(run, null, chosenEl); route(); };
+      };
+      render();
       return;
     }
-    show(`<div class="panel"><h2>파티가 가득 찼습니다</h2>
-      <p>${elTag(u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${grade}학년</span>과(와) 교체할 동료를 고르세요.</p>
-      <div class="grid">${run.party.filter(m => !m.host).map(m => { const v = U[m.id];
-        return `<button class="card" data-uid="${m.uid}">${elTag(v.element)} <b>${esc(v.name)}</b> <span class="sub">${roleName(v.role)} · ${m.grade}학년</span></button>`; }).join('')}</div>
-      <div style="margin-top:8px"><button id="keep">교체하지 않기</button></div></div>`);
-    document.querySelectorAll('[data-uid]').forEach(b => b.onclick = () => { Game.recruit(run, +b.dataset.uid); route(); });
-    $('keep').onclick = () => { Game.recruit(run, null); route(); };
+    const renderFull = () => {
+      show(`<div class="panel"><h2>파티가 가득 찼습니다</h2>
+        <p>${elTag(res ? chosenEl : u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${grade}학년</span>과(와) 교체할 동료를 고르세요.</p>
+        ${elPicker()}
+        <div class="grid">${run.party.filter(m => !m.host).map(m => { const v = U[m.id];
+          return `<button class="card" data-uid="${m.uid}">${elTag(Game.memberEl(m))} <b>${esc(v.name)}</b> <span class="sub">${roleName(v.role)} · ${m.grade}학년</span></button>`; }).join('')}</div>
+        <div style="margin-top:8px"><button id="keep">교체하지 않기</button></div></div>`);
+      bindPicker(renderFull);
+      document.querySelectorAll('[data-uid]').forEach(b => b.onclick = () => { Game.recruit(run, +b.dataset.uid, res ? chosenEl : undefined); route(); });
+      $('keep').onclick = () => { Game.recruit(run, null); route(); };
+    };
+    renderFull();
   }
 
   function clearScreen() {
@@ -624,6 +640,7 @@
   // ─── 규칙 요약 / 시뮬레이션 ───
   $('rules').innerHTML = `<ul class="sub">
     <li>성격 상성: 광기 → 순수 → 냉정 → 광기 (화살표 쪽을 이김), 활발 ↔ 우울은 서로에게 강함. 유리 ×${C.T5.advantage}, 불리 ×${C.T5.disadvantage}</li>
+    <li>공명 사도(비비(신성), 우로스)는 영입할 때 성격을 하나 골라 그 성격으로 시너지와 상성에 들어간다</li>
     <li>시너지: 같은 성격 ${C.T5.synergy.map(s => `${s.count}명 +${Math.round(s.bonus * 100)}%`).join(', ')}. 성격 묶음별 보너스를 더해 <b>파티 전원</b>이 받음 (예: 4+2 = 75%)</li>
     <li>피해: <a href="https://tr.triple-lab.com/dealdesc" target="_blank" rel="noopener noreferrer">트릭컬 노트</a>의 공격력·방어력 공컷, 성격 상성, 피해 증감 합산을 참고. 치명타 발생 확률과 콘텐츠별 비공개 보정은 적용하지 않음.</li>
     <li>배치: 탱커 전열, 딜러 중열, 서포터 후열. 적은 앞줄부터 공격</li>

@@ -158,7 +158,7 @@
 - 집계 기준: 한국 서버 공개 사도 목록에 두두와 아이리스를 반영했고, **따로 플레이할 수 있는 변형 사도는 별도로 셌다** (직접 조사, 2026-11-26).
 - 출처: [한국 서버 사도 목록](https://wiki.cheeky.tsuncloud.com/korea/apostles), [가게더 한국 서버 역할 분류](https://gagether.wiki/ko/games/trickcal/characters?region=kr), [EPID 죠안 PV](https://www.youtube.com/watch?v=EpjEaIHJSeI), [EPID 두두 픽업 자료](https://epidgames.oqupie.com/portal/2399/article/51006), [EPID 아이리스 픽업 공지](https://game.naver.com/lounge/Trickcal/board/detail/8475196). 138종은 이 자료를 대조한 집계이고, 공식 도감 총계가 아니다.
 - 참고: 나무위키 아이리스 문서는 아이리스를 "85번째 추가 사도"로 적었다. 변형 사도를 따로 세는지에 따라 수가 달라진다.
-- **"공명"** 성격이 2종 있다 (5성격 밖).
+- **"공명"** 성격이 2종 있다 (5성격 밖). 편성할 때 5성격 중 하나를 골라 그 성격으로 쓴다 (인게임 확인, 2026-11-30).
 
 ### 2-3. 시너지와 상성 `(확인 전: 공식 패치 · 공개 가이드 · 공개 계산 자료 기준. 최신 클라이언트에서 직접 확인한 값 아님)`
 

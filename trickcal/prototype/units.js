@@ -38,6 +38,7 @@
  *   target — 적에게: 'one'(앞줄) · 'all' · 'back'(가장 뒤) · 'weak'(체력 비율 가장 낮은 적)
  *            아군에게: 'self' · 'one'(체력 비율 가장 낮은 아군) · 'all'
  *   cond: 'shocked' → 감전된 대상에게만
+ *   dmg에 perSame: n → 같은 성격 아군 1명당 mult + n
  *   { type: 'barrage', hits, mult, perKill, maxExtra } // 연사: 적 전체에 mult 피해를 hits번, 처치할 때마다 perKill번 더 (에르핀(왕도) 마력 난타)
  * 효과 종류가 곧 태그다. 태그 시너지는 game.js T5.
  */
@@ -125,7 +126,7 @@
       high: { name: '고! 고! 러브 스테이지!', cd: 7.8, effects: [{ type: 'dmg', target: 'weak', mult: 2.0 }, { type: 'atkDown', target: 'all', value: 0.2, dur: 5 }] },
       note: '팬 서비스 뺌. 공격력 감소(고학년 종료 시)를 바로 적용' }),
     // ── 왕르핀 파티 (11-27, 제안서 R0 · notes/r0-research.md 4-5) ──
-    // 성격은 공개 팬 가이드 DB.csv 기준. 비비(신성) · 우로스는 '공명'(5성격 밖): 데모에서는 시너지 인원에 넣지 않고 상성 없음 (확인 전)
+    // 성격은 공개 팬 가이드 DB.csv 기준. 비비(신성) · 우로스는 '공명': 영입할 때 성격을 하나 골라 그 성격으로 시너지 · 상성에 들어간다 (11-30 확인)
     // 시작 SP는 원작 시작 SP / 최대 SP 비율로 (passive.start의 sp)
     U({ id: '비비', name: '비비', element: '순수', role: 'tank', row: 0, eldain: true,
       low: { name: '소녀에게 오시려구요?', effects: [{ type: 'shield', target: 'self', pct: 0.45 }, { type: 'vuln', target: 'all', value: 0.15, dur: 8 }] },
@@ -141,13 +142,13 @@
       low: { name: '작은 뜻이 빛이 되어', effects: [{ type: 'atkUp', target: 'all', value: 0.3, dur: 8 }, { type: 'dmg', target: 'all', mult: 2.5 }, { type: 'atkDown', target: 'all', value: 0.15, dur: 8 }] },
       high: { name: '모든 이를 굽어살피리', cd: 18.0, effects: [{ type: 'atkUp', target: 'all', value: 0.4, dur: 8 }, { type: 'dmg', target: 'all', mult: 2.0 }, { type: 'vuln', target: 'all', value: 0.15, dur: 8 }] },
       passive: { name: '세 번째 일격', start: [{ type: 'sp', target: 'self', amount: 75 }], onAttack: { chance: 0.33, effects: [{ type: 'dmg', target: 'one', mult: 2.0 }] } },
-      note: '주변 아군 공격력 증가를 전체로. 신성 · 가피해 증가를 공격 증가로, 방어력 감소를 받는 피해 증가로. 무적 · 치명 관련 뺌. 공명 성격. 시작 SP 300/400' }),
+      note: '주변 아군 공격력 증가를 전체로. 신성 · 가피해 증가를 공격 증가로, 방어력 감소를 받는 피해 증가로. 무적 · 치명 관련 뺌. 공명 성격(영입할 때 성격 선택). 시작 SP 300/400' }),
     U({ id: '우로스', name: '우로스', element: '공명', role: 'support', row: 2, eldain: true,
       stat: { atk: 1.3 },
       low: { name: '순환', effects: [{ type: 'atkUp', target: 'all', value: 0.25, dur: 10 }] },
-      high: { name: '압도', cd: 12.0, effects: [{ type: 'dmg', target: 'all', mult: 3.0 }] },
-      passive: { name: '소환 공격', start: [{ type: 'sp', target: 'self', amount: 50 }], onAttack: { chance: 0.25, effects: [{ type: 'dmg', target: 'all', mult: 1.2 }] } },
-      note: '영역 안 공격력 부여를 아군 전체 공격 증가로. 같은 성격 인원에 따른 추가 피해는 공명 규칙 확인 전이라 뺌. 무적 뺌. 물리 서포터라 공격 ×1.3. 시작 SP 200/400' }),
+      high: { name: '압도', cd: 12.0, effects: [{ type: 'dmg', target: 'all', mult: 3.0, perSame: 0.5 }] },
+      passive: { name: '소환 공격', start: [{ type: 'sp', target: 'self', amount: 50 }], onAttack: { chance: 0.25, effects: [{ type: 'dmg', target: 'all', mult: 1.2, perSame: 0.2 }] } },
+      note: '영역 안 공격력 부여를 아군 전체 공격 증가로. 같은 성격 아군 1명당 추가 피해(고학년 +0.5, 강화 공격 +0.2)는 고른 성격 기준. 무적 뺌. 물리 서포터라 공격 ×1.3. 시작 SP 200/400' }),
     U({ id: '란', name: '란', element: '순수', role: 'dealer', row: 2, eldain: true,
       low: { name: '아랑의 여유', effects: [{ type: 'dmg', target: 'all', mult: 2.0 }, { type: 'bleed', target: 'all', value: 0.3, heal: 0, dur: 10 }, { type: 'atkDown', target: 'all', value: 0.2, dur: 10 }] },
       high: { name: '몰이 사냥', cd: 12.0, effects: [{ type: 'dmg', target: 'weak', mult: 4.0 }] },

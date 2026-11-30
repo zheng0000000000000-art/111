@@ -217,7 +217,7 @@
 
   function partyCounts(run, extraEmblem) {
     const counts = {};
-    for (const m of run.party) { const el = unitById[m.id].element; if (el === '공명') continue; counts[el] = (counts[el] || 0) + 1; } // 공명: 시너지 인원에 넣지 않음 (확인 전)
+    for (const m of run.party) { const el = memberEl(m); if (el === '공명') continue; counts[el] = (counts[el] || 0) + 1; } // 공명은 영입할 때 고른 성격으로 센다
     // R11 호스트 규칙: bond
     if (CONFIG.HOST.rule === 'bond') {
       const hostEl = unitById[run.hostId].element;
@@ -227,6 +227,17 @@
     // 성격의 카드: 그 성격을 시너지 계산에서 1명 더
     for (const sp of run.items) if (sp.fx.elementPlus) counts[sp.fx.elementPlus] = (counts[sp.fx.elementPlus] || 0) + 1;
     return counts;
+  }
+
+  // 공명 사도: 영입할 때 성격을 하나 골라 그 성격으로 쓴다 (11-30 사용자 확인)
+  function memberEl(m) { return m.el || unitById[m.id].element; }
+  function isResonance(id) { return unitById[id] && unitById[id].element === '공명'; }
+  // 고르지 않았을 때 기본값: 파티에서 가장 많은 성격 (같으면 호스트 성격)
+  function suggestEl(run) {
+    const c = {}; run.party.forEach(m => { const e = memberEl(m); if (e !== '공명') c[e] = (c[e] || 0) + 1; });
+    const host = unitById[run.hostId].element; let best = host, n = -1;
+    for (const e of CONFIG.T5.elements) { const v = (c[e] || 0) + (e === host ? 0.5 : 0); if (v > n) { n = v; best = e; } }
+    return best;
   }
 
   function synergyBonus(count) {
@@ -339,7 +350,7 @@
     const g = 1 + CONFIG.T4.gradeStep * (grade - 1);
     const hp = Math.round(R.hp * (st.hp || 1) * g * (1 + (mods.hpPct || 0) + (ps.hpPct || 0)));
     return {
-      id: unitId, name: u.name, element: u.element, role: u.role, row: u.row != null ? u.row : R.row, grade,
+      id: unitId, name: u.name, element: mods.el || u.element, role: u.role, row: u.row != null ? u.row : R.row, grade,
       maxHp: hp, hp, shield: 0,
       atk: R.atk * (st.atk || 1) * g * (1 + (mods.atkPct || 0) + (ps.atkPct || 0)),
       def: R.def * (st.def || 1) + (ps.def || 0),
@@ -383,7 +394,7 @@
     return run.party.map(m => {
       const a = (m.art && m.art.fx) || {};
       const f = makeFighter(m.id, m.grade, { atkPct: mods.atkPct + (a.atkPct || 0), spdPct: mods.spdPct + (a.spdPct || 0),
-        hpPct: mods.hpPct + syn + (a.hpPct || 0), host: m.host, art: m.art ? a : null });
+        hpPct: mods.hpPct + syn + (a.hpPct || 0), host: m.host, art: m.art ? a : null, el: m.el });
       f.synergyDamage = syn; // 아군 피해량 증감에 포함. 공컷에 쓰는 공격력과 구분.
       if (m.host && !run.opts.trial) {
         const hr = (CONFIG.T4.hostRole && CONFIG.T4.hostRole[f.role]) || { hp: 1, atk: 1 }; // 역할별 호스트 보정 (무작위 호스트용)
@@ -575,7 +586,7 @@
         targets = targets.filter(Boolean);
         if (e.cond === 'shocked') targets = targets.filter(tg => has(tg, 'shock'));
         for (const tg of targets) {
-          if (e.type === 'dmg') { const d = hit(f, tg, e.mult * k, isPlayer, true); events.push(`${f.name} ${label} → ${tg.name} ${d}`); }
+          if (e.type === 'dmg') { const same = e.perSame ? allies.filter(x => x !== f && x.hp > 0 && x.element === f.element).length : 0; const d = hit(f, tg, (e.mult + (e.perSame || 0) * same) * k, isPlayer, true); events.push(`${f.name} ${label} → ${tg.name} ${d}`); }
           else if (e.type === 'heal') { const h = Math.round(tg.maxHp * e.pct * k * (1 + (isPlayer ? healPct : 0)) * bossK * (1 - healCut(tg))); tg.hp = Math.min(tg.maxHp, tg.hp + h); events.push(`${f.name} → ${tg.name} 회복 ${h}`); }
           else if (e.type === 'shield') { const shield = Math.round(f.maxHp * e.pct * k * bossK * (1 + ((tg.art && tg.art.shieldRecv) || 0))); tg.shield += shield; note('shield', f, tg, shield, label); events.push(`${f.name} ${label}`); }
           else if (e.type === 'sp') { const previous = tg.sp; tg.sp = Math.min(100, tg.sp + Math.round(e.amount * k)); if (tg.sp>previous) note('sp', f, tg, tg.sp-previous, label); }
@@ -733,19 +744,20 @@
   }
 
   // R4 영입 / R5 교체. replaceUid: null이면 추가(자리 있을 때) 또는 영입 안 함
-  function recruit(run, replaceUid) {
+  function recruit(run, replaceUid, el) {
     const b = run.chosenBoss; const grade = bossGrade(b);
+    const pick = isResonance(b.id) ? (el || suggestEl(run)) : undefined; // 공명: 영입할 때 고른 성격
     const full = run.party.length >= CONFIG.T1.partyMax;
-    if (!full) { run.party.push({ uid: run.nextUid++, id: b.id, grade }); log(run, 'recruit', { id: b.id, grade }); }
+    if (!full) { run.party.push({ uid: run.nextUid++, id: b.id, grade, el: pick }); log(run, 'recruit', { id: b.id, grade, el: pick }); }
     else if (replaceUid != null) {
       const i = run.party.findIndex(m => m.uid === replaceUid && !m.host);
-      if (i >= 0) { const out = run.party[i]; if (out.art) run.bag.push(out.art); run.party[i] = { uid: run.nextUid++, id: b.id, grade }; log(run, 'swap', { in: b.id, out: out.id }); }
+      if (i >= 0) { const out = run.party[i]; if (out.art) run.bag.push(out.art); run.party[i] = { uid: run.nextUid++, id: b.id, grade, el: pick }; log(run, 'swap', { in: b.id, out: out.id, el: pick }); }
     } else log(run, 'recruit-skip', { id: b.id });
     if (b.tier === 3) run.achievements.add('star3');
     if (b.eldain || (unitById[b.id] && unitById[b.id].eldain)) run.achievements.add('eldain');
     // 시너지 파티 수집: 목록 파티원이 모일 때마다 (호스트 포함 2 · 4명)
     for (const pr of r0Progress(run)) { if (pr.count >= 2) run.achievements.add(`pt-${pr.id}-2`); if (pr.count >= 4) run.achievements.add(`pt-${pr.id}-4`); }
-    const counts = {}; run.party.forEach(m => { const e = unitById[m.id].element; if (e !== '공명') counts[e] = (counts[e] || 0) + 1; });
+    const counts = {}; run.party.forEach(m => { const e = memberEl(m); if (e !== '공명') counts[e] = (counts[e] || 0) + 1; });
     if (Object.values(counts).some(c => c >= 4)) run.achievements.add('mono4'); // (11-27 업적 목록에서 뺌, 기록만)
     finishStage(run);
   }
@@ -785,6 +797,6 @@
   return {
     CONFIG, ITEMS, ARTIFACTS, SPELLS, UNITS, NORMAL_UNITS, ELDAIN_UNITS, HOST_POOL, unitById, TAG_NAMES, tagCounts, tagAmp, eldainRate, bossMult, bossGrade,
     combatReference, start, playTrial, TRIAL_PARTIES, enemyBoss, chooseBoss, chooseNode, chooseItem, skipItem, buyArtifact, rerollShop, equipArtifact, unequipArtifact, leaveShop, fightBoss, recruit, goEndless, endRun,
-    partyCounts, synergyBonus, curseLevel, r0Parties, r0PartyOf, r0Progress, r0Needed, teamSynergy, elemMult, reachedStage, playCode, buildPlayerTeam, stageMult,
+    partyCounts, synergyBonus, curseLevel, memberEl, isResonance, suggestEl, r0Parties, r0PartyOf, r0Progress, r0Needed, teamSynergy, elemMult, reachedStage, playCode, buildPlayerTeam, stageMult,
   };
 });
