@@ -375,11 +375,11 @@
         physicalDef: (target.physicalDef??target.def)*T4.referenceDefUnit, magicDef: (target.magicDef??target.def)*T4.referenceDefUnit,
         attackType: f.attackType || 'physical', mult,
         element: elemMult(f,target,isPlayer?advPlus:0),
-        dealt: (f.synergyDamage||0)+(f.asideDamage||0)+(isSkill?f.asideSkill||0:0)+(isSkill&&isPlayer?burstPct:0)+(isPlayer&&target.boss?bossDmg:0),
+        dealt: sumStatus(f,'damageUp')+(f.synergyDamage||0)+(f.asideDamage||0)+(isSkill?f.asideSkill||0:0)+(isSkill&&isPlayer?burstPct:0)+(isPlayer&&target.boss?bossDmg:0),
         taken: sumStatus(target,'vuln'), takenReduction: (target.asideReduction || 0) + (f.attackType==='physical' ? target.asidePhysicalReduction || 0 : 0),
         critical: (f.criticalChance>0 || (f.criticalStat>0 && target.criticalResist>0))
           ? combatReference.rollCritical({chance:f.criticalChance>0?f.criticalChance:undefined,critical:f.criticalStat,resistance:target.criticalResist},r) : false,
-        criticalDamage: f.criticalDamage || 0, criticalResist: target.criticalResist || 0,
+        criticalDamage: (f.criticalDamage || 0)*(1+sumStatus(f,'critDamageUp')), criticalResist: target.criticalDamageResist || target.criticalResist || 0,
         finalReduction: target.finalReduction || 0, // 모드별 보정 확인 전에는 0
       });
       // 작은 정수 HP와 최소 1 피해는 데모 규칙. 검증되지 않은 한국판 치확은 사용하지 않는다.
