@@ -163,7 +163,7 @@
 
   // ───────────────────────── 사도 (units.js) ─────────────────────────
   const TAG_NAMES = { shield: '보호막', heal: '회복', shock: '감전', bleed: '쓰라림', vuln: '취약', down: '기절', thorn: '가시', atkUp: '강화', spdUp: '강화', atkDown: '약화', sp: 'SP', spDown: 'SP 감소', cdr: '쿨감' };
-  const FOE_EFFECTS = new Set(['dmg', 'shock', 'bleed', 'vuln', 'down', 'atkDown', 'spDown']);
+  const FOE_EFFECTS = new Set(['dmg', 'shock', 'bleed', 'vuln', 'down', 'atkDown', 'spDown', 'dispel']);
   function unitTags(u) {
     const tags = new Set();
     const add = list => (list || []).forEach(e => { if (TAG_NAMES[e.type]) tags.add(TAG_NAMES[e.type]); });
@@ -359,6 +359,7 @@
       physicalDef: (st.physicalDef || R.def) + (ps.def || 0),
       magicDef: (st.magicDef || R.def) + (ps.def || 0),
       def: R.def * (st.def || 1) + (ps.def || 0),
+      criticalStat: st.critical || 0,
       criticalDamage: st.criticalDamage || 0,
       criticalResist: st.criticalResist || 0,
       criticalChance: st.criticalChance || 0,
@@ -539,7 +540,8 @@
         element: elemMult(f,target,isPlayer?advPlus:0),
         dealt: (f.synergyDamage||0)+(f.asideDamage||0)+(isSkill?f.asideSkill||0:0)+(isSkill&&isPlayer?burstPct:0)+(isPlayer&&target.boss?bossDmg:0),
         taken: sumStatus(target,'vuln'), takenReduction: (target.asideReduction || 0) + (f.attackType==='physical' ? target.asidePhysicalReduction || 0 : 0),
-        critical: f.criticalChance > 0 && r() < f.criticalChance,
+        critical: (f.criticalChance>0 || (f.criticalStat>0 && target.criticalResist>0))
+          ? combatReference.rollCritical({chance:f.criticalChance>0?f.criticalChance:undefined,critical:f.criticalStat,resistance:target.criticalResist},r) : false,
         criticalDamage: f.criticalDamage || 0, criticalResist: target.criticalResist || 0,
         finalReduction: target.finalReduction || 0, // 모드별 보정 확인 전에는 0
       });
@@ -595,7 +597,7 @@
           // SP 소모와 처치 회복을 한 발씩 적용한다. 다른 사도도 사용할 수 있는 지속 시전 블록.
           f.channel={source:f,targets:foes,mult:e.mult,interval:e.interval||0.2,acc:0,
             spCost:e.spCost,killRefund:e.killRefund||0,reduction:e.reduction||0,endHeal:e.endHeal||0,
-            shotCount:0,killCount:0,label};
+            shotCount:0,killCount:0,label,immunity:f.asideA2?.immunityDuringChannel||[]};
           f.sp=100; // 충전 완료한 SP를 채널 시전의 연료로 사용
           events.push(`${f.name} ${label} 시전 시작 · SP 소모형 연사`);
           continue;
@@ -632,8 +634,9 @@
           else if (e.type === 'spDown') { tg.sp = Math.max(0, tg.sp - Math.round(e.amount * k)); }
           else if (e.type === 'bleed') { tg.status.push({ kind: 'bleed', value: 0, atk: adjustedAtk(f), mult: e.value*k, source:f, heal: e.heal || 0, src: isPlayer, t: e.dur, acc: 0 }); }
           else if (e.type === 'cdr') { tg.hcd -= e.value * k; }
-          else if (e.type === 'down') { tg.status.push({ kind: 'down', value: 1, t: e.dur * k }); events.push(`${tg.name} 기절`); }
-          else tg.status.push({ kind: e.type, value: e.value * k, t: e.dur }); // shock, thorn, atkUp, atkDown, spdUp
+          else if (e.type === 'down') { combatReference.statusRules.apply(tg,{ kind: 'down', value: 1, t: e.dur * k }); events.push(`${tg.name} 기절`); }
+          else if(e.type==='dispel') { const n=combatReference.statusRules.dispel(tg,{polarity:e.polarity||'buff',count:e.count||1}); events.push(`${f.name} → ${tg.name} 효과 ${n}개 해제`); }
+          else combatReference.statusRules.apply(tg,{ kind: e.type, value: e.value * k, t: e.dur }); // shock, thorn, atkUp, atkDown, spdUp
         }
       }
     };
@@ -658,7 +661,7 @@
       if (f.art) { // 아티팩트: 평타 연계
         const a = f.art;
         if (a.everyN && (f._ac = (f._ac || 0) + 1) % a.everyN.n === 0 && target.hp > 0) { const d = hit(f, target, a.everyN.mult, isPlayer, false); events.push(`${f.name} 번개 → ${target.name} ${d}`); }
-        if (a.mace && f._maceReady && target.hp > 0) { f._maceReady = false; const d = hit(f, target, a.mace.mult, isPlayer, false); target.status.push({ kind: 'down', value: 1, t: a.mace.stun }); events.push(`${f.name} 메이스 → ${target.name} ${d} · 기절`); }
+        if (a.mace && f._maceReady && target.hp > 0) { f._maceReady = false; const d = hit(f, target, a.mace.mult, isPlayer, false); combatReference.statusRules.apply(target,{ kind: 'down', value: 1, t: a.mace.stun }); events.push(`${f.name} 메이스 → ${target.name} ${d} · 기절`); }
         if (a.lifesteal && !(f._ls > 0) && d0 > 0) { const h = Math.round(d0 * a.lifesteal.pct * (1 - healCut(f))); f.hp = Math.min(f.maxHp, f.hp + h); f._ls = a.lifesteal.cd; }
       }
       const oa = f.passive && f.passive.onAttack;
