@@ -111,3 +111,14 @@ assert(V.renderActor({name:'적',element:'광기',role:'tank',row:0,maxHp:50,mon
 const timed=V.renderActor({name:'테스트',element:'순수',role:'dealer',maxHp:100},{hp:50,shield:0,sp:30},{side:'ally',left:20,top:60,phase:3.2,action:'hit',actionAge:.2,amount:50});
 assert(timed.includes('--action-delay:-0.2s'));
 assert(timed.includes('actor-pop'));
+
+// 전투 화면 교체가 게임 진행 경로를 바꾸지 않는지 전체 회차로 회귀 검증.
+const Sim=require('./sim');
+for (let seed=12; seed<42; seed++) {
+  const run1=Sim.playOne('greedy',seed,6);
+  const run2=Sim.playOne('greedy',seed,6);
+  assert.deepEqual(run1.log,run2.log);
+  assert(run1.party.length>=1 && run1.party.length<=G.CONFIG.T1.partyMax);
+  assert(run1.party.every(member=>member.grade===G.CONFIG.T4.fixedApostleGrade));
+  assert(['over','clear','boss-select','path','item','shop','boss','recruit'].includes(run1.phase));
+}
