@@ -187,8 +187,8 @@
     transform-origin:50% 90%;animation:actor-idle 2.2s ease-in-out infinite;animation-delay:var(--phase); }
   .actor-sprite { width:100%;max-height:100%;overflow:visible;filter:drop-shadow(0 3px 2px #30472955); }
   .actor.enemy .actor-sprite { transform:scaleX(-1); }
-  .actor.action-hit .actor-body {animation:actor-hit .26s ease-out both;}
-  .actor.action-cast .actor-body,.actor.action-attack .actor-body {animation:actor-cast .38s ease-out both;}
+  .actor.action-hit .actor-body {animation:actor-hit .26s ease-out both;animation-delay:var(--action-delay);}
+  .actor.action-cast .actor-body,.actor.action-attack .actor-body {animation:actor-cast .38s ease-out both;animation-delay:var(--action-delay);}
   .actor.action-heal .actor-sprite {filter:drop-shadow(0 0 9px #b1ffbe);}
   .actor.action-guard .actor-sprite {filter:drop-shadow(0 0 9px #a5ecff);}
   .actor.down {opacity:.35;filter:grayscale(1);}
@@ -203,7 +203,7 @@
   .actor-hp i {background:#5ddd6a;}.actor-hp b {background:#88d8ff9e;}
   .actor-sp {height:4px;}.actor-sp i {background:#83a8ff;}
   .actor-pop {position:absolute;z-index:8;top:4%;left:50%;font:900 clamp(16px,3vw,26px)/1 var(--font-display);
-    color:#fff0b1;-webkit-text-stroke:1px #814822;text-shadow:0 2px 3px #713c28;animation:actor-pop .43s ease-out both;white-space:nowrap;}
+    color:#fff0b1;-webkit-text-stroke:1px #814822;text-shadow:0 2px 3px #713c28;animation:actor-pop .43s ease-out both;animation-delay:var(--action-delay);white-space:nowrap;}
   .actor-pop.heal {color:#bcffd0;-webkit-text-stroke:1px #2f7c46;}.actor-pop.guard {color:#c5edff;-webkit-text-stroke:1px #38718c;}
   .battle-stats {margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;}
   .battle-stats summary {font-weight:700;cursor:pointer;}
@@ -655,7 +655,7 @@
         `<span class="arena-label ${g.css}">${g.label}</span>` + g.slots.map(({ x, k, left, top, name }) => {
           const [hp,shield,sp] = f.s[g.key][k], fx = end ? null : active(g, k);
           const casting = !end && f.t - (casts.get(g.key+k) ?? -100) < .55;
-          return BattleVisuals.renderActor(x,{hp,shield,sp},{side:g.key==='a'?'ally':'enemy',left,top,phase:f.t,action:fx?.type||(casting?'cast':'idle'),amount:fx?.amount||0});
+          return BattleVisuals.renderActor(x,{hp,shield,sp},{side:g.key==='a'?'ally':'enemy',left,top,phase:f.t,action:fx?.type||(casting?'cast':'idle'),actionAge:fx?(f.t-fx.at):(casting?f.t-casts.get(g.key+k):0),amount:fx?.amount||0});
         }).join('')
       ).join('');
       $('healthCards').innerHTML = teams.map((g, index) => {
