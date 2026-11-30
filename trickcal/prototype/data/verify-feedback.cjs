@@ -34,3 +34,13 @@ assert(Visuals.renderActor(actor,state,{...position,action:'buff'}).includes('ac
 assert(Visuals.renderActor(actor,state,{...position,action:'hit'}).includes('actor-pop hit'));
 assert(Visuals.renderActor(actor,state,{...position,action:'cast'}).includes('action-cast'));
 console.log('PASS: typed damage, buffs and SP combat feedback');
+
+// 본편과 실험실을 화면에서 구분한다. 본편 업적은 실험 영역에 섞이지 않아야 한다.
+const fs=require('node:fs');
+const path=require('node:path');
+const page=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+assert(page.includes('본편 · 모험 모드'),'main mode must be explicitly labeled');
+assert(page.includes('실험실 · 조합 비교'),'trial must be explicitly experimental');
+assert(page.includes('실험용</span> 반복 시뮬레이션'),'developer simulation badge');
+assert(page.indexOf('본편 · 모험 모드')<page.indexOf('실험실 · 조합 비교'),'main mode should precede experiments');
+assert(page.indexOf('업적 · ${esc(host.name)} 판')<page.indexOf('실험실 · 조합 비교'),'main achievements stay in main section');
