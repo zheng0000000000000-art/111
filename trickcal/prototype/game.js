@@ -348,20 +348,27 @@
     const k = u;
     const st = u.stat || {};
     const ps = (k.passive && k.passive.stats) || {};
-    const g = 1 + CONFIG.T4.gradeStep * (Math.min(grade, 4) - 1);
+    const g = 1; // 체험용 고정 완성 스탯: 학년을 반복해서 능력치 배율로 환산하지 않는다.
     const hp = Math.round(R.hp * (st.hp || 1) * g * (1 + (mods.hpPct || 0) + (ps.hpPct || 0)));
     return {
       id: unitId, name: u.name, element: mods.el || u.element, role: u.role, row: u.row != null ? u.row : R.row, grade,
       maxHp: hp, hp, shield: 0,
       atk: R.atk * (st.atk || 1) * g * (1 + (mods.atkPct || 0) + (ps.atkPct || 0)),
+      attackType: k.attackType || 'physical',
+      // 원본 물리·마법 방어력 실측 전에는 역할 기본 방어력을 양쪽에 사용한다.
+      physicalDef: (st.physicalDef || R.def) + (ps.def || 0),
+      magicDef: (st.magicDef || R.def) + (ps.def || 0),
       def: R.def * (st.def || 1) + (ps.def || 0),
+      criticalDamage: st.criticalDamage || 0,
+      criticalResist: st.criticalResist || 0,
+      criticalChance: st.criticalChance || 0,
       spd: R.spd * (st.spd || 1) / (1 + (mods.spdPct || 0) + (ps.spdPct || 0)),
       cd: R.spd * 0.5, sp: 0, spRegenPerSec: (k.id === '에르핀(왕도)' ? 40 / 600 * 100 : CONFIG.T4.spRegenPerSec) + (mods.asideSpRegen||0),
       art: mods.art || null, // 장착한 아티팩트 효과
       low: k.low || null,
       high: k.high && grade >= CONFIG.T4.highSkillGrade ? k.high : null,
       passive: k.passive || null,
-      hcd: k.high ? k.high.cd * 0.5 : 0,
+      hcd: k.high ? k.high.cd : 0, // 본편 고학년 쿨타임: 첫 발동도 임의 단축 없음
       status: [],
       boss: !!mods.boss, host: !!mods.host,
     };
@@ -401,8 +408,11 @@
       const f = makeFighter(m.id, m.grade, { atkPct: mods.atkPct + (a.atkPct || 0) + (own.atkPct || 0), spdPct: mods.spdPct + (a.spdPct || 0) + sumAside('spdPct'),
         hpPct: mods.hpPct + syn + (a.hpPct || 0) + (own.hpPct || 0) + sumAside('hpPct'), asideSpRegen:sumAside('spRegen'), host: m.host, art: m.art ? a : null, el: m.el });
       f.def *= 1+(own.defPct||0);
+      f.physicalDef *= 1+(own.defPct||0);
+      f.magicDef *= 1+(own.defPct||0);
       f.asideDamage=sumAside('damage'); f.asideReduction=sumAside('reduction'); f.asideSkill=sumAside('skill'); f.asideAttackSpeed=sumAside('spdPct');
-      f.asideCrit=sumAside('crit'); f.asideCritDamage=sumAside('critDamage'); f.asidePhysicalReduction=sumAside('physicalReduction');
+      f.asideCrit=sumAside('crit'); f.asideCritDamage=sumAside('critDamage');
+      // 치명 확률 공식/사도 실측 수치가 없으므로 메타데이터는 보존하고 임의 발동 확률은 생성하지 않는다. f.asidePhysicalReduction=sumAside('physicalReduction');
       f.asideSpRegen=sumAside('spRegen'); f.asideA2=unitById[m.id].aside?.a2 || null;
       f.synergyDamage = syn; // 아군 피해량 증감에 포함. 공컷에 쓰는 공격력과 구분.
       if (m.host && !run.opts.trial) {
@@ -448,8 +458,8 @@
   function buildEnemyTeam(run, kind) {
     // 체험전은 적 편성·수치 모두 고정. 기존 모험도 구간·칸별로 편성 전체를 지정한다.
     if (kind==='trial') return [
-      makeMonster('bramble',4.125,1.25,true,4),
-      makeMonster('seed',2.25,1.0), makeMonster('spore',2.1,1.15),
+      makeMonster('bramble',2.2,0.8,true,4),
+      makeMonster('seed',1.1,0.7), makeMonster('spore',1.1,0.7),
     ];
     const e=encounter(run), t=CONFIG.T6;
     const sm=stageMult(run)*(run.stage===1 && !run.endless ? t.firstStageMult : 1); // 1구간은 무조건 이기는 정도
@@ -484,10 +494,11 @@
       if(gap<0) return Math.max(1.15,84375/(28125-gap)-1.7);
       return Math.min(4,4.3-3375/(gap+1125));
     },
-    damage({atk,def,mult=1,element=1,dealt=0,taken=0,attackScaled=true,critical=false,criticalDamage=0,criticalResist=0,finalReduction=0}) {
-      return atk*mult*element*(attackScaled?combatReference.attackFactor(atk,def):1)
+    damage({atk,def,attackType='physical',physicalDef,magicDef,mult=1,element=1,dealt=0,taken=0,takenReduction=0,attackScaled=true,critical=false,criticalDamage=0,criticalResist=0,finalReduction=0}) {
+      const relevantDef=attackType==='magic'?(magicDef??def??0):(physicalDef??def??0);
+      return atk*mult*element*(attackScaled?combatReference.attackFactor(atk,relevantDef):1)
         *(critical?combatReference.criticalMultiplier(criticalDamage,criticalResist):1)
-        *Math.max(.25,1+dealt+taken)*(1-Math.min(1,Math.max(0,finalReduction)));
+        *Math.max(.25,1+dealt+taken-takenReduction)*(1-Math.min(1,Math.max(0,finalReduction)));
     },
   });
 
@@ -539,10 +550,14 @@
     const adjustedAtk = f => Math.max(0, f.atk*(1+sumStatus(f,'atkUp')-sumStatus(f,'atkDown')));
     const resolveDamage = (atk,f,target,mult,isPlayer,isSkill) => {
       const result = combatReference.damage({
-        atk: atk*T4.referenceAtkUnit, def: target.def*T4.referenceDefUnit, mult,
+        atk: atk*T4.referenceAtkUnit, def: target.def*T4.referenceDefUnit,
+        physicalDef: (target.physicalDef??target.def)*T4.referenceDefUnit, magicDef: (target.magicDef??target.def)*T4.referenceDefUnit,
+        attackType: f.attackType || 'physical', mult,
         element: elemMult(f,target,isPlayer?advPlus:0),
         dealt: (f.synergyDamage||0)+(f.asideDamage||0)+(isSkill?f.asideSkill||0:0)+(isSkill&&isPlayer?burstPct:0)+(isPlayer&&target.boss?bossDmg:0),
-        taken: sumStatus(target,'vuln'),
+        taken: sumStatus(target,'vuln'), takenReduction: (target.asideReduction || 0) + (f.attackType==='physical' ? target.asidePhysicalReduction || 0 : 0),
+        critical: f.criticalChance > 0 && r() < f.criticalChance,
+        criticalDamage: f.criticalDamage || 0, criticalResist: target.criticalResist || 0,
         finalReduction: target.finalReduction || 0, // 모드별 보정 확인 전에는 0
       });
       // 작은 정수 HP와 최소 1 피해는 데모 규칙. 검증되지 않은 한국판 치확은 사용하지 않는다.
@@ -564,8 +579,6 @@
     // 피해 한 번 (평타·스킬 공통)
     const hit = (f, target, mult, isPlayer, isSkill) => {
       let dmg=resolveDamage(adjustedAtk(f),f,target,mult,isPlayer,isSkill);
-      if(target.asideReduction) dmg=Math.max(0,Math.round(dmg*(1-target.asideReduction)));
-      if(target.asidePhysicalReduction && f.attackType!=='magic') dmg=Math.max(0,Math.round(dmg*(1-target.asidePhysicalReduction)));
       const guards=target.status.filter(x=>x.kind==='mitigate' && x.hits>0);
       const protection=1-guards.reduce((remain,x)=>remain*(1-x.value),1);
       if(target.channel?.reduction) {
