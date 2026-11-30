@@ -52,7 +52,8 @@
         dealer:  { name: '딜러',   row: 1, hp: 75,  atk: 15, def: 1, spd: 1.0 },
         support: { name: '서포터', row: 2, hp: 85,  atk: 6,  def: 2, spd: 1.1 },
       },
-      gradeStep: 0.22,   // 학년 1 오를 때 능력치 증가율
+      gradeStep: 0.22,
+      fixedApostleGrade: 6, // 체험 시작부터 모든 사도 6학년, 육성 없음   // 학년 1 오를 때 능력치 증가율
       spRegenPerSec: 10, // 데모 정규화: 일반 사도 SP 300 / 초당 30 = 10%/초. 평타와 무관
       // 스킬 계수는 사도마다 units.js에 있다 (자리 표시용: 탱커 보호막 0.3, 딜러 2.6배, 서포터 회복 0.32)
       highSkillGrade: 4, // 실제 전투의 고학년 스킬 해금 조건
@@ -156,8 +157,7 @@
     { id: 'morale', name: '사기진작', grade: '희귀', cost: 14, adapted: true, desc: '아군 공격 속도 +22%', fx: { spdPct: 0.22 } },
     { id: 'master', name: '전투의 달인', grade: '전설', cost: 18, adapted: true, desc: '아군 스킬 피해 +27%', fx: { burstPct: 0.27 } },
     ...['광기', '순수', '냉정', '활발', '우울'].map(el => ({ id: 'el-' + el, name: `성격의 카드[${el}]`, grade: '고급', cost: 14, adapted: true, weight: 0.3, desc: `시너지 계산에 ${el} 1명 추가`, fx: { elementPlus: el } })),
-    { id: 'promote1', name: '신분 상승', grade: '고급', cost: 13, desc: '학년이 가장 낮은 아군 +1학년', fx: { gradeLow: 1 } },
-    { id: 'promote6', name: '단체 월반', grade: '전설', cost: 33, desc: '파티 전원 +1학년', fx: { gradeAll: 1 } },
+    
   ];
   const ITEMS = SPELLS; // (예전 이름, 호환용)
 
@@ -201,7 +201,7 @@
     const r = rng(seed);
     // 호스트: 기본은 이번 회차 호스트. 무작위 호스트(첫 완주 뒤 열림)는 엘다인을 뺀 전체에서
     const hostId = opts.hostId || (opts.randomHost ? r.pick(HOST_POOL).id : CONFIG.HOST.unitId);
-    const host = { uid: 0, id: hostId, grade: 1, host: true };
+    const host = { uid: 0, id: hostId, grade: CONFIG.T4.fixedApostleGrade, host: true };
     return {
       seed, r, hostId, randomHost: !!opts.randomHost,
       stage: 1, step: 0, endless: false,
@@ -217,7 +217,8 @@
 
   function partyCounts(run, extraEmblem) {
     const counts = {};
-    for (const m of run.party) { const el = memberEl(m); if (el === '공명') continue; counts[el] = (counts[el] || 0) + 1; } // 공명은 영입할 때 고른 성격으로 센다
+    for (const m of run.party) { const el = memberEl(m); if (el === '공명') continue; counts[el] = (counts[el] || 0) + 1; }
+    if(run.party.some(m=>m.id==='에르핀(왕도)')) counts['순수']=(counts['순수']||0)+1; // 어사이드 A2 // 공명은 영입할 때 고른 성격으로 센다
     // R11 호스트 규칙: bond
     if (CONFIG.HOST.rule === 'bond') {
       const hostEl = unitById[run.hostId].element;
@@ -347,7 +348,7 @@
     const k = u;
     const st = u.stat || {};
     const ps = (k.passive && k.passive.stats) || {};
-    const g = 1 + CONFIG.T4.gradeStep * (grade - 1);
+    const g = 1 + CONFIG.T4.gradeStep * (Math.min(grade, 4) - 1);
     const hp = Math.round(R.hp * (st.hp || 1) * g * (1 + (mods.hpPct || 0) + (ps.hpPct || 0)));
     return {
       id: unitId, name: u.name, element: mods.el || u.element, role: u.role, row: u.row != null ? u.row : R.row, grade,
@@ -355,7 +356,7 @@
       atk: R.atk * (st.atk || 1) * g * (1 + (mods.atkPct || 0) + (ps.atkPct || 0)),
       def: R.def * (st.def || 1) + (ps.def || 0),
       spd: R.spd * (st.spd || 1) / (1 + (mods.spdPct || 0) + (ps.spdPct || 0)),
-      cd: R.spd * 0.5, sp: 0, spRegenPerSec: k.id === '에르핀(왕도)' ? 40 / 600 * 100 : CONFIG.T4.spRegenPerSec,
+      cd: R.spd * 0.5, sp: 0, spRegenPerSec: (k.id === '에르핀(왕도)' ? 40 / 600 * 100 : CONFIG.T4.spRegenPerSec) + (mods.asideSpRegen||0),
       art: mods.art || null, // 장착한 아티팩트 효과
       low: k.low || null,
       high: k.high && grade >= CONFIG.T4.highSkillGrade ? k.high : null,
@@ -389,12 +390,20 @@
 
   function buildPlayerTeam(run) {
     const syn = teamSynergy(run);
+    const a3 = run.party.map(m => ({m, effect: unitById[m.id].aside?.a3})).filter(x => x.effect);
     // 스펠은 파티 전체, 아티팩트는 장착한 사도에게만
     const mods = { atkPct: itemSum(run, 'atkPct'), hpPct: itemSum(run, 'hpPct'), spdPct: itemSum(run, 'spdPct') };
     return run.party.map(m => {
       const a = (m.art && m.art.fx) || {};
-      const f = makeFighter(m.id, m.grade, { atkPct: mods.atkPct + (a.atkPct || 0), spdPct: mods.spdPct + (a.spdPct || 0),
-        hpPct: mods.hpPct + syn + (a.hpPct || 0), host: m.host, art: m.art ? a : null, el: m.el });
+      const eligible = a3.filter(({m:src,effect:e}) => e.scope==='all' || (e.scope==='same' && memberEl(src)===memberEl(m)) || (e.scope==='row' && unitById[m.id].row===e.row));
+      const sumAside = key => eligible.reduce((v,x)=>v+(x.effect[key]||0),0);
+      const own = unitById[m.id].aside?.a1 || {};
+      const f = makeFighter(m.id, m.grade, { atkPct: mods.atkPct + (a.atkPct || 0) + (own.atkPct || 0), spdPct: mods.spdPct + (a.spdPct || 0) + sumAside('spdPct'),
+        hpPct: mods.hpPct + syn + (a.hpPct || 0) + (own.hpPct || 0) + sumAside('hpPct'), asideSpRegen:sumAside('spRegen'), host: m.host, art: m.art ? a : null, el: m.el });
+      f.def *= 1+(own.defPct||0);
+      f.asideDamage=sumAside('damage'); f.asideReduction=sumAside('reduction'); f.asideSkill=sumAside('skill'); f.asideAttackSpeed=sumAside('spdPct');
+      f.asideCrit=sumAside('crit'); f.asideCritDamage=sumAside('critDamage'); f.asidePhysicalReduction=sumAside('physicalReduction');
+      f.asideSpRegen=sumAside('spRegen'); f.asideA2=unitById[m.id].aside?.a2 || null;
       f.synergyDamage = syn; // 아군 피해량 증감에 포함. 공컷에 쓰는 공격력과 구분.
       if (m.host && !run.opts.trial) {
         const hr = (CONFIG.T4.hostRole && CONFIG.T4.hostRole[f.role]) || { hp: 1, atk: 1 }; // 역할별 호스트 보정 (무작위 호스트용)
@@ -456,7 +465,7 @@
   function playTrial(key) {
     if (key!=='a' && key!=='b') throw new RangeError('Unknown trial party');
     const run=newRun(3,{hostId:'에르핀',frames:true,trial:true});
-    run.party=TRIAL_PARTIES[key].map((id,uid)=>({uid,id,grade:4,host:uid===0}));
+    run.party=TRIAL_PARTIES[key].map((id,uid)=>({uid,id,grade:CONFIG.T4.fixedApostleGrade,host:uid===0}));
     const bt=simulateBattle(run,'trial',true);
     bt.trial.key=key;
     return bt;
@@ -532,7 +541,7 @@
       const result = combatReference.damage({
         atk: atk*T4.referenceAtkUnit, def: target.def*T4.referenceDefUnit, mult,
         element: elemMult(f,target,isPlayer?advPlus:0),
-        dealt: (f.synergyDamage||0)+(isSkill&&isPlayer?burstPct:0)+(isPlayer&&target.boss?bossDmg:0),
+        dealt: (f.synergyDamage||0)+(f.asideDamage||0)+(isSkill?f.asideSkill||0:0)+(isSkill&&isPlayer?burstPct:0)+(isPlayer&&target.boss?bossDmg:0),
         taken: sumStatus(target,'vuln'),
         finalReduction: target.finalReduction || 0, // 모드별 보정 확인 전에는 0
       });
@@ -555,6 +564,8 @@
     // 피해 한 번 (평타·스킬 공통)
     const hit = (f, target, mult, isPlayer, isSkill) => {
       let dmg=resolveDamage(adjustedAtk(f),f,target,mult,isPlayer,isSkill);
+      if(target.asideReduction) dmg=Math.max(0,Math.round(dmg*(1-target.asideReduction)));
+      if(target.asidePhysicalReduction && f.attackType!=='magic') dmg=Math.max(0,Math.round(dmg*(1-target.asidePhysicalReduction)));
       const guards=target.status.filter(x=>x.kind==='mitigate' && x.hits>0);
       const protection=1-guards.reduce((remain,x)=>remain*(1-x.value),1);
       if(target.channel?.reduction) {
@@ -746,10 +757,7 @@
   }
 
   function applySpell(run, sp) {
-    const byGrade = () => run.party.slice().sort((a, b) => a.grade - b.grade);
-    if (sp.fx.gradeLow) { const low = byGrade()[0]; low.grade += sp.fx.gradeLow; log(run, 'gradeup', { id: low.id, grade: low.grade }); return; }
-    if (sp.fx.gradeAll) { run.party.forEach(m => { m.grade += sp.fx.gradeAll; }); log(run, 'gradeup', { id: 'all' }); return; }
-    run.items.push(sp);
+        run.items.push(sp);
   }
   function chooseItem(run, idx) { // R7 스펠
     const sp = run.itemChoices[idx]; applySpell(run, sp);
@@ -804,7 +812,7 @@
 
   // R4 영입 / R5 교체. replaceUid: null이면 추가(자리 있을 때) 또는 영입 안 함
   function recruit(run, replaceUid, el) {
-    const b = run.chosenBoss; const grade = bossGrade(b);
+    const b = run.chosenBoss; const grade = CONFIG.T4.fixedApostleGrade;
     const pick = isResonance(b.id) ? (el || suggestEl(run)) : undefined; // 공명: 영입할 때 고른 성격
     const full = run.party.length >= CONFIG.T1.partyMax;
     if (!full) { run.party.push({ uid: run.nextUid++, id: b.id, grade, el: pick }); log(run, 'recruit', { id: b.id, grade, el: pick }); }
