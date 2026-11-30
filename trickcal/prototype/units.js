@@ -5,9 +5,9 @@
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports)
-    module.exports = factory(require('./data/apostles.json'), require('./data/apostle-stats.json'));
-  else root.Units = factory(root.ApostleTable, root.ApostleStats);
-})(typeof self !== 'undefined' ? self : this, function (table, statTable) {
+    module.exports = factory(require('./data/apostles.json'), require('./data/apostle-stats.json'), require('./data/skill-lv10.json'));
+  else root.Units = factory(root.ApostleTable, root.ApostleStats, root.SkillLevel10);
+})(typeof self !== 'undefined' ? self : this, function (table, statTable, skillTable) {
   'use strict';
 
   // 사도 데이터와 별개인 몬스터 역할 기본 키트.
@@ -17,7 +17,7 @@
     support: { low: { name:'치유', effects:[{type:'heal',target:'one',pct:.32}] } },
   };
 
-  function fromTable(source, stats = statTable) {
+  function fromTable(source, stats = statTable, skillCatalog = skillTable) {
     if (!source || source.schemaVersion !== 1 || !Array.isArray(source.characters))
       throw new Error('사도 데이터 테이블이 없거나 지원하지 않는 버전입니다.');
     if (source.characters.length !== 24)
@@ -31,6 +31,12 @@
       const unit = JSON.parse(JSON.stringify(data));
       const measured = stats && stats.characters && stats.characters[unit.id];
       unit.baseline = measured ? JSON.parse(JSON.stringify(measured)) : null;
+      const level10 = skillCatalog && skillCatalog.characters && skillCatalog.characters[unit.id];
+      unit.skillReference = level10 ? JSON.parse(JSON.stringify(level10)) : null;
+      if (level10 && level10.combatOverrides) {
+        for (const tier of ['low', 'high']) if (level10.combatOverrides[tier])
+          unit[tier] = {...unit[tier], ...JSON.parse(JSON.stringify(level10.combatOverrides[tier]))};
+      }
       return unit;
     });
     const aside = Object.fromEntries(units.map(u=>[u.id,u.aside]));
