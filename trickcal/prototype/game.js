@@ -462,7 +462,7 @@
     return bt;
   }
 
-  // 한국판 공개 팬 계산기에서 대조한 곡선. 출처: https://tr.triple-lab.com/dealdesc
+  // 트릭컬 노트 공개 계산기에서 대조한 곡선. 출처: https://tr.triple-lab.com/dealdesc
   // 계산기와 같은 입력/계수만 재현. 본편 내부 구현이나 실측 사도/적 스탯을 뜻하지 않는다.
   const combatReference = Object.freeze({
     attackFactor(atk,def) {
