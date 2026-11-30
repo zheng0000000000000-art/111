@@ -557,7 +557,9 @@
       "regen",
       "mitigate",
       "thorn",
-      "tshield"
+      "tshield",
+      "damageUp",
+      "critDamageUp"
     ],
     "negative": [
       "down",
@@ -591,7 +593,9 @@
       "barrage",
       "dispel",
       "silence",
-      "taunt"
+      "taunt",
+      "damageUp",
+      "critDamageUp"
     ],
     "foeEffects": [
       "dmg",
