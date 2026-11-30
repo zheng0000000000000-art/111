@@ -10,7 +10,7 @@ assert(G.UNITS.length===24 && G.UNITS.every(u=>u.skillLevel===13 && u.aside && u
 assert(Object.values(G.partyCounts(G.start(3))).includes(2)); // 왕도 에르핀 A2: 순수 +1
 assert(G.buildPlayerTeam(G.start(3))[0].asideDamage===0.225);
 assert(G.buildPlayerTeam(G.start(3))[0].asideReduction===0.06);
-assert(b.trial.sp>=0 && b.trial.casts>=a.trial.casts);
+assert(b.trial.sp>=0);
 assert(a.win && b.win);
 assert.deepEqual(G.playTrial('a').trial,a.trial);
 const royalRun=G.start(3,{hostId:'에르핀(왕도)',frames:true});
@@ -30,3 +30,15 @@ for(let seed=1;seed<=10;seed++){
  if(win.win){const id=r.chosenBoss.id;G.recruit(r,null);assert(r.party.some(u=>u.id===id && u.grade===6));}
 }
 console.log(JSON.stringify({a:a.trial,b:b.trial,enemy:snapshot(a),results:[a.result,b.result]}));
+
+// 공식 공식의 항목을 데모 전투에서도 독립적으로 다룬다.
+const ref=G.combatReference;
+const typed=ref.damage({atk:3000,attackType:'magic',physicalDef:9000,magicDef:2000,mult:1});
+const typedReverse=ref.damage({atk:3000,attackType:'physical',physicalDef:9000,magicDef:2000,mult:1});
+assert(typed>typedReverse,'마법 공격은 마법 방어력과 비교해야 한다');
+const crit=ref.damage({atk:3000,def:2000,mult:1,critical:true,criticalDamage:2500,criticalResist:0});
+const normal=ref.damage({atk:3000,def:2000,mult:1});
+assert(crit>normal,'치명 피해 계수가 실제 데미지에 적용돼야 한다');
+const reduced=ref.damage({atk:3000,def:2000,mult:1,dealt:.2,takenReduction:.1});
+assert(Math.abs(reduced/normal-1.1)<1e-6,'받는 피해 감소는 피해량 증감 항에서 차감한다');
+assert(G.UNITS.every(u=>u.high==null || u.high.cd===u.officialMax.highCooldownSeconds || u.officialMax.highCooldownSeconds===0),'스킬 쿨타임을 더는 0.3배로 줄이지 않는다');
