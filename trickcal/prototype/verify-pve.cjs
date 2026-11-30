@@ -93,3 +93,6 @@ assert.equal(status.canCast({status:[{kind:'silence'}]}),false);
 assert.equal(status.canCast({status:[]}),true);
 const foes=[{hp:100,row:0,status:[]},{hp:100,row:2,status:[{kind:'taunt'}]}];
 assert.equal(status.forcedTauntTarget(foes),foes[1]);
+
+assert.throws(()=>G.combatReference.validateEffect({type:'unimplemented-new-mechanic'}),RangeError);
+assert.equal(G.combatReference.validateEffect({type:'heal',target:'all',pct:.1}),true);
