@@ -337,13 +337,13 @@
         if (!b) return '';
         return `<div class="panel"><h2>${label(key)}</h2>
           <p class="sub">${b.win ? '승리' : '패배'} · 에르핀 남은 체력 ${Math.ceil(b.A[0].hp)} / ${b.A[0].maxHp}</p>
-          <p>${key==='a' ? '셰럼이 부여한 보호막이 피해 <b>'+b.trial.absorbed+'</b> 흡수' : '뮤트가 에르핀에게 SP <b>+'+b.trial.sp+'</b> 제공'}</p>
+          <p>${key==='a' ? '셰럼의 받는 피해 감소 효과로 피해 <b>'+b.trial.mitigated+'</b> 경감' : '뮤트의 지속 회복으로 에르핀 SP <b>+'+Math.round(b.trial.sp)+'</b> 회복'}</p>
           <p>마력탄 폭주 <b>${b.trial.casts}회</b></p></div>`;
       }).join('');
       const a=next.a?.trial, b=next.b?.trial;
       const interpretation=a && b ? `<section class="panel" id="trialInterpretation" aria-label="파티 지원 효과 비교">
         <h3>왜 전투 결과가 달라졌을까?</h3>
-        <p>셰럼 조합은 보호막으로 피해 <b>${a.absorbed}</b>를 흡수했고, 뮤트 조합은 에르핀에게 SP <b>+${b.sp}</b>를 제공했어요.</p>
+        <p>셰럼 조합은 받는 피해를 <b>${a.mitigated}</b> 경감했고, 뮤트 조합은 에르핀의 SP를 지속적으로 <b>+${Math.round(b.sp)}</b> 회복시켰어요.</p>
         <p><b>스킬 발동 횟수 차이: ${Math.abs(a.casts-b.casts)}회</b> · 셰럼 조합 ${a.casts}회 / 뮤트 조합 ${b.casts}회</p>
         <p class="sub">이 전투의 관찰 결과입니다. 생존 지원과 SP 지원이 스킬 사용 및 남은 체력에 미치는 영향을 비교해 보세요. 모든 전투에서 한 조합이 더 좋다는 뜻은 아닙니다.</p>
       </section>` : '';
@@ -362,7 +362,7 @@
       <p class="sub">두 파티의 적은 동일해요. 모두 4학년으로 시작하며 계정 성장, 아이템, 단독 호스트 보정은 적용되지 않아요.</p></section>
       <div class="cols">${Object.entries(Game.TRIAL_PARTIES).map(([key,units])=>`<div class="panel"><h2>${label(key)}</h2>
         <div class="party">${units.map((id,i)=>`<span class="chip ${i===2?'trial-ally':''}">${elTag(U[id].element)} <b>${esc(id)}</b></span>`).join('')}</div>
-        <p class="sub">${key==='a'?'아군 보호막을 주는 동료':'아군 SP를 채워 주는 동료'}</p>
+        <p class="sub">${key==='a'?'아군이 받는 피해를 줄이는 동료':'아군 SP를 채워 주는 동료'}</p>
         <button class="primary" data-trial="${key}">이 조합으로 전투</button></div>`).join('')}</div>
       <button id="trialBack">처음 화면</button>`);
     document.querySelectorAll('[data-trial]').forEach(btn=>btn.onclick=()=>play(btn.dataset.trial));
@@ -576,9 +576,9 @@
         }
         // 건너뛸 때는 종료 직전의 타격 이펙트를 재생하지 않는다.
         if (!end || at - last <= 2) bump(frame, bt.frames[j - 1]);
-        const assist=frame.m?.find(m=>m.type==='shield'||m.type==='sp');
+        const assist=frame.m?.find(m=>m.type==='mitigate'||m.type==='sp'||m.type==='shield');
         if (assist) {
-          hostMoment=assist.source+' → '+assist.target+' · '+(assist.type==='sp'?'SP':'보호막')+' +'+assist.value;
+          hostMoment=assist.source+' → '+assist.target+' · '+(assist.type==='sp'?'SP 회복':assist.type==='mitigate'?'피해 경감':'보호막')+' +'+Math.round(assist.value);
           assistUntil=frame.t+3;
           recent.push([frame.t,hostMoment]); eventCount++; changed=true;
           if(recent.length>40) recent.shift();
@@ -643,7 +643,7 @@
         <div class="recap-grid"><div><span class="sub">호스트 남은 체력</span><strong>${host ? hostHP + ' / ' + host.maxHp : '–'}</strong></div>
         <div><span class="sub">아군 생존</span><strong>${survivors} / ${bt.A.length}명</strong></div></div>
         ${!bt.win && title === '일반 전투' ? '<div class="sub no">일반 전투에서 져서 판이 끝납니다.</div>' : ''}
-        ${bt.trial ? `<p class="sub" id="trialEvidence">${bt.trial.key==='a' ? '셰럼 → 에르핀: 보호막으로 피해 '+bt.trial.absorbed+' 흡수' : '뮤트 → 에르핀: SP +'+bt.trial.sp} · 마력탄 폭주 ${bt.trial.casts}회</p>` : ''}
+        ${bt.trial ? `<p class="sub" id="trialEvidence">${bt.trial.key==='a' ? '셰럼 → 에르핀: 받는 피해 '+bt.trial.mitigated+' 경감' : '뮤트 → 에르핀: 지속 SP 회복 +'+Math.round(bt.trial.sp)} · 마력탄 폭주 ${bt.trial.casts}회</p>` : ''}
         <div class="row recap-actions"><button id="replayBattle">같은 전투 다시 보기</button><button class="primary" id="next">${options.nextLabel || '계속'}</button></div>`;
       $('replayBattle').onclick = () => playBattle(bt, title, done, options);
       $('next').onclick = options.next || done;
