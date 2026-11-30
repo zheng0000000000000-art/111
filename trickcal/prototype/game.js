@@ -53,9 +53,9 @@
         support: { name: '서포터', row: 2, hp: 85,  atk: 6,  def: 2, spd: 1.1 },
       },
       gradeStep: 0.22,   // 학년 1 오를 때 능력치 증가율
-      spPerHit: 25,      // 공격 1번에 쌓이는 SP (100이면 저학년 스킬)
+      spRegenPerSec: 10, // 데모 정규화: 일반 사도 SP 300 / 초당 30 = 10%/초. 평타와 무관
       // 스킬 계수는 사도마다 units.js에 있다 (자리 표시용: 탱커 보호막 0.3, 딜러 2.6배, 서포터 회복 0.32)
-      highSkillGrade: 3, // [가안] 이 학년부터 고학년 스킬이 열린다 (트릭컬은 4학년. 프로토타입 학년 범위에 맞춰 3)
+      highSkillGrade: 4, // 실제 전투의 고학년 스킬 해금 조건
       battleTimeLimit: 90, // 초. 넘기면 패배 (7장)
       referenceAtkUnit: 1000,  // 데모 수치 → 계산기 입력 단위, 본편 실측이 아닌 데모 보정
       referenceDefUnit: 4000,
@@ -355,7 +355,7 @@
       atk: R.atk * (st.atk || 1) * g * (1 + (mods.atkPct || 0) + (ps.atkPct || 0)),
       def: R.def * (st.def || 1) + (ps.def || 0),
       spd: R.spd * (st.spd || 1) / (1 + (mods.spdPct || 0) + (ps.spdPct || 0)),
-      cd: R.spd * 0.5, sp: 0,
+      cd: R.spd * 0.5, sp: 0, spRegenPerSec: k.id === '에르핀(왕도)' ? 40 / 600 * 100 : CONFIG.T4.spRegenPerSec,
       art: mods.art || null, // 장착한 아티팩트 효과
       low: k.low || null,
       high: k.high && grade >= CONFIG.T4.highSkillGrade ? k.high : null,
@@ -433,14 +433,14 @@
     const m=MONSTERS[id]; const hp=Math.round(m.hp*hpScale);
     return { id:'monster-'+id, name:m.name, label:m.label, element:m.element, role:m.role, row:m.row, grade,
       maxHp:hp, hp, atk:m.atk*atkScale, def:m.def, spd:m.spd, cd:m.spd*.5, sp:0, shield:0,
-      low:m.low, high:grade>=CONFIG.T4.highSkillGrade ? m.high : null, hcd:m.high ? m.high.cd*.5 : 0,
+      low:m.low, high:grade>=CONFIG.T4.highSkillGrade ? m.high : null, hcd:m.high ? m.high.cd*.5 : 0, spRegenPerSec: CONFIG.T4.spRegenPerSec,
       status:[], boss, monster:true, host:false };
   }
   function buildEnemyTeam(run, kind) {
     // 체험전은 적 편성·수치 모두 고정. 기존 모험도 구간·칸별로 편성 전체를 지정한다.
     if (kind==='trial') return [
-      makeMonster('bramble',2.75,1.25,true,3),
-      makeMonster('seed',1.5,1.0), makeMonster('spore',1.4,1.15),
+      makeMonster('bramble',4.125,1.25,true,4),
+      makeMonster('seed',2.25,1.0), makeMonster('spore',2.1,1.15),
     ];
     const e=encounter(run), t=CONFIG.T6;
     const sm=stageMult(run)*(run.stage===1 && !run.endless ? t.firstStageMult : 1); // 1구간은 무조건 이기는 정도
@@ -456,7 +456,7 @@
   function playTrial(key) {
     if (key!=='a' && key!=='b') throw new RangeError('Unknown trial party');
     const run=newRun(3,{hostId:'에르핀',frames:true,trial:true});
-    run.party=TRIAL_PARTIES[key].map((id,uid)=>({uid,id,grade:3,host:uid===0}));
+    run.party=TRIAL_PARTIES[key].map((id,uid)=>({uid,id,grade:4,host:uid===0}));
     const bt=simulateBattle(run,'trial',true);
     bt.trial.key=key;
     return bt;
@@ -475,10 +475,10 @@
       if(gap<0) return Math.max(1.15,84375/(28125-gap)-1.7);
       return Math.min(4,4.3-3375/(gap+1125));
     },
-    damage({atk,def,mult=1,element=1,dealt=0,taken=0,attackScaled=true,critical=false,criticalDamage=0,criticalResist=0}) {
+    damage({atk,def,mult=1,element=1,dealt=0,taken=0,attackScaled=true,critical=false,criticalDamage=0,criticalResist=0,finalReduction=0}) {
       return atk*mult*element*(attackScaled?combatReference.attackFactor(atk,def):1)
         *(critical?combatReference.criticalMultiplier(criticalDamage,criticalResist):1)
-        *Math.max(.25,1+dealt+taken);
+        *Math.max(.25,1+dealt+taken)*(1-Math.min(1,Math.max(0,finalReduction)));
     },
   });
 
@@ -533,6 +533,7 @@
         element: elemMult(f,target,isPlayer?advPlus:0),
         dealt: (f.synergyDamage||0)+(isSkill&&isPlayer?burstPct:0)+(isPlayer&&target.boss?bossDmg:0),
         taken: sumStatus(target,'vuln'),
+        finalReduction: target.finalReduction || 0, // 모드별 보정 확인 전에는 0
       });
       // 작은 정수 HP와 최소 1 피해는 데모 규칙. 검증되지 않은 한국판 치확은 사용하지 않는다.
       return atk>0 && mult>0 ? Math.max(1,Math.round(result/T4.referenceAtkUnit)) : 0;
@@ -615,7 +616,6 @@
         if (f.art && f.art.skillHeal) { const h = Math.round(f.maxHp * f.art.skillHeal * (1 - healCut(f))); f.hp = Math.min(f.maxHp, f.hp + h); events.push(`${f.name} 아티팩트: 회복 ${h}`); }
         return;
       }
-      f.sp = Math.min(100, f.sp + T4.spPerHit);
       const d0 = hit(f, target, 1, isPlayer, false);
       if (f.art) { // 아티팩트: 평타 연계
         const a = f.art;
@@ -634,6 +634,7 @@
     while (!result) {
       t += dt;
       for (const f of A.concat(B)) {
+        if (f.hp > 0) f.sp = Math.min(100, f.sp + (f.spRegenPerSec || 0) * dt);
         if (f.art && f.hp > 0) lowCheck(f);
         if (!f.status.length) continue;
         // 쓰라림: 1초마다 피해 (방어 비율 적용, 보호막이 먼저 받음)
