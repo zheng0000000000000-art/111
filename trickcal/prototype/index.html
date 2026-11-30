@@ -219,6 +219,13 @@
   @keyframes actor-cast {0%{transform:translateX(0) scale(1)}45%{transform:translateX(9px) scale(1.12)}100%{transform:translateX(0) scale(1)}}
   @keyframes actor-pop {0%{opacity:0;transform:translate(-50%,14px) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-17px) scale(1.12)}}
   @media (max-width:520px) {.arena{height:300px}.arena-unit.actor{width:clamp(43px,14%,65px)}.actor-label{font-size:9px}.actor-pop{font-size:16px}}
+  .mode-title {display:flex;align-items:flex-start;gap:10px;margin:20px 2px 8px;padding-top:12px;border-top:1px solid var(--line);}
+  .mode-title strong {font-size:16px;}.mode-title p {margin:2px 0 0;}
+  .mode-badge {display:inline-block;padding:3px 8px;border-radius:7px;white-space:nowrap;font-size:12px;font-weight:800;}
+  .mode-badge.main {background:#e6f1ff;color:#174ba3;}
+  .mode-badge.experiment {background:#fff0d5;color:#894f0a;}
+  .experiment-mode {border-style:dashed;border-color:#e0bd75;}
+  .main-mode {border-left:4px solid var(--accent);}
   @media (prefers-reduced-motion:reduce){.actor-body,.actor-pop{animation:none!important}}
 
 </style>
@@ -226,7 +233,7 @@
 <body>
 <main>
   <h1>에르핀의 모험 <span class="sub">프로토타입</span></h1>
-  <div class="sub">두 사도 조합으로 같은 몬스터 전투를 비교하거나, 에르핀과 함께 모험을 시작하세요.</div>
+  <div class="sub">본편은 영입·파티 구성 모험, 실험실은 고정 파티 비교 및 수치 검증용으로 구분했습니다.</div>
   <div class="sub" style="font-size:12px">비공식 팬 제작 · 트릭컬 리바이브 지원용 프로토타입. 캐릭터는 자체 제작 임시 SVG 애니메이션으로 표시 · 트릭컬 노트 피해 산식 참고 · 3성 100레벨 실측 12명/미수집 사도 역할별 임시값 · 6학년/스킬 10레벨 기준(스킬 계수는 검증 중) · 어사이드/아티팩트/스펠 전투 미적용 · 몬스터 및 수치 환산은 데모용</div>
 
   <div id="hud" class="panel" hidden></div>
@@ -241,7 +248,8 @@
     <div id="rules"></div>
   </details>
   <details class="panel">
-    <summary>반복 시뮬레이션 (균형 확인용)</summary>
+    <summary><span class="mode-badge experiment">실험용</span> 반복 시뮬레이션 · 균형 검증</summary>
+    <p class="sub">개발 중 전투 수치 확인을 위한 도구입니다. 본편 플레이 결과·업적에는 영향을 주지 않습니다.</p>
     <div class="row" style="margin-top:8px">
       <label>판 수 <input id="simN" type="number" value="500" min="50" max="5000" step="50" style="width:90px"></label>
       <button id="simRun">돌리기</button>
@@ -354,13 +362,9 @@
     const GROUPS = { collect: '시너지 파티 수집 (핵심)', dex: '도감 (판을 넘어 누적)', challenge: '도전' };
     const dexN = loadDex().size, dexT = listMembers().length;
     const achTable = (set, random) => Object.keys(GROUPS).filter(g => !random || g === 'challenge').map(g => `<h3 style="margin:10px 0 4px">${GROUPS[g]}</h3><table>${C.T7.filter(a => a.group === g).map(a => `<tr><td>${set.has(a.id) ? '<span class="ok">달성</span>' : '<span class="sub">-</span>'}</td><td><b>${esc(a.name)}</b></td><td class="sub">${esc(a.desc)}${a.id === 'dex-apostles' ? ` (${dexN} / ${dexT})` : ''}</td><td><span class="tag">보상 ${esc(a.reward)}</span></td></tr>`).join('')}</table>`).join('');
-    show(`<section class="panel trial-intro">
-      <div class="battle-kicker">사도 조합 체험</div>
-      <h2 class="trial-name">같은 적, 다른 동료</h2>
-      <p class="sub">보유 사도와 상관없이, 에르핀과 두 파티로 같은 몬스터 무리를 만나 보세요.</p>
-      <button class="primary" id="trialIntro">조합 체험 시작</button>
-    </section><div class="panel">
-      <h2>모험 모드</h2>
+    show(`<div class="mode-title"><span class="mode-badge main">본편</span><div><strong>이벤트 플레이</strong><p class="sub">사도를 영입하고 파티를 구성하며 모험을 진행합니다.</p></div></div>
+    <div class="panel main-mode">
+      <h2>본편 · 모험 모드</h2>
       <p>호스트: ${elTag(host.element)} <b>${esc(host.name)}</b> <span class="sub">${roleName(host.role)} · ${rowName(host)} · 혼자 출발하는 주인공이라 체력·공격이 높음${host.promoteTo ? ` · 완주하면 ${esc(U[host.promoteTo].name)}(으)로 승급` : ''}</span></p>
       ${C.HOST.ruleText ? `<p><span class="tag">호스트 규칙</span> ${esc(C.HOST.ruleText)}</p>` : ''}
       ${C.R0.parties.map(p => `<p><span class="tag">시너지 파티 목록</span> <b>${esc(p.name)}</b>: ${esc(p.idea)}<br><span class="sub">${[host.name].concat(p.core.map(id => U[id].name)).join(' · ')} + ${p.oneOf.map(id => U[id].name).join('/')} 중 1명 · ${esc(p.why)}. 목록 사도가 보스 후보에 나오기 쉽다 (따라가지 않아도 됨)</span></p>`).join('')}
@@ -372,7 +376,14 @@
     <div class="panel"><h2>업적 · ${esc(host.name)} 판</h2>
       <p class="sub">최고 도달 ${loadBest(false) || '-'}구간</p>${achTable(ach)}
     </div>
-    ${unlocked ? `<div class="panel"><h2>업적 · 무작위 호스트 판</h2><p class="sub">최고 도달 ${loadBest(true) || '-'}구간</p>${achTable(achR, true)}</div>` : ''}`);
+    ${unlocked ? `<div class="panel"><h2>업적 · 무작위 호스트 판</h2><p class="sub">최고 도달 ${loadBest(true) || '-'}구간</p>${achTable(achR, true)}</div>` : ''}
+    <div class="mode-title"><span class="mode-badge experiment">실험용</span><div><strong>조합 비교 실험실</strong><p class="sub">본편 진행·보상과 분리된 고정 파티 테스트입니다.</p></div></div>
+    <section class="panel trial-intro experiment-mode">
+      <div class="battle-kicker">실험실 · 조합 비교</div>
+      <h2 class="trial-name">같은 적, 다른 동료</h2>
+      <p class="sub">보유 사도와 상관없이 에르핀과 두 파티로 같은 몬스터 무리를 비교합니다. 본편의 영입·보상 진행에는 반영되지 않습니다.</p>
+      <button class="primary" id="trialIntro">조합 비교 실험 시작</button>
+    </section>`);
     $('trialIntro').onclick = () => trialSelect({});
     $('go').onclick = () => { run = Game.start(null, { frames: true }); route(); };
     if (unlocked) $('goRandom').onclick = () => { run = Game.start(null, { frames: true, randomHost: true }); route(); };
