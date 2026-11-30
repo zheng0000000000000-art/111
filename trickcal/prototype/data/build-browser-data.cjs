@@ -4,6 +4,7 @@ const path=require('node:path');
 for(const {name,globalName} of [
   {name:'apostles',globalName:'ApostleTable'},
   {name:'apostle-stats',globalName:'ApostleStats'},
+  {name:'skill-lv10',globalName:'SkillLevel10'},
   {name:'combat-content',globalName:'CombatContent'},
 ]){
   const input=path.join(__dirname,name+'.json');
