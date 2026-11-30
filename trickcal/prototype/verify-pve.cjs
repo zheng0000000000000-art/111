@@ -66,3 +66,23 @@ assert.equal(G.unitById['다야'].grades[2].highUnlocked,false);
 assert.equal(G.unitById['다야'].grades[3].highUnlocked,true);
 assert.equal(G.CONFIG.T4.fixedApostleGrade,6);
 assert.equal(G.unitById['뮤트'].grades[5].grade,6);
+
+// 실측 기반 치명타 확률 추정식은 공식 확정 산식과 분리한다.
+assert.equal(G.combatReference.estimatedCriticalRate(100,100),.30);
+assert(G.combatReference.estimatedCriticalRate(10,100)>=.05);
+assert(G.combatReference.estimatedCriticalRate(100000,1)<=.75);
+assert.equal(G.combatReference.rollCritical({chance:0},()=>0),false);
+assert.equal(G.combatReference.rollCritical({chance:1},()=>.99),true);
+assert.equal(G.combatReference.rollCritical({critical:100,resistance:100},()=>.2),true);
+assert.equal(G.combatReference.rollCritical({critical:100,resistance:100},()=>.5),false);
+
+const status=G.combatReference.statusRules;
+const fighter={status:[],channel:{immunity:['down','taunt']}};
+assert.equal(status.apply(fighter,{kind:'down',t:2}),false);
+assert.equal(fighter.status.length,0);
+assert.equal(status.apply(fighter,{kind:'atkDown',t:5,value:.2}),true);
+assert.equal(status.apply(fighter,{kind:'atkUp',t:5,value:.3}),true);
+assert.equal(status.dispel(fighter,{polarity:'buff',count:1}),1);
+assert.deepEqual(fighter.status.map(x=>x.kind),['atkDown']);
+assert.equal(status.dispel(fighter,{polarity:'debuff',count:1}),1);
+assert.equal(fighter.status.length,0);
