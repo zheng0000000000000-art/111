@@ -595,6 +595,7 @@
     // 효과 블록 실행
     const apply = (f, effects, allies, foes, isPlayer, front, label) => {
       for (const e of effects) {
+        combatReference.validateEffect(e);
         if (e.type === 'channel') {
           // SP 소모와 처치 회복을 한 발씩 적용한다. 다른 사도도 사용할 수 있는 지속 시전 블록.
           f.channel={source:f,targets:foes,mult:e.mult,interval:e.interval||0.2,acc:0,
