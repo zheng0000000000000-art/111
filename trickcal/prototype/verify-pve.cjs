@@ -42,3 +42,18 @@ assert(crit>normal,'치명 피해 계수가 실제 데미지에 적용돼야 한
 const reduced=ref.damage({atk:3000,def:2000,mult:1,dealt:.2,takenReduction:.1});
 assert(Math.abs(reduced/normal-1.1)<1e-6,'받는 피해 감소는 피해량 증감 항에서 차감한다');
 assert(G.UNITS.every(u=>u.high==null || u.high.cd===u.officialMax.highCooldownSeconds || u.officialMax.highCooldownSeconds===0),'스킬 쿨타임을 더는 0.3배로 줄이지 않는다');
+
+// 공식 계산식의 단계를 서로 구분해 관찰할 수 있어야 한다.
+const detail=G.combatReference.breakdown({atk:3000,def:2000,mult:2,element:1.5,dealt:.2,takenReduction:.1,finalReduction:.2});
+assert.equal(detail.baseDamage,6000);
+assert.equal(detail.elementFactor,1.5);
+assert(Math.abs(detail.damageVariationFactor-1.1)<1e-12);
+assert.equal(detail.finalReductionFactor,.8);
+assert(Math.abs(detail.finalDamage-6000*1.5*detail.attackFactor*1.1*.8)<1e-6);
+assert.equal(detail.finalDamage,G.combatReference.damage({atk:3000,def:2000,mult:2,element:1.5,dealt:.2,takenReduction:.1,finalReduction:.2}));
+assert.equal(G.combatReference.damage({atk:3000,def:2000,mult:2,element:1.5,dealt:-10}),G.combatReference.damage({atk:3000,def:2000,mult:2,element:1.5,dealt:-.75}));
+
+assert.equal(G.unitById['스노키'].attackType,'physical');
+assert.equal(G.unitById['에르핀(왕도)'].attackType,'magic');
+assert.throws(()=>G.combatReference.damage({atk:1,attackType:'unknown'}),RangeError);
+assert.equal(G.combatReference.breakdown({atk:100,def:50000,attackScaled:false}).attackFactor,1);
