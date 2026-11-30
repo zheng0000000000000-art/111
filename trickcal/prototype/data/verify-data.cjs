@@ -48,3 +48,34 @@ assert.deepEqual(G.ARTIFACTS,content.artifacts,'artifacts must come from table')
 assert.deepEqual(G.SPELLS,content.spells,'spells must come from table');
 assert.deepEqual(G.combatReference.rules,content.combatFormula,'formula rule table mismatch');
 assert.deepEqual([...G.combatReference.statusRules.supportedEffects].sort(),content.status.supportedEffects.slice().sort());
+
+// 3단계: 실제 시트 값은 원본 그대로 보관하고 6학년·10레벨 체험 기준으로 연결한다.
+const baseline=require('./apostle-stats.json');
+const baselineBrowser=require('./apostle-stats.browser.js');
+assert.deepEqual(baselineBrowser,baseline,'apostle stats browser mirror mismatch');
+assert.equal(baseline.baseline.star,3);
+assert.equal(baseline.baseline.level,100);
+assert.equal(G.CONFIG.T4.fixedApostleGrade,6);
+assert.equal(G.CONFIG.T4.fixedSkillLevel,10);
+assert.equal(G.CONFIG.T4.enableAside,false);
+assert.equal(G.CONFIG.T4.enableArtifacts,false);
+assert.equal(G.CONFIG.T4.enableSpells,false);
+assert.equal(baseline.characters['에르핀(왕도)'].base.hp,47497);
+assert.deepEqual(baseline.characters['에르핀(왕도)'].sp,{max:600,initial:400,perTick:40,perHit:1});
+const measured=G.buildPlayerTeam(G.start(42))[0];
+assert.equal(measured.statSource,'measured');
+assert.equal(measured.spSource,'sheet');
+assert.equal(measured.hp,Math.round(47497/G.CONFIG.T4.statScale.hp));
+assert.equal(measured.sp,400/600*100);
+assert.equal(measured.spRegenPerSec,40/600*100);
+assert.equal(measured.spHitGain,1/600*100);
+assert.equal(measured.art,null);
+const unknownRun=G.start(42,{hostId:'시스트'});
+const unknown=G.buildPlayerTeam(unknownRun)[0];
+assert.equal(unknown.statSource,'role-fallback');
+assert.equal(unknown.spSource,'sheet');
+const partial=G.buildPlayerTeam(G.start(42,{hostId:'우로스'}))[0];
+assert.equal(partial.statSource,'measured');
+assert.equal(partial.spSource,'fallback');
+assert.equal(G.unitById['네르'].baseline.base.hp,33798);
+console.log('PASS: baseline stat/SP integration and fallback statuses');
