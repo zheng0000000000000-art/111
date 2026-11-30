@@ -219,7 +219,8 @@
   const skillLine = u => {
     const parts = [];
     if (u.low) parts.push(`저학년: ${esc(u.low.name)}`);
-    if (u.high) parts.push(`고학년(${C.T4.highSkillGrade}학년~): ${esc(u.high.name)}`);
+    if (u.high) parts.push(`고학년: ${esc(u.high.name)}`);
+    if (u.aside) parts.push('어사이드 A1·A2·A3 장착');
     if (u.passive) parts.push(`패시브: ${esc(u.passive.name)}`);
     const tags = (u.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join(' ');
     return `<div class="sub">${parts.join(' · ')}</div>${tags ? `<div>${tags}</div>` : ''}`;
@@ -359,7 +360,7 @@
     show(`<section class="panel trial-intro"><div class="battle-kicker">사도 조합 체험</div>
       <h2 class="trial-name">가시덩굴 소탕</h2>
       <p>큰 가시덩굴의 광역 공격 · 가시씨앗의 후열 견제 · 포자버섯의 회복.</p>
-      <p class="sub">두 파티의 적은 동일해요. 모두 4학년으로 시작하며 계정 성장, 아이템, 단독 호스트 보정은 적용되지 않아요.</p></section>
+      <p class="sub">두 파티의 적은 동일해요. 모두 육성 완료 기준(6학년·스킬 Lv.13·어사이드 3단계 장착)으로 시작합니다. 계정 성장과 아티팩트, 단독 호스트 보정은 적용하지 않습니다.</p></section>
       <div class="cols">${Object.entries(Game.TRIAL_PARTIES).map(([key,units])=>`<div class="panel"><h2>${label(key)}</h2>
         <div class="party">${units.map((id,i)=>`<span class="chip ${i===2?'trial-ally':''}">${elTag(U[id].element)} <b>${esc(id)}</b></span>`).join('')}</div>
         <p class="sub">${key==='a'?'아군이 받는 피해를 줄이는 동료':'아군 SP를 채워 주는 동료'}</p>
@@ -378,7 +379,7 @@
   function bossSelect() {
     const party = new Set(run.party.map(m => U[m.id].element));
     show(`<div class="panel"><h2>영입할 동료를 고르세요</h2>
-      <p class="sub">몬스터 <b>${esc(Game.enemyBoss(run).name)}</b>를 물리치면 선택한 사도가 합류합니다. ★이 높을수록 몬스터가 강하고 영입 학년도 높습니다.</p>
+      <p class="sub">몬스터 <b>${esc(Game.enemyBoss(run).name)}</b>를 물리치면 선택한 사도가 합류합니다. ★이 높을수록 몬스터가 강하지만, 영입한 사도는 모두 동일한 육성 완료 상태로 합류합니다.</p>
       ${legend()}
       <div class="grid">${run.bossChoices.map((b, i) => {
         const u = U[b.id]; const grade = Game.bossGrade(b);
@@ -414,7 +415,7 @@
   function itemScreen() {
     const g = run.lastGain; const gain = g && g.coins ? `<p class="ok">승리! 코인 +${g.coins} (지금 ${run.coins})</p>` : '';
     show(`<div class="panel"><h2>스펠을 고르세요</h2>${gain}
-      <p class="sub">스펠은 파티 전체에 걸린다 (월반 스펠은 바로 적용)</p>
+      <p class="sub">스펠은 파티 전체에 적용됩니다. 사도 학년은 6학년으로 고정됩니다.</p>
       <div class="grid">${run.itemChoices.map((it, i) => `<button class="card" data-i="${i}">
         <b>${esc(it.name)}</b> ${gradeTag(it)}<div class="sub">${esc(it.desc)}</div></button>`).join('')}</div>
       <div style="margin-top:8px"><button id="skip">고르지 않기</button></div></div>`);
