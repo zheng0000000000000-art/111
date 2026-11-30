@@ -170,13 +170,58 @@
   .unit-token.monster { border-radius:11px 11px 15px 15px; border-color:#6e4331; background:#fbe3d2; color:#583422; }
   .unit-token.monster.leader { background:#f7c18b; border-width:3px; }
   @media (max-width:520px) { .unit-number .monster-name { display:none; } }
+
+  /* 캐릭터형 전투 표시: 고정 진형 + 움직이는 SVG 배우. 계산 엔진과 분리. */
+  .arena { height:clamp(280px,46vw,370px); overflow:hidden;
+    background:radial-gradient(ellipse at 50% 115%,#dbcf83 0 19%,transparent 62%),
+      linear-gradient(180deg,#9cd7e4 0 34%,#9acba0 35% 64%,#9ac16f 65% 100%); }
+  .arena::before { inset:0;transform:none;background:
+    radial-gradient(ellipse at 12% 56%,#3d855c 0 13%,transparent 14%),
+    radial-gradient(ellipse at 88% 48%,#3f885f 0 12%,transparent 13%),
+    linear-gradient(90deg,#4a785b55 0 5%,transparent 18% 82%,#4a785b55 95%); }
+  .arena::after { border-left:1px dashed #507a5163;top:25%;bottom:17%; }
+  .arena-label { background:#fcf8e4df; z-index:20; }
+  .arena-unit.actor { width:clamp(49px,12%,86px);height:37%; transform:translate(-50%,-77%);pointer-events:none; }
+  .arena-unit.actor::before { content:"";position:absolute;inset:auto 9% 5%;height:9%;border-radius:50%;background:#30462d44; }
+  .actor-body { position:absolute;inset:0 0 16%;display:flex;align-items:flex-end;justify-content:center;
+    transform-origin:50% 90%;animation:actor-idle 2.2s ease-in-out infinite;animation-delay:var(--phase); }
+  .actor-sprite { width:100%;max-height:100%;overflow:visible;filter:drop-shadow(0 3px 2px #30472955); }
+  .actor.enemy .actor-sprite { transform:scaleX(-1); }
+  .actor.action-hit .actor-body {animation:actor-hit .26s ease-out both;animation-delay:var(--action-delay);}
+  .actor.action-cast .actor-body,.actor.action-attack .actor-body {animation:actor-cast .38s ease-out both;animation-delay:var(--action-delay);}
+  .actor.action-heal .actor-sprite {filter:drop-shadow(0 0 9px #b1ffbe);}
+  .actor.action-guard .actor-sprite {filter:drop-shadow(0 0 9px #a5ecff);}
+  .actor.down {opacity:.35;filter:grayscale(1);}
+  .actor.down .actor-body {animation:none;transform:rotate(75deg) translateY(12px);}
+  .actor-label {position:absolute;z-index:3;bottom:5%;left:50%;transform:translateX(-50%);
+    font:700 clamp(9px,1.6vw,12px)/1.25 var(--font-body);white-space:nowrap;background:#183824ca;color:white;
+    padding:2px 4px;border-radius:5px;max-width:135%;text-overflow:ellipsis;overflow:hidden;}
+  .actor.host .actor-label {background:#9d6320;}
+  .actor-bars {position:absolute;z-index:4;bottom:-9%;left:4%;width:92%;display:grid;gap:2px;}
+  .actor-hp,.actor-sp {display:block;position:relative;width:100%;height:6px;border-radius:4px;border:1px solid #172a20;background:#27332d;overflow:hidden;}
+  .actor-hp i,.actor-hp b,.actor-sp i {position:absolute;left:0;top:0;bottom:0;display:block;}
+  .actor-hp i {background:#5ddd6a;}.actor-hp b {background:#88d8ff9e;}
+  .actor-sp {height:4px;}.actor-sp i {background:#83a8ff;}
+  .actor-pop {position:absolute;z-index:8;top:4%;left:50%;font:900 clamp(16px,3vw,26px)/1 var(--font-display);
+    color:#fff0b1;-webkit-text-stroke:1px #814822;text-shadow:0 2px 3px #713c28;animation:actor-pop .43s ease-out both;animation-delay:var(--action-delay);white-space:nowrap;}
+  .actor-pop.heal {color:#bcffd0;-webkit-text-stroke:1px #2f7c46;}.actor-pop.guard {color:#c5edff;-webkit-text-stroke:1px #38718c;}
+  .battle-stats {margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;}
+  .battle-stats summary {font-weight:700;cursor:pointer;}
+  .battle-stats .health-cards {margin-top:8px;}
+  @keyframes actor-idle {0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @keyframes actor-hit {0%{transform:translateX(0)}45%{transform:translateX(-7px) rotate(-9deg)}100%{transform:translateX(0)}}
+  @keyframes actor-cast {0%{transform:translateX(0) scale(1)}45%{transform:translateX(9px) scale(1.12)}100%{transform:translateX(0) scale(1)}}
+  @keyframes actor-pop {0%{opacity:0;transform:translate(-50%,14px) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-17px) scale(1.12)}}
+  @media (max-width:520px) {.arena{height:300px}.arena-unit.actor{width:clamp(43px,14%,65px)}.actor-label{font-size:9px}.actor-pop{font-size:16px}}
+  @media (prefers-reduced-motion:reduce){.actor-body,.actor-pop{animation:none!important}}
+
 </style>
 </head>
 <body>
 <main>
   <h1>에르핀의 모험 <span class="sub">프로토타입</span></h1>
   <div class="sub">두 사도 조합으로 같은 몬스터 전투를 비교하거나, 에르핀과 함께 모험을 시작하세요.</div>
-  <div class="sub" style="font-size:12px">비공식 팬 제작 · 트릭컬 리바이브 지원용 프로토타입. 캐릭터는 도형으로 표시 · 트릭컬 노트 피해 산식 참고 · 사도와 몬스터 수치는 데모용</div>
+  <div class="sub" style="font-size:12px">비공식 팬 제작 · 트릭컬 리바이브 지원용 프로토타입. 캐릭터는 자체 제작 임시 SVG 애니메이션으로 표시 · 트릭컬 노트 피해 산식 참고 · 사도와 몬스터 수치는 데모용</div>
 
   <div id="hud" class="panel" hidden></div>
   <div id="screen"></div>
@@ -199,8 +244,12 @@
   </details>
 </main>
 
+<script src="data/apostles.browser.js"></script>
+  <script src="data/combat-content.browser.js"></script>
 <script src="units.js"></script>
+<script src="combat-core.js"></script>
 <script src="game.js"></script>
+<script src="battle-visuals.js"></script>
 <script src="sim.js"></script>
 <script>
 (function () {
@@ -219,7 +268,8 @@
   const skillLine = u => {
     const parts = [];
     if (u.low) parts.push(`저학년: ${esc(u.low.name)}`);
-    if (u.high) parts.push(`고학년(${C.T4.highSkillGrade}학년~): ${esc(u.high.name)}`);
+    if (u.high) parts.push(`고학년: ${esc(u.high.name)}`);
+    if (u.aside) parts.push('어사이드 A1·A2·A3 장착');
     if (u.passive) parts.push(`패시브: ${esc(u.passive.name)}`);
     const tags = (u.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join(' ');
     return `<div class="sub">${parts.join(' · ')}</div>${tags ? `<div>${tags}</div>` : ''}`;
@@ -337,12 +387,20 @@
         if (!b) return '';
         return `<div class="panel"><h2>${label(key)}</h2>
           <p class="sub">${b.win ? '승리' : '패배'} · 에르핀 남은 체력 ${Math.ceil(b.A[0].hp)} / ${b.A[0].maxHp}</p>
-          <p>${key==='a' ? '셰럼이 부여한 보호막이 피해 <b>'+b.trial.absorbed+'</b> 흡수' : '뮤트가 에르핀에게 SP <b>+'+b.trial.sp+'</b> 제공'}</p>
+          <p>${key==='a' ? '셰럼의 받는 피해 감소 효과로 피해 <b>'+b.trial.mitigated+'</b> 경감' : '뮤트의 지속 회복으로 에르핀 SP <b>+'+Math.round(b.trial.sp)+'</b> 회복'}</p>
           <p>마력탄 폭주 <b>${b.trial.casts}회</b></p></div>`;
       }).join('');
+      const a=next.a?.trial, b=next.b?.trial;
+      const interpretation=a && b ? `<section class="panel" id="trialInterpretation" aria-label="파티 지원 효과 비교">
+        <h3>왜 전투 결과가 달라졌을까?</h3>
+        <p>셰럼 조합은 받는 피해를 <b>${a.mitigated}</b> 경감했고, 뮤트 조합은 에르핀의 SP를 지속적으로 <b>+${Math.round(b.sp)}</b> 회복시켰어요.</p>
+        <p><b>스킬 발동 횟수 차이: ${Math.abs(a.casts-b.casts)}회</b> · 셰럼 조합 ${a.casts}회 / 뮤트 조합 ${b.casts}회</p>
+        <p class="sub">이 전투의 관찰 결과입니다. 생존 지원과 SP 지원이 스킬 사용 및 남은 체력에 미치는 영향을 비교해 보세요. 모든 전투에서 한 조합이 더 좋다는 뜻은 아닙니다.</p>
+      </section>` : '';
       show(`<section class="panel trial-intro"><div class="battle-kicker">사도 조합 체험</div>
         <h2 class="trial-name">두 조합 비교</h2><p class="sub">적 편성과 적의 초기 스탯은 같아요. 셰럼과 뮤트가 에르핀을 도운 방식이 달랐어요.</p></section>
         <div class="cols" id="trialComparison">${cards}</div>
+        ${interpretation}
         <div class="row"><button class="primary" id="trialPickAgain">조합 다시 고르기</button><button id="trialBack">처음 화면</button></div>`);
       $('trialBack').onclick=startScreen;
       $('trialPickAgain').onclick=()=>trialSelect({});
@@ -351,10 +409,10 @@
     show(`<section class="panel trial-intro"><div class="battle-kicker">사도 조합 체험</div>
       <h2 class="trial-name">가시덩굴 소탕</h2>
       <p>큰 가시덩굴의 광역 공격 · 가시씨앗의 후열 견제 · 포자버섯의 회복.</p>
-      <p class="sub">두 파티의 적은 동일해요. 모두 3학년으로 시작하며 계정 성장, 아이템, 단독 호스트 보정은 적용되지 않아요.</p></section>
+      <p class="sub">두 파티의 적은 동일해요. 모두 육성 완료 설정(6학년·스킬 Lv.13 데이터·어사이드 3단계 장착)으로 시작합니다. 일부 스킬 계수와 고유 효과는 검증 중입니다. 계정 성장과 아티팩트, 단독 호스트 보정은 적용하지 않습니다.</p></section>
       <div class="cols">${Object.entries(Game.TRIAL_PARTIES).map(([key,units])=>`<div class="panel"><h2>${label(key)}</h2>
         <div class="party">${units.map((id,i)=>`<span class="chip ${i===2?'trial-ally':''}">${elTag(U[id].element)} <b>${esc(id)}</b></span>`).join('')}</div>
-        <p class="sub">${key==='a'?'아군 보호막을 주는 동료':'아군 SP를 채워 주는 동료'}</p>
+        <p class="sub">${key==='a'?'아군이 받는 피해를 줄이는 동료':'아군 SP를 채워 주는 동료'}</p>
         <button class="primary" data-trial="${key}">이 조합으로 전투</button></div>`).join('')}</div>
       <button id="trialBack">처음 화면</button>`);
     document.querySelectorAll('[data-trial]').forEach(btn=>btn.onclick=()=>play(btn.dataset.trial));
@@ -370,7 +428,7 @@
   function bossSelect() {
     const party = new Set(run.party.map(m => U[m.id].element));
     show(`<div class="panel"><h2>영입할 동료를 고르세요</h2>
-      <p class="sub">몬스터 <b>${esc(Game.enemyBoss(run).name)}</b>를 물리치면 선택한 사도가 합류합니다. ★이 높을수록 몬스터가 강하고 영입 학년도 높습니다.</p>
+      <p class="sub">몬스터 <b>${esc(Game.enemyBoss(run).name)}</b>를 물리치면 선택한 사도가 합류합니다. ★이 높을수록 몬스터가 강하지만, 영입한 사도는 모두 동일한 육성 완료 상태로 합류합니다.</p>
       ${legend()}
       <div class="grid">${run.bossChoices.map((b, i) => {
         const u = U[b.id]; const grade = Game.bossGrade(b);
@@ -406,7 +464,7 @@
   function itemScreen() {
     const g = run.lastGain; const gain = g && g.coins ? `<p class="ok">승리! 코인 +${g.coins} (지금 ${run.coins})</p>` : '';
     show(`<div class="panel"><h2>스펠을 고르세요</h2>${gain}
-      <p class="sub">스펠은 파티 전체에 걸린다 (월반 스펠은 바로 적용)</p>
+      <p class="sub">스펠은 파티 전체에 적용됩니다. 사도 학년은 6학년으로 고정됩니다.</p>
       <div class="grid">${run.itemChoices.map((it, i) => `<button class="card" data-i="${i}">
         <b>${esc(it.name)}</b> ${gradeTag(it)}<div class="sub">${esc(it.desc)}</div></button>`).join('')}</div>
       <div style="margin-top:8px"><button id="skip">고르지 않기</button></div></div>`);
@@ -513,7 +571,7 @@
   // ─── 전투 재생 (전투 계산은 game.js의 기존 프레임을 그대로 사용) ───
   function playBattle(bt, title, done, options = {}) {
     if (playing) clearInterval(playing);
-    let i = 0, speed = 1, last = -1; const recent = [], effects = new Map();
+    let i = 0, speed = 1, last = -1; const recent = [], effects = new Map(), casts = new Map();
     let eventCount = 0, hostMoment = '', assistUntil = 0;
     const hostIndex = bt.A.findIndex(x => x.host);
     const host = bt.A[hostIndex];
@@ -539,8 +597,7 @@
       <div class="arena" id="battleStage" aria-hidden="true"></div>
       <div class="battle-signal" id="battleSignal"><span class="signal-label">호스트 관찰</span><span class="signal-detail">호스트의 상태와 스킬 변화를 여기서 확인하세요.</span></div>
       <div class="row battle-controls" id="battleControls"><button id="sp">2배속</button><button id="skipB">결과 보기</button></div>
-      <section class="health-cards" aria-label="체력 카드"><h3 class="health-head">체력 카드</h3><div class="cols" id="healthCards"></div>
-      <div class="sub">▲ 앞줄 상대에게 유리 · ▼ 불리 · 파란 막대: 보호막 · 아래 가는 막대: SP</div></section>
+      <details class="battle-stats"><summary>전투 상세 수치 보기</summary><section class="health-cards" aria-label="전투 상세 수치"><div class="cols" id="healthCards"></div><div class="sub">▲ 유리 · ▼ 불리 · 파란 막대: 보호막 · 아래 가는 막대: SP</div></section></details>
       <section class="battle-recap" id="battleRecap" aria-label="전투 요약" hidden></section>
     </section>`;
     const front = (team, st) => {
@@ -553,7 +610,7 @@
       for (const g of teams) g.slots.forEach(({ k }) => {
         const [hp, shield] = f.s[g.key][k], [oldHP, oldShield] = prev.s[g.key][k];
         const hit = hp < oldHP, heal = hp > oldHP, guard = shield !== oldShield;
-        if (hit || heal || guard) effects.set(g.key + k, { type: hit ? 'hit' : heal ? 'heal' : 'guard', at: f.t });
+        if (hit || heal || guard) effects.set(g.key + k, { type: hit ? 'hit' : heal ? 'heal' : 'guard', at: f.t, amount:hit?oldHP-hp:heal?hp-oldHP:Math.abs(shield-oldShield) });
       });
     };
     function draw() {
@@ -564,13 +621,16 @@
         const frame = bt.frames[j];
         for (const e of frame.e) {
           recent.push([frame.t, e]); eventCount++; changed = true;
+          for (const g of teams) for (const {x,k} of g.slots) {
+            if (e.startsWith(x.name + ' ') && (e.includes('시전') || (x.low && e.includes(x.low.name)) || (x.high && e.includes(x.high.name)))) casts.set(g.key+k,frame.t);
+          }
           if (recent.length > 40) recent.shift();
         }
         // 건너뛸 때는 종료 직전의 타격 이펙트를 재생하지 않는다.
         if (!end || at - last <= 2) bump(frame, bt.frames[j - 1]);
-        const assist=frame.m?.find(m=>m.type==='shield'||m.type==='sp');
+        const assist=frame.m?.find(m=>m.type==='mitigate'||m.type==='sp'||m.type==='shield');
         if (assist) {
-          hostMoment=assist.source+' → '+assist.target+' · '+(assist.type==='sp'?'SP':'보호막')+' +'+assist.value;
+          hostMoment=assist.source+' → '+assist.target+' · '+(assist.type==='sp'?'SP 회복':assist.type==='mitigate'?'피해 경감':'보호막')+' +'+Math.round(assist.value);
           assistUntil=frame.t+3;
           recent.push([frame.t,hostMoment]); eventCount++; changed=true;
           if(recent.length>40) recent.shift();
@@ -595,11 +655,9 @@
       };
       $('battleStage').innerHTML = teams.map(g =>
         `<span class="arena-label ${g.css}">${g.label}</span>` + g.slots.map(({ x, k, left, top, name }) => {
-          const [hp] = f.s[g.key][k], fx = end ? null : active(g, k);
-          const age = fx ? (f.t - fx.at) / .45 : 0;
-          const token = x.host ? '호스트' : x.monster ? (x.boss ? '보스' : x.role==='support' ? '회복' : x.row===2 ? '원거리' : '전열') : ({ tank: '탱', dealer: '딜', support: '보조' }[x.role] || '적');
-          return `<span class="arena-unit   ${x.host ? 'host' : ''} ${hp <= 0 ? 'down' : ''} ${fx ? 'live-' + fx.type : ''}" style="--x:${left}%;--y:${top}%;--z:${Math.round(top)}"><span class="unit-token ${x.host ? 'host' : ''} ${g.css} ${x.role} ${x.monster ? 'monster' : ''} ${x.boss ? 'leader' : ''}">${token}</span>
-            ${fx ? `<span class="arena-fx ${fx.type}" style="--fade:${1 - age};--lift:${-Math.round(age * 16)}px">${{hit:'✦',heal:'＋',guard:'▱'}[fx.type]}</span>` : ''}<span class="unit-number">${x.host ? `<small>${name}</small>` : ''}${esc(x.host ? x.name : name)}${x.monster ? `<small class="monster-name"> · ${esc(x.name)}</small>` : ''}</span></span>`;
+          const [hp,shield,sp] = f.s[g.key][k], fx = end ? null : active(g, k);
+          const casting = !end && f.t - (casts.get(g.key+k) ?? -100) < .55;
+          return BattleVisuals.renderActor(x,{hp,shield,sp},{side:g.key==='a'?'ally':'enemy',left,top,phase:f.t,action:fx?.type||(casting?'cast':'idle'),actionAge:fx?(f.t-fx.at):(casting?f.t-casts.get(g.key+k):0),amount:fx?.amount||0});
         }).join('')
       ).join('');
       $('healthCards').innerHTML = teams.map((g, index) => {
@@ -635,7 +693,7 @@
         <div class="recap-grid"><div><span class="sub">호스트 남은 체력</span><strong>${host ? hostHP + ' / ' + host.maxHp : '–'}</strong></div>
         <div><span class="sub">아군 생존</span><strong>${survivors} / ${bt.A.length}명</strong></div></div>
         ${!bt.win && title === '일반 전투' ? '<div class="sub no">일반 전투에서 져서 판이 끝납니다.</div>' : ''}
-        ${bt.trial ? `<p class="sub" id="trialEvidence">${bt.trial.key==='a' ? '셰럼 → 에르핀: 보호막으로 피해 '+bt.trial.absorbed+' 흡수' : '뮤트 → 에르핀: SP +'+bt.trial.sp} · 마력탄 폭주 ${bt.trial.casts}회</p>` : ''}
+        ${bt.trial ? `<p class="sub" id="trialEvidence">${bt.trial.key==='a' ? '셰럼 → 에르핀: 받는 피해 '+bt.trial.mitigated+' 경감' : '뮤트 → 에르핀: 지속 SP 회복 +'+Math.round(bt.trial.sp)} · 마력탄 폭주 ${bt.trial.casts}회</p>` : ''}
         <div class="row recap-actions"><button id="replayBattle">같은 전투 다시 보기</button><button class="primary" id="next">${options.nextLabel || '계속'}</button></div>`;
       $('replayBattle').onclick = () => playBattle(bt, title, done, options);
       $('next').onclick = options.next || done;
@@ -651,7 +709,7 @@
     <li>성격 상성: 광기 → 순수 → 냉정 → 광기 (화살표 쪽을 이김), 활발 ↔ 우울은 서로에게 강함. 유리 ×${C.T5.advantage}, 불리 ×${C.T5.disadvantage}</li>
     <li>공명 사도(비비(신성), 우로스)는 영입할 때 성격을 하나 골라 그 성격으로 시너지와 상성에 들어간다</li>
     <li>시너지: 같은 성격 ${C.T5.synergy.map(s => `${s.count}명 +${Math.round(s.bonus * 100)}%`).join(', ')}. 성격 묶음별 보너스를 더해 <b>파티 전원</b>이 받음 (예: 4+2 = 75%)</li>
-    <li>피해: <a href="https://tr.triple-lab.com/dealdesc" target="_blank" rel="noopener noreferrer">트릭컬 노트</a>의 공격력·방어력 공컷, 성격 상성, 피해 증감 합산을 참고. 치명타 발생 확률과 콘텐츠별 비공개 보정은 적용하지 않음.</li>
+    <li>피해: <a href="https://tr.triple-lab.com/dealdesc" target="_blank" rel="noopener noreferrer">트릭컬 노트</a>의 물리·마법 방어력별 공컷, 성격 상성, 피해량 증감과 최종 피해 감소를 분리 적용. 실제 치명타 수치가 없는 사도는 임의 치명 확률을 생성하지 않으며 콘텐츠별 비공개 보정은 적용하지 않음.</li>
     <li>배치: 탱커 전열, 딜러 중열, 서포터 후열. 적은 앞줄부터 공격</li>
     <li>스킬은 자동 발동. 몬스터는 전열 강타·후열 견제·회복처럼 각자 다른 패턴을 사용</li>
     <li>갈림길: ⚔ 전투(이기면 스펠 ${C.T3.spellPick}장 중 1장 + 코인 ${C.T3.battleCoins}) / 🛒 상점(코인으로 아티팩트 구매 · 장착, 사도마다 ${C.T3.artifactSlots}개). 1구간은 전투 칸만, 2구간부터 구간마다 상점 1번 이상</li>

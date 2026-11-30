@@ -5,165 +5,21 @@
  * 스킬·패시브는 효과 블록(units.js 맨 위 설명)으로 돌아간다.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./units.js'));
-  else root.Game = factory(root.Units);
-})(typeof self !== 'undefined' ? self : this, function (UnitData) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./units.js'), require('./combat-core.js'), require('./data/combat-content.json'));
+  else root.Game = factory(root.Units, root.TrickcalCombat, root.CombatContent);
+})(typeof self !== 'undefined' ? self : this, function (UnitData, CombatCore, Content) {
   'use strict';
 
   // ───────────────────────── 수치 (제안서 8장 T번호) ─────────────────────────
-  const CONFIG = {
-    // T1. 구간·칸 구성, 파티 최대 인원
-    T1: {
-      baseStages: 5,        // 기본 구간 수 (R1). 11-27: 3 → 5 (시너지 파티 6명 = 호스트 + 5명 영입)
-      stepsPerStage: 3,     // 구간당 길 칸 수 (R1, R6)
-      nodeChoices: 2,       // 갈림길마다 고를 칸 수 (R6)
-      battleNodeRate: 0.65, // 칸이 전투일 확률 (나머지는 상점). 11-27 개정
-      firstStageBattleOnly: true, // 1구간은 전투 칸만 (11-27 사용자: 1구간 전투 고정, 무조건 이기는 정도)
-      shopPerStage: 1,      // 2구간부터 구간마다 상점 칸이 적어도 이만큼 나온다
-      partyMax: 6,          // 파티 최대 인원 (R4)
-    },
-    // T2. 보스 후보
-    T2: {
-      candidates: 3,               // 보스 후보 수 (R3)
-      tierWeights: [0.4, 0.4, 0.2], // ★1 / ★2 / ★3 후보가 나올 비율
-      // [가안] 엘다인 = 특별 보스. 구간이 오를수록 후보 한 자리가 엘다인으로 바뀔 확률이 오른다
-      // 확률 = min(max, perStage × (구간 - startStage + 1)), startStage 전에는 나오지 않음
-      eldain: {
-        startStage: 2, perStage: 0.12, max: 0.6,
-        mult: 1.15,      // ★3 보스보다 이만큼 더 강함 (실제 엘다인 데이터가 오면 다시 맞춤)
-        gradeBonus: 1,   // 영입하면 ★3 학년 + 이 값
-      },
-    },
-    // T3. 칸 보상과 카드 (R6, R7) — 11-27 개정: 본편 침략의 아티팩트 · 스펠
-    T3: {
-      startCoins: 10,   // 시작 코인
-      battleCoins: 8,   // 전투 칸 승리
-      bossCoins: 12,    // 보스 승리
-      spellPick: 3,     // 전투 칸 승리 후 스펠 후보 수 (1장 고름)
-      shopSize: 4,      // 상점 칸 아티팩트 진열 수
-      rerollCost: 3,    // 상점 다시 뽑기
-      artifactSlots: 1, // 사도마다 아티팩트 장착 칸 (1 → 괜찮으면 3)
-      gradeWeights: { 일반: 4, 고급: 3, 희귀: 2, 전설: 1 }, // 카드가 나오는 비중
-    },
-    // T4. 유닛 능력치 (고정값, 계정 성장 미반영 R2)
-    T4: {
-      roles: {
-        tank:    { name: '탱커',   row: 0, hp: 130, atk: 8,  def: 4, spd: 1.2 },
-        dealer:  { name: '딜러',   row: 1, hp: 75,  atk: 15, def: 1, spd: 1.0 },
-        support: { name: '서포터', row: 2, hp: 85,  atk: 6,  def: 2, spd: 1.1 },
-      },
-      gradeStep: 0.22,   // 학년 1 오를 때 능력치 증가율
-      spPerHit: 25,      // 공격 1번에 쌓이는 SP (100이면 저학년 스킬)
-      // 스킬 계수는 사도마다 units.js에 있다 (자리 표시용: 탱커 보호막 0.3, 딜러 2.6배, 서포터 회복 0.32)
-      highSkillGrade: 3, // [가안] 이 학년부터 고학년 스킬이 열린다 (트릭컬은 4학년. 프로토타입 학년 범위에 맞춰 3)
-      battleTimeLimit: 90, // 초. 넘기면 패배 (7장)
-      referenceAtkUnit: 1000,  // 데모 수치 → 계산기 입력 단위, 본편 실측이 아닌 데모 보정
-      referenceDefUnit: 4000,
-      hostHpMult: 2.2,     // 호스트(주인공) 체력 배율: 혼자 출발하므로
-      hostAtkMult: 1.8,    // 호스트(주인공) 공격 배율
-      // 역할별 호스트 추가 보정: 딜러 기준으로 맞춘 값이라, 탱커·서포터 호스트도 1구간을 혼자 넘을 수 있게 (11-26, 무작위 호스트)
-      hostRole: { tank: { hp: 1, atk: 1.5 }, dealer: { hp: 1, atk: 1 }, support: { hp: 1.2, atk: 2.7 } },
-      // 엘다인 호스트 추가 보정: 원래 능력치가 높아 같은 호스트 보정을 받으면 너무 쉬움 (11-27, 에르핀(왕도) 호스트)
-      hostEldain: { hp: 0.48, atk: 0.48 }, // 완주율 약 75%에 맞춤 (왕르핀 파티 · 연사 넣은 뒤 0.58 → 0.48)
-    },
-    // T5. 성격 시너지와 상성
-    T5: {
-      elements: ['광기', '냉정', '순수', '활발', '우울'],
-      // 광기 > 순수 > 냉정 > 광기, 활발 ↔ 우울은 서로에게 강함 (트릭컬 성격 구조와 같음)
-      strongAgainst: { 광기: ['순수'], 순수: ['냉정'], 냉정: ['광기'], 활발: ['우울'], 우울: ['활발'] },
-      // 트릭컬 공개 기준값 (역기획서 2-3): 유리 ×1.5, 반대 ×0.75. 활발↔우울은 서로 ×1.5
-      advantage: 1.5,
-      disadvantage: 0.75,
-      // 같은 성격 인원 → HP·피해량 보너스. 트릭컬처럼 성격 묶음별 보너스를 더해서 덱 전원이 받는다
-      // (예: 4+2 = 55+20 = 75%, 2+2+2 = 60%, 6 = 100%)
-      synergy: [
-        { count: 2, bonus: 0.20 },
-        { count: 4, bonus: 0.55 },
-        { count: 6, bonus: 1.00 },
-      ],
-      // [가안] 태그 시너지: 같은 효과 태그를 가진 동료 수 → 그 태그 효과가 세짐 (피해 배율·회복량·지속 수치 등에 곱함)
-      // 자리 표시용 유닛은 역할마다 태그가 하나뿐이라 꺼 둔다. 실제 사도 데이터가 들어오면 켠다
-      // 예: [{ count: 2, bonus: 0.25 }, { count: 3, bonus: 0.5 }]
-      tagSynergy: [],
-    },
-    // T6. 적·보스 강함
-    T6: {
-      stageScale: 0.65,     // 구간 1 오를 때 적 능력치 증가율 (11-27: 0.7 → 0.65, 완주율 목표 약 75%)
-      endlessScale: 0.22,    // (예전 값: 무한 구간 선형 추가 증가율. 11-27 저주로 바꿈)
-      curse: 0.3,            // 무한 구간 저주: 구간마다 저주 1단계, 적 체력 · 공격 ×(1 + curse)^단계 (11-27 사용자)
-      normalHp: .82, normalAtk: .78,
-      addHp: .72, addAtk: .77,
-      bossHpBase: .65, bossHpPerMember: .35,
-      bossAtkBase: .73, bossAtkPerMember: .27,
-      tierMult: [1.0, 1.4, 1.8], // ★1~3 보스 강함
-      tierGrade: [1, 2, 3],        // ★1~3 보스를 영입했을 때 학년
-      bossHealMult: 0.5,     // 보스의 회복·보호막 배율 (혼자 상대할 때 끝나지 않는 것 방지)
-      firstStageMult: 0.55,  // 1구간 적 전체(일반·보스) 배율. 1구간은 무조건 이기는 정도 (11-27 사용자, 가안)
-    },
-    // R11. 호스트 규칙 (회차마다 바뀜)
-    HOST: {
-      unitId: '에르핀(왕도)', // 11-27: 첫 회차 호스트를 에르핀(왕도)로 (사용자). 처음부터 엘다인이라 완주 승급 없음
-      // R11 호스트 규칙: 비워 둠 (11-26). 예전 'bond'(결속: 같은 성격 +1, 후보 보장)는 첫 버전 때 자리를 채운 임시 규칙이라 뺌
-      // 에르핀의 특징을 드러내는 규칙을 정하면 여기에 넣는다
-      rule: 'none',
-      guaranteeSame: false,
-      ruleText: '',
-    },
-    // R0. 회차의 시너지 파티 목록 (11-27 사용자: 전체 후보 풀 유지 + 목록 사도가 후보 1자리에 나오기 쉽게)
-    // 파티 = 호스트 + core 전원 + oneOf 중 한 명 (6명). 목록에 든 엘다인은 일반 후보처럼 나온다
-    R0: {
-      listSlotRate: 0.9, // 보스 후보 3명 중 1자리가 목록 사도일 확률 (가안: 0.7이면 따라가도 파티 완성 23%, 0.9면 53%, 1.0이면 '보장')
-      parties: [
-        { id: 'wangdo', name: '왕르핀 파티', idea: '첫 처치가 나면 연사가 이어진다',
-          why: '비비 · 아일라가 첫 마력 난타까지 버티고, 공격 지원으로 첫 처치를 당겨 연사를 잇는다 (상위 유저 집계, notes/r0-research.md 4-5)',
-          core: ['비비', '아일라', '비비(신성)', '우로스'], oneOf: ['란', '뮤트', '스패럿'] },
-      ],
-    },
-    // T7. 업적 (11-27 개정: 시너지 파티를 모으는 것 자체가 보상). 업적마다 보상은 한 번, 크기 소 · 중 · 대 (내용은 정할 것)
-    // group: collect = 시너지 파티 수집(핵심) · dex = 판을 넘어 누적 · challenge = 도전(보조)
-    T7: [
-      { id: 'pt-wangdo-2', group: 'collect', reward: '소', name: '왕르핀 파티 2 / 6', desc: '왕르핀 파티원 1명을 영입 (호스트 포함 2명)' },
-      { id: 'pt-wangdo-4', group: 'collect', reward: '중', name: '왕르핀 파티 4 / 6', desc: '왕르핀 파티원 3명을 영입 (호스트 포함 4명)' },
-      { id: 'party-wangdo', group: 'collect', reward: '대', name: '왕르핀 파티 완성', desc: '왕르핀 파티 6명을 모아 기본 구간 완주' },
-      { id: 'dex-parties', group: 'dex', reward: '대', name: '회차 도감', desc: '이번 회차 목록의 시너지 파티를 모두 완성 (판을 넘어 누적)' },
-      { id: 'dex-apostles', group: 'dex', reward: '중', name: '사도 도감', desc: '목록 사도를 한 번씩 모두 영입 (판을 넘어 누적)' },
-      { id: 'clear', group: 'challenge', reward: '소', name: '첫 완주', desc: '기본 구간을 끝까지 돌파' },
-      { id: 'star3', group: 'challenge', reward: '소', name: '강자 영입', desc: '★3 보스를 쓰러뜨리고 영입' },
-      { id: 'eldain', group: 'challenge', reward: '소', name: '엘다인 영입', desc: '엘다인 사도를 동료로 영입' },
-      { id: 'endless6', group: 'challenge', reward: '중', name: '끝없는 길', desc: '무한 구간 저주 6단계 도달' },
-    ],
-  };
-
-  // ───────────────────────── 아티팩트 · 스펠 (T3, R7) ─────────────────────────
-  // 본편 침략 카드. 출처: 사용자 정리 「본편 카드 · 데모 적용 후보」 (공개 가이드 2026-11-26 스냅샷, Lv.1)
-  // 이름 · 등급 · 기본 코인 · 수치는 원본, 설명은 요약. adapted = 데모에 없는 스탯(치명타, 물리/마법)을 뺀 각색
-  const ARTIFACTS = [
-    { id: 'towel', name: '수건 머리띠', grade: '일반', cost: 7, desc: '착용자 최대 HP +9.24%', fx: { hpPct: 0.0924 } },
-    { id: 'arrow', name: '낡은 화살', grade: '고급', cost: 9, desc: '착용자 공격 속도 +12.94%', fx: { spdPct: 0.1294 } },
-    { id: 'tiara', name: '찬란한 티아라', grade: '고급', cost: 11, desc: '착용자 HP +12.35%, 받는 보호막 +28%', fx: { hpPct: 0.1235, shieldRecv: 0.28 } },
-    { id: 'censer', name: '제사장의 향로', grade: '희귀', cost: 14, desc: '착용자 HP +17.29%, 받는 보호막 +52%', fx: { hpPct: 0.1729, shieldRecv: 0.52 } },
-    { id: 'pillow', name: '코미의 베개', grade: '희귀', cost: 18, owner: '코미', desc: '착용자 HP +22.23%, HP 30% 이하가 되면 5초간 매초 최대 HP 44% 회복 (한 번)', fx: { hpPct: 0.2223, lowRegen: { th: 0.3, dur: 5, pct: 0.44 } } },
-    { id: 'flag', name: '네르의 엘드르 깃발', grade: '전설', cost: 23, owner: '네르', desc: '착용자 HP +34.57%, 저학년 스킬을 쓸 때 착용자 HP 21% 회복', fx: { hpPct: 0.3457, skillHeal: 0.21 } },
-    { id: 'balloon', name: '풍선 갑옷', grade: '희귀', cost: 17, adapted: true, desc: '착용자 HP +14.27%, HP 50% 이하가 되면 7초 보호막 (최대 HP 53%, 한 번)', fx: { hpPct: 0.1427, lowShield: { th: 0.5, dur: 7, pct: 0.53 } } },
-    { id: 'mace', name: '참회의 메이스', grade: '희귀', cost: 18, adapted: true, desc: '착용자 HP +22.23%, 6번 맞으면 다음 평타 +133% 피해 · 기절 4초', fx: { hpPct: 0.2223, mace: { n: 6, mult: 1.33, stun: 4 } } },
-    { id: 'weather', name: '날씨는 맑음 카드', grade: '전설', cost: 22, adapted: true, desc: '평타 3번마다 번개 (공격력 150%), 공격 속도 +17.98%', fx: { spdPct: 0.1798, everyN: { n: 3, mult: 1.5 } } },
-    { id: 'pendant', name: '치유의 펜던트', grade: '희귀', cost: 12, adapted: true, desc: '평타 피해의 178%만큼 착용자 회복 (5초 간격), 공격 +10.7%', fx: { atkPct: 0.107, lifesteal: { pct: 1.78, cd: 5 } } },
-  ];
-  const SPELLS = [
-    { id: 'hp1', name: '체력증진', grade: '일반', cost: 7, desc: '아군 전체 최대 HP +2.86%', fx: { hpPct: 0.0286 } },
-    { id: 'hp2', name: '개인 트레이닝', grade: '고급', cost: 10, desc: '아군 전체 최대 HP +4.57%', fx: { hpPct: 0.0457 } },
-    { id: 'warm', name: '따뜻한 마음씨', grade: '희귀', cost: 10, desc: '아군 HP +3.93%, 주는 치유량 +33%', fx: { hpPct: 0.0393, healPct: 0.33 } },
-    { id: 'morale', name: '사기진작', grade: '희귀', cost: 14, adapted: true, desc: '아군 공격 속도 +22%', fx: { spdPct: 0.22 } },
-    { id: 'master', name: '전투의 달인', grade: '전설', cost: 18, adapted: true, desc: '아군 스킬 피해 +27%', fx: { burstPct: 0.27 } },
-    ...['광기', '순수', '냉정', '활발', '우울'].map(el => ({ id: 'el-' + el, name: `성격의 카드[${el}]`, grade: '고급', cost: 14, adapted: true, weight: 0.3, desc: `시너지 계산에 ${el} 1명 추가`, fx: { elementPlus: el } })),
-    { id: 'promote1', name: '신분 상승', grade: '고급', cost: 13, desc: '학년이 가장 낮은 아군 +1학년', fx: { gradeLow: 1 } },
-    { id: 'promote6', name: '단체 월반', grade: '전설', cost: 33, desc: '파티 전원 +1학년', fx: { gradeAll: 1 } },
-  ];
-  const ITEMS = SPELLS; // (예전 이름, 호환용)
+  // 전투/콘텐츠 규칙은 데이터 테이블에서 읽는다. 코드 변경 없이 수치 갱신 가능.
+  const CONFIG = Content.config;
+  const ARTIFACTS = Content.artifacts;
+  const SPELLS = Content.spells;
+  const ITEMS = SPELLS;
 
   // ───────────────────────── 사도 (units.js) ─────────────────────────
-  const TAG_NAMES = { shield: '보호막', heal: '회복', shock: '감전', bleed: '쓰라림', vuln: '취약', down: '기절', thorn: '가시', atkUp: '강화', spdUp: '강화', atkDown: '약화', sp: 'SP', spDown: 'SP 감소', cdr: '쿨감' };
-  const FOE_EFFECTS = new Set(['dmg', 'shock', 'bleed', 'vuln', 'down', 'atkDown', 'spDown']);
+  const TAG_NAMES = Content.tagNames;
+  const FOE_EFFECTS = new Set(Content.status.foeEffects);
   function unitTags(u) {
     const tags = new Set();
     const add = list => (list || []).forEach(e => { if (TAG_NAMES[e.type]) tags.add(TAG_NAMES[e.type]); });
@@ -201,7 +57,7 @@
     const r = rng(seed);
     // 호스트: 기본은 이번 회차 호스트. 무작위 호스트(첫 완주 뒤 열림)는 엘다인을 뺀 전체에서
     const hostId = opts.hostId || (opts.randomHost ? r.pick(HOST_POOL).id : CONFIG.HOST.unitId);
-    const host = { uid: 0, id: hostId, grade: 1, host: true };
+    const host = { uid: 0, id: hostId, grade: CONFIG.T4.fixedApostleGrade, host: true };
     return {
       seed, r, hostId, randomHost: !!opts.randomHost,
       stage: 1, step: 0, endless: false,
@@ -217,7 +73,8 @@
 
   function partyCounts(run, extraEmblem) {
     const counts = {};
-    for (const m of run.party) { const el = memberEl(m); if (el === '공명') continue; counts[el] = (counts[el] || 0) + 1; } // 공명은 영입할 때 고른 성격으로 센다
+    for (const m of run.party) { const el = memberEl(m); if (el === '공명') continue; counts[el] = (counts[el] || 0) + 1; }
+    if(run.party.some(m=>m.id==='에르핀(왕도)')) counts['순수']=(counts['순수']||0)+1; // 어사이드 A2 // 공명은 영입할 때 고른 성격으로 센다
     // R11 호스트 규칙: bond
     if (CONFIG.HOST.rule === 'bond') {
       const hostEl = unitById[run.hostId].element;
@@ -347,20 +204,28 @@
     const k = u;
     const st = u.stat || {};
     const ps = (k.passive && k.passive.stats) || {};
-    const g = 1 + CONFIG.T4.gradeStep * (grade - 1);
+    const g = 1; // 체험용 고정 완성 스탯: 학년을 반복해서 능력치 배율로 환산하지 않는다.
     const hp = Math.round(R.hp * (st.hp || 1) * g * (1 + (mods.hpPct || 0) + (ps.hpPct || 0)));
     return {
       id: unitId, name: u.name, element: mods.el || u.element, role: u.role, row: u.row != null ? u.row : R.row, grade,
       maxHp: hp, hp, shield: 0,
       atk: R.atk * (st.atk || 1) * g * (1 + (mods.atkPct || 0) + (ps.atkPct || 0)),
+      attackType: k.attackType || 'physical',
+      // 원본 물리·마법 방어력 실측 전에는 역할 기본 방어력을 양쪽에 사용한다.
+      physicalDef: (st.physicalDef || R.def) + (ps.def || 0),
+      magicDef: (st.magicDef || R.def) + (ps.def || 0),
       def: R.def * (st.def || 1) + (ps.def || 0),
+      criticalStat: st.critical || 0,
+      criticalDamage: st.criticalDamage || 0,
+      criticalResist: st.criticalResist || 0,
+      criticalChance: st.criticalChance || 0,
       spd: R.spd * (st.spd || 1) / (1 + (mods.spdPct || 0) + (ps.spdPct || 0)),
-      cd: R.spd * 0.5, sp: 0,
+      cd: R.spd * 0.5, sp: 0, spRegenPerSec: (k.id === '에르핀(왕도)' ? 40 / 600 * 100 : CONFIG.T4.spRegenPerSec) + (mods.asideSpRegen||0),
       art: mods.art || null, // 장착한 아티팩트 효과
       low: k.low || null,
       high: k.high && grade >= CONFIG.T4.highSkillGrade ? k.high : null,
       passive: k.passive || null,
-      hcd: k.high ? k.high.cd * 0.5 : 0,
+      hcd: k.high ? k.high.cd : 0, // 본편 고학년 쿨타임: 첫 발동도 임의 단축 없음
       status: [],
       boss: !!mods.boss, host: !!mods.host,
     };
@@ -389,12 +254,23 @@
 
   function buildPlayerTeam(run) {
     const syn = teamSynergy(run);
+    const a3 = run.party.map(m => ({m, effect: unitById[m.id].aside?.a3})).filter(x => x.effect);
     // 스펠은 파티 전체, 아티팩트는 장착한 사도에게만
     const mods = { atkPct: itemSum(run, 'atkPct'), hpPct: itemSum(run, 'hpPct'), spdPct: itemSum(run, 'spdPct') };
     return run.party.map(m => {
       const a = (m.art && m.art.fx) || {};
-      const f = makeFighter(m.id, m.grade, { atkPct: mods.atkPct + (a.atkPct || 0), spdPct: mods.spdPct + (a.spdPct || 0),
-        hpPct: mods.hpPct + syn + (a.hpPct || 0), host: m.host, art: m.art ? a : null, el: m.el });
+      const eligible = a3.filter(({m:src,effect:e}) => e.scope==='all' || (e.scope==='same' && memberEl(src)===memberEl(m)) || (e.scope==='row' && unitById[m.id].row===e.row));
+      const sumAside = key => eligible.reduce((v,x)=>v+(x.effect[key]||0),0);
+      const own = unitById[m.id].aside?.a1 || {};
+      const f = makeFighter(m.id, m.grade, { atkPct: mods.atkPct + (a.atkPct || 0) + (own.atkPct || 0), spdPct: mods.spdPct + (a.spdPct || 0) + sumAside('spdPct'),
+        hpPct: mods.hpPct + syn + (a.hpPct || 0) + (own.hpPct || 0) + sumAside('hpPct'), asideSpRegen:sumAside('spRegen'), host: m.host, art: m.art ? a : null, el: m.el });
+      f.def *= 1+(own.defPct||0);
+      f.physicalDef *= 1+(own.defPct||0);
+      f.magicDef *= 1+(own.defPct||0);
+      f.asideDamage=sumAside('damage'); f.asideReduction=sumAside('reduction'); f.asideSkill=sumAside('skill'); f.asideAttackSpeed=sumAside('spdPct');
+      f.asideCrit=sumAside('crit'); f.asideCritDamage=sumAside('critDamage');
+      // 치명 확률 공식/사도 실측 수치가 없으므로 메타데이터는 보존하고 임의 발동 확률은 생성하지 않는다. f.asidePhysicalReduction=sumAside('physicalReduction');
+      f.asideSpRegen=sumAside('spRegen'); f.asideA2=unitById[m.id].aside?.a2 || null;
       f.synergyDamage = syn; // 아군 피해량 증감에 포함. 공컷에 쓰는 공격력과 구분.
       if (m.host && !run.opts.trial) {
         const hr = (CONFIG.T4.hostRole && CONFIG.T4.hostRole[f.role]) || { hp: 1, atk: 1 }; // 역할별 호스트 보정 (무작위 호스트용)
@@ -433,14 +309,14 @@
     const m=MONSTERS[id]; const hp=Math.round(m.hp*hpScale);
     return { id:'monster-'+id, name:m.name, label:m.label, element:m.element, role:m.role, row:m.row, grade,
       maxHp:hp, hp, atk:m.atk*atkScale, def:m.def, spd:m.spd, cd:m.spd*.5, sp:0, shield:0,
-      low:m.low, high:grade>=CONFIG.T4.highSkillGrade ? m.high : null, hcd:m.high ? m.high.cd*.5 : 0,
+      low:m.low, high:grade>=CONFIG.T4.highSkillGrade ? m.high : null, hcd:m.high ? m.high.cd*.5 : 0, spRegenPerSec: CONFIG.T4.spRegenPerSec,
       status:[], boss, monster:true, host:false };
   }
   function buildEnemyTeam(run, kind) {
     // 체험전은 적 편성·수치 모두 고정. 기존 모험도 구간·칸별로 편성 전체를 지정한다.
     if (kind==='trial') return [
-      makeMonster('bramble',2.75,1.25,true,3),
-      makeMonster('seed',1.5,1.0), makeMonster('spore',1.4,1.15),
+      makeMonster('bramble',2.2,0.8,true,4),
+      makeMonster('seed',1.1,0.7), makeMonster('spore',1.1,0.7),
     ];
     const e=encounter(run), t=CONFIG.T6;
     const sm=stageMult(run)*(run.stage===1 && !run.endless ? t.firstStageMult : 1); // 1구간은 무조건 이기는 정도
@@ -456,31 +332,15 @@
   function playTrial(key) {
     if (key!=='a' && key!=='b') throw new RangeError('Unknown trial party');
     const run=newRun(3,{hostId:'에르핀',frames:true,trial:true});
-    run.party=TRIAL_PARTIES[key].map((id,uid)=>({uid,id,grade:3,host:uid===0}));
+    run.party=TRIAL_PARTIES[key].map((id,uid)=>({uid,id,grade:CONFIG.T4.fixedApostleGrade,host:uid===0}));
     const bt=simulateBattle(run,'trial',true);
     bt.trial.key=key;
     return bt;
   }
 
-  // 한국판 공개 팬 계산기에서 대조한 곡선. 출처: https://tr.triple-lab.com/dealdesc
+  // 트릭컬 노트 공개 계산기에서 대조한 곡선. 출처: https://tr.triple-lab.com/dealdesc
   // 계산기와 같은 입력/계수만 재현. 본편 내부 구현이나 실측 사도/적 스탯을 뜻하지 않는다.
-  const combatReference = Object.freeze({
-    attackFactor(atk,def) {
-      const deficit=def/2-atk;
-      if(deficit<=393.75) return .8;
-      return Math.max(.05,3150/(3150+2*deficit));
-    },
-    criticalMultiplier(criticalDamage,criticalResist) {
-      const gap=criticalDamage-criticalResist;
-      if(gap<0) return Math.max(1.15,84375/(28125-gap)-1.7);
-      return Math.min(4,4.3-3375/(gap+1125));
-    },
-    damage({atk,def,mult=1,element=1,dealt=0,taken=0,attackScaled=true,critical=false,criticalDamage=0,criticalResist=0}) {
-      return atk*mult*element*(attackScaled?combatReference.attackFactor(atk,def):1)
-        *(critical?combatReference.criticalMultiplier(criticalDamage,criticalResist):1)
-        *Math.max(.25,1+dealt+taken);
-    },
-  });
+  const combatReference = CombatCore;
 
   function elemMult(att, def, advPlus) {
     const s = CONFIG.T5.strongAgainst;
@@ -492,6 +352,8 @@
   function pickTarget(foes) {
     const alive = foes.filter(f => f.hp > 0);
     if (!alive.length) return null;
+    const taunter = combatReference.statusRules.forcedTauntTarget(alive);
+    if (taunter) return taunter;
     const front = Math.min(...alive.map(f => f.row));
     return alive.filter(f => f.row === front).sort((a, b) => a.hp - b.hp)[0];
   }
@@ -504,12 +366,13 @@
     const bossDmg = 0, advPlus = 0; // (예전 사기템 효과, 카드 체계에는 없음)
     const amp = tagAmp(run);
     const frames = []; const events = []; const moments = [];
-    const trial = kind==='trial' ? { shield:0, absorbed:0, sp:0, casts:0 } : null;
+    const trial = kind==='trial' ? { shield:0, absorbed:0, mitigated:0, sp:0, casts:0 } : null;
     const note = (type, src, dst, value, label) => {
       if (!trial) return;
       if (type==='cast' && src.host && label==='마력탄 폭주') trial.casts++;
       else if (type==='shield' && dst.host && src!==dst) trial.shield+=value;
       else if (type==='absorb' && dst.host) trial.absorbed+=value;
+      else if (type==='mitigate' && dst.host) trial.mitigated+=value;
       else if (type==='sp' && dst.host && src!==dst) trial.sp+=value;
       else return;
       moments.push({type,source:src.name,target:dst.name,value,label});
@@ -529,10 +392,16 @@
     const adjustedAtk = f => Math.max(0, f.atk*(1+sumStatus(f,'atkUp')-sumStatus(f,'atkDown')));
     const resolveDamage = (atk,f,target,mult,isPlayer,isSkill) => {
       const result = combatReference.damage({
-        atk: atk*T4.referenceAtkUnit, def: target.def*T4.referenceDefUnit, mult,
+        atk: atk*T4.referenceAtkUnit, def: target.def*T4.referenceDefUnit,
+        physicalDef: (target.physicalDef??target.def)*T4.referenceDefUnit, magicDef: (target.magicDef??target.def)*T4.referenceDefUnit,
+        attackType: f.attackType || 'physical', mult,
         element: elemMult(f,target,isPlayer?advPlus:0),
-        dealt: (f.synergyDamage||0)+(isSkill&&isPlayer?burstPct:0)+(isPlayer&&target.boss?bossDmg:0),
-        taken: sumStatus(target,'vuln'),
+        dealt: (f.synergyDamage||0)+(f.asideDamage||0)+(isSkill?f.asideSkill||0:0)+(isSkill&&isPlayer?burstPct:0)+(isPlayer&&target.boss?bossDmg:0),
+        taken: sumStatus(target,'vuln'), takenReduction: (target.asideReduction || 0) + (f.attackType==='physical' ? target.asidePhysicalReduction || 0 : 0),
+        critical: (f.criticalChance>0 || (f.criticalStat>0 && target.criticalResist>0))
+          ? combatReference.rollCritical({chance:f.criticalChance>0?f.criticalChance:undefined,critical:f.criticalStat,resistance:target.criticalResist},r) : false,
+        criticalDamage: f.criticalDamage || 0, criticalResist: target.criticalResist || 0,
+        finalReduction: target.finalReduction || 0, // 모드별 보정 확인 전에는 0
       });
       // 작은 정수 HP와 최소 1 피해는 데모 규칙. 검증되지 않은 한국판 치확은 사용하지 않는다.
       return atk>0 && mult>0 ? Math.max(1,Math.round(result/T4.referenceAtkUnit)) : 0;
@@ -552,7 +421,20 @@
 
     // 피해 한 번 (평타·스킬 공통)
     const hit = (f, target, mult, isPlayer, isSkill) => {
-      const dmg=resolveDamage(adjustedAtk(f),f,target,mult,isPlayer,isSkill);
+      let dmg=resolveDamage(adjustedAtk(f),f,target,mult,isPlayer,isSkill);
+      const guards=target.status.filter(x=>x.kind==='mitigate' && x.hits>0);
+      const protection=1-guards.reduce((remain,x)=>remain*(1-x.value),1);
+      if(target.channel?.reduction) {
+        const before=dmg; dmg=Math.max(0,Math.round(dmg*(1-target.channel.reduction)));
+        note('mitigate',target,target,before-dmg,'시전 중 피해 감소');
+      }
+      if(protection>0) {
+        const before=dmg; dmg=Math.max(0,Math.round(dmg*(1-protection)));
+        const src=guards[0]?.source||target;
+        note('mitigate',src,target,before-dmg,'받는 피해 감소');
+        for(const x of guards)x.hits--;
+        target.status=target.status.filter(x=>x.kind!=='mitigate'||x.hits>0);
+      }
       const absorbed = Math.min(target.shield, dmg); target.shield -= absorbed;
       if (absorbed) note('absorb', f, target, absorbed, '');
       const taken = dmg - absorbed;
@@ -569,6 +451,16 @@
     // 효과 블록 실행
     const apply = (f, effects, allies, foes, isPlayer, front, label) => {
       for (const e of effects) {
+        combatReference.validateEffect(e);
+        if (e.type === 'channel') {
+          // SP 소모와 처치 회복을 한 발씩 적용한다. 다른 사도도 사용할 수 있는 지속 시전 블록.
+          f.channel={source:f,targets:foes,mult:e.mult,interval:e.interval||0.2,acc:0,
+            spCost:e.spCost,killRefund:e.killRefund||0,reduction:e.reduction||0,endHeal:e.endHeal||0,
+            shotCount:0,killCount:0,label,immunity:f.asideA2?.immunityDuringChannel||[]};
+          f.sp=100; // 충전 완료한 SP를 채널 시전의 연료로 사용
+          events.push(`${f.name} ${label} 시전 시작 · SP 소모형 연사`);
+          continue;
+        }
         if (e.type === 'barrage') { // 연사: 처치할 때마다 더 이어진다 (에르핀(왕도) 마력 난타)
           let hits = e.hits, extra = 0, done = 0, kills = 0;
           for (; done < hits && alive(foes).length; done++) {
@@ -589,38 +481,46 @@
           if (e.type === 'dmg') { const same = e.perSame ? allies.filter(x => x !== f && x.hp > 0 && x.element === f.element).length : 0; const d = hit(f, tg, (e.mult + (e.perSame || 0) * same) * k, isPlayer, true); events.push(`${f.name} ${label} → ${tg.name} ${d}`); }
           else if (e.type === 'heal') { const h = Math.round(tg.maxHp * e.pct * k * (1 + (isPlayer ? healPct : 0)) * bossK * (1 - healCut(tg))); tg.hp = Math.min(tg.maxHp, tg.hp + h); events.push(`${f.name} → ${tg.name} 회복 ${h}`); }
           else if (e.type === 'shield') { const shield = Math.round(f.maxHp * e.pct * k * bossK * (1 + ((tg.art && tg.art.shieldRecv) || 0))); tg.shield += shield; note('shield', f, tg, shield, label); events.push(`${f.name} ${label}`); }
+          else if (e.type === 'spRegen') {
+            combatReference.statusRules.apply(tg,{kind:'spRegen',pct:e.pct,dur:e.dur,t:e.dur,source:f,acc:0,value:0});
+            events.push(`${f.name} → ${tg.name} SP 지속 회복 시작`);
+          }
+          else if (e.type === 'mitigate') {
+            combatReference.statusRules.apply(tg,{kind:'mitigate',value:e.rate,hits:e.hits||7,t:e.dur||10,source:f});
+            events.push(`${f.name} → ${tg.name} 받는 피해 감소`);
+          }
           else if (e.type === 'sp') { const previous = tg.sp; tg.sp = Math.min(100, tg.sp + Math.round(e.amount * k)); if (tg.sp>previous) note('sp', f, tg, tg.sp-previous, label); }
           else if (e.type === 'spDown') { tg.sp = Math.max(0, tg.sp - Math.round(e.amount * k)); }
-          else if (e.type === 'bleed') { tg.status.push({ kind: 'bleed', value: 0, atk: adjustedAtk(f), mult: e.value*k, source:f, heal: e.heal || 0, src: isPlayer, t: e.dur, acc: 0 }); }
+          else if (e.type === 'bleed') { combatReference.statusRules.apply(tg,{ kind: 'bleed', value: 0, atk: adjustedAtk(f), mult: e.value*k, source:f, heal: e.heal || 0, src: isPlayer, t: e.dur, acc: 0 }); }
           else if (e.type === 'cdr') { tg.hcd -= e.value * k; }
-          else if (e.type === 'down') { tg.status.push({ kind: 'down', value: 1, t: e.dur * k }); events.push(`${tg.name} 기절`); }
-          else tg.status.push({ kind: e.type, value: e.value * k, t: e.dur }); // shock, thorn, atkUp, atkDown, spdUp
+          else if (e.type === 'down') { combatReference.statusRules.apply(tg,{ kind: 'down', value: 1, t: e.dur * k }); events.push(`${tg.name} 기절`); }
+          else if(e.type==='dispel') { const n=combatReference.statusRules.dispel(tg,{polarity:e.polarity||'buff',count:e.count||1}); events.push(`${f.name} → ${tg.name} 효과 ${n}개 해제`); }
+          else combatReference.statusRules.apply(tg,{ kind: e.type, value: e.value * k, t: e.dur }); // shock, thorn, atkUp, atkDown, spdUp
         }
       }
     };
 
     const act = (f, allies, foes, isPlayer) => {
-      if (has(f, 'down')) return;
+      if (!combatReference.statusRules.canAct(f) || f.channel) return;
       // 고학년 스킬: 쿨타임마다 (평타와 따로)
       if (f.high) {
         f.hcd -= dt;
-        if (f.hcd <= 0) { f.hcd += f.high.cd; apply(f, f.high.effects, allies, foes, isPlayer, pickTarget(foes), f.high.name); }
+        if (combatReference.statusRules.canCast(f) && f.hcd <= 0) { f.hcd += f.high.cd; apply(f, f.high.effects, allies, foes, isPlayer, pickTarget(foes), f.high.name); }
       }
       f.cd -= dt * Math.max(0.2, 1 + sumStatus(f, 'spdUp') - sumStatus(f, 'shock')); if (f.cd > 0) return;
       f.cd += f.spd;
       const target = pickTarget(foes); if (!target) return;
-      const useSkill = f.low && f.sp >= 100;
+      const useSkill = f.low && f.sp >= 100 && combatReference.statusRules.canCast(f);
       if (useSkill) {
         f.sp = 0; note('cast', f, f, 1, f.low.name); apply(f, f.low.effects, allies, foes, isPlayer, target, f.low.name);
         if (f.art && f.art.skillHeal) { const h = Math.round(f.maxHp * f.art.skillHeal * (1 - healCut(f))); f.hp = Math.min(f.maxHp, f.hp + h); events.push(`${f.name} 아티팩트: 회복 ${h}`); }
         return;
       }
-      f.sp = Math.min(100, f.sp + T4.spPerHit);
       const d0 = hit(f, target, 1, isPlayer, false);
       if (f.art) { // 아티팩트: 평타 연계
         const a = f.art;
         if (a.everyN && (f._ac = (f._ac || 0) + 1) % a.everyN.n === 0 && target.hp > 0) { const d = hit(f, target, a.everyN.mult, isPlayer, false); events.push(`${f.name} 번개 → ${target.name} ${d}`); }
-        if (a.mace && f._maceReady && target.hp > 0) { f._maceReady = false; const d = hit(f, target, a.mace.mult, isPlayer, false); target.status.push({ kind: 'down', value: 1, t: a.mace.stun }); events.push(`${f.name} 메이스 → ${target.name} ${d} · 기절`); }
+        if (a.mace && f._maceReady && target.hp > 0) { f._maceReady = false; const d = hit(f, target, a.mace.mult, isPlayer, false); combatReference.statusRules.apply(target,{ kind: 'down', value: 1, t: a.mace.stun }); events.push(`${f.name} 메이스 → ${target.name} ${d} · 기절`); }
         if (a.lifesteal && !(f._ls > 0) && d0 > 0) { const h = Math.round(d0 * a.lifesteal.pct * (1 - healCut(f))); f.hp = Math.min(f.maxHp, f.hp + h); f._ls = a.lifesteal.cd; }
       }
       const oa = f.passive && f.passive.onAttack;
@@ -630,11 +530,34 @@
     for (const f of A) if (f.passive && f.passive.start) apply(f, f.passive.start, A, B, true, null, f.passive.name);
     for (const f of B) if (f.passive && f.passive.start) apply(f, f.passive.start, B, A, false, null, f.passive.name);
 
+    function advanceChannel(f,dt) {
+      const c=f.channel;if(!c)return;
+      c.acc+=dt;
+      if(c.acc<c.interval)return;
+      c.acc-=c.interval;
+      if(f.sp+1e-8>=c.spCost && alive(c.targets).length) {
+        f.sp=Math.max(0,f.sp-c.spCost);
+        const living=alive(c.targets),aim=living[Math.floor(r()*living.length)];
+        // 원작의 무작위 대상 범위타격을 동일 열의 적에게 적용한 데모용 근사
+        for(const target of living.filter(x=>x.row===aim.row)){
+          hit(f,target,c.mult,true,true);
+          if(target.hp<=0){c.killCount++;f.sp=Math.min(100,f.sp+c.killRefund);}
+        }
+        c.shotCount++;
+        if(c.shotCount%5===0)events.push(`${f.name} ${c.label} ${c.shotCount}발 · 처치 ${c.killCount} · SP ${Math.round(f.sp)}`);
+      } else {
+        f.channel=null;
+        if(c.endHeal){const amount=Math.round(f.maxHp*c.endHeal);f.hp=Math.min(f.maxHp,f.hp+amount);}
+        events.push(`${f.name} ${c.label} 종료 · ${c.shotCount}발 · 처치 ${c.killCount}`);
+      }
+    }
     let result = null;
     while (!result) {
       t += dt;
       for (const f of A.concat(B)) {
+        if (f.hp > 0 && !f.channel) f.sp = Math.min(100, f.sp + (f.spRegenPerSec || 0) * dt);
         if (f.art && f.hp > 0) lowCheck(f);
+        if (f.hp > 0 && f.channel) advanceChannel(f,dt);
         if (!f.status.length) continue;
         // 쓰라림: 1초마다 피해 (방어 비율 적용, 보호막이 먼저 받음)
         for (const x of f.status) if (x.kind === 'bleed' && f.hp > 0 && (x.acc += dt) >= 1) {
@@ -643,6 +566,11 @@
           const ab = Math.min(f.shield, d); f.shield -= ab; f.hp = Math.max(0, f.hp - (d - ab));
         }
         for (const x of f.status) {
+          if (x.kind === 'spRegen' && f.hp > 0) {
+            const before=f.sp;f.sp=Math.min(100,f.sp+x.pct*100*dt);
+            x.acc=(x.acc||0)+dt;x.granted=(x.granted||0)+(f.sp-before);
+            if(x.acc>=0.999){if(x.granted>0)note('sp',x.source,f,x.granted,'지속 회복');x.acc=0;x.granted=0;}
+          }
           if (x.kind === 'regen' && f.hp > 0 && (x.acc += dt) >= 1) { x.acc -= 1; f.hp = Math.min(f.maxHp, f.hp + Math.round(f.maxHp * x.pct * (1 - healCut(f)))); }
           if (x.kind === 'tshield' && x.t - dt <= 0) f.shield = Math.max(0, f.shield - x.amt); // 7초 보호막 만료 (남은 만큼)
         }
@@ -687,10 +615,7 @@
   }
 
   function applySpell(run, sp) {
-    const byGrade = () => run.party.slice().sort((a, b) => a.grade - b.grade);
-    if (sp.fx.gradeLow) { const low = byGrade()[0]; low.grade += sp.fx.gradeLow; log(run, 'gradeup', { id: low.id, grade: low.grade }); return; }
-    if (sp.fx.gradeAll) { run.party.forEach(m => { m.grade += sp.fx.gradeAll; }); log(run, 'gradeup', { id: 'all' }); return; }
-    run.items.push(sp);
+        run.items.push(sp);
   }
   function chooseItem(run, idx) { // R7 스펠
     const sp = run.itemChoices[idx]; applySpell(run, sp);
@@ -745,7 +670,7 @@
 
   // R4 영입 / R5 교체. replaceUid: null이면 추가(자리 있을 때) 또는 영입 안 함
   function recruit(run, replaceUid, el) {
-    const b = run.chosenBoss; const grade = bossGrade(b);
+    const b = run.chosenBoss; const grade = CONFIG.T4.fixedApostleGrade;
     const pick = isResonance(b.id) ? (el || suggestEl(run)) : undefined; // 공명: 영입할 때 고른 성격
     const full = run.party.length >= CONFIG.T1.partyMax;
     if (!full) { run.party.push({ uid: run.nextUid++, id: b.id, grade, el: pick }); log(run, 'recruit', { id: b.id, grade, el: pick }); }
