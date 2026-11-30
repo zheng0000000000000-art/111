@@ -74,7 +74,7 @@
   function partyCounts(run, extraEmblem) {
     const counts = {};
     for (const m of run.party) { const el = memberEl(m); if (el === '공명') continue; counts[el] = (counts[el] || 0) + 1; }
-    if(run.party.some(m=>m.id==='에르핀(왕도)')) counts['순수']=(counts['순수']||0)+1; // 어사이드 A2 // 공명은 영입할 때 고른 성격으로 센다
+    // 어사이드 A2 효과는 현재 전투 기준에서 제외한다.
     // R11 호스트 규칙: bond
     if (CONFIG.HOST.rule === 'bond') {
       const hostEl = unitById[run.hostId].element;
@@ -82,7 +82,7 @@
       if (sameAsHost > 0) counts[hostEl] += 1;
     }
     // 성격의 카드: 그 성격을 시너지 계산에서 1명 더
-    for (const sp of run.items) if (sp.fx.elementPlus) counts[sp.fx.elementPlus] = (counts[sp.fx.elementPlus] || 0) + 1;
+    if (CONFIG.T4.enableSpells) for (const sp of run.items) if (sp.fx.elementPlus) counts[sp.fx.elementPlus] = (counts[sp.fx.elementPlus] || 0) + 1;
     return counts;
   }
 
@@ -103,7 +103,7 @@
     return b;
   }
 
-  function itemSum(run, key) { return run.items.reduce((s, i) => s + (i.fx[key] || 0), 0); }
+  function itemSum(run, key) { return CONFIG.T4.enableSpells ? run.items.reduce((s, i) => s + (i.fx[key] || 0), 0) : 0; }
 
   // R0. 시너지 파티 목록
   function r0Parties(run) { return (run.hostId === CONFIG.HOST.unitId && !run.randomHost) ? CONFIG.R0.parties : []; }
@@ -200,34 +200,33 @@
   function curseLevel(run) { return Math.max(0, run.stage - CONFIG.T1.baseStages); }
 
   function makeFighter(unitId, grade, mods) {
-    const u = unitById[unitId]; const R = CONFIG.T4.roles[u.role];
-    const k = u;
-    const st = u.stat || {};
-    const ps = (k.passive && k.passive.stats) || {};
-    const g = 1; // 체험용 고정 완성 스탯: 학년을 반복해서 능력치 배율로 환산하지 않는다.
-    const hp = Math.round(R.hp * (st.hp || 1) * g * (1 + (mods.hpPct || 0) + (ps.hpPct || 0)));
+    const u = unitById[unitId], R = CONFIG.T4.roles[u.role];
+    const base = u.baseline && u.baseline.base;
+    const sp = u.baseline && u.baseline.sp;
+    // 실측 3성 100레벨을 전투 보드의 기존 좌표계로 환산한다.
+    // 환산 계수는 밸런싱 가정이며 원작의 공식 스탯 공식이 아니다.
+    const hp = base ? Math.round(base.hp / CONFIG.T4.statScale.hp) : Math.round(R.hp * ((u.stat && u.stat.hp) || 1));
+    const rawAttack = base ? (u.attackType === 'magic' ? base.magicAtk : base.physicalAtk) : null;
+    const atk = base ? rawAttack / CONFIG.T4.statScale.atk : R.atk * ((u.stat && u.stat.atk) || 1);
+    const physicalDef = base ? base.physicalDef / CONFIG.T4.statScale.def : R.def;
+    const magicDef = base ? base.magicDef / CONFIG.T4.statScale.def : R.def;
+    const rate = sp && sp.max > 0 && sp.initial !== null && sp.perTick !== null ? 100 / sp.max : null;
     return {
       id: unitId, name: u.name, element: mods.el || u.element, role: u.role, row: u.row != null ? u.row : R.row, grade,
-      maxHp: hp, hp, shield: 0,
-      atk: R.atk * (st.atk || 1) * g * (1 + (mods.atkPct || 0) + (ps.atkPct || 0)),
-      attackType: k.attackType || 'physical',
-      // 원본 물리·마법 방어력 실측 전에는 역할 기본 방어력을 양쪽에 사용한다.
-      physicalDef: (st.physicalDef || R.def) + (ps.def || 0),
-      magicDef: (st.magicDef || R.def) + (ps.def || 0),
-      def: R.def * (st.def || 1) + (ps.def || 0),
-      criticalStat: st.critical || 0,
-      criticalDamage: st.criticalDamage || 0,
-      criticalResist: st.criticalResist || 0,
-      criticalChance: st.criticalChance || 0,
-      spd: R.spd * (st.spd || 1) / (1 + (mods.spdPct || 0) + (ps.spdPct || 0)),
-      cd: R.spd * 0.5, sp: 0, spRegenPerSec: (k.id === '에르핀(왕도)' ? 40 / 600 * 100 : CONFIG.T4.spRegenPerSec) + (mods.asideSpRegen||0),
-      art: mods.art || null, // 장착한 아티팩트 효과
-      low: k.low || null,
-      high: k.high && grade >= CONFIG.T4.highSkillGrade ? k.high : null,
-      passive: k.passive || null,
-      hcd: k.high ? k.high.cd : 0, // 본편 고학년 쿨타임: 첫 발동도 임의 단축 없음
-      status: [],
-      boss: !!mods.boss, host: !!mods.host,
+      maxHp: hp, hp, shield: 0, atk, attackType: u.attackType || 'physical',
+      physicalDef, magicDef, def: u.attackType === 'magic' ? magicDef : physicalDef,
+      criticalStat: base ? base.critical : 0, criticalDamage: base ? base.criticalDamage : 0,
+      criticalResist: base ? base.criticalResist : 0, criticalDamageResist: base ? base.criticalDamageResist : 0,
+      spd: R.spd, cd: R.spd * 0.5,
+      sp: rate === null ? 0 : sp.initial * rate,
+      spRegenPerSec: rate === null ? CONFIG.T4.spRegenPerSec : sp.perTick * rate,
+      spHitGain: rate === null ? 0 : sp.perHit * rate,
+      statSource: base ? 'measured' : 'role-fallback',
+      spSource: rate === null ? 'fallback' : 'sheet',
+      art: null, low: u.low || null,
+      high: u.high && grade >= CONFIG.T4.highSkillGrade ? u.high : null,
+      passive: u.passive || null, hcd: u.high ? u.high.cd : 0,
+      status: [], boss: !!mods.boss, host: !!mods.host,
     };
   }
 
@@ -254,29 +253,9 @@
 
   function buildPlayerTeam(run) {
     const syn = teamSynergy(run);
-    const a3 = run.party.map(m => ({m, effect: unitById[m.id].aside?.a3})).filter(x => x.effect);
-    // 스펠은 파티 전체, 아티팩트는 장착한 사도에게만
-    const mods = { atkPct: itemSum(run, 'atkPct'), hpPct: itemSum(run, 'hpPct'), spdPct: itemSum(run, 'spdPct') };
     return run.party.map(m => {
-      const a = (m.art && m.art.fx) || {};
-      const eligible = a3.filter(({m:src,effect:e}) => e.scope==='all' || (e.scope==='same' && memberEl(src)===memberEl(m)) || (e.scope==='row' && unitById[m.id].row===e.row));
-      const sumAside = key => eligible.reduce((v,x)=>v+(x.effect[key]||0),0);
-      const own = unitById[m.id].aside?.a1 || {};
-      const f = makeFighter(m.id, m.grade, { atkPct: mods.atkPct + (a.atkPct || 0) + (own.atkPct || 0), spdPct: mods.spdPct + (a.spdPct || 0) + sumAside('spdPct'),
-        hpPct: mods.hpPct + syn + (a.hpPct || 0) + (own.hpPct || 0) + sumAside('hpPct'), asideSpRegen:sumAside('spRegen'), host: m.host, art: m.art ? a : null, el: m.el });
-      f.def *= 1+(own.defPct||0);
-      f.physicalDef *= 1+(own.defPct||0);
-      f.magicDef *= 1+(own.defPct||0);
-      f.asideDamage=sumAside('damage'); f.asideReduction=sumAside('reduction'); f.asideSkill=sumAside('skill'); f.asideAttackSpeed=sumAside('spdPct');
-      f.asideCrit=sumAside('crit'); f.asideCritDamage=sumAside('critDamage');
-      // 치명 확률 공식/사도 실측 수치가 없으므로 메타데이터는 보존하고 임의 발동 확률은 생성하지 않는다. f.asidePhysicalReduction=sumAside('physicalReduction');
-      f.asideSpRegen=sumAside('spRegen'); f.asideA2=unitById[m.id].aside?.a2 || null;
-      f.synergyDamage = syn; // 아군 피해량 증감에 포함. 공컷에 쓰는 공격력과 구분.
-      if (m.host && !run.opts.trial) {
-        const hr = (CONFIG.T4.hostRole && CONFIG.T4.hostRole[f.role]) || { hp: 1, atk: 1 }; // 역할별 호스트 보정 (무작위 호스트용)
-        const he = unitById[m.id].eldain ? (CONFIG.T4.hostEldain || { hp: 1, atk: 1 }) : { hp: 1, atk: 1 };
-        f.maxHp = f.hp = Math.round(f.maxHp * CONFIG.T4.hostHpMult * hr.hp * he.hp); f.atk *= CONFIG.T4.hostAtkMult * hr.atk * he.atk;
-      }
+      const f = makeFighter(m.id, m.grade, {el:m.el, host:m.host});
+      f.synergyDamage = syn;
       return f;
     });
   }
@@ -396,11 +375,11 @@
         physicalDef: (target.physicalDef??target.def)*T4.referenceDefUnit, magicDef: (target.magicDef??target.def)*T4.referenceDefUnit,
         attackType: f.attackType || 'physical', mult,
         element: elemMult(f,target,isPlayer?advPlus:0),
-        dealt: (f.synergyDamage||0)+(f.asideDamage||0)+(isSkill?f.asideSkill||0:0)+(isSkill&&isPlayer?burstPct:0)+(isPlayer&&target.boss?bossDmg:0),
+        dealt: sumStatus(f,'damageUp')+(f.synergyDamage||0)+(f.asideDamage||0)+(isSkill?f.asideSkill||0:0)+(isSkill&&isPlayer?burstPct:0)+(isPlayer&&target.boss?bossDmg:0),
         taken: sumStatus(target,'vuln'), takenReduction: (target.asideReduction || 0) + (f.attackType==='physical' ? target.asidePhysicalReduction || 0 : 0),
         critical: (f.criticalChance>0 || (f.criticalStat>0 && target.criticalResist>0))
           ? combatReference.rollCritical({chance:f.criticalChance>0?f.criticalChance:undefined,critical:f.criticalStat,resistance:target.criticalResist},r) : false,
-        criticalDamage: f.criticalDamage || 0, criticalResist: target.criticalResist || 0,
+        criticalDamage: (f.criticalDamage || 0)*(1+sumStatus(f,'critDamageUp')), criticalResist: target.criticalDamageResist || target.criticalResist || 0,
         finalReduction: target.finalReduction || 0, // 모드별 보정 확인 전에는 0
       });
       // 작은 정수 HP와 최소 1 피해는 데모 규칙. 검증되지 않은 한국판 치확은 사용하지 않는다.
@@ -517,6 +496,7 @@
         return;
       }
       const d0 = hit(f, target, 1, isPlayer, false);
+      f.sp = Math.min(100, f.sp + (f.spHitGain || 0));
       if (f.art) { // 아티팩트: 평타 연계
         const a = f.art;
         if (a.everyN && (f._ac = (f._ac || 0) + 1) % a.everyN.n === 0 && target.hp > 0) { const d = hit(f, target, a.everyN.mult, isPlayer, false); events.push(`${f.name} 번개 → ${target.name} ${d}`); }
