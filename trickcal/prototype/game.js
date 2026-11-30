@@ -163,7 +163,7 @@
 
   // ───────────────────────── 사도 (units.js) ─────────────────────────
   const TAG_NAMES = { shield: '보호막', heal: '회복', shock: '감전', bleed: '쓰라림', vuln: '취약', down: '기절', thorn: '가시', atkUp: '강화', spdUp: '강화', atkDown: '약화', sp: 'SP', spDown: 'SP 감소', cdr: '쿨감' };
-  const FOE_EFFECTS = new Set(['dmg', 'shock', 'bleed', 'vuln', 'down', 'atkDown', 'spDown', 'dispel']);
+  const FOE_EFFECTS = new Set(['dmg', 'shock', 'bleed', 'vuln', 'down', 'atkDown', 'spDown', 'dispel', 'silence']);
   function unitTags(u) {
     const tags = new Set();
     const add = list => (list || []).forEach(e => { if (TAG_NAMES[e.type]) tags.add(TAG_NAMES[e.type]); });
@@ -496,6 +496,8 @@
   function pickTarget(foes) {
     const alive = foes.filter(f => f.hp > 0);
     if (!alive.length) return null;
+    const taunter = combatReference.statusRules.forcedTauntTarget(alive);
+    if (taunter) return taunter;
     const front = Math.min(...alive.map(f => f.row));
     return alive.filter(f => f.row === front).sort((a, b) => a.hp - b.hp)[0];
   }
@@ -623,16 +625,16 @@
           else if (e.type === 'heal') { const h = Math.round(tg.maxHp * e.pct * k * (1 + (isPlayer ? healPct : 0)) * bossK * (1 - healCut(tg))); tg.hp = Math.min(tg.maxHp, tg.hp + h); events.push(`${f.name} → ${tg.name} 회복 ${h}`); }
           else if (e.type === 'shield') { const shield = Math.round(f.maxHp * e.pct * k * bossK * (1 + ((tg.art && tg.art.shieldRecv) || 0))); tg.shield += shield; note('shield', f, tg, shield, label); events.push(`${f.name} ${label}`); }
           else if (e.type === 'spRegen') {
-            tg.status.push({kind:'spRegen',pct:e.pct,dur:e.dur,t:e.dur,source:f,acc:0,value:0});
+            combatReference.statusRules.apply(tg,{kind:'spRegen',pct:e.pct,dur:e.dur,t:e.dur,source:f,acc:0,value:0});
             events.push(`${f.name} → ${tg.name} SP 지속 회복 시작`);
           }
           else if (e.type === 'mitigate') {
-            tg.status.push({kind:'mitigate',value:e.rate,hits:e.hits||7,t:e.dur||10,source:f});
+            combatReference.statusRules.apply(tg,{kind:'mitigate',value:e.rate,hits:e.hits||7,t:e.dur||10,source:f});
             events.push(`${f.name} → ${tg.name} 받는 피해 감소`);
           }
           else if (e.type === 'sp') { const previous = tg.sp; tg.sp = Math.min(100, tg.sp + Math.round(e.amount * k)); if (tg.sp>previous) note('sp', f, tg, tg.sp-previous, label); }
           else if (e.type === 'spDown') { tg.sp = Math.max(0, tg.sp - Math.round(e.amount * k)); }
-          else if (e.type === 'bleed') { tg.status.push({ kind: 'bleed', value: 0, atk: adjustedAtk(f), mult: e.value*k, source:f, heal: e.heal || 0, src: isPlayer, t: e.dur, acc: 0 }); }
+          else if (e.type === 'bleed') { combatReference.statusRules.apply(tg,{ kind: 'bleed', value: 0, atk: adjustedAtk(f), mult: e.value*k, source:f, heal: e.heal || 0, src: isPlayer, t: e.dur, acc: 0 }); }
           else if (e.type === 'cdr') { tg.hcd -= e.value * k; }
           else if (e.type === 'down') { combatReference.statusRules.apply(tg,{ kind: 'down', value: 1, t: e.dur * k }); events.push(`${tg.name} 기절`); }
           else if(e.type==='dispel') { const n=combatReference.statusRules.dispel(tg,{polarity:e.polarity||'buff',count:e.count||1}); events.push(`${f.name} → ${tg.name} 효과 ${n}개 해제`); }
@@ -642,16 +644,16 @@
     };
 
     const act = (f, allies, foes, isPlayer) => {
-      if (has(f, 'down') || f.channel) return;
+      if (!combatReference.statusRules.canAct(f) || f.channel) return;
       // 고학년 스킬: 쿨타임마다 (평타와 따로)
       if (f.high) {
         f.hcd -= dt;
-        if (f.hcd <= 0) { f.hcd += f.high.cd; apply(f, f.high.effects, allies, foes, isPlayer, pickTarget(foes), f.high.name); }
+        if (combatReference.statusRules.canCast(f) && f.hcd <= 0) { f.hcd += f.high.cd; apply(f, f.high.effects, allies, foes, isPlayer, pickTarget(foes), f.high.name); }
       }
       f.cd -= dt * Math.max(0.2, 1 + sumStatus(f, 'spdUp') - sumStatus(f, 'shock')); if (f.cd > 0) return;
       f.cd += f.spd;
       const target = pickTarget(foes); if (!target) return;
-      const useSkill = f.low && f.sp >= 100;
+      const useSkill = f.low && f.sp >= 100 && combatReference.statusRules.canCast(f);
       if (useSkill) {
         f.sp = 0; note('cast', f, f, 1, f.low.name); apply(f, f.low.effects, allies, foes, isPlayer, target, f.low.name);
         if (f.art && f.art.skillHeal) { const h = Math.round(f.maxHp * f.art.skillHeal * (1 - healCut(f))); f.hp = Math.min(f.maxHp, f.hp + h); events.push(`${f.name} 아티팩트: 회복 ${h}`); }
