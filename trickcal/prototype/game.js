@@ -344,7 +344,7 @@
     const burstPct = itemSum(run, 'burstPct'), healPct = itemSum(run, 'healPct');
     const bossDmg = 0, advPlus = 0; // (예전 사기템 효과, 카드 체계에는 없음)
     const amp = tagAmp(run);
-    const frames = []; const events = []; const moments = [];
+    const frames = []; const events = []; const moments = []; const feedback = [];
     const trial = kind==='trial' ? { shield:0, absorbed:0, mitigated:0, sp:0, casts:0 } : null;
     const note = (type, src, dst, value, label) => {
       if (!trial) return;
@@ -357,7 +357,7 @@
       moments.push({type,source:src.name,target:dst.name,value,label});
     };
     const snap = () => ({ a: A.map(f => [f.hp, f.shield, f.sp]), b: B.map(f => [f.hp, f.shield, f.sp]) });
-    if (wantFrames) frames.push({ t: 0, s: snap(), e: [] });
+    if (wantFrames) frames.push({ t: 0, s: snap(), e: [], fx: [] });
     let t = 0;
 
     const sumStatus = (f, kind2) => f.status.reduce((v, x) => v + (x.kind === kind2 ? x.value : 0), 0);
@@ -417,7 +417,14 @@
       const absorbed = Math.min(target.shield, dmg); target.shield -= absorbed;
       if (absorbed) note('absorb', f, target, absorbed, '');
       const taken = dmg - absorbed;
+      const previousHp = target.hp;
       target.hp = Math.max(0, target.hp - taken);
+      if (wantFrames && (previousHp > target.hp || absorbed > 0)) {
+        const ally = A.indexOf(target), enemy = B.indexOf(target);
+        const boosted = (f.synergyDamage || 0) > 0 || sumStatus(f,'atkUp') > 0 || sumStatus(f,'damageUp') > 0 || elemMult(f,target,0) > 1;
+        feedback.push({type:'damage',side:ally >= 0?'a':'b',index:ally >= 0?ally:enemy,
+          amount:previousHp-target.hp,absorbed,boosted:boosted && previousHp > target.hp,skill:!!isSkill,source:f.name});
+      }
       if (target.art) { // 아티팩트: 피격 누적 · 저체력 발동
         if (target.art.mace && (target._hits = (target._hits || 0) + 1) >= target.art.mace.n) { target._hits = 0; target._maceReady = true; }
         lowCheck(target);
@@ -468,13 +475,16 @@
             combatReference.statusRules.apply(tg,{kind:'mitigate',value:e.rate,hits:e.hits||7,t:e.dur||10,source:f});
             events.push(`${f.name} → ${tg.name} 받는 피해 감소`);
           }
-          else if (e.type === 'sp') { const previous = tg.sp; tg.sp = Math.min(100, tg.sp + Math.round(e.amount * k)); if (tg.sp>previous) note('sp', f, tg, tg.sp-previous, label); }
+          else if (e.type === 'sp') { const previous = tg.sp; tg.sp = Math.min(100, tg.sp + Math.round(e.amount * k)); if (tg.sp>previous) { note('sp', f, tg, tg.sp-previous, label); if(wantFrames) feedback.push({type:'sp',side:A.includes(tg)?'a':'b',index:A.includes(tg)?A.indexOf(tg):B.indexOf(tg),amount:tg.sp-previous,source:f.name}); } }
           else if (e.type === 'spDown') { tg.sp = Math.max(0, tg.sp - Math.round(e.amount * k)); }
           else if (e.type === 'bleed') { combatReference.statusRules.apply(tg,{ kind: 'bleed', value: 0, atk: adjustedAtk(f), mult: e.value*k, source:f, heal: e.heal || 0, src: isPlayer, t: e.dur, acc: 0 }); }
           else if (e.type === 'cdr') { tg.hcd -= e.value * k; }
           else if (e.type === 'down') { combatReference.statusRules.apply(tg,{ kind: 'down', value: 1, t: e.dur * k }); events.push(`${tg.name} 기절`); }
           else if(e.type==='dispel') { const n=combatReference.statusRules.dispel(tg,{polarity:e.polarity||'buff',count:e.count||1}); events.push(`${f.name} → ${tg.name} 효과 ${n}개 해제`); }
-          else combatReference.statusRules.apply(tg,{ kind: e.type, value: e.value * k, t: e.dur }); // shock, thorn, atkUp, atkDown, spdUp
+          else { const applied=combatReference.statusRules.apply(tg,{ kind: e.type, value: e.value * k, t: e.dur });
+            if(applied && wantFrames && ['atkUp','damageUp','critDamageUp','spdUp'].includes(e.type))
+              feedback.push({type:'buff',side:A.includes(tg)?'a':'b',index:A.includes(tg)?A.indexOf(tg):B.indexOf(tg),effect:e.type,source:f.name});
+          }
         }
       }
     };
@@ -562,7 +572,7 @@
       if (B.every(f => f.hp <= 0)) result = 'win';
       else if (A.every(f => f.hp <= 0)) result = 'lose';
       else if (t >= T4.battleTimeLimit) result = 'timeout';
-      if (wantFrames) { frames.push({ t: Math.round(t * 10) / 10, s: snap(), e: events.splice(0), ...(trial ? {m:moments.splice(0)} : {}) }); }
+      if (wantFrames) { frames.push({ t: Math.round(t * 10) / 10, s: snap(), e: events.splice(0), fx: feedback.splice(0), ...(trial ? {m:moments.splice(0)} : {}) }); }
     }
     run.battles++;
     return { result, win: result === 'win', time: Math.round(t * 10) / 10, A, B, frames, ...(trial ? {trial} : {}) };
