@@ -30,3 +30,11 @@ for(const c of table.characters) {
 }
 assert.equal(G.CONFIG.T4.fixedApostleGrade,6);
 console.log('PASS: 24 apostle table records match current engine; unknown stats are not invented');
+
+// 2단계: 사도 데이터가 코드 상수가 아닌 JSON 테이블에서 생성돼야 한다.
+const UnitData=require('../units.js');
+const browserTable=require('./apostles.browser.js');
+assert.deepEqual(browserTable,table,'browser bundle must match JSON source');
+const changed={...table,characters:table.characters.map((c,i)=>i===0?{...c,name:'데이터 교체 테스트'}:c)};
+assert.equal(UnitData.fromTable(changed).UNITS[0].name,'데이터 교체 테스트');
+assert.equal(UnitData.UNITS.length,24);
