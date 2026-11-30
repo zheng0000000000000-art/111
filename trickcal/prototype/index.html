@@ -170,13 +170,58 @@
   .unit-token.monster { border-radius:11px 11px 15px 15px; border-color:#6e4331; background:#fbe3d2; color:#583422; }
   .unit-token.monster.leader { background:#f7c18b; border-width:3px; }
   @media (max-width:520px) { .unit-number .monster-name { display:none; } }
+
+  /* 캐릭터형 전투 표시: 고정 진형 + 움직이는 SVG 배우. 계산 엔진과 분리. */
+  .arena { height:clamp(280px,46vw,370px); overflow:hidden;
+    background:radial-gradient(ellipse at 50% 115%,#dbcf83 0 19%,transparent 62%),
+      linear-gradient(180deg,#9cd7e4 0 34%,#9acba0 35% 64%,#9ac16f 65% 100%); }
+  .arena::before { inset:0;transform:none;background:
+    radial-gradient(ellipse at 12% 56%,#3d855c 0 13%,transparent 14%),
+    radial-gradient(ellipse at 88% 48%,#3f885f 0 12%,transparent 13%),
+    linear-gradient(90deg,#4a785b55 0 5%,transparent 18% 82%,#4a785b55 95%); }
+  .arena::after { border-left:1px dashed #507a5163;top:25%;bottom:17%; }
+  .arena-label { background:#fcf8e4df; z-index:20; }
+  .arena-unit.actor { width:clamp(49px,12%,86px);height:37%; transform:translate(-50%,-77%);pointer-events:none; }
+  .arena-unit.actor::before { content:"";position:absolute;inset:auto 9% 5%;height:9%;border-radius:50%;background:#30462d44; }
+  .actor-body { position:absolute;inset:0 0 16%;display:flex;align-items:flex-end;justify-content:center;
+    transform-origin:50% 90%;animation:actor-idle 2.2s ease-in-out infinite;animation-delay:var(--phase); }
+  .actor-sprite { width:100%;max-height:100%;overflow:visible;filter:drop-shadow(0 3px 2px #30472955); }
+  .actor.enemy .actor-sprite { transform:scaleX(-1); }
+  .actor.action-hit .actor-body {animation:actor-hit .26s ease-out both;}
+  .actor.action-cast .actor-body,.actor.action-attack .actor-body {animation:actor-cast .38s ease-out both;}
+  .actor.action-heal .actor-sprite {filter:drop-shadow(0 0 9px #b1ffbe);}
+  .actor.action-guard .actor-sprite {filter:drop-shadow(0 0 9px #a5ecff);}
+  .actor.down {opacity:.35;filter:grayscale(1);}
+  .actor.down .actor-body {animation:none;transform:rotate(75deg) translateY(12px);}
+  .actor-label {position:absolute;z-index:3;bottom:5%;left:50%;transform:translateX(-50%);
+    font:700 clamp(9px,1.6vw,12px)/1.25 var(--font-body);white-space:nowrap;background:#183824ca;color:white;
+    padding:2px 4px;border-radius:5px;max-width:135%;text-overflow:ellipsis;overflow:hidden;}
+  .actor.host .actor-label {background:#9d6320;}
+  .actor-bars {position:absolute;z-index:4;bottom:-9%;left:4%;width:92%;display:grid;gap:2px;}
+  .actor-hp,.actor-sp {display:block;position:relative;width:100%;height:6px;border-radius:4px;border:1px solid #172a20;background:#27332d;overflow:hidden;}
+  .actor-hp i,.actor-hp b,.actor-sp i {position:absolute;left:0;top:0;bottom:0;display:block;}
+  .actor-hp i {background:#5ddd6a;}.actor-hp b {background:#88d8ff9e;}
+  .actor-sp {height:4px;}.actor-sp i {background:#83a8ff;}
+  .actor-pop {position:absolute;z-index:8;top:4%;left:50%;font:900 clamp(16px,3vw,26px)/1 var(--font-display);
+    color:#fff0b1;-webkit-text-stroke:1px #814822;text-shadow:0 2px 3px #713c28;animation:actor-pop .43s ease-out both;white-space:nowrap;}
+  .actor-pop.heal {color:#bcffd0;-webkit-text-stroke:1px #2f7c46;}.actor-pop.guard {color:#c5edff;-webkit-text-stroke:1px #38718c;}
+  .battle-stats {margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;}
+  .battle-stats summary {font-weight:700;cursor:pointer;}
+  .battle-stats .health-cards {margin-top:8px;}
+  @keyframes actor-idle {0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @keyframes actor-hit {0%{transform:translateX(0)}45%{transform:translateX(-7px) rotate(-9deg)}100%{transform:translateX(0)}}
+  @keyframes actor-cast {0%{transform:translateX(0) scale(1)}45%{transform:translateX(9px) scale(1.12)}100%{transform:translateX(0) scale(1)}}
+  @keyframes actor-pop {0%{opacity:0;transform:translate(-50%,14px) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-17px) scale(1.12)}}
+  @media (max-width:520px) {.arena{height:300px}.arena-unit.actor{width:clamp(43px,14%,65px)}.actor-label{font-size:9px}.actor-pop{font-size:16px}}
+  @media (prefers-reduced-motion:reduce){.actor-body,.actor-pop{animation:none!important}}
+
 </style>
 </head>
 <body>
 <main>
   <h1>에르핀의 모험 <span class="sub">프로토타입</span></h1>
   <div class="sub">두 사도 조합으로 같은 몬스터 전투를 비교하거나, 에르핀과 함께 모험을 시작하세요.</div>
-  <div class="sub" style="font-size:12px">비공식 팬 제작 · 트릭컬 리바이브 지원용 프로토타입. 캐릭터는 도형으로 표시 · 트릭컬 노트 피해 산식 참고 · 사도와 몬스터 수치는 데모용</div>
+  <div class="sub" style="font-size:12px">비공식 팬 제작 · 트릭컬 리바이브 지원용 프로토타입. 캐릭터는 자체 제작 임시 SVG 애니메이션으로 표시 · 트릭컬 노트 피해 산식 참고 · 사도와 몬스터 수치는 데모용</div>
 
   <div id="hud" class="panel" hidden></div>
   <div id="screen"></div>
@@ -202,6 +247,7 @@
 <script src="units.js"></script>
 <script src="combat-core.js"></script>
 <script src="game.js"></script>
+<script src="battle-visuals.js"></script>
 <script src="sim.js"></script>
 <script>
 (function () {
@@ -523,7 +569,7 @@
   // ─── 전투 재생 (전투 계산은 game.js의 기존 프레임을 그대로 사용) ───
   function playBattle(bt, title, done, options = {}) {
     if (playing) clearInterval(playing);
-    let i = 0, speed = 1, last = -1; const recent = [], effects = new Map();
+    let i = 0, speed = 1, last = -1; const recent = [], effects = new Map(), casts = new Map();
     let eventCount = 0, hostMoment = '', assistUntil = 0;
     const hostIndex = bt.A.findIndex(x => x.host);
     const host = bt.A[hostIndex];
@@ -549,8 +595,7 @@
       <div class="arena" id="battleStage" aria-hidden="true"></div>
       <div class="battle-signal" id="battleSignal"><span class="signal-label">호스트 관찰</span><span class="signal-detail">호스트의 상태와 스킬 변화를 여기서 확인하세요.</span></div>
       <div class="row battle-controls" id="battleControls"><button id="sp">2배속</button><button id="skipB">결과 보기</button></div>
-      <section class="health-cards" aria-label="체력 카드"><h3 class="health-head">체력 카드</h3><div class="cols" id="healthCards"></div>
-      <div class="sub">▲ 앞줄 상대에게 유리 · ▼ 불리 · 파란 막대: 보호막 · 아래 가는 막대: SP</div></section>
+      <details class="battle-stats"><summary>전투 상세 수치 보기</summary><section class="health-cards" aria-label="전투 상세 수치"><div class="cols" id="healthCards"></div><div class="sub">▲ 유리 · ▼ 불리 · 파란 막대: 보호막 · 아래 가는 막대: SP</div></section></details>
       <section class="battle-recap" id="battleRecap" aria-label="전투 요약" hidden></section>
     </section>`;
     const front = (team, st) => {
@@ -563,7 +608,7 @@
       for (const g of teams) g.slots.forEach(({ k }) => {
         const [hp, shield] = f.s[g.key][k], [oldHP, oldShield] = prev.s[g.key][k];
         const hit = hp < oldHP, heal = hp > oldHP, guard = shield !== oldShield;
-        if (hit || heal || guard) effects.set(g.key + k, { type: hit ? 'hit' : heal ? 'heal' : 'guard', at: f.t });
+        if (hit || heal || guard) effects.set(g.key + k, { type: hit ? 'hit' : heal ? 'heal' : 'guard', at: f.t, amount:hit?oldHP-hp:heal?hp-oldHP:Math.abs(shield-oldShield) });
       });
     };
     function draw() {
@@ -574,6 +619,9 @@
         const frame = bt.frames[j];
         for (const e of frame.e) {
           recent.push([frame.t, e]); eventCount++; changed = true;
+          for (const g of teams) for (const {x,k} of g.slots) {
+            if (e.startsWith(x.name + ' ') && (e.includes('시전') || (x.low && e.includes(x.low.name)) || (x.high && e.includes(x.high.name)))) casts.set(g.key+k,frame.t);
+          }
           if (recent.length > 40) recent.shift();
         }
         // 건너뛸 때는 종료 직전의 타격 이펙트를 재생하지 않는다.
@@ -605,11 +653,9 @@
       };
       $('battleStage').innerHTML = teams.map(g =>
         `<span class="arena-label ${g.css}">${g.label}</span>` + g.slots.map(({ x, k, left, top, name }) => {
-          const [hp] = f.s[g.key][k], fx = end ? null : active(g, k);
-          const age = fx ? (f.t - fx.at) / .45 : 0;
-          const token = x.host ? '호스트' : x.monster ? (x.boss ? '보스' : x.role==='support' ? '회복' : x.row===2 ? '원거리' : '전열') : ({ tank: '탱', dealer: '딜', support: '보조' }[x.role] || '적');
-          return `<span class="arena-unit   ${x.host ? 'host' : ''} ${hp <= 0 ? 'down' : ''} ${fx ? 'live-' + fx.type : ''}" style="--x:${left}%;--y:${top}%;--z:${Math.round(top)}"><span class="unit-token ${x.host ? 'host' : ''} ${g.css} ${x.role} ${x.monster ? 'monster' : ''} ${x.boss ? 'leader' : ''}">${token}</span>
-            ${fx ? `<span class="arena-fx ${fx.type}" style="--fade:${1 - age};--lift:${-Math.round(age * 16)}px">${{hit:'✦',heal:'＋',guard:'▱'}[fx.type]}</span>` : ''}<span class="unit-number">${x.host ? `<small>${name}</small>` : ''}${esc(x.host ? x.name : name)}${x.monster ? `<small class="monster-name"> · ${esc(x.name)}</small>` : ''}</span></span>`;
+          const [hp,shield,sp] = f.s[g.key][k], fx = end ? null : active(g, k);
+          const casting = !end && f.t - (casts.get(g.key+k) ?? -100) < .55;
+          return BattleVisuals.renderActor(x,{hp,shield,sp},{side:g.key==='a'?'ally':'enemy',left,top,phase:f.t,action:fx?.type||(casting?'cast':'idle'),amount:fx?.amount||0});
         }).join('')
       ).join('');
       $('healthCards').innerHTML = teams.map((g, index) => {
