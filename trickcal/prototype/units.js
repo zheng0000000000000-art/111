@@ -638,7 +638,7 @@
     unit.asideEquipped = true;
   }
 
-  const MAGIC_ATTACK_IDS = ["네르","다야","뮤트","비비","비비(신성)","셰럼","스노키","아일라","에르핀","에르핀(왕도)","키샤","란"];
+  const MAGIC_ATTACK_IDS = ["네르","다야","뮤트","비비","비비(신성)","셰럼","아일라","에르핀","에르핀(왕도)","키샤","란"];
   for (const unit of UNITS) unit.attackType = MAGIC_ATTACK_IDS.includes(unit.id) ? 'magic' : 'physical';
   return { UNITS, ROLE_KITS, ASIDES, MAX_SKILLS };
 });
