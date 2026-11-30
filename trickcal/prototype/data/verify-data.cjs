@@ -38,3 +38,13 @@ assert.deepEqual(browserTable,table,'browser bundle must match JSON source');
 const changed={...table,characters:table.characters.map((c,i)=>i===0?{...c,name:'데이터 교체 테스트'}:c)};
 assert.equal(UnitData.fromTable(changed).UNITS[0].name,'데이터 교체 테스트');
 assert.equal(UnitData.UNITS.length,24);
+
+// 공통 전투 설정·카드·공식 계수도 별도 데이터 테이블에서 공급한다.
+const content=require('./combat-content.json');
+const browserContent=require('./combat-content.browser.js');
+assert.deepEqual(browserContent,content,'combat browser mirror mismatch');
+assert.deepEqual(G.CONFIG,content.config,'game config must come from table');
+assert.deepEqual(G.ARTIFACTS,content.artifacts,'artifacts must come from table');
+assert.deepEqual(G.SPELLS,content.spells,'spells must come from table');
+assert.deepEqual(G.combatReference.rules,content.combatFormula,'formula rule table mismatch');
+assert.deepEqual([...G.combatReference.statusRules.supportedEffects].sort(),content.status.supportedEffects.slice().sort());
