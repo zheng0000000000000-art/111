@@ -108,7 +108,9 @@
       "fixedSkillLevel": 10,
       "enableAside": false,
       "enableArtifacts": false,
-      "enableSpells": false
+      "enableSpells": false,
+      "baseStatSource": "3star-level100-sheet",
+      "skillCoefficientVerification": "prototype-approximation"
     },
     "T5": {
       "elements": [
