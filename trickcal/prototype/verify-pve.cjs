@@ -57,3 +57,12 @@ assert.equal(G.unitById['스노키'].attackType,'physical');
 assert.equal(G.unitById['에르핀(왕도)'].attackType,'magic');
 assert.throws(()=>G.combatReference.damage({atk:1,attackType:'unknown'}),RangeError);
 assert.equal(G.combatReference.breakdown({atk:100,def:50000,attackScaled:false}).attackFactor,1);
+
+// 학년별 데이터는 고정 체험 설정과 별도 보존한다.
+assert.equal(G.unitById['다야'].grades.length,6);
+assert.equal(G.unitById['다야'].grades[0].lowTargetCount,2);
+assert.equal(G.unitById['다야'].grades[5].lowTargetCount,6);
+assert.equal(G.unitById['다야'].grades[2].highUnlocked,false);
+assert.equal(G.unitById['다야'].grades[3].highUnlocked,true);
+assert.equal(G.CONFIG.T4.fixedApostleGrade,6);
+assert.equal(G.unitById['뮤트'].grades[5].grade,6);
