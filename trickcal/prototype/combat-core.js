@@ -43,6 +43,11 @@
       if (this.isImmune(target,status.kind)) return false;
       target.status.push(status); return true;
     },
+    canAct(target) { return !target.status.some(x=>x.kind==='down'); },
+    canCast(target) { return this.canAct(target) && !target.status.some(x=>x.kind==='silence'); },
+    forcedTauntTarget(foes) {
+      return foes.find(x=>x.hp>0 && x.status.some(s=>s.kind==='taunt')) || null;
+    },
     dispel(target,{polarity='buff',count=1}={}) {
       const whitelist=polarity==='buff'?POSITIVE_STATUSES:polarity==='debuff'?NEGATIVE_STATUSES:null;
       if(!whitelist) throw new RangeError('Unknown dispel polarity');
