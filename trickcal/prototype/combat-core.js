@@ -59,6 +59,16 @@
       return removed;
     },
   });
+  const SUPPORTED_EFFECTS = new Set([
+    'dmg','heal','shield','shock','bleed','vuln','down','atkUp','spdUp','atkDown',
+    'sp','spDown','thorn','cdr','mitigate','spRegen','channel','barrage','dispel',
+    'silence','taunt',
+  ]);
+  function validateEffect(effect) {
+    if (!effect || !SUPPORTED_EFFECTS.has(effect.type))
+      throw new RangeError('Unsupported effect: '+(effect&&effect.type));
+    return true;
+  }
   function breakdown(input) {
     const {atk, def=0, attackType='physical', physicalDef, magicDef, mult=1,
       element=1, dealt=0, taken=0, takenReduction=0, attackScaled=true,
@@ -78,5 +88,5 @@
     };
   }
   function damage(input) { return breakdown(input).finalDamage; }
-  return Object.freeze({ attackFactor, criticalMultiplier, estimatedCriticalRate, rollCritical, statusRules, breakdown, damage });
+  return Object.freeze({ attackFactor, criticalMultiplier, estimatedCriticalRate, rollCritical, statusRules, validateEffect, breakdown, damage });
 });
