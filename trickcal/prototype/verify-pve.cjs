@@ -107,3 +107,7 @@ assert(actor.includes('action-cast'));
 assert(!actor.includes('<에르핀>'));
 assert(actor.includes('&lt;에르핀&gt;'));
 assert(V.renderActor({name:'적',element:'광기',role:'tank',row:0,maxHp:50,monster:true},{hp:0,shield:0,sp:0},{side:'enemy',left:70,top:62,phase:0}).includes('down'));
+
+const timed=V.renderActor({name:'테스트',element:'순수',role:'dealer',maxHp:100},{hp:50,shield:0,sp:30},{side:'ally',left:20,top:60,phase:3.2,action:'hit',actionAge:.2,amount:50});
+assert(timed.includes('--action-delay:-0.2s'));
+assert(timed.includes('actor-pop'));
