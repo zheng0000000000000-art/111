@@ -29,8 +29,8 @@
     return [...tags];
   }
   const UNITS = UnitData.UNITS.map(u => Object.assign({}, u, { tags: unitTags(u) }));
-  const NORMAL_UNITS = UNITS.filter(u => !u.eldain && !u.hostOnly);   // 일반 보스 후보와 그림자 졸개
-  const ELDAIN_UNITS = UNITS.filter(u => u.eldain && !u.hostOnly);    // 특별 보스 (호스트 승급용 엘다인은 제외)
+  const NORMAL_UNITS = UNITS.filter(u => !u.hostOnly);                // 엘다인 포함, 모든 사도 동등한 영입 후보
+  const ELDAIN_UNITS = UNITS.filter(u => u.eldain && !u.hostOnly);    // 도감 분류용 (전투 후보 특별 취급 없음)
   const HOST_POOL = UNITS.filter(u => !u.eldain);                     // 무작위 호스트 후보: 엘다인을 뺀 전체 (11-26)
   const unitById = Object.fromEntries(UNITS.map(u => [u.id, u]));
 
@@ -123,7 +123,6 @@
     return r0Parties(run).map(p => ({ id: p.id, name: p.name, idea: p.idea, why: p.why,
       count: 1 + p.core.filter(id => have.has(id)).length + (p.oneOf.some(id => have.has(id)) ? 1 : 0), total: 2 + p.core.length }));
   }
-  const R0_ALL = new Set(CONFIG.R0.parties.flatMap(p => p.core.concat(p.oneOf)));
 
   // R3. 보스 후보 만들기
   function rollBossChoices(run) {
@@ -146,27 +145,12 @@
     }
     while (choices.length < CONFIG.T2.candidates && pool.length) choices.push(pool.shift());
     run.bossChoices = r.shuffle(choices).map(u => ({ id: u.id, tier: rollTier(r) }));
-    // 엘다인: 구간이 높을수록 잘 나온다. 후보 한 자리(호스트 성격 자리가 아닌 곳)를 바꾼다
-    const eld = ELDAIN_UNITS.filter(u => !inParty.has(u.id) && !R0_ALL.has(u.id)); // 목록에 든 엘다인은 특별 보스에서 뺌
-    if (eld.length && r() < eldainRate(run.stage)) {
-      const keep = CONFIG.HOST.rule === 'bond' && CONFIG.HOST.guaranteeSame ? unitById[run.hostId].element : null;
-      const slots = run.bossChoices.map((b, i) => i).filter(i =>
-        run.bossChoices[i].id !== guaranteedListedId &&
-        unitById[run.bossChoices[i].id].element !== keep);
-      if (slots.length) {
-        const i = r.pick(slots);
-        run.bossChoices[i] = { id: r.pick(eld).id, tier: 3, eldain: true };
-      }
-    }
     return run.bossChoices;
   }
-  function eldainRate(stage) {
-    const E = CONFIG.T2.eldain; if (stage < E.startStage) return 0;
-    return Math.min(E.max, E.perStage * (stage - E.startStage + 1));
-  }
+
   // 보스의 강함 배율과 영입했을 때 학년
-  function bossMult(b) { return CONFIG.T6.tierMult[b.tier - 1] * (b.eldain ? CONFIG.T2.eldain.mult : 1); }
-  function bossGrade(b) { return CONFIG.T6.tierGrade[b.tier - 1] + (b.eldain ? CONFIG.T2.eldain.gradeBonus : 0); }
+  function bossMult(b) { return CONFIG.T6.tierMult[b.tier - 1]; }
+  function bossGrade(b) { return CONFIG.T6.tierGrade[b.tier - 1]; }
   function rollTier(r) {
     const w = CONFIG.T2.tierWeights; let x = r() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < w.length; i++) { if ((x -= w[i]) < 0) return i + 1; }
@@ -270,27 +254,8 @@
   }
 
   // 독립 몬스터 데이터. 사도 데이터·고유 스킬을 뽑아서 적으로 재사용하지 않는다.
-  const MONSTERS = {
-    root: { name:'가시뿌리', label:'전열 압박', element:'광기', role:'tank', row:0, hp:108, atk:10, def:3, spd:1.25,
-      low:{name:'뿌리 내려찍기',effects:[{type:'dmg',target:'one',mult:2.0}]} },
-    seed: { name:'가시씨앗', label:'원거리 견제', element:'냉정', role:'dealer', row:2, hp:69, atk:11, def:1, spd:1.15,
-      low:{name:'가시씨앗 투척',effects:[{type:'dmg',target:'back',mult:1.8}]} },
-    spore: { name:'포자버섯', label:'회복 지원', element:'활발', role:'support', row:2, hp:70, atk:6, def:2, spd:1.25,
-      low:{name:'회복 포자',effects:[{type:'heal',target:'weak',pct:0.15}]} },
-    bramble: { name:'큰 가시덩굴', label:'광역 압박', element:'우울', role:'tank', row:0, hp:175, atk:12, def:3, spd:1.2,
-      low:{name:'덩굴 휩쓸기',effects:[{type:'dmg',target:'all',mult:1.55}]},
-      high:{name:'가시비',cd:14.4,effects:[{type:'dmg',target:'all',mult:1.35}]} },
-    canopy: { name:'포자숲 파수꾼', label:'광역 압박', element:'광기', role:'tank', row:0, hp:179, atk:11, def:3, spd:1.2,
-      low:{name:'포자 폭발',effects:[{type:'dmg',target:'all',mult:1.50}]} },
-    ancient: { name:'고목 파수꾼', label:'광역 압박', element:'냉정', role:'tank', row:0, hp:184, atk:12, def:4, spd:1.2,
-      low:{name:'고목 흔들기',effects:[{type:'dmg',target:'all',mult:1.55}]},
-      high:{name:'뿌리 파동',cd:15,effects:[{type:'dmg',target:'all',mult:1.40}]} },
-  };
-  const ENCOUNTERS = [
-    { packs:[['root','seed'],['root','spore'],['root','seed']], boss:'bramble', adds:['seed'] },
-    { packs:[['root','seed','spore'],['root','root','seed'],['root','seed','spore']], boss:'canopy', adds:['root','spore'] },
-    { packs:[['root','seed','seed'],['root','seed','spore'],['root','root','seed','spore']], boss:'ancient', adds:['root','seed'] },
-  ];
+  const MONSTERS = Content.monsters;
+  const ENCOUNTERS = Content.encounters;
   const encounter = run => ENCOUNTERS[Math.min(run.stage, ENCOUNTERS.length)-1];
   const enemyBoss = run => MONSTERS[encounter(run).boss];
   function makeMonster(id, hpScale=1, atkScale=1, boss=false, grade=1) {
@@ -783,7 +748,7 @@
   function start(seed, opts) { const run = newRun(seed, opts); log(run, 'host', { id: run.hostId, random: run.randomHost }); rollBossChoices(run); return run; }
 
   return {
-    CONFIG, ITEMS, ARTIFACTS, SPELLS, UNITS, NORMAL_UNITS, ELDAIN_UNITS, HOST_POOL, unitById, TAG_NAMES, tagCounts, tagAmp, eldainRate, bossMult, bossGrade,
+    CONFIG, ITEMS, ARTIFACTS, SPELLS, UNITS, NORMAL_UNITS, ELDAIN_UNITS, HOST_POOL, unitById, TAG_NAMES, tagCounts, tagAmp, bossMult, bossGrade,
     combatReference, start, playTrial, playCustomTrial, TRIAL_PARTIES, enemyBoss, chooseBoss, chooseNode, chooseItem, skipItem, buyArtifact, rerollShop, equipArtifact, unequipArtifact, leaveShop, fightBoss, recruit, goEndless, endRun,
     partyCounts, synergyBonus, curseLevel, memberEl, isResonance, suggestEl, r0Parties, r0PartyOf, r0Progress, r0Needed, teamSynergy, elemMult, reachedStage, playCode, buildPlayerTeam, stageMult,
   };
