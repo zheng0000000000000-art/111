@@ -566,7 +566,9 @@
       "thorn",
       "tshield",
       "damageUp",
-      "critDamageUp"
+      "critDamageUp",
+      "atkFlat",
+      "shieldBurst"
     ],
     "negative": [
       "down",
@@ -577,7 +579,8 @@
       "silence",
       "taunt",
       "curiosity",
-      "surprise"
+      "surprise",
+      "defDown"
     ],
     "supportedEffects": [
       "dmg",
@@ -602,7 +605,10 @@
       "silence",
       "taunt",
       "damageUp",
-      "critDamageUp"
+      "critDamageUp",
+      "atkShare",
+      "defDown",
+      "shieldBurst"
     ],
     "foeEffects": [
       "dmg",
@@ -613,7 +619,8 @@
       "atkDown",
       "spDown",
       "dispel",
-      "silence"
+      "silence",
+      "defDown"
     ]
   },
   "tagNames": {
