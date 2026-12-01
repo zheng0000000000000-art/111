@@ -35,14 +35,15 @@
     const shield=clamp(state.shield,0,maxHp), sp=clamp(state.sp,0,100);
     const x=clamp(view.left,0,100), y=clamp(view.top,0,100), phase=clamp(view.phase,0,3600);
     const actionAge=clamp(view.actionAge,0,10);
-    const action=['hit','heal','guard','cast','attack'].includes(view.action)?view.action:'idle';
+    const action=['hit','heal','guard','cast','attack','boost','spgain','buff'].includes(view.action)?view.action:'idle';
     const down=hp<=0;
     const amount=clamp(view.amount,0,100000000);
     const side=view.side==='enemy'?'enemy':'ally';
     const title=esc(u.name);
     return `<span class="arena-unit actor ${side} ${u.host?'host':''} ${down?'down':''} action-${action}" style="--x:${x}%;--y:${y}%;--z:${Math.round(y)};--phase:-${phase}s;--action-delay:-${actionAge}s" title="${title}">
       <span class="actor-body">${sprite(u)}</span>
-      ${amount>0 && ['hit','heal','guard'].includes(action) ? '<span class="actor-pop '+action+'">'+(action==='hit'?'-':'+')+Math.ceil(amount)+'</span>' : ''}
+      ${amount>0 && ['hit','heal','guard','boost','spgain'].includes(action) ? '<span class="actor-pop '+action+'">'+(action==='spgain'?'SP +':action==='hit'||action==='boost'?'-':'+')+Math.ceil(amount)+'</span>' : ''}
+      ${action==='buff' ? '<span class="actor-pop buff">강화</span>' : ''}
       <span class="actor-label">${title}</span>
       <span class="actor-bars"><span class="actor-hp"><i style="width:${hp/maxHp*100}%"></i><b style="width:${shield/maxHp*100}%"></b></span><span class="actor-sp"><i style="width:${sp}%"></i></span></span>
     </span>`;

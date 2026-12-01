@@ -16,7 +16,8 @@
   "notes": [
     "기본 스탯은 3성 100레벨 입력 자료. 학년 6 및 스킬 레벨 10은 전투 기준이며 수치 계수 실측과 별개.",
     "SP 틱 간격은 원본 표에서 확인되지 않아 시뮬레이션에서는 1초당 1틱으로 가정.",
-    "실측 기본 스탯 미수집 사도는 역할별 프로토타입 수치 사용."
+    "실측 기본 스탯 미수집 사도는 역할별 프로토타입 수치 사용.",
+    "사도 정보 A:N의 60명 기본 스탯과 SP를 동기화함. 두두 initial=0/perTick=25/perHit=1은 시뮬레이션 임시 추정치이며 실측값 아님."
   ],
   "characters": {
     "가비아": {
@@ -35,7 +36,18 @@
         "perTick": 18,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 39847,
+        "physicalAtk": 0,
+        "magicAtk": 1639,
+        "physicalDef": 4429,
+        "magicDef": 4429,
+        "critical": 3410,
+        "criticalDamage": 3083,
+        "criticalResist": 3247,
+        "criticalDamageResist": 3247
+      }
     },
     "나이아": {
       "sp": {
@@ -44,7 +56,18 @@
         "perTick": 42,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 16740,
+        "physicalAtk": 0,
+        "magicAtk": 2236,
+        "physicalDef": 3351,
+        "magicDef": 3507,
+        "critical": 3232,
+        "criticalDamage": 2432,
+        "criticalResist": 2914,
+        "criticalDamageResist": 2915
+      }
     },
     "네르": {
       "sp": {
@@ -73,7 +96,18 @@
         "perTick": 25,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 55147,
+        "physicalAtk": 2107,
+        "magicAtk": 0,
+        "physicalDef": 5077,
+        "magicDef": 5077,
+        "critical": 3083,
+        "criticalDamage": 3083,
+        "criticalResist": 4852,
+        "criticalDamageResist": 4852
+      }
     },
     "다야": {
       "sp": {
@@ -82,7 +116,18 @@
         "perTick": 24,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 24226,
+        "physicalAtk": 0,
+        "magicAtk": 2872,
+        "physicalDef": 3514,
+        "magicDef": 3672,
+        "critical": 3556,
+        "criticalDamage": 3712,
+        "criticalResist": 3074,
+        "criticalDamageResist": 3070
+      }
     },
     "디아나": {
       "sp": {
@@ -109,7 +154,18 @@
         "perTick": 30,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 50047,
+        "physicalAtk": 2419,
+        "magicAtk": 0,
+        "physicalDef": 4753,
+        "magicDef": 4753,
+        "critical": 3574,
+        "criticalDamage": 3247,
+        "criticalResist": 4213,
+        "criticalDamageResist": 4213
+      }
     },
     "란": {
       "sp": {
@@ -118,7 +174,18 @@
         "perTick": 30,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 39847,
+        "physicalAtk": 0,
+        "magicAtk": 2575,
+        "physicalDef": 4915,
+        "magicDef": 5077,
+        "critical": 3574,
+        "criticalDamage": 4213,
+        "criticalResist": 3574,
+        "criticalDamageResist": 4213
+      }
     },
     "레비": {
       "sp": {
@@ -190,7 +257,18 @@
         "perTick": 23,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 21372,
+        "physicalAtk": 1758,
+        "magicAtk": 0,
+        "physicalDef": 2712,
+        "magicDef": 2557,
+        "critical": 3074,
+        "criticalDamage": 3392,
+        "criticalResist": 2944,
+        "criticalDamageResist": 2752
+      }
     },
     "리뉴아": {
       "sp": {
@@ -199,7 +277,18 @@
         "perTick": 40,
         "perHit": 2
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 42397,
+        "physicalAtk": 3336,
+        "magicAtk": 0,
+        "physicalDef": 4591,
+        "magicDef": 4753,
+        "critical": 4213,
+        "criticalDamage": 3886,
+        "criticalResist": 4376,
+        "criticalDamageResist": 4213
+      }
     },
     "리스티": {
       "sp": {
@@ -226,7 +315,18 @@
         "perTick": 20,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 50047,
+        "physicalAtk": 1795,
+        "magicAtk": 0,
+        "physicalDef": 3781,
+        "magicDef": 4915,
+        "critical": 3574,
+        "criticalDamage": 3083,
+        "criticalResist": 3410,
+        "criticalDamageResist": 3410
+      }
     },
     "리코타": {
       "sp": {
@@ -235,7 +335,18 @@
         "perTick": 25,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 50047,
+        "physicalAtk": 2263,
+        "magicAtk": 0,
+        "physicalDef": 5563,
+        "magicDef": 5563,
+        "critical": 3247,
+        "criticalDamage": 3247,
+        "criticalResist": 4852,
+        "criticalDamageResist": 5179
+      }
     },
     "림": {
       "sp": {
@@ -244,7 +355,18 @@
         "perTick": 24,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 43038,
+        "physicalAtk": 1762,
+        "magicAtk": 0,
+        "physicalDef": 4471,
+        "magicDef": 3987,
+        "critical": 2756,
+        "criticalDamage": 2599,
+        "criticalResist": 2113,
+        "criticalDamageResist": 2437
+      }
     },
     "림(혼돈)": {
       "sp": {
@@ -253,7 +375,18 @@
         "perTick": 25,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 34747,
+        "physicalAtk": 2731,
+        "magicAtk": 0,
+        "physicalDef": 4105,
+        "magicDef": 4105,
+        "critical": 4049,
+        "criticalDamage": 3410,
+        "criticalResist": 2771,
+        "criticalDamageResist": 3247
+      }
     },
     "마고": {
       "sp": {
@@ -298,7 +431,18 @@
         "perTick": 40,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 39847,
+        "physicalAtk": 2575,
+        "magicAtk": 0,
+        "physicalDef": 4753,
+        "magicDef": 4753,
+        "critical": 3574,
+        "criticalDamage": 4049,
+        "criticalResist": 3410,
+        "criticalDamageResist": 3410
+      }
     },
     "마카샤": {
       "sp": {
@@ -325,7 +469,18 @@
         "perTick": 30,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 17397,
+        "physicalAtk": 0,
+        "magicAtk": 1918,
+        "physicalDef": 2718,
+        "magicDef": 3036,
+        "critical": 2917,
+        "criticalDamage": 2758,
+        "criticalResist": 2756,
+        "criticalDamageResist": 2752
+      }
     },
     "모모": {
       "sp": {
@@ -334,7 +489,18 @@
         "perTick": 26,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 27097,
+        "physicalAtk": 0,
+        "magicAtk": 2256,
+        "physicalDef": 4105,
+        "magicDef": 4267,
+        "critical": 3247,
+        "criticalDamage": 3574,
+        "criticalResist": 3247,
+        "criticalDamageResist": 3574
+      }
     },
     "밍스": {
       "sp": {
@@ -406,7 +572,18 @@
         "perTick": 25,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 60247,
+        "physicalAtk": 0,
+        "magicAtk": 2419,
+        "physicalDef": 5563,
+        "magicDef": 6535,
+        "critical": 3886,
+        "criticalDamage": 3083,
+        "criticalResist": 4852,
+        "criticalDamageResist": 5179
+      }
     },
     "벨리타": {
       "sp": {
@@ -415,7 +592,18 @@
         "perTick": 30,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 20887,
+        "physicalAtk": 0,
+        "magicAtk": 2223,
+        "physicalDef": 2557,
+        "magicDef": 3672,
+        "critical": 3556,
+        "criticalDamage": 3868,
+        "criticalResist": 3229,
+        "criticalDamageResist": 2915
+      }
     },
     "벨벳": {
       "sp": {
@@ -444,7 +632,18 @@
         "perTick": 30,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 27097,
+        "physicalAtk": 0,
+        "magicAtk": 2575,
+        "physicalDef": 4105,
+        "magicDef": 4267,
+        "critical": 3410,
+        "criticalDamage": 3410,
+        "criticalResist": 2771,
+        "criticalDamageResist": 2771
+      }
     },
     "비비": {
       "sp": {
@@ -538,7 +737,18 @@
         "perTick": 25,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 47497,
+        "physicalAtk": 1476,
+        "magicAtk": 0,
+        "physicalDef": 4429,
+        "magicDef": 4429,
+        "critical": 4376,
+        "criticalDamage": 4376,
+        "criticalResist": 4852,
+        "criticalDamageResist": 4852
+      }
     },
     "슈팡": {
       "sp": {
@@ -547,7 +757,18 @@
         "perTick": 24,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 37297,
+        "physicalAtk": 0,
+        "magicAtk": 1795,
+        "physicalDef": 3619,
+        "magicDef": 4915,
+        "critical": 2281,
+        "criticalDamage": 2444,
+        "criticalResist": 3083,
+        "criticalDamageResist": 3083
+      }
     },
     "스노키": {
       "sp": {
@@ -556,7 +777,18 @@
         "perTick": 30,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 52597,
+        "physicalAtk": 2098,
+        "magicAtk": 0,
+        "physicalDef": 4915,
+        "magicDef": 4591,
+        "critical": 3247,
+        "criticalDamage": 3410,
+        "criticalResist": 3574,
+        "criticalDamageResist": 3574
+      }
     },
     "스피키": {
       "sp": {
@@ -583,7 +815,18 @@
         "perTick": 25,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 17382,
+        "physicalAtk": 1753,
+        "magicAtk": 0,
+        "physicalDef": 2560,
+        "magicDef": 2556,
+        "critical": 4502,
+        "criticalDamage": 3874,
+        "criticalResist": 2590,
+        "criticalDamageResist": 2596
+      }
     },
     "시온 더 다크블릿": {
       "sp": {
@@ -628,7 +871,18 @@
         "perTick": 25,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 34747,
+        "physicalAtk": 0,
+        "magicAtk": 2107,
+        "physicalDef": 4267,
+        "magicDef": 4591,
+        "critical": 3410,
+        "criticalDamage": 3574,
+        "criticalResist": 4852,
+        "criticalDamageResist": 4852
+      }
     },
     "아르코": {
       "sp": {
@@ -646,7 +900,18 @@
         "perTick": 27,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 24226,
+        "physicalAtk": 1594,
+        "magicAtk": 0,
+        "physicalDef": 3196,
+        "magicDef": 3352,
+        "critical": 3392,
+        "criticalDamage": 2752,
+        "criticalResist": 1481,
+        "criticalDamageResist": 2275
+      }
     },
     "아야": {
       "sp": {
@@ -655,7 +920,18 @@
         "perTick": 50,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 39529,
+        "physicalAtk": 0,
+        "magicAtk": 2560,
+        "physicalDef": 4464,
+        "magicDef": 4623,
+        "critical": 4987,
+        "criticalDamage": 3713,
+        "criticalResist": 3866,
+        "criticalDamageResist": 4193
+      }
     },
     "아이시아": {
       "sp": {
@@ -729,7 +1005,18 @@
         "perTick": 20,
         "perHit": 0
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 32197,
+        "physicalAtk": 2731,
+        "magicAtk": 0,
+        "physicalDef": 4429,
+        "magicDef": 3619,
+        "critical": 4852,
+        "criticalDamage": 3574,
+        "criticalResist": 3886,
+        "criticalDamageResist": 3886
+      }
     },
     "엘레나": {
       "sp": {
@@ -738,7 +1025,18 @@
         "perTick": 25,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 32092,
+        "physicalAtk": 2547,
+        "magicAtk": 0,
+        "physicalDef": 3672,
+        "magicDef": 2557,
+        "critical": 3872,
+        "criticalDamage": 3556,
+        "criticalResist": 3070,
+        "criticalDamageResist": 3076
+      }
     },
     "오르": {
       "sp": {
@@ -747,7 +1045,18 @@
         "perTick": 40,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 24547,
+        "physicalAtk": 0,
+        "magicAtk": 2107,
+        "physicalDef": 4267,
+        "magicDef": 4267,
+        "critical": 2771,
+        "criticalDamage": 2608,
+        "criticalResist": 2771,
+        "criticalDamageResist": 2771
+      }
     },
     "오팔": {
       "sp": {
@@ -756,7 +1065,18 @@
         "perTick": 30,
         "perHit": 2
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 29647,
+        "physicalAtk": 1639,
+        "magicAtk": 0,
+        "physicalDef": 4429,
+        "magicDef": 4429,
+        "critical": 3410,
+        "criticalDamage": 3410,
+        "criticalResist": 2771,
+        "criticalDamageResist": 2771
+      }
     },
     "우이": {
       "sp": {
@@ -765,7 +1085,18 @@
         "perTick": 36,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 28534,
+        "physicalAtk": 0,
+        "magicAtk": 2397,
+        "physicalDef": 3835,
+        "magicDef": 3993,
+        "critical": 3397,
+        "criticalDamage": 3389,
+        "criticalResist": 3869,
+        "criticalDamageResist": 3395
+      }
     },
     "유미미": {
       "sp": {
@@ -783,7 +1114,18 @@
         "perTick": 24,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 62797,
+        "physicalAtk": 0,
+        "magicAtk": 2419,
+        "physicalDef": 6049,
+        "magicDef": 6697,
+        "critical": 3886,
+        "criticalDamage": 2771,
+        "criticalResist": 5506,
+        "criticalDamageResist": 5506
+      }
     },
     "이프리트": {
       "sp": {
@@ -810,7 +1152,18 @@
         "perTick": 40,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 44947,
+        "physicalAtk": 2575,
+        "magicAtk": 0,
+        "physicalDef": 4753,
+        "magicDef": 5077,
+        "critical": 4376,
+        "criticalDamage": 4049,
+        "criticalResist": 4376,
+        "criticalDamageResist": 4349
+      }
     },
     "쥬비": {
       "sp": {
@@ -846,7 +1199,18 @@
         "perTick": 20,
         "perHit": 2
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 32202,
+        "physicalAtk": 1756,
+        "magicAtk": 0,
+        "physicalDef": 3824,
+        "magicDef": 3826,
+        "critical": 3227,
+        "criticalDamage": 3217,
+        "criticalResist": 2590,
+        "criticalDamageResist": 3391
+      }
     },
     "칸타": {
       "sp": {
@@ -864,7 +1228,18 @@
         "perTick": 20,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 39847,
+        "physicalAtk": 2575,
+        "magicAtk": 0,
+        "physicalDef": 4591,
+        "magicDef": 4591,
+        "critical": 3886,
+        "criticalDamage": 3574,
+        "criticalResist": 4049,
+        "criticalDamageResist": 4049
+      }
     },
     "카롯": {
       "sp": {
@@ -882,7 +1257,18 @@
         "perTick": 18,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 51324,
+        "physicalAtk": 2395,
+        "magicAtk": 0,
+        "physicalDef": 4951,
+        "magicDef": 4465,
+        "critical": 2914,
+        "criticalDamage": 2596,
+        "criticalResist": 3556,
+        "criticalDamageResist": 3872
+      }
     },
     "코미(수영복)": {
       "sp": {
@@ -909,7 +1295,18 @@
         "perTick": 16,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 64069,
+        "physicalAtk": 0,
+        "magicAtk": 2395,
+        "physicalDef": 5110,
+        "magicDef": 6697,
+        "critical": 3233,
+        "criticalDamage": 3232,
+        "criticalResist": 5783,
+        "criticalDamageResist": 5621
+      }
     },
     "키디언": {
       "sp": {
@@ -936,7 +1333,18 @@
         "perTick": 14,
         "perHit": 0
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 46542,
+        "physicalAtk": 2082,
+        "magicAtk": 0,
+        "physicalDef": 4150,
+        "magicDef": 3198,
+        "critical": 3395,
+        "criticalDamage": 3076,
+        "criticalResist": 3875,
+        "criticalDamageResist": 4031
+      }
     },
     "파트라": {
       "sp": {
@@ -972,7 +1380,18 @@
         "perTick": 35,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 32197,
+        "physicalAtk": 1795,
+        "magicAtk": 0,
+        "physicalDef": 4429,
+        "magicDef": 4105,
+        "critical": 3247,
+        "criticalDamage": 2608,
+        "criticalResist": 3083,
+        "criticalDamageResist": 2608
+      }
     },
     "프리클": {
       "sp": {
@@ -1008,7 +1427,18 @@
         "perTick": 30,
         "perHit": 2
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 38418,
+        "physicalAtk": 2413,
+        "magicAtk": 0,
+        "physicalDef": 3781,
+        "magicDef": 3903,
+        "critical": 3574,
+        "criticalDamage": 3574,
+        "criticalResist": 3083,
+        "criticalDamageResist": 3083
+      }
     },
     "힐데": {
       "sp": {
@@ -1046,7 +1476,18 @@
         "perTick": 25,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 42397,
+        "physicalAtk": 3043,
+        "magicAtk": 0,
+        "physicalDef": 4915,
+        "magicDef": 4915,
+        "critical": 4049,
+        "criticalDamage": 4049,
+        "criticalResist": 4540,
+        "criticalDamageResist": 4540
+      }
     },
     "니콜": {
       "sp": {
@@ -1082,7 +1523,18 @@
         "perTick": 25,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 57697,
+        "physicalAtk": 2263,
+        "magicAtk": 0,
+        "physicalDef": 5239,
+        "magicDef": 5401,
+        "critical": 3410,
+        "criticalDamage": 3410,
+        "criticalResist": 4852,
+        "criticalDamageResist": 4852
+      }
     },
     "로니": {
       "sp": {
@@ -1156,7 +1608,18 @@
         "perTick": 35,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 34747,
+        "physicalAtk": 2263,
+        "magicAtk": 0,
+        "physicalDef": 4429,
+        "magicDef": 4429,
+        "critical": 4213,
+        "criticalDamage": 3247,
+        "criticalResist": 3083,
+        "criticalDamageResist": 4852
+      }
     },
     "실비아": {
       "sp": {
@@ -1165,7 +1628,18 @@
         "perTick": 25,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 62797,
+        "physicalAtk": 0,
+        "magicAtk": 1951,
+        "physicalDef": 4753,
+        "magicDef": 6697,
+        "critical": 2771,
+        "criticalDamage": 2771,
+        "criticalResist": 5342,
+        "criticalDamageResist": 5342
+      }
     },
     "아라그니아": {
       "sp": {
@@ -1259,7 +1733,18 @@
         "perTick": 25,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 42397,
+        "physicalAtk": 0,
+        "magicAtk": 2887,
+        "physicalDef": 5077,
+        "magicDef": 5077,
+        "critical": 4376,
+        "criticalDamage": 4376,
+        "criticalResist": 4540,
+        "criticalDamageResist": 4540
+      }
     },
     "우로스(사악)": {
       "sp": {
@@ -1277,7 +1762,18 @@
         "perTick": 40,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 44947,
+        "physicalAtk": 0,
+        "magicAtk": 1468,
+        "physicalDef": 4753,
+        "magicDef": 4753,
+        "critical": 3247,
+        "criticalDamage": 3247,
+        "criticalResist": 4376,
+        "criticalDamageResist": 4852
+      }
     },
     "이드(재활)": {
       "sp": {
@@ -1286,7 +1782,18 @@
         "perTick": 20,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 60247,
+        "physicalAtk": 0,
+        "magicAtk": 1951,
+        "physicalDef": 5725,
+        "magicDef": 5563,
+        "critical": 3247,
+        "criticalDamage": 3247,
+        "criticalResist": 4852,
+        "criticalDamageResist": 5342
+      }
     },
     "잉클": {
       "sp": {
@@ -1324,7 +1831,18 @@
         "perTick": 25,
         "perHit": 1
       },
-      "source": "사도 정보!P:T"
+      "source": "사도 정보!A:N",
+      "base": {
+        "hp": 44947,
+        "physicalAtk": 2887,
+        "magicAtk": 0,
+        "physicalDef": 5401,
+        "magicDef": 5239,
+        "critical": 3574,
+        "criticalDamage": 3574,
+        "criticalResist": 3886,
+        "criticalDamageResist": 4213
+      }
     },
     "하이디": {
       "sp": {
@@ -1359,9 +1877,9 @@
       "source": "사도 정보!A:N",
       "sp": {
         "max": 400,
-        "initial": null,
-        "perTick": null,
-        "perHit": null
+        "initial": 200,
+        "perTick": 25,
+        "perHit": 1
       }
     },
     "두두": {
@@ -1379,11 +1897,31 @@
       "source": "사도 정보!A:N",
       "sp": {
         "max": 200,
-        "initial": null,
-        "perTick": null,
-        "perHit": null
-      }
+        "initial": 0,
+        "perTick": 25,
+        "perHit": 1
+      },
+      "spVerification": "prototype-estimate: initial/perTick/perHit"
     },
-    "시온 더 다크불릿": {}
+    "시온 더 다크불릿": {
+      "base": {
+        "hp": 25186,
+        "physicalAtk": 3351,
+        "magicAtk": 0,
+        "physicalDef": 3675,
+        "magicDef": 3666,
+        "critical": 4502,
+        "criticalDamage": 5140,
+        "criticalResist": 3395,
+        "criticalDamageResist": 3551
+      },
+      "sp": {
+        "max": 400,
+        "initial": 160,
+        "perTick": 30,
+        "perHit": 1
+      },
+      "source": "사도 정보!A:N"
+    }
   }
 }

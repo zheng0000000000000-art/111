@@ -136,18 +136,27 @@
       const same = pool.find(u => u.element === hostEl);
       if (same) { choices.push(same); pool = pool.filter(u => u !== same); }
     }
-    // R0: 후보 1자리는 목록 사도가 나오기 쉽다 (목록에 든 엘다인도 일반 후보처럼)
+    // R0: 목록 사도가 남아 있다면 후보 중 최소 1명을 보장한다.
+    // 직접 선택할지 여부는 플레이어에게 맡기므로 특정 조합을 강제하지 않는다.
     const need = r0Needed(run).filter(id => !inParty.has(id));
-    if (need.length && r() < CONFIG.R0.listSlotRate) { const id = r.pick(need); choices.push(unitById[id]); pool = pool.filter(u => u.id !== id); }
+    const guaranteedListedId = need.length ? r.pick(need) : null;
+    if (guaranteedListedId) {
+      choices.push(unitById[guaranteedListedId]);
+      pool = pool.filter(u => u.id !== guaranteedListedId);
+    }
     while (choices.length < CONFIG.T2.candidates && pool.length) choices.push(pool.shift());
     run.bossChoices = r.shuffle(choices).map(u => ({ id: u.id, tier: rollTier(r) }));
     // 엘다인: 구간이 높을수록 잘 나온다. 후보 한 자리(호스트 성격 자리가 아닌 곳)를 바꾼다
     const eld = ELDAIN_UNITS.filter(u => !inParty.has(u.id) && !R0_ALL.has(u.id)); // 목록에 든 엘다인은 특별 보스에서 뺌
     if (eld.length && r() < eldainRate(run.stage)) {
       const keep = CONFIG.HOST.rule === 'bond' && CONFIG.HOST.guaranteeSame ? unitById[run.hostId].element : null;
-      const slots = run.bossChoices.map((b, i) => i).filter(i => unitById[run.bossChoices[i].id].element !== keep);
-      const i = slots.length ? r.pick(slots) : r.int(run.bossChoices.length);
-      run.bossChoices[i] = { id: r.pick(eld).id, tier: 3, eldain: true };
+      const slots = run.bossChoices.map((b, i) => i).filter(i =>
+        run.bossChoices[i].id !== guaranteedListedId &&
+        unitById[run.bossChoices[i].id].element !== keep);
+      if (slots.length) {
+        const i = r.pick(slots);
+        run.bossChoices[i] = { id: r.pick(eld).id, tier: 3, eldain: true };
+      }
     }
     return run.bossChoices;
   }
@@ -171,7 +180,7 @@
     if (run.stage === 1 && !run.endless && T1.firstStageBattleOnly) { run.nodeChoices = ['battle']; return run.nodeChoices; }
     const nodes = [];
     for (let i = 0; i < T1.nodeChoices; i++) nodes.push(r() < T1.battleNodeRate ? 'battle' : 'shop');
-    if (nodes.every(n => n === nodes[0])) nodes[r.int(nodes.length)] = nodes[0] === 'battle' ? 'shop' : 'battle';
+    if (nodes.length > 1 && nodes.every(n => n === nodes[0])) nodes[r.int(nodes.length)] = nodes[0] === 'battle' ? 'shop' : 'battle';
     run.nodeChoices = nodes; return nodes;
   }
 
@@ -226,7 +235,7 @@
       art: null, low: u.low || null,
       high: u.high && grade >= CONFIG.T4.highSkillGrade ? u.high : null,
       passive: u.passive || null, hcd: u.high ? u.high.cd : 0,
-      status: [], boss: !!mods.boss, host: !!mods.host,
+      status: [], metrics: {damage:0, healing:0, taken:0}, boss: !!mods.boss, host: !!mods.host,
     };
   }
 
@@ -289,13 +298,13 @@
     return { id:'monster-'+id, name:m.name, label:m.label, element:m.element, role:m.role, row:m.row, grade,
       maxHp:hp, hp, atk:m.atk*atkScale, def:m.def, spd:m.spd, cd:m.spd*.5, sp:0, shield:0,
       low:m.low, high:grade>=CONFIG.T4.highSkillGrade ? m.high : null, hcd:m.high ? m.high.cd*.5 : 0, spRegenPerSec: CONFIG.T4.spRegenPerSec,
-      status:[], boss, monster:true, host:false };
+      status:[], metrics: {damage:0, healing:0, taken:0}, boss, monster:true, host:false };
   }
   function buildEnemyTeam(run, kind) {
     // 체험전은 적 편성·수치 모두 고정. 기존 모험도 구간·칸별로 편성 전체를 지정한다.
     if (kind==='trial') return [
-      makeMonster('bramble',2.2,0.8,true,4),
-      makeMonster('seed',1.1,0.7), makeMonster('spore',1.1,0.7),
+      makeMonster('bramble',6.5,0.35,true,4),
+      makeMonster('seed',1.5,0.35), makeMonster('spore',1.5,0.35),
     ];
     const e=encounter(run), t=CONFIG.T6;
     const sm=stageMult(run)*(run.stage===1 && !run.endless ? t.firstStageMult : 1); // 1구간은 무조건 이기는 정도
@@ -314,6 +323,19 @@
     run.party=TRIAL_PARTIES[key].map((id,uid)=>({uid,id,grade:CONFIG.T4.fixedApostleGrade,host:uid===0}));
     const bt=simulateBattle(run,'trial',true);
     bt.trial.key=key;
+    return bt;
+  }
+
+  function playCustomTrial(ids) {
+    if (!Array.isArray(ids) || ids.length < 1 || ids.length > CONFIG.T1.partyMax)
+      throw new RangeError('Choose 1 to 6 apostles');
+    const unique = new Set(ids);
+    if (unique.size !== ids.length || ids.some(id => !unitById[id]))
+      throw new RangeError('Unknown or duplicated apostle');
+    const run = newRun(3, {hostId:ids[0],frames:true,trial:true});
+    run.party = ids.map((id,uid)=>({uid,id,grade:CONFIG.T4.fixedApostleGrade,host:uid===0}));
+    const bt = simulateBattle(run,'trial',true);
+    bt.trial = null;
     return bt;
   }
 
@@ -344,7 +366,7 @@
     const burstPct = itemSum(run, 'burstPct'), healPct = itemSum(run, 'healPct');
     const bossDmg = 0, advPlus = 0; // (예전 사기템 효과, 카드 체계에는 없음)
     const amp = tagAmp(run);
-    const frames = []; const events = []; const moments = [];
+    const frames = []; const events = []; const moments = []; const feedback = [];
     const trial = kind==='trial' ? { shield:0, absorbed:0, mitigated:0, sp:0, casts:0 } : null;
     const note = (type, src, dst, value, label) => {
       if (!trial) return;
@@ -357,7 +379,7 @@
       moments.push({type,source:src.name,target:dst.name,value,label});
     };
     const snap = () => ({ a: A.map(f => [f.hp, f.shield, f.sp]), b: B.map(f => [f.hp, f.shield, f.sp]) });
-    if (wantFrames) frames.push({ t: 0, s: snap(), e: [] });
+    if (wantFrames) frames.push({ t: 0, s: snap(), e: [], fx: [] });
     let t = 0;
 
     const sumStatus = (f, kind2) => f.status.reduce((v, x) => v + (x.kind === kind2 ? x.value : 0), 0);
@@ -368,11 +390,12 @@
     const healCut = f => f.status.reduce((m, x) => x.kind === 'bleed' ? Math.max(m, x.heal) : m, 0);
     const back = list => { const al = alive(list); if (!al.length) return null; const m = Math.max(...al.map(x => x.row)); return al.filter(x => x.row === m).sort((x, y) => x.hp - y.hp)[0]; };
 
-    const adjustedAtk = f => Math.max(0, f.atk*(1+sumStatus(f,'atkUp')-sumStatus(f,'atkDown')));
+    const adjustedAtk = f => Math.max(0, (f.atk + sumStatus(f,'atkFlat'))*(1+sumStatus(f,'atkUp')-sumStatus(f,'atkDown')));
     const resolveDamage = (atk,f,target,mult,isPlayer,isSkill) => {
+      const defenseCut = sumStatus(target,'defDown');
       const result = combatReference.damage({
-        atk: atk*T4.referenceAtkUnit, def: target.def*T4.referenceDefUnit,
-        physicalDef: (target.physicalDef??target.def)*T4.referenceDefUnit, magicDef: (target.magicDef??target.def)*T4.referenceDefUnit,
+        atk: atk*T4.referenceAtkUnit, def: Math.max(0,target.def*T4.referenceDefUnit-defenseCut),
+        physicalDef: Math.max(0,(target.physicalDef??target.def)*T4.referenceDefUnit-defenseCut), magicDef: Math.max(0,(target.magicDef??target.def)*T4.referenceDefUnit-defenseCut),
         attackType: f.attackType || 'physical', mult,
         element: elemMult(f,target,isPlayer?advPlus:0),
         dealt: sumStatus(f,'damageUp')+(f.synergyDamage||0)+(f.asideDamage||0)+(isSkill?f.asideSkill||0:0)+(isSkill&&isPlayer?burstPct:0)+(isPlayer&&target.boss?bossDmg:0),
@@ -398,6 +421,20 @@
       }
     };
 
+    // 시간제 보호막이 소진되거나 만료되면 발동하는 공통 효과.
+    // 다중 보호막의 개별 피격 순서는 전투 엔진 수준의 근사 판정이다.
+    const burstShield = record => {
+      if (record.fired) return;
+      record.fired = true;
+      const source=record.source, enemyTeam=A.includes(source)?B:A;
+      for (const enemy of alive(enemyTeam)) {
+        if (record.mult) hit(source,enemy,record.mult,A.includes(source),true);
+        if (record.defenseCut) combatReference.statusRules.apply(enemy,{kind:'defDown',value:record.defenseCut,t:record.debuffDur||10});
+        if (record.attackCut) combatReference.statusRules.apply(enemy,{kind:'atkDown',value:record.attackCut,t:record.debuffDur||6});
+      }
+      events.push(`${source.name} 보호막 종료 후 효과 발동`);
+    };
+
     // 피해 한 번 (평타·스킬 공통)
     const hit = (f, target, mult, isPlayer, isSkill) => {
       let dmg=resolveDamage(adjustedAtk(f),f,target,mult,isPlayer,isSkill);
@@ -415,15 +452,33 @@
         target.status=target.status.filter(x=>x.kind!=='mitigate'||x.hits>0);
       }
       const absorbed = Math.min(target.shield, dmg); target.shield -= absorbed;
-      if (absorbed) note('absorb', f, target, absorbed, '');
+      if (absorbed) {
+        note('absorb', f, target, absorbed, '');
+        let remainingAbsorb=absorbed;
+        for(const record of target.status.filter(x=>x.kind==='shieldBurst' && !x.fired)) {
+          const takenFromRecord=Math.min(record.remaining,remainingAbsorb);
+          record.remaining-=takenFromRecord;remainingAbsorb-=takenFromRecord;
+          if(record.remaining<=0) burstShield(record);
+          if(remainingAbsorb<=0)break;
+        }
+      }
       const taken = dmg - absorbed;
+      const previousHp = target.hp;
       target.hp = Math.max(0, target.hp - taken);
+      f.metrics.damage += absorbed + previousHp - target.hp;
+      target.metrics.taken += previousHp - target.hp;
+      if (wantFrames && (previousHp > target.hp || absorbed > 0)) {
+        const ally = A.indexOf(target), enemy = B.indexOf(target);
+        const boosted = (f.synergyDamage || 0) > 0 || sumStatus(f,'atkUp') > 0 || sumStatus(f,'damageUp') > 0 || elemMult(f,target,0) > 1;
+        feedback.push({type:'damage',side:ally >= 0?'a':'b',index:ally >= 0?ally:enemy,
+          amount:previousHp-target.hp,absorbed,boosted:boosted && previousHp > target.hp,skill:!!isSkill,source:f.name});
+      }
       if (target.art) { // 아티팩트: 피격 누적 · 저체력 발동
         if (target.art.mace && (target._hits = (target._hits || 0) + 1) >= target.art.mace.n) { target._hits = 0; target._maceReady = true; }
         lowCheck(target);
       }
       const thorn = sumStatus(target, 'thorn');
-      if (thorn > 0 && taken > 0 && f.hp > 0) { const back2 = Math.max(1, Math.round(taken * thorn)); f.hp = Math.max(0, f.hp - back2); }
+      if (thorn > 0 && taken > 0 && f.hp > 0) { const back2 = Math.max(1, Math.round(taken * thorn)); const before=f.hp; f.hp = Math.max(0, f.hp - back2); f.metrics.taken += before-f.hp; target.metrics.damage += before-f.hp; }
       return dmg;
     };
 
@@ -458,7 +513,23 @@
         if (e.cond === 'shocked') targets = targets.filter(tg => has(tg, 'shock'));
         for (const tg of targets) {
           if (e.type === 'dmg') { const same = e.perSame ? allies.filter(x => x !== f && x.hp > 0 && x.element === f.element).length : 0; const d = hit(f, tg, (e.mult + (e.perSame || 0) * same) * k, isPlayer, true); events.push(`${f.name} ${label} → ${tg.name} ${d}`); }
-          else if (e.type === 'heal') { const h = Math.round(tg.maxHp * e.pct * k * (1 + (isPlayer ? healPct : 0)) * bossK * (1 - healCut(tg))); tg.hp = Math.min(tg.maxHp, tg.hp + h); events.push(`${f.name} → ${tg.name} 회복 ${h}`); }
+          else if (e.type === 'atkShare') {
+            const strongest=Math.max(...alive(allies).map(member=>member.atk));
+            combatReference.statusRules.apply(tg,{kind:'atkFlat',value:strongest*e.ratio*k,t:e.dur||10});
+            events.push(`${f.name} → ${tg.name} 공격력 공유`);
+          }
+          else if (e.type === 'defDown') {
+            combatReference.statusRules.apply(tg,{kind:'defDown',value:e.amount*k,t:e.dur||10});
+            events.push(`${f.name} → ${tg.name} 방어력 감소`);
+          }
+          else if (e.type === 'shieldBurst') {
+            const amount=Math.round(tg.maxHp*e.pct*k);
+            tg.shield+=amount;
+            tg.status.push({kind:'shieldBurst',value:0,t:e.dur||8,remaining:amount,source:f,
+              mult:e.mult||0,defenseCut:e.defenseCut||0,attackCut:e.attackCut||0,debuffDur:e.debuffDur||6,fired:false});
+            note('shield',f,tg,amount,label);
+          }
+          else if (e.type === 'heal') { const h = Math.round(tg.maxHp * e.pct * k * (1 + (isPlayer ? healPct : 0)) * bossK * (1 - healCut(tg))); const before = tg.hp; tg.hp = Math.min(tg.maxHp, tg.hp + h); f.metrics.healing += tg.hp - before; events.push(`${f.name} → ${tg.name} 회복 ${tg.hp - before}`); }
           else if (e.type === 'shield') { const shield = Math.round(f.maxHp * e.pct * k * bossK * (1 + ((tg.art && tg.art.shieldRecv) || 0))); tg.shield += shield; note('shield', f, tg, shield, label); events.push(`${f.name} ${label}`); }
           else if (e.type === 'spRegen') {
             combatReference.statusRules.apply(tg,{kind:'spRegen',pct:e.pct,dur:e.dur,t:e.dur,source:f,acc:0,value:0});
@@ -468,13 +539,16 @@
             combatReference.statusRules.apply(tg,{kind:'mitigate',value:e.rate,hits:e.hits||7,t:e.dur||10,source:f});
             events.push(`${f.name} → ${tg.name} 받는 피해 감소`);
           }
-          else if (e.type === 'sp') { const previous = tg.sp; tg.sp = Math.min(100, tg.sp + Math.round(e.amount * k)); if (tg.sp>previous) note('sp', f, tg, tg.sp-previous, label); }
+          else if (e.type === 'sp') { const previous = tg.sp; tg.sp = Math.min(100, tg.sp + Math.round(e.amount * k)); if (tg.sp>previous) { note('sp', f, tg, tg.sp-previous, label); if(wantFrames) feedback.push({type:'sp',side:A.includes(tg)?'a':'b',index:A.includes(tg)?A.indexOf(tg):B.indexOf(tg),amount:tg.sp-previous,source:f.name}); } }
           else if (e.type === 'spDown') { tg.sp = Math.max(0, tg.sp - Math.round(e.amount * k)); }
           else if (e.type === 'bleed') { combatReference.statusRules.apply(tg,{ kind: 'bleed', value: 0, atk: adjustedAtk(f), mult: e.value*k, source:f, heal: e.heal || 0, src: isPlayer, t: e.dur, acc: 0 }); }
           else if (e.type === 'cdr') { tg.hcd -= e.value * k; }
           else if (e.type === 'down') { combatReference.statusRules.apply(tg,{ kind: 'down', value: 1, t: e.dur * k }); events.push(`${tg.name} 기절`); }
           else if(e.type==='dispel') { const n=combatReference.statusRules.dispel(tg,{polarity:e.polarity||'buff',count:e.count||1}); events.push(`${f.name} → ${tg.name} 효과 ${n}개 해제`); }
-          else combatReference.statusRules.apply(tg,{ kind: e.type, value: e.value * k, t: e.dur }); // shock, thorn, atkUp, atkDown, spdUp
+          else { const applied=combatReference.statusRules.apply(tg,{ kind: e.type, value: e.value * k, t: e.dur });
+            if(applied && wantFrames && ['atkUp','damageUp','critDamageUp','spdUp'].includes(e.type))
+              feedback.push({type:'buff',side:A.includes(tg)?'a':'b',index:A.includes(tg)?A.indexOf(tg):B.indexOf(tg),effect:e.type,source:f.name});
+          }
         }
       }
     };
@@ -527,7 +601,7 @@
         if(c.shotCount%5===0)events.push(`${f.name} ${c.label} ${c.shotCount}발 · 처치 ${c.killCount} · SP ${Math.round(f.sp)}`);
       } else {
         f.channel=null;
-        if(c.endHeal){const amount=Math.round(f.maxHp*c.endHeal);f.hp=Math.min(f.maxHp,f.hp+amount);}
+        if(c.endHeal){const amount=Math.round(f.maxHp*c.endHeal);const before=f.hp;f.hp=Math.min(f.maxHp,f.hp+amount);f.metrics.healing+=f.hp-before;}
         events.push(`${f.name} ${c.label} 종료 · ${c.shotCount}발 · 처치 ${c.killCount}`);
       }
     }
@@ -543,7 +617,7 @@
         for (const x of f.status) if (x.kind === 'bleed' && f.hp > 0 && (x.acc += dt) >= 1) {
           x.acc -= 1;
           const d = resolveDamage(x.atk,x.source,f,x.mult,x.src,false);
-          const ab = Math.min(f.shield, d); f.shield -= ab; f.hp = Math.max(0, f.hp - (d - ab));
+          const ab = Math.min(f.shield, d); const before=f.hp; f.shield -= ab; f.hp = Math.max(0, f.hp - (d - ab)); f.metrics.taken += before-f.hp; if (x.source && x.source.metrics) x.source.metrics.damage += ab + before-f.hp;
         }
         for (const x of f.status) {
           if (x.kind === 'spRegen' && f.hp > 0) {
@@ -551,8 +625,12 @@
             x.acc=(x.acc||0)+dt;x.granted=(x.granted||0)+(f.sp-before);
             if(x.acc>=0.999){if(x.granted>0)note('sp',x.source,f,x.granted,'지속 회복');x.acc=0;x.granted=0;}
           }
-          if (x.kind === 'regen' && f.hp > 0 && (x.acc += dt) >= 1) { x.acc -= 1; f.hp = Math.min(f.maxHp, f.hp + Math.round(f.maxHp * x.pct * (1 - healCut(f)))); }
+          if (x.kind === 'regen' && f.hp > 0 && (x.acc += dt) >= 1) { x.acc -= 1; const before=f.hp; f.hp = Math.min(f.maxHp, f.hp + Math.round(f.maxHp * x.pct * (1 - healCut(f)))); f.metrics.healing += f.hp-before; }
           if (x.kind === 'tshield' && x.t - dt <= 0) f.shield = Math.max(0, f.shield - x.amt); // 7초 보호막 만료 (남은 만큼)
+          if (x.kind === 'shieldBurst' && x.t - dt <= 0 && !x.fired) {
+            f.shield=Math.max(0,f.shield-x.remaining);
+            burstShield(x);
+          }
         }
         f.status = f.status.filter(x => (x.t -= dt) > 0);
       }
@@ -562,7 +640,7 @@
       if (B.every(f => f.hp <= 0)) result = 'win';
       else if (A.every(f => f.hp <= 0)) result = 'lose';
       else if (t >= T4.battleTimeLimit) result = 'timeout';
-      if (wantFrames) { frames.push({ t: Math.round(t * 10) / 10, s: snap(), e: events.splice(0), ...(trial ? {m:moments.splice(0)} : {}) }); }
+      if (wantFrames) { frames.push({ t: Math.round(t * 10) / 10, s: snap(), e: events.splice(0), fx: feedback.splice(0), ...(trial ? {m:moments.splice(0)} : {}) }); }
     }
     run.battles++;
     return { result, win: result === 'win', time: Math.round(t * 10) / 10, A, B, frames, ...(trial ? {trial} : {}) };
@@ -578,19 +656,18 @@
   }
 
   function chooseNode(run, idx) { // R6 (11-27 개정: 전투 · 상점)
-    const node = run.nodeChoices[idx];
+    const node = 'battle';
     log(run, 'node', { node });
     run.lastGain = null;
-    if (node === 'shop') {
+    if (false && node === 'shop') {
       run.shopSeen = true; run.phase = 'shop'; rollShop(run);
       return { node };
     }
     const battle = simulateBattle(run, 'normal', run.opts.frames);
     log(run, 'battle', { kind: 'normal', result: battle.result, time: battle.time });
     if (!battle.win) { endRun(run); return { node, battle }; } // 어느 전투든 지면 판 종료 (11-27)
-    run.coins += CONFIG.T3.battleCoins;
-    run.lastGain = { coins: CONFIG.T3.battleCoins };
-    run.phase = 'item'; rollItems(run); // 스펠 3장 중 1장
+    // 체험 전투에서는 카드 보상 없이 다음 칸으로 진행한다.
+    advanceStep(run);
     return { node, battle };
   }
 
@@ -660,17 +737,23 @@
     } else log(run, 'recruit-skip', { id: b.id });
     if (b.tier === 3) run.achievements.add('star3');
     if (b.eldain || (unitById[b.id] && unitById[b.id].eldain)) run.achievements.add('eldain');
-    // 시너지 파티 수집: 목록 파티원이 모일 때마다 (호스트 포함 2 · 4명)
-    for (const pr of r0Progress(run)) { if (pr.count >= 2) run.achievements.add(`pt-${pr.id}-2`); if (pr.count >= 4) run.achievements.add(`pt-${pr.id}-4`); }
-    const counts = {}; run.party.forEach(m => { const e = memberEl(m); if (e !== '공명') counts[e] = (counts[e] || 0) + 1; });
-    if (Object.values(counts).some(c => c >= 4)) run.achievements.add('mono4'); // (11-27 업적 목록에서 뺌, 기록만)
+    // 특정 사도를 지정하지 않고 성격 구성 자체를 실험하도록 유도한다.
+    const counts = {};
+    run.party.forEach(m => { const e = memberEl(m); if (e !== '공명') counts[e] = (counts[e] || 0) + 1; });
+    const sizes = Object.values(counts).sort((a,b) => b-a);
+    if (sizes.some(n => n >= 2)) run.achievements.add('mono-2');
+    if (sizes.some(n => n >= 4)) run.achievements.add('mono-4');
+    if (sizes.some(n => n >= 6)) run.achievements.add('mono-6');
+    if (sizes.length >= 3) run.achievements.add('rainbow-3');
+    if (sizes.length >= 4) run.achievements.add('rainbow-4');
+    if (sizes.length === 2 && sizes[0] === 4 && sizes[1] === 2) run.achievements.add('mix-4-2');
+    if (sizes.length === 2 && sizes[0] === 3 && sizes[1] === 3) run.achievements.add('mix-3-3');
     finishStage(run);
   }
 
   function finishStage(run) {
     if (!run.endless && run.stage >= CONFIG.T1.baseStages) {
       run.cleared = true; run.achievements.add('clear');
-      for (const pr of r0Progress(run)) if (pr.count >= pr.total) run.achievements.add('party-' + pr.id);
       run.phase = 'clear'; // 계속 가기(무한 구간) 또는 끝내기
       return;
     }
@@ -701,7 +784,7 @@
 
   return {
     CONFIG, ITEMS, ARTIFACTS, SPELLS, UNITS, NORMAL_UNITS, ELDAIN_UNITS, HOST_POOL, unitById, TAG_NAMES, tagCounts, tagAmp, eldainRate, bossMult, bossGrade,
-    combatReference, start, playTrial, TRIAL_PARTIES, enemyBoss, chooseBoss, chooseNode, chooseItem, skipItem, buyArtifact, rerollShop, equipArtifact, unequipArtifact, leaveShop, fightBoss, recruit, goEndless, endRun,
+    combatReference, start, playTrial, playCustomTrial, TRIAL_PARTIES, enemyBoss, chooseBoss, chooseNode, chooseItem, skipItem, buyArtifact, rerollShop, equipArtifact, unequipArtifact, leaveShop, fightBoss, recruit, goEndless, endRun,
     partyCounts, synergyBonus, curseLevel, memberEl, isResonance, suggestEl, r0Parties, r0PartyOf, r0Progress, r0Needed, teamSynergy, elemMult, reachedStage, playCode, buildPlayerTeam, stageMult,
   };
 });
