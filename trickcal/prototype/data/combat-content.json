@@ -8,12 +8,12 @@
   ],
   "config": {
     "T1": {
-      "baseStages": 5,
+      "baseStages": 6,
       "stepsPerStage": 3,
-      "nodeChoices": 2,
-      "battleNodeRate": 0.65,
+      "nodeChoices": 1,
+      "battleNodeRate": 1,
       "firstStageBattleOnly": true,
-      "shopPerStage": 1,
+      "shopPerStage": 0,
       "partyMax": 6
     },
     "T2": {
@@ -105,7 +105,7 @@
         "atk": 200,
         "def": 1200
       },
-      "fixedSkillLevel": 10,
+      "fixedSkillLevel": 7,
       "enableAside": false,
       "enableArtifacts": false,
       "enableSpells": false,
@@ -187,11 +187,11 @@
       "ruleText": ""
     },
     "R0": {
-      "listSlotRate": 0.9,
+      "listSlotRate": 1,
       "parties": [
         {
           "id": "wangdo",
-          "name": "왕르핀 파티",
+          "name": "에르핀(왕도) 조합",
           "idea": "첫 처치가 나면 연사가 이어진다",
           "why": "비비 · 아일라가 첫 마력 난타까지 버티고, 공격 지원으로 첫 처치를 당겨 연사를 잇는다 (상위 유저 집계, notes/r0-research.md 4-5)",
           "core": [
@@ -205,51 +205,80 @@
             "뮤트",
             "스패럿"
           ]
+        },
+        {
+          "id": "sp-supply",
+          "name": "시너지 파티 ② · SP 공급",
+          "idea": "SP 회복 지원으로 주요 스킬의 발동 기회를 늘린다",
+          "why": "우이는 SP 회복 효과, 뮤트는 고학년 스킬의 지속 SP 회복을 제공한다. 모모는 공격 담당으로 함께 편성해 지원 유무에 따른 전투 기여도와 스킬 발동 차이를 살핀다. 특정 조합의 강함은 실제 전투에서 비교한다.",
+          "core": [
+            "우이",
+            "뮤트",
+            "모모"
+          ],
+          "oneOf": [
+            "란",
+            "스패럿"
+          ]
         }
       ]
     },
     "T7": [
       {
-        "id": "pt-wangdo-2",
+        "id": "mono-2",
         "group": "collect",
         "reward": "소",
-        "name": "왕르핀 파티 2 / 6",
-        "desc": "왕르핀 파티원 1명을 영입 (호스트 포함 2명)"
+        "name": "첫 공감",
+        "desc": "같은 성격 사도 2명 이상 편성"
       },
       {
-        "id": "pt-wangdo-4",
+        "id": "mono-4",
         "group": "collect",
         "reward": "중",
-        "name": "왕르핀 파티 4 / 6",
-        "desc": "왕르핀 파티원 3명을 영입 (호스트 포함 4명)"
+        "name": "한마음",
+        "desc": "같은 성격 사도 4명 이상 편성"
       },
       {
-        "id": "party-wangdo",
+        "id": "mono-6",
         "group": "collect",
         "reward": "대",
-        "name": "왕르핀 파티 완성",
-        "desc": "왕르핀 파티 6명을 모아 기본 구간 완주"
+        "name": "하나의 색",
+        "desc": "같은 성격 사도 6명 편성"
       },
       {
-        "id": "dex-parties",
-        "group": "dex",
-        "reward": "대",
-        "name": "회차 도감",
-        "desc": "이번 회차 목록의 시너지 파티를 모두 완성 (판을 넘어 누적)"
-      },
-      {
-        "id": "dex-apostles",
-        "group": "dex",
+        "id": "rainbow-3",
+        "group": "collect",
         "reward": "중",
-        "name": "사도 도감",
-        "desc": "목록 사도를 한 번씩 모두 영입 (판을 넘어 누적)"
+        "name": "다채로운 만남",
+        "desc": "서로 다른 성격 3종류 이상 편성"
+      },
+      {
+        "id": "rainbow-4",
+        "group": "collect",
+        "reward": "대",
+        "name": "네 가지 색",
+        "desc": "서로 다른 성격 4종류 이상 편성"
+      },
+      {
+        "id": "mix-4-2",
+        "group": "collect",
+        "reward": "중",
+        "name": "두 가지 조화",
+        "desc": "서로 다른 성격을 4명·2명으로 편성"
+      },
+      {
+        "id": "mix-3-3",
+        "group": "collect",
+        "reward": "중",
+        "name": "균형 잡힌 만남",
+        "desc": "서로 다른 성격을 3명·3명으로 편성"
       },
       {
         "id": "clear",
         "group": "challenge",
         "reward": "소",
         "name": "첫 완주",
-        "desc": "기본 구간을 끝까지 돌파"
+        "desc": "6구간을 끝까지 돌파"
       },
       {
         "id": "star3",
@@ -264,13 +293,6 @@
         "reward": "소",
         "name": "엘다인 영입",
         "desc": "엘다인 사도를 동료로 영입"
-      },
-      {
-        "id": "endless6",
-        "group": "challenge",
-        "reward": "중",
-        "name": "끝없는 길",
-        "desc": "무한 구간 저주 6단계 도달"
       }
     ]
   },
@@ -559,7 +581,9 @@
       "thorn",
       "tshield",
       "damageUp",
-      "critDamageUp"
+      "critDamageUp",
+      "atkFlat",
+      "shieldBurst"
     ],
     "negative": [
       "down",
@@ -570,7 +594,8 @@
       "silence",
       "taunt",
       "curiosity",
-      "surprise"
+      "surprise",
+      "defDown"
     ],
     "supportedEffects": [
       "dmg",
@@ -595,7 +620,10 @@
       "silence",
       "taunt",
       "damageUp",
-      "critDamageUp"
+      "critDamageUp",
+      "atkShare",
+      "defDown",
+      "shieldBurst"
     ],
     "foeEffects": [
       "dmg",
@@ -606,7 +634,8 @@
       "atkDown",
       "spDown",
       "dispel",
-      "silence"
+      "silence",
+      "defDown"
     ]
   },
   "tagNames": {
