@@ -2,12 +2,13 @@
   "schemaVersion": 1,
   "level": 10,
   "combatMode": "PVE",
-  "dataScope": "24 prototype apostles",
+  "dataScope": "60명: 기존 24명 Lv.10 참조 + 신규 36명 스킬명/기술 미검증 구분",
   "sourcePolicy": "Community-maintained reference transcription; verify against in-game before claiming official",
   "notes": [
     "Lv.10 수치/재사용 대기시간은 참조 데이터. 전투 효과 블록은 아직 별도 구현 검증이 필요하다.",
     "PvP 계수는 별도 모드이며 이번 테이블은 PvE 기준.",
-    "낙인, 타수, 무적, 해제 조건, 사거리 등은 원작 로직 검증 전 엔진 근사로 유지한다."
+    "낙인, 타수, 무적, 해제 조건, 사거리 등은 원작 로직 검증 전 엔진 근사로 유지한다.",
+    "신규 36명은 효과 계수와 일부 스킬명을 미검증 상태로 유지하며 런타임은 프로토타입용 근사를 사용한다."
   ],
   "characters": {
     "네티": {
@@ -426,6 +427,546 @@
         "cooldownSec": 20
       },
       "verification": "partial",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "나이아": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/naia",
+      "low": {
+        "name": "그게 씻은거야?",
+        "lv10": null
+      },
+      "high": {
+        "name": "물의 세례를 받아라!",
+        "lv10": null,
+        "cooldownSec": 25
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "라이카": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/raika",
+      "low": {
+        "name": "급속 충전!",
+        "lv10": null
+      },
+      "high": {
+        "name": "원격 충전!!",
+        "lv10": null,
+        "cooldownSec": 32
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "오팔": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/opal",
+      "low": {
+        "name": "가십 드래곤",
+        "lv10": null
+      },
+      "high": {
+        "name": "오팔 파우더",
+        "lv10": null,
+        "cooldownSec": 30
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "캐시": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/cash",
+      "low": {
+        "name": "저학년 스킬 (미확인)",
+        "lv10": null
+      },
+      "high": {
+        "name": "고학년 스킬 (미확인)",
+        "lv10": null,
+        "cooldownSec": 30
+      },
+      "verification": "not-verified",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "헤일리": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/haley",
+      "low": {
+        "name": "논 그라타",
+        "lv10": null
+      },
+      "high": {
+        "name": "플랜 B",
+        "lv10": null,
+        "cooldownSec": 36
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "마요(멋짐)": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/mayo-cool",
+      "low": {
+        "name": "최강의 수집품임.",
+        "lv10": null
+      },
+      "high": {
+        "name": "미확인",
+        "lv10": null,
+        "cooldownSec": 30
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "클로에": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/chloe",
+      "low": {
+        "name": "메리 고 라운드",
+        "lv10": null
+      },
+      "high": {
+        "name": "쁘띠 세바스티안",
+        "lv10": null,
+        "cooldownSec": 50
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "리뉴아": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/renewa",
+      "low": {
+        "name": "시공의 메아리",
+        "lv10": null
+      },
+      "high": {
+        "name": "타임 브레이크",
+        "lv10": null,
+        "cooldownSec": 50
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "벨리타": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/belita",
+      "low": {
+        "name": "디멘션 오브 위치",
+        "lv10": null
+      },
+      "high": {
+        "name": "크림슨 레인",
+        "lv10": null,
+        "cooldownSec": 33
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "림(혼돈)": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/rim-chaos",
+      "low": {
+        "name": "혼돈에 이끌림",
+        "lv10": null
+      },
+      "high": {
+        "name": "차원의 눈",
+        "lv10": null,
+        "cooldownSec": 22
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "리츠": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/ritz",
+      "low": {
+        "name": "담금질",
+        "lv10": null
+      },
+      "high": {
+        "name": "미확인",
+        "lv10": null,
+        "cooldownSec": 30
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "이드": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/ed",
+      "low": {
+        "name": "흐릿한 경계",
+        "lv10": null
+      },
+      "high": {
+        "name": "너와 나의 우주",
+        "lv10": null,
+        "cooldownSec": 42
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "그윈": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/gwyn",
+      "low": {
+        "name": "스노우포그",
+        "lv10": null
+      },
+      "high": {
+        "name": "미확인",
+        "lv10": null,
+        "cooldownSec": 30
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "리코타": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/ricotta",
+      "low": {
+        "name": "리코타 풀코스",
+        "lv10": null
+      },
+      "high": {
+        "name": "준비만전",
+        "lv10": null,
+        "cooldownSec": 30
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "멜루나": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/meluna",
+      "low": {
+        "name": "올 때 멜루나~",
+        "lv10": null
+      },
+      "high": {
+        "name": "멜론머스크 X",
+        "lv10": null,
+        "cooldownSec": 30
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "아야": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/aya",
+      "low": {
+        "name": "싸락나비",
+        "lv10": null
+      },
+      "high": {
+        "name": "만개설화",
+        "lv10": null,
+        "cooldownSec": 20
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "우이": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/ui",
+      "low": {
+        "name": "개굴비",
+        "lv10": null
+      },
+      "high": {
+        "name": "말하는대로!",
+        "lv10": null,
+        "cooldownSec": 30
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "에피카": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/epica",
+      "low": {
+        "name": "극적인 연출",
+        "lv10": null
+      },
+      "high": {
+        "name": "교주에게 바칩니다",
+        "lv10": null,
+        "cooldownSec": 54
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "벨라": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/vela",
+      "low": {
+        "name": "경계선상의 유령",
+        "lv10": null
+      },
+      "high": {
+        "name": "앳된 존재의 증명",
+        "lv10": null,
+        "cooldownSec": 20
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "네르(빡침)": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/ner-angry",
+      "low": {
+        "name": "성전 선포",
+        "lv10": null
+      },
+      "high": {
+        "name": "미확인",
+        "lv10": null,
+        "cooldownSec": 30
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "칸나": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/kanna",
+      "low": {
+        "name": "큰 거 한 방",
+        "lv10": null
+      },
+      "high": {
+        "name": "양자폭탄",
+        "lv10": null,
+        "cooldownSec": 30
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "슈팡": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/shoupan",
+      "low": {
+        "name": "무책임 배달부",
+        "lv10": null
+      },
+      "high": {
+        "name": "슈팡 배송",
+        "lv10": null,
+        "cooldownSec": 42
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "코미": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/kommy",
+      "low": {
+        "name": "푹신푹신 타임",
+        "lv10": null
+      },
+      "high": {
+        "name": "엘프산 특제 사료",
+        "lv10": null,
+        "cooldownSec": 56
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "오르": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/ore",
+      "low": {
+        "name": "강제 기상 장치",
+        "lv10": null
+      },
+      "high": {
+        "name": "미확인",
+        "lv10": null,
+        "cooldownSec": 30
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "블랑셰": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/blanchet",
+      "low": {
+        "name": "싱크로즈",
+        "lv10": null
+      },
+      "high": {
+        "name": "파랑새 정원",
+        "lv10": null,
+        "cooldownSec": 28
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "모모": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/momo",
+      "low": {
+        "name": "두배로 안아준닷",
+        "lv10": null
+      },
+      "high": {
+        "name": "초살 람쥐썬더",
+        "lv10": null,
+        "cooldownSec": 40
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "폴랑": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/polang",
+      "low": {
+        "name": "요정 왕국에 경례",
+        "lv10": null
+      },
+      "high": {
+        "name": "미확인",
+        "lv10": null,
+        "cooldownSec": 30
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "슈로": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/shuro",
+      "low": {
+        "name": "조율",
+        "lv10": null
+      },
+      "high": {
+        "name": "종이 한 장 차이",
+        "lv10": null,
+        "cooldownSec": 20
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "실비아": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/silvia",
+      "low": {
+        "name": "궁극의 유희",
+        "lv10": null
+      },
+      "high": {
+        "name": "재사용 대기시간을 감소시킨다.",
+        "lv10": null,
+        "cooldownSec": 50
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "이드(재활)": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/ed-rehab",
+      "low": {
+        "name": "미확인",
+        "lv10": null
+      },
+      "high": {
+        "name": "이젠 스스로 마주하겠어",
+        "lv10": null,
+        "cooldownSec": 30
+      },
+      "verification": "not-verified",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "아네트": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/annette",
+      "low": {
+        "name": "MVP 예측",
+        "lv10": null
+      },
+      "high": {
+        "name": "편파 중계",
+        "lv10": null,
+        "cooldownSec": 40
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "우이(기억)": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/ui-memory",
+      "low": {
+        "name": "행복 전파자",
+        "lv10": null
+      },
+      "high": {
+        "name": "이젠 피하지 않아",
+        "lv10": null,
+        "cooldownSec": 27
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "요미": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/yomi",
+      "low": {
+        "name": "달바라기",
+        "lv10": null
+      },
+      "high": {
+        "name": "지극정성의 마중",
+        "lv10": null,
+        "cooldownSec": 40
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "티그(영웅)": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/tig-hero",
+      "low": {
+        "name": "사슴류 베기",
+        "lv10": null
+      },
+      "high": {
+        "name": "미확인",
+        "lv10": null,
+        "cooldownSec": 30
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "죠안": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/joanne",
+      "low": {
+        "name": "교리를 행하고",
+        "lv10": null
+      },
+      "high": {
+        "name": "사용 시, 자신의 SP를 회복한다. 현재 HP가 15% 미만인 아군은 스킬 대상에서 제외되고, 분산 효과를 받지 않는다.",
+        "lv10": null,
+        "cooldownSec": 42
+      },
+      "verification": "skill-name-source",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10
+    },
+    "시온 더 다크블릿": {
+      "source": "https://gagether.wiki/ko/games/trickcal/characters/sion",
+      "low": {
+        "name": "마.탄.의.사.수",
+        "lv10": null
+      },
+      "high": {
+        "name": "미확인",
+        "lv10": null,
+        "cooldownSec": 30
+      },
+      "verification": "skill-name-source",
       "runtimeStatus": "prototype-approximation",
       "level": 10
     }
