@@ -10,10 +10,10 @@
     "T1": {
       "baseStages": 5,
       "stepsPerStage": 3,
-      "nodeChoices": 2,
-      "battleNodeRate": 0.65,
+      "nodeChoices": 1,
+      "battleNodeRate": 1,
       "firstStageBattleOnly": true,
-      "shopPerStage": 1,
+      "shopPerStage": 0,
       "partyMax": 6
     },
     "T2": {
@@ -105,7 +105,7 @@
         "atk": 200,
         "def": 1200
       },
-      "fixedSkillLevel": 10,
+      "fixedSkillLevel": 7,
       "enableAside": false,
       "enableArtifacts": false,
       "enableSpells": false,
@@ -264,13 +264,6 @@
         "reward": "소",
         "name": "엘다인 영입",
         "desc": "엘다인 사도를 동료로 영입"
-      },
-      {
-        "id": "endless6",
-        "group": "challenge",
-        "reward": "중",
-        "name": "끝없는 길",
-        "desc": "무한 구간 저주 6단계 도달"
       }
     ]
   },
