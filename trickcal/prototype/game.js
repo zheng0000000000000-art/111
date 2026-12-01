@@ -136,18 +136,27 @@
       const same = pool.find(u => u.element === hostEl);
       if (same) { choices.push(same); pool = pool.filter(u => u !== same); }
     }
-    // R0: 후보 1자리는 목록 사도가 나오기 쉽다 (목록에 든 엘다인도 일반 후보처럼)
+    // R0: 목록 사도가 남아 있다면 후보 중 최소 1명을 보장한다.
+    // 직접 선택할지 여부는 플레이어에게 맡기므로 특정 조합을 강제하지 않는다.
     const need = r0Needed(run).filter(id => !inParty.has(id));
-    if (need.length && r() < CONFIG.R0.listSlotRate) { const id = r.pick(need); choices.push(unitById[id]); pool = pool.filter(u => u.id !== id); }
+    const guaranteedListedId = need.length ? r.pick(need) : null;
+    if (guaranteedListedId) {
+      choices.push(unitById[guaranteedListedId]);
+      pool = pool.filter(u => u.id !== guaranteedListedId);
+    }
     while (choices.length < CONFIG.T2.candidates && pool.length) choices.push(pool.shift());
     run.bossChoices = r.shuffle(choices).map(u => ({ id: u.id, tier: rollTier(r) }));
     // 엘다인: 구간이 높을수록 잘 나온다. 후보 한 자리(호스트 성격 자리가 아닌 곳)를 바꾼다
     const eld = ELDAIN_UNITS.filter(u => !inParty.has(u.id) && !R0_ALL.has(u.id)); // 목록에 든 엘다인은 특별 보스에서 뺌
     if (eld.length && r() < eldainRate(run.stage)) {
       const keep = CONFIG.HOST.rule === 'bond' && CONFIG.HOST.guaranteeSame ? unitById[run.hostId].element : null;
-      const slots = run.bossChoices.map((b, i) => i).filter(i => unitById[run.bossChoices[i].id].element !== keep);
-      const i = slots.length ? r.pick(slots) : r.int(run.bossChoices.length);
-      run.bossChoices[i] = { id: r.pick(eld).id, tier: 3, eldain: true };
+      const slots = run.bossChoices.map((b, i) => i).filter(i =>
+        run.bossChoices[i].id !== guaranteedListedId &&
+        unitById[run.bossChoices[i].id].element !== keep);
+      if (slots.length) {
+        const i = r.pick(slots);
+        run.bossChoices[i] = { id: r.pick(eld).id, tier: 3, eldain: true };
+      }
     }
     return run.bossChoices;
   }
