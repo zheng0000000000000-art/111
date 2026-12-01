@@ -365,7 +365,7 @@
 
   const elTag = el => `<span class="el" data-el="${el}">${el}</span>`;
   const stars = n => `<span class="stars">${'★'.repeat(n)}</span>`;
-  const bossBadge = b => b.eldain ? '<span class="tag" style="border-color:var(--warn);color:var(--warn)">엘다인 · 특별 영입</span>' : stars(b.tier);
+  const bossBadge = b => stars(b.tier);
   const roleName = r => C.T4.roles[r].name;
   const rowName = u => ['전열', '중열', '후열'][u.row != null ? u.row : C.T4.roles[u.role].row];
   // 사도의 스킬·패시브 한 줄 요약
