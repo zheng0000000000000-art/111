@@ -11,7 +11,8 @@
     "grades의 growthMultiplier=null은 미확인 값을 의미한다.",
     "어사이드 A2는 설명 데이터를 보유하나 일부 효과가 전투 엔진에 연결되지 않았다.",
     "신규 36명 저·고학년 스킬명, Lv.10 핵심 수치, 재사용 대기시간을 한국 서비스 참고 도감과 대조. 고유 효과는 공통 엔진에서 근사 적용.",
-    "R0 왕도 조합의 핵심 효과: 비비·아일라 보호막 종료 발동, 비비(신성) 피해 증가·방어력 감소, 우로스 최대 공격력 공유를 공통 엔진으로 재현. 원작의 세부 타수·거리·확률·시전연출은 축약."
+    "R0 왕도 조합의 핵심 효과: 비비·아일라 보호막 종료 발동, 비비(신성) 피해 증가·방어력 감소, 우로스 최대 공격력 공유를 공통 엔진으로 재현. 원작의 세부 타수·거리·확률·시전연출은 축약.",
+    "체험 목표 스킬 레벨은 전원 Lv.10. low/high 효과 블록은 검증되지 않은 근사치를 포함하며, 공식 Lv.13 기록은 참고용으로 유지한다."
   ],
   "characters": [
     {
@@ -47,7 +48,7 @@
         ]
       },
       "note": "저학년 방어력 증가 뺌. 고학년 집착(공속 +300%)을 공속 증가로",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "최대 HP 105% 보호막, 방어력 +46%",
         "high": "공격 속도 +330%, 집착 15초",
@@ -156,7 +157,7 @@
         ]
       },
       "note": "처치 시 SP 회복을 항상 SP 회복으로",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "물리 피해 1000~2820%",
         "high": "피해량 +39%, SP 회복 71%",
@@ -261,7 +262,7 @@
         ]
       },
       "note": "치명 피해 증가를 공격 증가로",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "64% 피해량 증가 7초",
         "high": "1220% 마법 피해, 치명 피해 +55% 12초",
@@ -365,7 +366,7 @@
         ]
       },
       "note": "도발·넉백 뺌. 받는 물리 피해 감소를 보호막으로",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "받는 물리 피해 -31%·추가 -13%",
         "high": "물리 피해 2152% + 마지막 538%",
@@ -469,7 +470,7 @@
         ]
       },
       "note": "",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "물리 피해 675%, 감전",
         "high": "물리 피해 569% + 마지막 폭파 569%",
@@ -580,7 +581,7 @@
         ]
       },
       "note": "",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "물리 피해 640%, 감전 6초",
         "high": "물리 피해 275% + 최종 1100%",
@@ -687,7 +688,7 @@
         ]
       },
       "note": "저학년 7회 받는 피해 감소 3%를 공통 mitigation 효과로 구현. 받는 회복량 증가·고학년 치명타 감소는 미구현",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "7회 피격 감소 5%, 받는 회복량 +23%",
         "high": "초당 마법 피해 250%",
@@ -792,7 +793,7 @@
         ]
       },
       "note": "쓰라림 무작위 2~6명을 전체로. 고학년 기절은 A2라 뺌",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "마법 피해 556%, 쓰라림 8초",
         "high": "마법 피해 760%",
@@ -908,7 +909,7 @@
         ]
       },
       "note": "고학년 SP 최대치 10%/초 10초를 공통 지속 회복으로 구현. 원작 고학년 쿨타임 45초를 데모 시간으로 13.5초 축약. 홀로그램 포위·침묵·강화 평타는 미구현",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "지속 마법 피해 122%/중첩",
         "high": "받는 스킬 피해 +56%, 최대 SP 10%/초 회복",
@@ -1022,7 +1023,7 @@
         ]
       },
       "note": "디버프 면역·최대 HP 증가 뺌",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "HP 회복 56%, 총 물리 피해 1335%",
         "high": "초당 물리 피해 274%",
@@ -1132,7 +1133,7 @@
         ]
       },
       "note": "받는 피해 감소를 보호막으로, 넉백 뺌",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "타격당 물리 피해 248%",
         "high": "총 물리 피해 2088%",
@@ -1241,7 +1242,7 @@
         ]
       },
       "note": "버프 해제·해제 시 SP 회복 뺌. 넉백 뺌",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "물리 피해 908%, SP -50",
         "high": "물리 피해 1800%, 야광 보호막 100%",
@@ -1347,7 +1348,7 @@
         ]
       },
       "note": "전열 보호막을 자신 보호막으로. 받는 물리 피해 증가를 받는 피해 증가로. 넉백 뺌",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "지속 HP 회복 공격력 533%, 보호막",
         "high": "물리 피해 760%, 강화 1011%",
@@ -1462,7 +1463,7 @@
         ]
       },
       "note": "넉백 뺌",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "HP 회복 22%, 물리 피해 780%",
         "high": "총 물리 피해 842%",
@@ -1572,7 +1573,7 @@
         ]
       },
       "note": "팬 서비스 뺌. 공격력 감소(고학년 종료 시)를 바로 적용",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "피해량 +36%, HP 회복 46%",
         "high": "마법 피해 4920% + 폭발 2010%",
@@ -1702,7 +1703,7 @@
         ]
       },
       "note": "보호막 파괴 시 범위 피해·방어력 감소를 받는 피해 증가로. 도발 뺌. 강화 공격의 자기 회복을 패시브로. 시작 SP 40/300\n에르핀(왕도) 핵심 조합 관련 보호막·공유 공격력·방어력 감소 효과를 공통 엔진에 연결. 소환수/장면 연출 등은 축약.",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "보호막 6초, 파괴 마법 피해 459%",
         "high": "마법 피해 2400%",
@@ -1830,7 +1831,7 @@
         ]
       },
       "note": "화산 보호막(아군 전체)을 그대로, 보호막 파괴 시 주는 피해 감소를 공격 감소로. 대분화(공격 속도)만 남기고 화상 · 기절 뺌. 시작 SP 250/350이라 첫 보호막이 빠름\n에르핀(왕도) 핵심 조합 관련 보호막·공유 공격력·방어력 감소 효과를 공통 엔진에 연결. 소환수/장면 연출 등은 축약.",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "보호막 8초, 화산 정령 피해 216%",
         "high": "화산 정령 추가 효과",
@@ -1972,7 +1973,7 @@
         ]
       },
       "note": "주변 아군 공격력 증가를 전체로. 신성 · 가피해 증가를 공격 증가로, 방어력 감소를 받는 피해 증가로. 무적 · 치명 관련 뺌. 공명 성격(영입할 때 성격 선택). 시작 SP 300/400\n에르핀(왕도) 핵심 조합 관련 보호막·공유 공격력·방어력 감소 효과를 공통 엔진에 연결. 소환수/장면 연출 등은 축약.\n에르핀(왕도) 핵심 조합 관련 보호막·공유 공격력·방어력 감소 효과를 공통 엔진에 연결. 소환수/장면 연출 등은 축약.",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "공격력 +66%, 총 마법 피해 2800%",
         "high": "신성 확장 스킬",
@@ -2103,7 +2104,7 @@
         ]
       },
       "note": "영역 안 공격력 부여를 아군 전체 공격 증가로. 같은 성격 아군 1명당 추가 피해(고학년 +0.5, 강화 공격 +0.2)는 고른 성격 기준. 무적 뺌. 물리 서포터라 공격 ×1.3. 시작 SP 200/400\n에르핀(왕도) 핵심 조합 관련 보호막·공유 공격력·방어력 감소 효과를 공통 엔진에 연결. 소환수/장면 연출 등은 축약.\n에르핀(왕도) 핵심 조합 관련 보호막·공유 공격력·방어력 감소 효과를 공통 엔진에 연결. 소환수/장면 연출 등은 축약.",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "피해량 +62%",
         "high": "지배 영역 강화",
@@ -2235,7 +2236,7 @@
         ]
       },
       "note": "늑대 표식(지속 피해 · 피해량 감소)을 쓰라림(회복 감소 없음)과 공격 감소로. 고학년 추가 사용 뺌. 시작 SP 210/390",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "늑대 표식 604%, 표식 피해 476%",
         "high": "늑대 발톱 250%, 강화 400%",
@@ -2356,7 +2357,7 @@
         ]
       },
       "note": "낮은 아군 5명 회복을 전체 회복으로, 해적의 낙인 · 넉백 뺌. 강화 공격 소음(SP 감소)을 패시브로",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "낙인 및 물리 피해",
         "high": "총 물리 피해 1630%",
@@ -2469,7 +2470,7 @@
         ]
       },
       "note": "무작위 적 범위 피해를 전체 피해로. 강화 공격(확률 SP 회복)을 패시브로. 고학년 무적·주는 피해 감소는 A2라 뺌",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "총 마법 피해 780%",
         "high": "마법 피해 1130%",
@@ -2594,7 +2595,7 @@
         ]
       },
       "note": "마력 난타: 최대 600 SP를 정규화하여 발당 20 소모/처치당 10 회복, 시전 중 받는 피해 60% 감소, 종료 시 HP 20% 회복. 타격범위와 피해계수(0.65)는 데모 근사. 고학년 무적 미구현. 능력치 배율은 가안",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "타수당 마법 피해 880%, SP 20 소모, 처치 시 SP 10 회복",
         "high": "마법 피해 3850% + 최종 1185%, 스킬 피해 +67.5%",
@@ -2708,7 +2709,7 @@
         ]
       },
       "note": "오버드라이브 상태를 공격·공속 증가로 (실제 효과 확인 필요). 무적은 A2라 뺌",
-      "skillLevel": 13,
+      "skillLevel": 10,
       "officialMax": {
         "low": "물리 피해 765%",
         "high": "오버드라이브",
@@ -2811,7 +2812,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -2905,7 +2906,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -2998,7 +2999,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -3091,7 +3092,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -3185,7 +3186,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -3284,7 +3285,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -3371,7 +3372,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -3482,7 +3483,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -3564,7 +3565,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -3663,7 +3664,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -3751,7 +3752,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -3849,7 +3850,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -3944,7 +3945,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -4043,7 +4044,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -4130,7 +4131,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -4235,7 +4236,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -4343,7 +4344,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -4438,7 +4439,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -4536,7 +4537,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -4636,7 +4637,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -4718,7 +4719,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -4812,7 +4813,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -4911,7 +4912,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -5009,7 +5010,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -5096,7 +5097,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -5190,7 +5191,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -5278,7 +5279,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -5377,7 +5378,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -5472,7 +5473,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -5577,7 +5578,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -5692,7 +5693,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -5792,7 +5793,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -5885,7 +5886,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -5989,7 +5990,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -6076,7 +6077,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
@@ -6175,7 +6176,7 @@
         ]
       },
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
-      "skillLevel": 7,
+      "skillLevel": 10,
       "officialMax": null,
       "aside": null,
       "asideEquipped": false,
