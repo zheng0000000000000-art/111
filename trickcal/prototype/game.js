@@ -74,7 +74,8 @@
   function partyCounts(run, extraEmblem) {
     const counts = {};
     for (const m of run.party) { const el = memberEl(m); if (el === '공명') continue; counts[el] = (counts[el] || 0) + 1; }
-    // 어사이드 A2 효과는 현재 전투 기준에서 제외한다.
+    // A2 성격 추가는 편성 인원이 아닌 시너지 카운트에만 적용한다.
+    if(CONFIG.T4.enableAside && CONFIG.T4.asideGrade>=2) for(const m of run.party){const extra=unitById[m.id].aside?.a2?.elementExtra||0;const el=memberEl(m);if(extra&&el!=='공명')counts[el]=(counts[el]||0)+extra;}
     // R11 호스트 규칙: bond
     if (CONFIG.HOST.rule === 'bond') {
       const hostEl = unitById[run.hostId].element;
@@ -219,6 +220,7 @@
       art: null, low: u.low || null,
       high: u.high && grade >= CONFIG.T4.highSkillGrade ? u.high : null,
       passive: u.passive || null, hcd: u.high ? u.high.cd : 0,
+      asideA2:CONFIG.T4.enableAside&&CONFIG.T4.asideGrade>=2?u.aside?.a2:null,
       status: [], metrics: {damage:0, healing:0, taken:0}, boss: !!mods.boss, host: !!mods.host,
     };
   }
@@ -527,19 +529,20 @@
       }
     };
 
+    const asideCastHeal=f=>{const pct=f.asideA2?.castHeal||0;if(pct){const before=f.hp;f.hp=Math.min(f.maxHp,f.hp+Math.round(f.maxHp*pct*(1-healCut(f))));f.metrics.healing+=f.hp-before;}};
     const act = (f, allies, foes, isPlayer) => {
       if (!combatReference.statusRules.canAct(f) || f.channel) return;
       // 고학년 스킬: 쿨타임마다 (평타와 따로)
       if (f.high) {
         f.hcd -= dt;
-        if (combatReference.statusRules.canCast(f) && f.hcd <= 0) { f.hcd += f.high.cd; apply(f, f.high.effects, allies, foes, isPlayer, pickTarget(foes), f.high.name); }
+        if (combatReference.statusRules.canCast(f) && f.hcd <= 0) { f.hcd += f.high.cd; asideCastHeal(f); apply(f, f.high.effects, allies, foes, isPlayer, pickTarget(foes), f.high.name); }
       }
       f.cd -= dt * Math.max(0.2, 1 + sumStatus(f, 'spdUp') - sumStatus(f, 'shock')); if (f.cd > 0) return;
       f.cd += f.spd;
       const target = pickTarget(foes); if (!target) return;
       const useSkill = f.low && f.sp >= 100 && combatReference.statusRules.canCast(f);
       if (useSkill) {
-        f.sp = 0; note('cast', f, f, 1, f.low.name); apply(f, f.low.effects, allies, foes, isPlayer, target, f.low.name);
+        f.sp = 0; asideCastHeal(f); note('cast', f, f, 1, f.low.name); apply(f, f.low.effects, allies, foes, isPlayer, target, f.low.name);
         if (f.art && f.art.skillHeal) { const h = Math.round(f.maxHp * f.art.skillHeal * (1 - healCut(f))); f.hp = Math.min(f.maxHp, f.hp + h); events.push(`${f.name} 아티팩트: 회복 ${h}`); }
         return;
       }
