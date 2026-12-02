@@ -6275,6 +6275,109 @@
         "baseStats": "sheet-reference",
         "grades": "prototype-uniform"
       }
+    },
+    {
+      "star": 3,
+      "passive": null,
+      "source": "https://lootandwaifus.com/character/iris-trickcal/",
+      "checked": false,
+      "id": "아이리스",
+      "name": "아이리스",
+      "element": "순수",
+      "role": "dealer",
+      "row": 2,
+      "low": {
+        "name": "브언개 프억포웅",
+        "effects": [
+          {
+            "type": "irisLow",
+            "target": "one",
+            "mult": 15.75,
+            "enhancedMult": 22.5,
+            "markMult": 3,
+            "markDur": 10
+          }
+        ]
+      },
+      "high": {
+        "name": "자르아나라 나므나므",
+        "cd": 35,
+        "effects": [
+          {
+            "type": "irisHigh",
+            "target": "all",
+            "mult": 1.25,
+            "interval": 1,
+            "dur": 10,
+            "flowerMult": 10.5,
+            "spRaw": 30
+          }
+        ]
+      },
+      "note": "Lv.10 및 A2 출처 확인. 위치·범위·타격 시간 근사.",
+      "skillLevel": 10,
+      "officialMax": null,
+      "aside": {
+        "a1": {
+          "hpPct": 0.06,
+          "atkPct": 0.06,
+          "critPct": 0.06,
+          "critDamagePct": 0.06,
+          "verification": "source-confirmed"
+        },
+        "a2": {
+          "description": "저학년 피해 2배, 녹지화 피해 간격 0.5초",
+          "lowMult": 2,
+          "zoneInterval": 0.5
+        },
+        "a3": null
+      },
+      "asideEquipped": true,
+      "attackType": "physical",
+      "grades": [
+        {
+          "grade": 1,
+          "lowUnlocked": true,
+          "highUnlocked": false,
+          "growthMultiplier": null
+        },
+        {
+          "grade": 2,
+          "lowUnlocked": true,
+          "highUnlocked": false,
+          "growthMultiplier": null
+        },
+        {
+          "grade": 3,
+          "lowUnlocked": true,
+          "highUnlocked": false,
+          "growthMultiplier": null
+        },
+        {
+          "grade": 4,
+          "lowUnlocked": true,
+          "highUnlocked": true,
+          "growthMultiplier": null
+        },
+        {
+          "grade": 5,
+          "lowUnlocked": true,
+          "highUnlocked": true,
+          "growthMultiplier": null
+        },
+        {
+          "grade": 6,
+          "lowUnlocked": true,
+          "highUnlocked": true,
+          "growthMultiplier": null
+        }
+      ],
+      "verification": {
+        "skills": "source-lv10-with-runtime-approximation",
+        "aside": "source-A1-A2",
+        "baseStats": "role-fallback",
+        "grades": "prototype-uniform"
+      }
     }
   ]
 }
