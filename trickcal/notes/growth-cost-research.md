@@ -37,3 +37,40 @@
 - 5성·A2·A3 골드 (나무위키 검색 결과만 확인)
 - 픽업 중복 20장, 클론 팩토리 무과금 횟수 (출처끼리 엇갈림)
 - 13랭 비용, 누루링 하트 수량, 100레벨 모카롱 총량 (확인 못 함)
+
+---
+
+# 새 통합 문서 근거 조사 2 (2026-12-02, 사용자 조사)
+
+> 원문 링크의 추적 파라미터(utm_source)는 뗐다. 디시 글 일부는 검색 결과로만 확인돼 넣기 전 원문 캡처가 필요하다.
+
+## 02.3 에피카 (육성 조건)
+
+- [디시 1529874 「심심해서 적어본 엘다인 정리와 Q&A 단골질문」 (2025-02-01)](https://gall.dcinside.com/mgallery/board/view/?id=rollthechess&no=1529874): 엘다인을 명함으로 충분 / A2 차이가 큼 / A2가 사실상 필수로 나누고, 에피카를 마지막 유형으로 분류
+- [네이버 라운지 6113355 「활발쓰시는 교주분들께」](https://game.naver.com/lounge/Trickcal/board/detail/6113355): A2 달성 뒤 활발 파티에서 에피카 피해량이 두드러졌다는 후기
+- [디시 1781129 「활발의 조합 (침략 & 줘팸)」](https://gall.dcinside.com/mgallery/board/view/?id=rollthechess&no=1781129): 에피카 A2 유무 차이가 매우 크다는 평가
+- 주의: 2025년 평가. "지금 최상위"가 아니라 "육성 조건에 따라 평가가 갈린 사례"로 쓴다.
+
+## 02.3 뮤트 (파티 조건)
+
+- [디시 3117927 「3성명함 뮤트, 요미로 2.0냉충돌 24지클하기」](https://gall.dcinside.com/mgallery/board/view/?id=rollthechess&no=3117927): 요미·우이의 SP 지원으로 뮤트 홀로그램 포위 9중첩을 빨리 채운다 (검색 결과로만 확인, 원문 확인 필요)
+- [디시 3922877 「심해 덱이랑 카드 공유」 (2026-11-09)](https://gall.dcinside.com/mgallery/board/view/?id=rollthechess&no=3922877): 모모 대신 뮤트를 넣고 카드도 바꿔 상위 5%. 뮤트 한 명의 효과라고 단정할 수 없음
+- [유튜브 차원 대충돌 순수 시즌 1분 55초](https://www.youtube.com/watch?v=DTtIfgZd6FA): 우이, 에르핀(왕도), 뮤트, 아일라, 우로스, 네르(빡침) 편성
+
+## 05.3 아이리스
+
+- [디시 3955454 「흑뉴아 마그맛2 뮤트, 아이리스 각 30판 딜 통계」 (2026-11-21)](https://gall.dcinside.com/mgallery/board/view/?id=rollthechess&no=3955454): 파티 점수 상위 3개 뮤트 12.19·12.01·11.97억 / 아이리스 12.50·12.48·12.22억. 고점은 아이리스, 중앙값은 뮤트. 에르핀(왕도)가 같은 파티에 있음. 유저 1인, 보스 1종
+- 유저 반응 (조건부 성능을 탐색 중): [디시 3957166 「아이리스는 감전접대 아니면 뮤트 이기긴 함?」](https://gall.dcinside.com/mgallery/board/view/?id=rollthechess&no=3957166), [디시 3953539 「아이리스 단기결전은 진짜 별로네」](https://gall.dcinside.com/mgallery/board/view/?id=rollthechess&no=3953539), [디시 3958902 「아이리스 성능은 어떰」](https://gall.dcinside.com/mgallery/board/view/?id=rollthechess&no=3958902), [디시 3947847 「아이리스 스킬구성 잘만하면 뮤트 제칠 수 있으려나」](https://gall.dcinside.com/mgallery/board/view/?id=rollthechess&no=3947847)
+- 공식: [아이리스 소개 페이지](https://www.trickcal.com/revive/intro/iris), [픽업 공지 (2026-11-19 ~ 12-03 10:59)](https://game.naver.com/lounge/Trickcal/board/detail/8475196), [테마극장 공지](https://game.naver.com/lounge/Trickcal/board/detail/8475194)
+
+## 04.1 공략 의존 (유저 목소리)
+
+- [디시 3970819 「2주차 뉴비 조합 질문」 (2026-11-27)](https://gall.dcinside.com/mgallery/board/view/?id=rollthechess&no=3970819): "조합을 어떻게 해야할지몰라서 모든 컨텐츠에 다 똑같이 하고있음."
+- [디시 3927485 「오리카전 모모 질문」 (2026-11)](https://gall.dcinside.com/mgallery/board/view/?id=rollthechess&no=3927485): "랭커분들 덱도 그렇고 모모를 넣는게 왜 고점덱인지 모르겠습니다."
+- [디시 3968184 「줘팸터 7순수 덱 추천」 (2026-11-26)](https://gall.dcinside.com/mgallery/board/view/?id=rollthechess&no=3968184): A3 사도가 있어도 신규 사도(아이리스, 비비(신성))를 넣을 자리를 판단하기 어려움
+- [디시 3869640 「침략용 덱 부탁드립니다」 (2026-10-22)](https://gall.dcinside.com/mgallery/board/view/?id=rollthechess&no=3869640)
+- 주의: 몇 건의 질문으로 전체 유저의 경향을 단정하지 않는다. "실제로 있는 문제의 사례"로 쓴다.
+
+## 03.3 드림랜드 (보조)
+
+- 나무위키 이세계 픽셀 문서: 기존·신규 유저의 스펙 차이로 드림랜드 밸런스 조절이 어려워졌고, 이세계 픽셀은 계정과 상관없는 체험판 사도를 쓴다는 설명. 공식 개발 의도는 확인 못 함 → 본문 생략 또는 부록 참고
