@@ -12,7 +12,8 @@
     "어사이드 A2는 설명 데이터를 보유하나 일부 효과가 전투 엔진에 연결되지 않았다.",
     "신규 36명 저·고학년 스킬명, Lv.10 핵심 수치, 재사용 대기시간을 한국 서비스 참고 도감과 대조. 고유 효과는 공통 엔진에서 근사 적용.",
     "R0 왕도 조합의 핵심 효과: 비비·아일라 보호막 종료 발동, 비비(신성) 피해 증가·방어력 감소, 우로스 최대 공격력 공유를 공통 엔진으로 재현. 원작의 세부 타수·거리·확률·시전연출은 축약.",
-    "체험 목표 스킬 레벨은 전원 Lv.10. low/high 효과 블록은 검증되지 않은 근사치를 포함하며, 공식 Lv.13 기록은 참고용으로 유지한다."
+    "체험 목표 스킬 레벨은 전원 Lv.10. low/high 효과 블록은 검증되지 않은 근사치를 포함하며, 공식 Lv.13 기록은 참고용으로 유지한다.",
+    "어사이드 A1/A2 돌파 효과만 대상으로 한다. 어사이드 레벨 스탯 및 A3 제외. 기존 A1 6% 수치는 출처 재검증 전 미적용. A2 일부만 실행 연결됨."
   ],
   "characters": [
     {
@@ -57,7 +58,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "defPct": 0.06
+          "defPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "광물 효과 아군 4명 공유, 집착 연장"
@@ -166,7 +168,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "atkPct": 0.06
+          "atkPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "저학년 스킬 +25%, 고학년 +15%, SP 회복"
@@ -271,7 +274,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "defPct": 0.06
+          "defPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "공격 시 체력 회복, 스킬 사용 중 무적"
@@ -375,7 +379,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "defPct": 0.06
+          "defPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "직접 피해 대응 보호막, 고학년 쿨 감소"
@@ -479,7 +484,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "atkPct": 0.06
+          "atkPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "공격속도 +25%, 저학년 +33%, 고학년 +50%, SP 감소"
@@ -590,7 +596,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "atkPct": 0.06
+          "atkPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "공격 속도·강화 평타 확률 상승"
@@ -697,7 +704,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "defPct": 0.06
+          "defPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "무적·기절·고학년 쿨 감소·적 피해량 감소"
@@ -802,7 +810,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "atkPct": 0.06
+          "atkPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "평타 속도 +40%, 평타 피해 +75%, 고학년 쿨 -10초·기절"
@@ -918,7 +927,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "atkPct": 0.06
+          "atkPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "고학년 이후 홀로그램 대상 스킬 피해량 버프 및 방어력 감소"
@@ -1032,7 +1042,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "defPct": 0.06
+          "defPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "치유 강화, 강화 평타 SP 회복"
@@ -1142,7 +1153,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "atkPct": 0.06
+          "atkPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "피해량 +60%, SP 회복, 고학년 쿨 -8초"
@@ -1251,7 +1263,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "atkPct": 0.06
+          "atkPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "웨이브 고학년 즉시 발동, 버프 해제 시 회복"
@@ -1357,7 +1370,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "defPct": 0.06
+          "defPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "시작 보호막·아군 체력 추가·피해 감소"
@@ -1472,7 +1486,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "atkPct": 0.06
+          "atkPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "공격 속도 +60%"
@@ -1582,7 +1597,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "atkPct": 0.06
+          "atkPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "최대 HP +15%·아군 체력 회복"
@@ -1712,7 +1728,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "defPct": 0.06
+          "defPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "받는 스킬 피해 -33%, 기본공격 SP 감소, 대상 보호막"
@@ -1840,7 +1857,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "defPct": 0.06
+          "defPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "화상·공격속도 저하"
@@ -1982,7 +2000,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "atkPct": 0.06
+          "atkPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "신성 보유 시 전체 비비의 은총"
@@ -2113,7 +2132,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "atkPct": 0.06
+          "atkPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "동일 성격 2명 취급 추가 비수·받는 피해 증가"
@@ -2245,7 +2265,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "atkPct": 0.06
+          "atkPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "강화 늑대발톱·재사용 대기시간 감소"
@@ -2366,7 +2387,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "atkPct": 0.06
+          "atkPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "SP 100% 회복, 스킬 피해 증감"
@@ -2479,7 +2501,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "atkPct": 0.06
+          "atkPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "HP 15%·SP 75% 회복·피해량 감소"
@@ -2604,7 +2627,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "atkPct": 0.06
+          "atkPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "순수 카운트 +1, 난타 중 행동방해 면역",
@@ -2614,7 +2638,10 @@
             "silence",
             "curiosity",
             "surprise"
-          ]
+          ],
+          "elementExtra": 1,
+          "source": "https://wiki.cheeky.tsuncloud.com/korea/apostles/erpinroyale",
+          "runtimeStatus": "partial"
         },
         "a3": {
           "scope": "all",
@@ -2718,7 +2745,8 @@
       "aside": {
         "a1": {
           "hpPct": 0.06,
-          "atkPct": 0.06
+          "atkPct": 0.06,
+          "verification": "legacy-unverified"
         },
         "a2": {
           "description": "피해량 +25%·공속 +20%·무적"
@@ -4346,7 +4374,19 @@
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
       "skillLevel": 10,
       "officialMax": null,
-      "aside": null,
+      "aside": {
+        "a1": {
+          "verification": "numeric-unresolved"
+        },
+        "a2": {
+          "description": "활발 카운트 +1, 저/고학년 시전 시 자기 HP 30% 회복, 고학년 순차 방어 버프",
+          "elementExtra": 1,
+          "castHeal": 0.3,
+          "source": "https://wiki.cheeky.tsuncloud.com/korea/apostles/ui",
+          "runtimeStatus": "partial"
+        },
+        "a3": null
+      },
       "asideEquipped": false,
       "attackType": "magic",
       "grades": [
@@ -5281,7 +5321,17 @@
       "note": "스킬명 및 Lv.10 기준 수치는 참고 도감에서 확인. 전투 효과의 대상·횟수·고유 조건은 공통 엔진에서 근사 적용됨.",
       "skillLevel": 10,
       "officialMax": null,
-      "aside": null,
+      "aside": {
+        "a1": {
+          "verification": "numeric-unresolved"
+        },
+        "a2": {
+          "description": "직접 피해 시 SP 회복, 분신 자폭 피해 증가, 고학년 시전 후 피해 감소",
+          "source": "https://wiki.cheeky.tsuncloud.com/korea/apostles/momo",
+          "runtimeStatus": "pending-numbers-and-summons"
+        },
+        "a3": null
+      },
       "asideEquipped": false,
       "attackType": "magic",
       "grades": [
