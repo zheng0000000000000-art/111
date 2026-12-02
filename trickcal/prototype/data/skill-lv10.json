@@ -3094,6 +3094,51 @@
           "cd": 14
         }
       }
+    },
+    "아이리스": {
+      "source": "https://lootandwaifus.com/character/iris-trickcal/",
+      "level": 10,
+      "low": {
+        "name": "브언개 프억포웅",
+        "lv10": "총 피해 1575%, 뿌듯함 2250%, 정령 꼬임 300%·10초"
+      },
+      "high": {
+        "name": "자르아나라 나므나므",
+        "lv10": "초당 SP 30·10초, 125%/1초, 꽃 1050%, A2 간격 0.5초",
+        "cooldownSec": 35
+      },
+      "verification": "source-lv10",
+      "runtimeStatus": "partial-lv10-mapping",
+      "combatOverrides": {
+        "low": {
+          "name": "브언개 프억포웅",
+          "effects": [
+            {
+              "type": "irisLow",
+              "target": "one",
+              "mult": 15.75,
+              "enhancedMult": 22.5,
+              "markMult": 3,
+              "markDur": 10
+            }
+          ]
+        },
+        "high": {
+          "name": "자르아나라 나므나므",
+          "cd": 35,
+          "effects": [
+            {
+              "type": "irisHigh",
+              "target": "all",
+              "mult": 1.25,
+              "interval": 1,
+              "dur": 10,
+              "flowerMult": 10.5,
+              "spRaw": 30
+            }
+          ]
+        }
+      }
     }
   }
 }
