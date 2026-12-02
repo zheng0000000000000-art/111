@@ -417,6 +417,7 @@
         target.status=target.status.filter(x=>x.kind!=='mitigate'||x.hits===undefined||x.hits>0);
       }
       const absorbed = Math.min(target.shield, dmg); target.shield -= absorbed;
+      for(const record of target.status.filter(x=>x.kind==='tshield')){const used=Math.min(record.amt,Math.max(0,absorbed-(target._shieldAccounted||0)));record.amt-=used;target._shieldAccounted=(target._shieldAccounted||0)+used;} target._shieldAccounted=0;
       if (absorbed) {
         note('absorb', f, target, absorbed, '');
         let remainingAbsorb=absorbed;
@@ -568,7 +569,7 @@
         // 원작의 무작위 대상 범위타격을 동일 열의 적에게 적용한 데모용 근사
         for(const target of living.filter(x=>x.row===aim.row)){
           hit(f,target,c.mult,true,true);
-          if(target.hp<=0){c.killCount++;f.sp=Math.min(100,f.sp+c.killRefund);}
+          if(target.hp<=0){c.killCount++;if(!has(f,'spBlock'))f.sp=Math.min(100,f.sp+c.killRefund);}
         }
         c.shotCount++;
         if(c.shotCount%5===0)events.push(`${f.name} ${c.label} ${c.shotCount}발 · 처치 ${c.killCount} · SP ${Math.round(f.sp)}`);
@@ -598,7 +599,7 @@
             x.acc=(x.acc||0)+dt;x.granted=(x.granted||0)+(f.sp-before);
             if(x.acc>=0.999){if(x.granted>0)note('sp',x.source,f,x.granted,'지속 회복');x.acc=0;x.granted=0;}
           }
-          if (x.kind === 'regen' && f.hp > 0 && (x.acc += dt) >= 1) { x.acc -= 1; const before=f.hp; f.hp = Math.min(f.maxHp, f.hp + Math.round((x.atkMult!==undefined?adjustedAtk(x.source)*x.atkMult:f.maxHp * x.pct) * (1+sumStatus(f,'healReceivedUp'))*(1+sumStatus(x.source||f,'healUp'))*(1 - healCut(f)))); (x.source||f).metrics.healing += f.hp-before; }
+          if (x.kind === 'regen' && f.hp > 0 && (x.acc += dt) >= 1-1e-8) { x.acc -= 1; const before=f.hp; f.hp = Math.min(f.maxHp, f.hp + Math.round((x.atkMult!==undefined?adjustedAtk(x.source)*x.atkMult:f.maxHp * x.pct) * (1+sumStatus(f,'healReceivedUp'))*(1+sumStatus(x.source||f,'healUp'))*(1 - healCut(f)))); (x.source||f).metrics.healing += f.hp-before; }
           if(x.kind==='dot' && f.hp>0 && (x.acc+=dt)>=x.interval-1e-8){x.acc-=x.interval;hit(x.source,f,x.mult,A.includes(x.source),true);}
           if(x.kind==='hpUp' && x.t-dt<=0){f.maxHp=Math.max(1,f.maxHp-x.amount);f.hp=Math.min(f.hp,f.maxHp);}
           if (x.kind === 'tshield' && x.t - dt <= 0) f.shield = Math.max(0, f.shield - x.amt); // 7초 보호막 만료 (남은 만큼)
