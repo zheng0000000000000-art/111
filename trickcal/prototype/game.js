@@ -213,7 +213,7 @@
       spd: R.spd, cd: R.spd * 0.5,
       sp: rate === null ? 0 : sp.initial * rate,
       spRegenPerSec: rate === null ? CONFIG.T4.spRegenPerSec : sp.perTick * rate,
-      spHitGain: rate === null ? 0 : sp.perHit * rate,
+      spHitGain: rate === null ? 0 : sp.perHit * rate, spScale: rate===null?1:rate,
       statSource: base ? 'measured' : 'role-fallback',
       spSource: rate === null ? 'fallback' : 'sheet',
       art: null, low: u.low || null,
@@ -363,15 +363,15 @@
         physicalDef: Math.max(0,(target.physicalDef??target.def)*T4.referenceDefUnit-defenseCut), magicDef: Math.max(0,(target.magicDef??target.def)*T4.referenceDefUnit-defenseCut),
         attackType: f.attackType || 'physical', mult,
         element: elemMult(f,target,isPlayer?advPlus:0),
-        dealt: sumStatus(f,'damageUp')+(f.synergyDamage||0)+(f.asideDamage||0)+(isSkill?f.asideSkill||0:0)+(isSkill&&isPlayer?burstPct:0)+(isPlayer&&target.boss?bossDmg:0),
-        taken: sumStatus(target,'vuln'), takenReduction: (target.asideReduction || 0) + (f.attackType==='physical' ? target.asidePhysicalReduction || 0 : 0),
+        dealt: sumStatus(f,'damageUp')+(f.synergyDamage||0)+(f.asideDamage||0)+(isSkill?(f.asideSkill||0)+sumStatus(f,'skillUp'):sumStatus(f,'basicUp'))+(isSkill&&isPlayer?burstPct:0)+(isPlayer&&target.boss?bossDmg:0),
+        taken: sumStatus(target,'vuln')+(isSkill?sumStatus(target,'skillVuln'):0), takenReduction: (target.asideReduction || 0) + (f.attackType==='physical' ? target.asidePhysicalReduction || 0 : 0),
         critical: (f.criticalChance>0 || (f.criticalStat>0 && target.criticalResist>0))
           ? combatReference.rollCritical({chance:f.criticalChance>0?f.criticalChance:undefined,critical:f.criticalStat,resistance:target.criticalResist},r) : false,
         criticalDamage: (f.criticalDamage || 0)*(1+sumStatus(f,'critDamageUp')), criticalResist: target.criticalDamageResist || target.criticalResist || 0,
-        finalReduction: target.finalReduction || 0, // 모드별 보정 확인 전에는 0
+        finalReduction: has(target,'invulnerable')?1:(target.finalReduction || 0), // 모드별 보정 확인 전에는 0
       });
       // 작은 정수 HP와 최소 1 피해는 데모 규칙. 검증되지 않은 한국판 치확은 사용하지 않는다.
-      return atk>0 && mult>0 ? Math.max(1,Math.round(result/T4.referenceAtkUnit)) : 0;
+      return atk>0 && mult>0 && !has(target,'invulnerable') ? Math.max(1,Math.round(result/T4.referenceAtkUnit)) : 0;
     };
 
     // 아티팩트 저체력 발동 (판마다 한 번씩)
@@ -403,7 +403,7 @@
     // 피해 한 번 (평타·스킬 공통)
     const hit = (f, target, mult, isPlayer, isSkill) => {
       let dmg=resolveDamage(adjustedAtk(f),f,target,mult,isPlayer,isSkill);
-      const guards=target.status.filter(x=>x.kind==='mitigate' && x.hits>0);
+      const guards=target.status.filter(x=>x.kind==='mitigate' && (x.hits===undefined || x.hits>0) && (!x.attackType || x.attackType===f.attackType));
       const protection=1-guards.reduce((remain,x)=>remain*(1-x.value),1);
       if(target.channel?.reduction) {
         const before=dmg; dmg=Math.max(0,Math.round(dmg*(1-target.channel.reduction)));
@@ -413,8 +413,8 @@
         const before=dmg; dmg=Math.max(0,Math.round(dmg*(1-protection)));
         const src=guards[0]?.source||target;
         note('mitigate',src,target,before-dmg,'받는 피해 감소');
-        for(const x of guards)x.hits--;
-        target.status=target.status.filter(x=>x.kind!=='mitigate'||x.hits>0);
+        for(const x of guards)if(x.hits!==undefined)x.hits--;
+        target.status=target.status.filter(x=>x.kind!=='mitigate'||x.hits===undefined||x.hits>0);
       }
       const absorbed = Math.min(target.shield, dmg); target.shield -= absorbed;
       if (absorbed) {
@@ -475,6 +475,10 @@
         if (FOE_EFFECTS.has(e.type)) targets = e.target === 'all' ? alive(foes) : [e.target === 'back' ? back(foes) : e.target === 'weak' ? weak(foes) : (front && front.hp > 0 ? front : pickTarget(foes))];
         else targets = e.target === 'self' ? [f] : e.target === 'all' ? alive(allies) : [lowest(allies)];
         targets = targets.filter(Boolean);
+        if(e.target==='strongest')targets=alive(allies).sort((a,b)=>b.atk-a.atk).slice(0,1);
+        if(e.target==='frontRow')targets=alive(allies).filter(x=>x.row===0);
+        if(e.target==='backRow')targets=alive(allies).filter(x=>x.row===2);
+        if(e.limit)targets=targets.slice(0,e.limit);
         if (e.cond === 'shocked') targets = targets.filter(tg => has(tg, 'shock'));
         for (const tg of targets) {
           if (e.type === 'dmg') { const same = e.perSame ? allies.filter(x => x !== f && x.hp > 0 && x.element === f.element).length : 0; const d = hit(f, tg, (e.mult + (e.perSame || 0) * same) * k, isPlayer, true); events.push(`${f.name} ${label} → ${tg.name} ${d}`); }
@@ -494,18 +498,22 @@
               mult:e.mult||0,defenseCut:e.defenseCut||0,attackCut:e.attackCut||0,debuffDur:e.debuffDur||6,fired:false});
             note('shield',f,tg,amount,label);
           }
-          else if (e.type === 'heal') { const h = Math.round(tg.maxHp * e.pct * k * (1 + (isPlayer ? healPct : 0)) * bossK * (1 - healCut(tg))); const before = tg.hp; tg.hp = Math.min(tg.maxHp, tg.hp + h); f.metrics.healing += tg.hp - before; events.push(`${f.name} → ${tg.name} 회복 ${tg.hp - before}`); }
-          else if (e.type === 'shield') { const shield = Math.round(f.maxHp * e.pct * k * bossK * (1 + ((tg.art && tg.art.shieldRecv) || 0))); tg.shield += shield; note('shield', f, tg, shield, label); events.push(`${f.name} ${label}`); }
+          else if (e.type === 'heal') { const h = Math.round((e.atkMult!==undefined?adjustedAtk(f)*e.atkMult:e.missingPct!==undefined?(tg.maxHp-tg.hp)*e.missingPct:tg.maxHp * e.pct) * (1+sumStatus(tg,'healReceivedUp')) * (1+sumStatus(f,'healUp')) * k * (1 + (isPlayer ? healPct : 0)) * bossK * (1 - healCut(tg))); const before = tg.hp; tg.hp = Math.min(tg.maxHp, tg.hp + h); f.metrics.healing += tg.hp - before; events.push(`${f.name} → ${tg.name} 회복 ${tg.hp - before}`); }
+          else if (e.type === 'shield') { const shield = Math.round((e.hpBasis==='target'?tg.maxHp:f.maxHp) * e.pct * k * bossK * (1 + ((tg.art && tg.art.shieldRecv) || 0))); tg.shield += shield; if(e.dur)tg.status.push({kind:'tshield',value:0,amt:shield,t:e.dur}); note('shield', f, tg, shield, label); events.push(`${f.name} ${label}`); }
           else if (e.type === 'spRegen') {
             combatReference.statusRules.apply(tg,{kind:'spRegen',pct:e.pct,dur:e.dur,t:e.dur,source:f,acc:0,value:0});
             events.push(`${f.name} → ${tg.name} SP 지속 회복 시작`);
           }
           else if (e.type === 'mitigate') {
-            combatReference.statusRules.apply(tg,{kind:'mitigate',value:e.rate,hits:e.hits||7,t:e.dur||10,source:f});
+            combatReference.statusRules.apply(tg,{kind:'mitigate',value:e.rate,hits:e.hits,t:e.dur||10,source:f,attackType:e.attackType});
             events.push(`${f.name} → ${tg.name} 받는 피해 감소`);
           }
-          else if (e.type === 'sp') { const previous = tg.sp; tg.sp = Math.min(100, tg.sp + Math.round(e.amount * k)); if (tg.sp>previous) { note('sp', f, tg, tg.sp-previous, label); if(wantFrames) feedback.push({type:'sp',side:A.includes(tg)?'a':'b',index:A.includes(tg)?A.indexOf(tg):B.indexOf(tg),amount:tg.sp-previous,source:f.name}); } }
-          else if (e.type === 'spDown') { tg.sp = Math.max(0, tg.sp - Math.round(e.amount * k)); }
+          else if (e.type === 'sp') { if(has(tg,'spBlock'))continue; const previous = tg.sp; tg.sp = Math.min(100, tg.sp + Math.round(e.amount * k)); if (tg.sp>previous) { note('sp', f, tg, tg.sp-previous, label); if(wantFrames) feedback.push({type:'sp',side:A.includes(tg)?'a':'b',index:A.includes(tg)?A.indexOf(tg):B.indexOf(tg),amount:tg.sp-previous,source:f.name}); } }
+          else if (e.type === 'spDown') { tg.sp = Math.max(0, tg.sp - Math.round((e.rawAmount!==undefined?e.rawAmount*(tg.spScale||1):e.amount) * k)); }
+          else if(e.type==='regen') { combatReference.statusRules.apply(tg,{kind:'regen',value:0,pct:e.pct,atkMult:e.atkMult,source:f,t:e.dur,acc:0}); }
+          else if(e.type==='dot') { combatReference.statusRules.apply(tg,{kind:'dot',value:0,source:f,mult:e.mult,t:e.dur,acc:0,interval:e.interval||1}); }
+          else if(e.type==='enemyCdr') {tg.hcd+=e.value;}
+          else if(e.type==='hpUp') {const amount=Math.round(tg.maxHp*e.value);tg.maxHp+=amount;tg.hp+=amount;tg.status.push({kind:'hpUp',value:0,amount,t:e.dur});}
           else if (e.type === 'bleed') { combatReference.statusRules.apply(tg,{ kind: 'bleed', value: 0, atk: adjustedAtk(f), mult: e.value*k, source:f, heal: e.heal || 0, src: isPlayer, t: e.dur, acc: 0 }); }
           else if (e.type === 'cdr') { tg.hcd -= e.value * k; }
           else if (e.type === 'down') { combatReference.statusRules.apply(tg,{ kind: 'down', value: 1, t: e.dur * k }); events.push(`${tg.name} 기절`); }
@@ -535,7 +543,7 @@
         return;
       }
       const d0 = hit(f, target, 1, isPlayer, false);
-      f.sp = Math.min(100, f.sp + (f.spHitGain || 0));
+      if(!has(f,'spBlock'))f.sp = Math.min(100, f.sp + (f.spHitGain || 0));
       if (f.art) { // 아티팩트: 평타 연계
         const a = f.art;
         if (a.everyN && (f._ac = (f._ac || 0) + 1) % a.everyN.n === 0 && target.hp > 0) { const d = hit(f, target, a.everyN.mult, isPlayer, false); events.push(`${f.name} 번개 → ${target.name} ${d}`); }
@@ -574,7 +582,7 @@
     while (!result) {
       t += dt;
       for (const f of A.concat(B)) {
-        if (f.hp > 0 && !f.channel) f.sp = Math.min(100, f.sp + (f.spRegenPerSec || 0) * dt);
+        if (f.hp > 0 && !f.channel && !has(f,'spBlock')) f.sp = Math.min(100, f.sp + (f.spRegenPerSec || 0) * Math.max(0,1-sumStatus(f,'spRegenDown')) * dt);
         if (f.art && f.hp > 0) lowCheck(f);
         if (f.hp > 0 && f.channel) advanceChannel(f,dt);
         if (!f.status.length) continue;
@@ -585,12 +593,14 @@
           const ab = Math.min(f.shield, d); const before=f.hp; f.shield -= ab; f.hp = Math.max(0, f.hp - (d - ab)); f.metrics.taken += before-f.hp; if (x.source && x.source.metrics) x.source.metrics.damage += ab + before-f.hp;
         }
         for (const x of f.status) {
-          if (x.kind === 'spRegen' && f.hp > 0) {
+          if (x.kind === 'spRegen' && f.hp > 0 && !has(f,'spBlock')) {
             const before=f.sp;f.sp=Math.min(100,f.sp+x.pct*100*dt);
             x.acc=(x.acc||0)+dt;x.granted=(x.granted||0)+(f.sp-before);
             if(x.acc>=0.999){if(x.granted>0)note('sp',x.source,f,x.granted,'지속 회복');x.acc=0;x.granted=0;}
           }
-          if (x.kind === 'regen' && f.hp > 0 && (x.acc += dt) >= 1) { x.acc -= 1; const before=f.hp; f.hp = Math.min(f.maxHp, f.hp + Math.round(f.maxHp * x.pct * (1 - healCut(f)))); f.metrics.healing += f.hp-before; }
+          if (x.kind === 'regen' && f.hp > 0 && (x.acc += dt) >= 1) { x.acc -= 1; const before=f.hp; f.hp = Math.min(f.maxHp, f.hp + Math.round((x.atkMult!==undefined?adjustedAtk(x.source)*x.atkMult:f.maxHp * x.pct) * (1+sumStatus(f,'healReceivedUp'))*(1+sumStatus(x.source||f,'healUp'))*(1 - healCut(f)))); (x.source||f).metrics.healing += f.hp-before; }
+          if(x.kind==='dot' && f.hp>0 && (x.acc+=dt)>=x.interval-1e-8){x.acc-=x.interval;hit(x.source,f,x.mult,A.includes(x.source),true);}
+          if(x.kind==='hpUp' && x.t-dt<=0){f.maxHp=Math.max(1,f.maxHp-x.amount);f.hp=Math.min(f.hp,f.maxHp);}
           if (x.kind === 'tshield' && x.t - dt <= 0) f.shield = Math.max(0, f.shield - x.amt); // 7초 보호막 만료 (남은 만큼)
           if (x.kind === 'shieldBurst' && x.t - dt <= 0 && !x.fired) {
             f.shield=Math.max(0,f.shield-x.remaining);
