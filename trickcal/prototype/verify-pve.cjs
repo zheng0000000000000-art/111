@@ -6,7 +6,7 @@ assert(a.B.every(u=>u.monster));
 assert.deepEqual(a.A.map(u=>u.id),['에르핀','벨벳','셰럼']);
 assert.deepEqual(b.A.map(u=>u.id),['에르핀','벨벳','뮤트']);
 assert(a.A.every(u=>u.grade===6));
-assert(G.UNITS.length===24 && G.UNITS.every(u=>u.skillLevel===13 && u.aside && u.officialMax));
+assert(G.UNITS.length===60 && G.UNITS.every(u=>u.skillLevel===10 && u.skillReference));
 assert(Object.values(G.partyCounts(G.start(3))).includes(2)); // 왕도 에르핀 A2: 순수 +1
 assert(G.buildPlayerTeam(G.start(3))[0].asideDamage===0.225);
 assert(G.buildPlayerTeam(G.start(3))[0].asideReduction===0.06);

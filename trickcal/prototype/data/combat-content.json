@@ -22,14 +22,7 @@
         0.4,
         0.4,
         0.2
-      ],
-      "eldain": {
-        "startStage": 2,
-        "perStage": 0.12,
-        "max": 0.6,
-        "mult": 1.15,
-        "gradeBonus": 1
-      }
+      ]
     },
     "T3": {
       "startCoins": 10,
@@ -105,12 +98,14 @@
         "atk": 200,
         "def": 1200
       },
-      "fixedSkillLevel": 7,
-      "enableAside": false,
+      "fixedSkillLevel": 10,
+      "enableAside": true,
       "enableArtifacts": false,
       "enableSpells": false,
       "baseStatSource": "3star-level100-sheet",
-      "skillCoefficientVerification": "prototype-approximation"
+      "skillCoefficientVerification": "prototype-approximation",
+      "asideGrade": 2,
+      "enableAsideLevelStats": false
     },
     "T5": {
       "elements": [
@@ -181,7 +176,7 @@
       "firstStageMult": 0.55
     },
     "HOST": {
-      "unitId": "에르핀(왕도)",
+      "unitId": "아이리스",
       "rule": "none",
       "guaranteeSame": false,
       "ruleText": ""
@@ -190,10 +185,25 @@
       "listSlotRate": 1,
       "parties": [
         {
-          "id": "wangdo",
-          "name": "에르핀(왕도) 조합",
-          "idea": "첫 처치가 나면 연사가 이어진다",
-          "why": "비비 · 아일라가 첫 마력 난타까지 버티고, 공격 지원으로 첫 처치를 당겨 연사를 잇는다 (상위 유저 집계, notes/r0-research.md 4-5)",
+          "id": "iris-sp",
+          "name": "시너지 파티 ① · SP 공급",
+          "idea": "강화 저학년 반복",
+          "why": "SP 및 스킬 순환 지원 가설",
+          "core": [
+            "비비",
+            "뮤트",
+            "우이",
+            "실비아"
+          ],
+          "oneOf": [
+            "우로스"
+          ]
+        },
+        {
+          "id": "iris-damage",
+          "name": "시너지 파티 ② · 피해 증폭",
+          "idea": "순수 기반 피해 지원",
+          "why": "방어력 감소와 스킬 피해 지원 가설",
           "core": [
             "비비",
             "아일라",
@@ -201,24 +211,7 @@
             "우로스"
           ],
           "oneOf": [
-            "란",
-            "뮤트",
-            "스패럿"
-          ]
-        },
-        {
-          "id": "sp-supply",
-          "name": "시너지 파티 ② · SP 공급",
-          "idea": "SP 회복 지원으로 주요 스킬의 발동 기회를 늘린다",
-          "why": "우이는 SP 회복 효과, 뮤트는 고학년 스킬의 지속 SP 회복을 제공한다. 모모는 공격 담당으로 함께 편성해 지원 유무에 따른 전투 기여도와 스킬 발동 차이를 살핀다. 특정 조합의 강함은 실제 전투에서 비교한다.",
-          "core": [
-            "우이",
-            "뮤트",
-            "모모"
-          ],
-          "oneOf": [
-            "란",
-            "스패럿"
+            "뮤트"
           ]
         }
       ]
@@ -583,7 +576,13 @@
       "damageUp",
       "critDamageUp",
       "atkFlat",
-      "shieldBurst"
+      "shieldBurst",
+      "skillUp",
+      "basicUp",
+      "healUp",
+      "healReceivedUp",
+      "invulnerable",
+      "hpUp"
     ],
     "negative": [
       "down",
@@ -595,7 +594,11 @@
       "taunt",
       "curiosity",
       "surprise",
-      "defDown"
+      "defDown",
+      "skillVuln",
+      "spBlock",
+      "spRegenDown",
+      "dot"
     ],
     "supportedEffects": [
       "dmg",
@@ -623,7 +626,21 @@
       "critDamageUp",
       "atkShare",
       "defDown",
-      "shieldBurst"
+      "shieldBurst",
+      "skillUp",
+      "basicUp",
+      "healUp",
+      "healReceivedUp",
+      "invulnerable",
+      "hpUp",
+      "skillVuln",
+      "spBlock",
+      "spRegenDown",
+      "dot",
+      "regen",
+      "enemyCdr",
+      "irisLow",
+      "irisHigh"
     ],
     "foeEffects": [
       "dmg",
@@ -635,7 +652,12 @@
       "spDown",
       "dispel",
       "silence",
-      "defDown"
+      "defDown",
+      "skillVuln",
+      "spBlock",
+      "spRegenDown",
+      "dot",
+      "enemyCdr"
     ]
   },
   "tagNames": {
@@ -652,5 +674,311 @@
     "sp": "SP",
     "spDown": "SP 감소",
     "cdr": "쿨감"
-  }
+  },
+  "monsters": {
+    "root": {
+      "name": "가시뿌리",
+      "label": "전열 압박",
+      "element": "광기",
+      "role": "tank",
+      "row": 0,
+      "hp": 108,
+      "atk": 10,
+      "def": 3,
+      "spd": 1.25,
+      "low": {
+        "name": "뿌리 내려찍기",
+        "effects": [
+          {
+            "type": "dmg",
+            "target": "one",
+            "mult": 2
+          }
+        ]
+      }
+    },
+    "seed": {
+      "name": "가시씨앗",
+      "label": "원거리 견제",
+      "element": "냉정",
+      "role": "dealer",
+      "row": 2,
+      "hp": 69,
+      "atk": 11,
+      "def": 1,
+      "spd": 1.15,
+      "low": {
+        "name": "가시씨앗 투척",
+        "effects": [
+          {
+            "type": "dmg",
+            "target": "back",
+            "mult": 1.8
+          }
+        ]
+      }
+    },
+    "spore": {
+      "name": "포자버섯",
+      "label": "회복 지원",
+      "element": "활발",
+      "role": "support",
+      "row": 2,
+      "hp": 70,
+      "atk": 6,
+      "def": 2,
+      "spd": 1.25,
+      "low": {
+        "name": "회복 포자",
+        "effects": [
+          {
+            "type": "heal",
+            "target": "weak",
+            "pct": 0.15
+          }
+        ]
+      }
+    },
+    "bramble": {
+      "name": "큰 가시덩굴",
+      "label": "광역 압박",
+      "element": "우울",
+      "role": "tank",
+      "row": 0,
+      "hp": 175,
+      "atk": 12,
+      "def": 3,
+      "spd": 1.2,
+      "low": {
+        "name": "덩굴 휩쓸기",
+        "effects": [
+          {
+            "type": "dmg",
+            "target": "all",
+            "mult": 1.55
+          }
+        ]
+      },
+      "high": {
+        "name": "가시비",
+        "cd": 14.4,
+        "effects": [
+          {
+            "type": "dmg",
+            "target": "all",
+            "mult": 1.35
+          }
+        ]
+      }
+    },
+    "canopy": {
+      "name": "포자숲 파수꾼",
+      "label": "광역 압박",
+      "element": "광기",
+      "role": "tank",
+      "row": 0,
+      "hp": 179,
+      "atk": 11,
+      "def": 3,
+      "spd": 1.2,
+      "low": {
+        "name": "포자 폭발",
+        "effects": [
+          {
+            "type": "dmg",
+            "target": "all",
+            "mult": 1.5
+          }
+        ]
+      }
+    },
+    "ancient": {
+      "name": "고목 파수꾼",
+      "label": "광역 압박",
+      "element": "냉정",
+      "role": "tank",
+      "row": 0,
+      "hp": 184,
+      "atk": 12,
+      "def": 4,
+      "spd": 1.2,
+      "low": {
+        "name": "고목 흔들기",
+        "effects": [
+          {
+            "type": "dmg",
+            "target": "all",
+            "mult": 1.55
+          }
+        ]
+      },
+      "high": {
+        "name": "뿌리 파동",
+        "cd": 15,
+        "effects": [
+          {
+            "type": "dmg",
+            "target": "all",
+            "mult": 1.4
+          }
+        ]
+      }
+    }
+  },
+  "encounters": [
+    {
+      "stage": 1,
+      "packs": [
+        [
+          "root",
+          "seed"
+        ],
+        [
+          "root",
+          "spore"
+        ],
+        [
+          "root",
+          "seed"
+        ]
+      ],
+      "boss": "bramble",
+      "adds": [
+        "seed"
+      ]
+    },
+    {
+      "stage": 2,
+      "packs": [
+        [
+          "root",
+          "seed",
+          "spore"
+        ],
+        [
+          "root",
+          "root",
+          "seed"
+        ],
+        [
+          "root",
+          "seed",
+          "spore"
+        ]
+      ],
+      "boss": "canopy",
+      "adds": [
+        "root",
+        "spore"
+      ]
+    },
+    {
+      "stage": 3,
+      "packs": [
+        [
+          "root",
+          "seed",
+          "seed"
+        ],
+        [
+          "root",
+          "seed",
+          "spore"
+        ],
+        [
+          "root",
+          "root",
+          "seed",
+          "spore"
+        ]
+      ],
+      "boss": "ancient",
+      "adds": [
+        "root",
+        "seed"
+      ]
+    },
+    {
+      "stage": 4,
+      "packs": [
+        [
+          "bramble",
+          "seed",
+          "spore"
+        ],
+        [
+          "root",
+          "canopy",
+          "seed"
+        ],
+        [
+          "bramble",
+          "root",
+          "seed",
+          "spore"
+        ]
+      ],
+      "boss": "canopy",
+      "adds": [
+        "bramble",
+        "spore"
+      ]
+    },
+    {
+      "stage": 5,
+      "packs": [
+        [
+          "canopy",
+          "root",
+          "seed",
+          "spore"
+        ],
+        [
+          "bramble",
+          "seed",
+          "seed",
+          "spore"
+        ],
+        [
+          "ancient",
+          "root",
+          "seed",
+          "spore"
+        ]
+      ],
+      "boss": "ancient",
+      "adds": [
+        "bramble",
+        "seed"
+      ]
+    },
+    {
+      "stage": 6,
+      "packs": [
+        [
+          "ancient",
+          "bramble",
+          "seed",
+          "spore"
+        ],
+        [
+          "canopy",
+          "bramble",
+          "seed",
+          "seed"
+        ],
+        [
+          "ancient",
+          "canopy",
+          "root",
+          "spore"
+        ]
+      ],
+      "boss": "ancient",
+      "adds": [
+        "canopy",
+        "bramble"
+      ]
+    }
+  ]
 }

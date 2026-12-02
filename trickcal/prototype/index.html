@@ -322,7 +322,7 @@
 <main>
   <h1>에르핀의 모험 <span class="sub">프로토타입</span></h1>
   <div class="sub">본편은 영입·파티 구성 모험, 실험실은 고정 파티 비교 및 수치 검증용으로 구분했습니다.</div>
-  <div class="sub" style="font-size:12px">비공식 팬 제작 · 트릭컬 리바이브 지원용 프로토타입. 캐릭터는 자체 제작 임시 SVG 애니메이션으로 표시 · 트릭컬 노트 피해 산식 참고 · 3성 100레벨 실측 12명/미수집 사도 역할별 임시값 · 6학년/장비 10랭크·주요 스킬 7레벨 목표(스킬 계수는 Lv.10 참조 근사로 검증 중) · 어사이드/아티팩트/스펠 전투 미적용 · 몬스터 및 수치 환산은 데모용</div>
+  <div class="sub" style="font-size:12px">비공식 팬 제작 · 트릭컬 리바이브 지원용 프로토타입. 캐릭터는 자체 제작 임시 SVG 애니메이션으로 표시 · 트릭컬 노트 피해 산식 참고 · 3성 100레벨 실측 12명/미수집 사도 역할별 임시값 · 6학년/장비 10랭크·저·고학년 스킬 10레벨 목표(스킬 계수는 Lv.10 참조 근사로 검증 중) · A2 돌파 효과 부분 적용(레벨 스탯·A3 제외)/아티팩트·스펠 미적용 · 몬스터 및 수치 환산은 데모용</div>
 
   <div id="hud" class="panel" hidden></div>
   <div id="screen"></div>
@@ -365,7 +365,7 @@
 
   const elTag = el => `<span class="el" data-el="${el}">${el}</span>`;
   const stars = n => `<span class="stars">${'★'.repeat(n)}</span>`;
-  const bossBadge = b => b.eldain ? '<span class="tag" style="border-color:var(--warn);color:var(--warn)">엘다인 · 특별 영입</span>' : stars(b.tier);
+  const bossBadge = b => stars(b.tier);
   const roleName = r => C.T4.roles[r].name;
   const rowName = u => ['전열', '중열', '후열'][u.row != null ? u.row : C.T4.roles[u.role].row];
   // 사도의 스킬·패시브 한 줄 요약
@@ -439,7 +439,7 @@
       <h2>본편 · 모험 모드</h2>
       <p>호스트: ${elTag(host.element)} <b>${esc(host.name)}</b> <span class="sub">${roleName(host.role)} · ${rowName(host)} · 혼자 출발하는 주인공이라 체력·공격이 높음${host.promoteTo ? ` · 완주하면 ${esc(U[host.promoteTo].name)}(으)로 승급` : ''}</span></p>
       ${C.HOST.ruleText ? `<p><span class="tag">호스트 규칙</span> ${esc(C.HOST.ruleText)}</p>` : ''}
-      <p class="sub">기본 ${C.T1.baseStages}구간. 구간마다 ${C.T1.stepsPerStage}번 전투하고 보스와 싸웁니다. 보스전 이후 사도를 영입합니다. 장비 10랭크·주요 스킬 7레벨 기준으로 비교합니다(스킬 계수 검증 중).</p>
+      <p class="sub">기본 ${C.T1.baseStages}구간. 구간마다 ${C.T1.stepsPerStage}번 전투하고 보스와 싸웁니다. 보스전 이후 사도를 영입합니다. 장비 10랭크·저·고학년 스킬 10레벨 기준으로 비교합니다(스킬 계수 검증 중).</p>
       <div class="row"><button class="primary" id="go">${esc(host.name)}(으)로 출발</button>
       <button id="goRandom" ${unlocked ? '' : 'disabled'}>무작위 호스트로 출발</button></div>
       <p class="sub">${unlocked ? '무작위 호스트: 엘다인을 뺀 전체 사도 중 한 명이 호스트가 됩니다. 업적과 기록은 따로 남습니다.' : '무작위 호스트는 첫 완주 뒤에 열립니다.'}</p>
@@ -530,7 +530,7 @@
     show(`<section class="panel trial-intro"><div class="battle-kicker">사도 조합 체험</div>
       <h2 class="trial-name">가시덩굴 소탕</h2>
       <p>큰 가시덩굴의 광역 공격 · 가시씨앗의 후열 견제 · 포자버섯의 회복.</p>
-      <p class="sub">두 파티의 적은 동일해요. 동일 육성 설정(6학년·장비 10랭크·주요 스킬 7레벨 기준, 세부 계수 검증 중)으로 시작합니다. 일부 스킬 계수와 고유 효과는 검증 중입니다. 계정 성장과 아티팩트, 단독 호스트 보정은 적용하지 않습니다.</p></section>
+      <p class="sub">두 파티의 적은 동일해요. 동일 육성 설정(6학년·장비 10랭크·저·고학년 스킬 10레벨 기준, 세부 계수 검증 중)으로 시작합니다. 일부 스킬 계수와 고유 효과는 검증 중입니다. 계정 성장과 아티팩트, 단독 호스트 보정은 적용하지 않습니다.</p></section>
       <div class="cols">${Object.entries(Game.TRIAL_PARTIES).map(([key,units])=>`<div class="panel"><h2>${label(key)}</h2>
         <div class="party">${units.map((id,i)=>`<span class="chip ${i===2?'trial-ally':''}">${elTag(U[id].element)} <b>${esc(id)}</b></span>`).join('')}</div>
         <p class="sub">${key==='a'?'아군이 받는 피해를 줄이는 동료':'아군 SP를 채워 주는 동료'}</p>
