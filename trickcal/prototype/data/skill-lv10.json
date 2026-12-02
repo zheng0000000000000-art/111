@@ -8,7 +8,8 @@
     "Lv.10 수치/재사용 대기시간은 참조 데이터. 전투 효과 블록은 아직 별도 구현 검증이 필요하다.",
     "PvP 계수는 별도 모드이며 이번 테이블은 PvE 기준.",
     "낙인, 타수, 무적, 해제 조건, 사거리 등은 원작 로직 검증 전 엔진 근사로 유지한다.",
-    "신규 36명 Lv.10 핵심 수치는 참고 도감 근거. 실제 전투는 공통 엔진에 구현 가능한 효과만 근사 적용하며 속성별 상세 기믹은 미완성."
+    "신규 36명 Lv.10 핵심 수치는 참고 도감 근거. 실제 전투는 공통 엔진에 구현 가능한 효과만 근사 적용하며 속성별 상세 기믹은 미완성.",
+    "Lv.10 1차 보정: 명시된 피해/회복/버프 계수 및 재사용 대기시간을 기존 효과 블록에 매핑. 대상, 타수, 지속 효과, 조건부 발동은 부분 근사이며 원작 완전 재현 아님."
   ],
   "characters": {
     "네티": {
@@ -23,8 +24,29 @@
         "cooldownSec": 30
       },
       "verification": "source-text",
-      "runtimeStatus": "prototype-approximation",
-      "level": 10
+      "runtimeStatus": "partial-lv10-mapping",
+      "level": 10,
+      "combatOverrides": {
+        "low": {
+          "effects": [
+            {
+              "type": "shield",
+              "target": "all",
+              "pct": 0.9
+            }
+          ]
+        },
+        "high": {
+          "effects": [
+            {
+              "type": "spdUp",
+              "target": "self",
+              "value": 3,
+              "dur": 15
+            }
+          ]
+        }
+      }
     },
     "시스트": {
       "source": "https://gagether.wiki/ko/games/trickcal/characters/sist",
@@ -127,8 +149,25 @@
         "cooldownSec": 28
       },
       "verification": "source-text",
-      "runtimeStatus": "prototype-approximation",
-      "level": 10
+      "runtimeStatus": "partial-lv10-mapping",
+      "level": 10,
+      "combatOverrides": {
+        "low": {
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "all",
+              "mult": 5.85
+            },
+            {
+              "type": "shock",
+              "target": "all",
+              "value": 0.3,
+              "dur": 4
+            }
+          ]
+        }
+      }
     },
     "아멜리아": {
       "source": "https://gagether.wiki/ko/games/trickcal/characters/amelia",
@@ -142,8 +181,40 @@
         "cooldownSec": 29
       },
       "verification": "source-text",
-      "runtimeStatus": "prototype-approximation",
-      "level": 10
+      "runtimeStatus": "partial-lv10-mapping",
+      "level": 10,
+      "combatOverrides": {
+        "low": {
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "all",
+              "mult": 5.5
+            },
+            {
+              "type": "shock",
+              "target": "all",
+              "value": 0.3,
+              "dur": 6
+            }
+          ]
+        },
+        "high": {
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "all",
+              "mult": 2.2
+            },
+            {
+              "type": "down",
+              "target": "all",
+              "dur": 4,
+              "cond": "shocked"
+            }
+          ]
+        }
+      }
     },
     "셰럼": {
       "source": "https://gagether.wiki/ko/games/trickcal/characters/sherum",
@@ -157,8 +228,21 @@
         "cooldownSec": 40
       },
       "verification": "source-text",
-      "runtimeStatus": "prototype-approximation",
-      "level": 10
+      "runtimeStatus": "partial-lv10-mapping",
+      "level": 10,
+      "combatOverrides": {
+        "low": {
+          "effects": [
+            {
+              "type": "mitigate",
+              "target": "all",
+              "rate": 0.04,
+              "hits": 7,
+              "dur": 10
+            }
+          ]
+        }
+      }
     },
     "다야": {
       "source": "https://gagether.wiki/ko/games/trickcal/characters/daya",
@@ -172,8 +256,35 @@
         "cooldownSec": 40
       },
       "verification": "source-text",
-      "runtimeStatus": "prototype-approximation",
-      "level": 10
+      "runtimeStatus": "partial-lv10-mapping",
+      "level": 10,
+      "combatOverrides": {
+        "low": {
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "one",
+              "mult": 4.54
+            },
+            {
+              "type": "bleed",
+              "target": "all",
+              "value": 0.15,
+              "heal": 0.3,
+              "dur": 8
+            }
+          ]
+        },
+        "high": {
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "all",
+              "mult": 6.19
+            }
+          ]
+        }
+      }
     },
     "뮤트": {
       "source": "https://gagether.wiki/ko/games/trickcal/characters/mute",
@@ -202,8 +313,30 @@
         "cooldownSec": 30
       },
       "verification": "source-text",
-      "runtimeStatus": "prototype-approximation",
-      "level": 10
+      "runtimeStatus": "partial-lv10-mapping",
+      "level": 10,
+      "combatOverrides": {
+        "low": {
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "all",
+              "mult": 12
+            },
+            {
+              "type": "heal",
+              "target": "self",
+              "pct": 0.5
+            },
+            {
+              "type": "atkDown",
+              "target": "all",
+              "value": 0.2,
+              "dur": 5
+            }
+          ]
+        }
+      }
     },
     "루포": {
       "source": "https://gagether.wiki/ko/games/trickcal/characters/rufo",
@@ -217,8 +350,40 @@
         "cooldownSec": 34
       },
       "verification": "source-text",
-      "runtimeStatus": "prototype-approximation",
-      "level": 10
+      "runtimeStatus": "partial-lv10-mapping",
+      "level": 10,
+      "combatOverrides": {
+        "high": {
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "back",
+              "mult": 16.92
+            },
+            {
+              "type": "shield",
+              "target": "self",
+              "pct": 0.15
+            }
+          ]
+        },
+        "low": {
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "back",
+              "mult": 1.8
+            },
+            {
+              "type": "bleed",
+              "target": "back",
+              "value": 0.2,
+              "heal": 0.3,
+              "dur": 3
+            }
+          ]
+        }
+      }
     },
     "두두": {
       "source": "https://www.namu.moe/w/두두(트릭컬%20리바이브)",
@@ -262,8 +427,45 @@
         "cooldownSec": 56
       },
       "verification": "source-text",
-      "runtimeStatus": "prototype-approximation",
-      "level": 10
+      "runtimeStatus": "partial-lv10-mapping",
+      "level": 10,
+      "combatOverrides": {
+        "low": {
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "all",
+              "mult": 6.4
+            },
+            {
+              "type": "heal",
+              "target": "self",
+              "pct": 0.205
+            },
+            {
+              "type": "bleed",
+              "target": "all",
+              "value": 0.12,
+              "heal": 0.3,
+              "dur": 10
+            }
+          ]
+        },
+        "high": {
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "all",
+              "mult": 6.83
+            },
+            {
+              "type": "heal",
+              "target": "self",
+              "pct": 0.15
+            }
+          ]
+        }
+      }
     },
     "키샤": {
       "source": "https://gagether.wiki/ko/games/trickcal/characters/kishya",
@@ -277,8 +479,40 @@
         "cooldownSec": 26
       },
       "verification": "source-text",
-      "runtimeStatus": "prototype-approximation",
-      "level": 10
+      "runtimeStatus": "partial-lv10-mapping",
+      "level": 10,
+      "combatOverrides": {
+        "low": {
+          "effects": [
+            {
+              "type": "damageUp",
+              "target": "all",
+              "value": 0.3,
+              "dur": 6
+            },
+            {
+              "type": "heal",
+              "target": "all",
+              "pct": 0.4
+            }
+          ]
+        },
+        "high": {
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "weak",
+              "mult": 2
+            },
+            {
+              "type": "atkDown",
+              "target": "all",
+              "value": 0.1,
+              "dur": 5
+            }
+          ]
+        }
+      }
     },
     "비비": {
       "source": "https://gagether.wiki/ko/games/trickcal/characters/vivi",
@@ -292,8 +526,25 @@
         "cooldownSec": 30
       },
       "verification": "source-text",
-      "runtimeStatus": "prototype-approximation",
-      "level": 10
+      "runtimeStatus": "partial-lv10-mapping",
+      "level": 10,
+      "combatOverrides": {
+        "high": {
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "back",
+              "mult": 19.8
+            },
+            {
+              "type": "atkDown",
+              "target": "all",
+              "value": 0.125,
+              "dur": 7
+            }
+          ]
+        }
+      }
     },
     "아일라": {
       "source": "https://gagether.wiki/ko/games/trickcal/characters/ayla",
@@ -322,8 +573,52 @@
         "cooldownSec": 60
       },
       "verification": "source-text",
-      "runtimeStatus": "prototype-approximation",
-      "level": 10
+      "runtimeStatus": "partial-lv10-mapping",
+      "level": 10,
+      "combatOverrides": {
+        "low": {
+          "effects": [
+            {
+              "type": "atkUp",
+              "target": "all",
+              "value": 0.6,
+              "dur": 8
+            },
+            {
+              "type": "dmg",
+              "target": "all",
+              "mult": 25
+            },
+            {
+              "type": "atkDown",
+              "target": "all",
+              "value": 0.15,
+              "dur": 8
+            }
+          ]
+        },
+        "high": {
+          "effects": [
+            {
+              "type": "damageUp",
+              "target": "all",
+              "value": 0.75,
+              "dur": 25
+            },
+            {
+              "type": "dmg",
+              "target": "all",
+              "mult": 43.14
+            },
+            {
+              "type": "defDown",
+              "target": "all",
+              "amount": 9900,
+              "dur": 12
+            }
+          ]
+        }
+      }
     },
     "우로스": {
       "source": "https://gagether.wiki/ko/games/trickcal/characters/uros",
@@ -337,8 +632,20 @@
         "cooldownSec": 40
       },
       "verification": "source-text",
-      "runtimeStatus": "prototype-approximation",
-      "level": 10
+      "runtimeStatus": "partial-lv10-mapping",
+      "level": 10,
+      "combatOverrides": {
+        "high": {
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "all",
+              "mult": 18,
+              "perSame": 2.9
+            }
+          ]
+        }
+      }
     },
     "란": {
       "source": "https://gagether.wiki/ko/games/trickcal/characters/ran?region=kr",
@@ -352,8 +659,35 @@
         "cooldownSec": 40
       },
       "verification": "source-text",
-      "runtimeStatus": "prototype-approximation",
-      "level": 10
+      "runtimeStatus": "partial-lv10-mapping",
+      "level": 10,
+      "combatOverrides": {
+        "low": {
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "all",
+              "mult": 5.68
+            },
+            {
+              "type": "bleed",
+              "target": "all",
+              "value": 0.3,
+              "heal": 0,
+              "dur": 10
+            },
+            {
+              "type": "atkDown",
+              "target": "all",
+              "value": 0.2,
+              "dur": 10
+            }
+          ]
+        },
+        "high": {
+          "cd": 40
+        }
+      }
     },
     "스패럿": {
       "source": "https://gagether.wiki/ko/games/trickcal/characters/sparrot",
@@ -367,8 +701,27 @@
         "cooldownSec": 30
       },
       "verification": "partial",
-      "runtimeStatus": "prototype-approximation",
-      "level": 10
+      "runtimeStatus": "partial-lv10-mapping",
+      "level": 10,
+      "combatOverrides": {
+        "low": {
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "weak",
+              "mult": 13.7
+            },
+            {
+              "type": "heal",
+              "target": "all",
+              "pct": 0.15
+            }
+          ]
+        },
+        "high": {
+          "cd": 30
+        }
+      }
     },
     "에르핀": {
       "source": "https://gagether.wiki/ko/games/trickcal/characters/erpin",
@@ -382,8 +735,28 @@
         "cooldownSec": 44
       },
       "verification": "source-text",
-      "runtimeStatus": "prototype-approximation",
-      "level": 10
+      "runtimeStatus": "partial-lv10-mapping",
+      "level": 10,
+      "combatOverrides": {
+        "low": {
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "all",
+              "mult": 6.75
+            }
+          ]
+        },
+        "high": {
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "all",
+              "mult": 10.1
+            }
+          ]
+        }
+      }
     },
     "에르핀(왕도)": {
       "source": "https://gagether.wiki/ko/games/trickcal/characters/erpin-royale",
@@ -427,8 +800,34 @@
         "cooldownSec": 20
       },
       "verification": "partial",
-      "runtimeStatus": "prototype-approximation",
-      "level": 10
+      "runtimeStatus": "partial-lv10-mapping",
+      "level": 10,
+      "combatOverrides": {
+        "low": {
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "all",
+              "mult": 6.15
+            }
+          ]
+        },
+        "high": {
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "all",
+              "mult": 4.55
+            },
+            {
+              "type": "spdUp",
+              "target": "self",
+              "value": 1.5,
+              "dur": 10
+            }
+          ]
+        }
+      }
     },
     "나이아": {
       "source": "https://gagether.wiki/ko/games/trickcal/characters/naia",
