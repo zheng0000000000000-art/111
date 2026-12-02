@@ -176,7 +176,7 @@
       "firstStageMult": 0.55
     },
     "HOST": {
-      "unitId": "에르핀(왕도)",
+      "unitId": "아이리스",
       "rule": "none",
       "guaranteeSame": false,
       "ruleText": ""
@@ -185,10 +185,25 @@
       "listSlotRate": 1,
       "parties": [
         {
-          "id": "wangdo",
-          "name": "에르핀(왕도) 조합",
-          "idea": "첫 처치가 나면 연사가 이어진다",
-          "why": "비비 · 아일라가 첫 마력 난타까지 버티고, 공격 지원으로 첫 처치를 당겨 연사를 잇는다 (상위 유저 집계, notes/r0-research.md 4-5)",
+          "id": "iris-sp",
+          "name": "시너지 파티 ① · SP 공급",
+          "idea": "강화 저학년 반복",
+          "why": "SP 및 스킬 순환 지원 가설",
+          "core": [
+            "비비",
+            "뮤트",
+            "우이",
+            "실비아"
+          ],
+          "oneOf": [
+            "우로스"
+          ]
+        },
+        {
+          "id": "iris-damage",
+          "name": "시너지 파티 ② · 피해 증폭",
+          "idea": "순수 기반 피해 지원",
+          "why": "방어력 감소와 스킬 피해 지원 가설",
           "core": [
             "비비",
             "아일라",
@@ -196,24 +211,7 @@
             "우로스"
           ],
           "oneOf": [
-            "란",
-            "뮤트",
-            "스패럿"
-          ]
-        },
-        {
-          "id": "sp-supply",
-          "name": "시너지 파티 ② · SP 공급",
-          "idea": "마력 난타를 오래 유지하는 SP 운용",
-          "why": "에르핀(왕도)을 중심으로 우이·모모의 활발 2명과 란·비비·셰럼의 순수 4명을 편성한다. SP 운용과 성격 4+2 시너지가 저학년 스킬 지속에 어떤 차이를 만드는지 체험한다.",
-          "core": [
-            "우이",
-            "모모",
-            "비비",
-            "셰럼"
-          ],
-          "oneOf": [
-            "란"
+            "뮤트"
           ]
         }
       ]
@@ -640,7 +638,9 @@
       "spRegenDown",
       "dot",
       "regen",
-      "enemyCdr"
+      "enemyCdr",
+      "irisLow",
+      "irisHigh"
     ],
     "foeEffects": [
       "dmg",
