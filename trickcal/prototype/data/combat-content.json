@@ -99,11 +99,13 @@
         "def": 1200
       },
       "fixedSkillLevel": 10,
-      "enableAside": false,
+      "enableAside": true,
       "enableArtifacts": false,
       "enableSpells": false,
       "baseStatSource": "3star-level100-sheet",
-      "skillCoefficientVerification": "prototype-approximation"
+      "skillCoefficientVerification": "prototype-approximation",
+      "asideGrade": 2,
+      "enableAsideLevelStats": false
     },
     "T5": {
       "elements": [
