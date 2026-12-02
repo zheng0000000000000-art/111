@@ -576,7 +576,13 @@
       "damageUp",
       "critDamageUp",
       "atkFlat",
-      "shieldBurst"
+      "shieldBurst",
+      "skillUp",
+      "basicUp",
+      "healUp",
+      "healReceivedUp",
+      "invulnerable",
+      "hpUp"
     ],
     "negative": [
       "down",
@@ -588,7 +594,11 @@
       "taunt",
       "curiosity",
       "surprise",
-      "defDown"
+      "defDown",
+      "skillVuln",
+      "spBlock",
+      "spRegenDown",
+      "dot"
     ],
     "supportedEffects": [
       "dmg",
@@ -616,7 +626,19 @@
       "critDamageUp",
       "atkShare",
       "defDown",
-      "shieldBurst"
+      "shieldBurst",
+      "skillUp",
+      "basicUp",
+      "healUp",
+      "healReceivedUp",
+      "invulnerable",
+      "hpUp",
+      "skillVuln",
+      "spBlock",
+      "spRegenDown",
+      "dot",
+      "regen",
+      "enemyCdr"
     ],
     "foeEffects": [
       "dmg",
@@ -628,7 +650,12 @@
       "spDown",
       "dispel",
       "silence",
-      "defDown"
+      "defDown",
+      "skillVuln",
+      "spBlock",
+      "spRegenDown",
+      "dot",
+      "enemyCdr"
     ]
   },
   "tagNames": {
