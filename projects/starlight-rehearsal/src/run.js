@@ -1,10 +1,10 @@
 /* ───────── 한 판의 규칙 (화면 없이도 돈다) ─────────
-   6막. 막마다 고르는 칸 2개 + 보스 + 휴게실. 1~5막 휴게실을 나가면 동료 1명 합류. */
+   6막. 막마다 고르는 칸 2개 + 휴게실 + 보스. 1~5막 보스를 넘으면 동료 1명 합류. */
 const NODE = { battle: '전투', elite: '강적', shop: '상점', event: '이벤트', boss: '보스', rest: '휴게실' };
 
 function newRun(leadId, seed) {
   leadId = 'iris'; const r = rng(seed);
-  const G = { v: 2, seed, lead: leadId, party: [{ id: leadId, stage: 0, temper: CHARS[leadId].temper }], shards: 0, act: 0, col: 0, lane: null, lives: 2, notes: {}, evIdx: 0, done: null,
+  const G = { v: 3, seed, lead: leadId, party: [{ id: leadId, stage: 0, temper: CHARS[leadId].temper }], shards: 0, act: 0, col: 0, lane: null, lives: 2, notes: {}, evIdx: 0, done: null,
     stats: { battles: 0, dmg: 0, leadDmg: 0, heal: 0, leadHeal: 0, taken: 0, leadTaken: 0, shield: 0, leadShield: 0, adlib: 0, ult: 0, proc: 0, kills: 0, best: 0, stars: 0, mvp: 0, earned: 0, spent: 0, log: [] } };
   G.map = [];
   for (let a = 0; a < 6; a++) {
@@ -16,8 +16,8 @@ function newRun(leadId, seed) {
       if (nodes.every(n => n.type === nodes[0].type) && !(a === 0 && c === 0)) nodes[nodes.length - 1].type = nodes[0].type === 'battle' ? (r() < 0.5 ? 'event' : 'shop') : 'battle';
       cols.push(nodes);
     }
-    cols.push([{ type: 'boss', lane: 1, temper: BOSSES[a].temper }]);
     cols.push([{ type: 'rest', lane: 1, temper: 'sun' }]);
+    cols.push([{ type: 'boss', lane: 1, temper: BOSSES[a].temper }]);
     G.map.push(cols);
   }
   return G;
@@ -84,7 +84,7 @@ function autoRun(leadId, seed, star = 1, smart = true) {
   const spend = () => { let go = true; while (go) { go = false; const order = [G.party[0], ...G.party.slice(1).sort((a, b) => a.stage - b.stage)]; for (const m of (smart ? order : [])) if (m.stage < 3 && G.shards >= stageCost(m)) { grow(G, m, stageCost(m)); go = true; break; } } };
   while (G.act < 6) {
     const opts = G.map[G.act][G.col].filter(n => reachable(G, n)), node = opts[r() * opts.length | 0];
-    if (node.type === 'rest') { spend(); if (G.act < 5) { const c = recruitChoices(G, r); recruit(G, needFront(G) ? c.find(id => CHARS[id].row === 'front') || c[0] : c[0]); } }
+    if (node.type === 'rest') { spend(); }
     else if (node.type === 'shop') { for (const o of shopOffers(G, r)) if (o.kind === 'lesson' && G.shards >= o.cost) { const m = G.party.find(x => x.id === o.id); if (m.stage < 3) grow(G, m, o.cost); } }
     else if (node.type === 'event') { const o = eventOptions(G).find(x => x.kind === 'class'); if (o) G.party.find(m => m.id === o.id).stage++; else gain(G, REWARD.gift(G.act)); }
     else {
@@ -94,6 +94,7 @@ function autoRun(leadId, seed, star = 1, smart = true) {
       out.fights.push({ act: G.act, kind, win: b.over === 'win', why: b.why, t: b.t, hp: b.allies.reduce((s, u) => s + u.hp, 0) / b.allies.reduce((s, u) => s + u.maxHp, 0), n: G.party.length, stages: G.party.map(m => m.stage).join('') });
       if (b.over !== 'win') { out.reached = G.act; out.shards = G.stats.earned; return out; }
       recordBattle(G, b, node, st);
+      if (kind === 'boss' && G.act < 5) { const c = recruitChoices(G, r); recruit(G, needFront(G) ? c.find(id => CHARS[id].row === 'front') || c[0] : c[0]); }
     }
     advance(G, node);
   }

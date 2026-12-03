@@ -7111,12 +7111,12 @@ function partyUnits(party) {
 function simulate(party, enc, seed) { const b = new Battle({ allies: partyUnits(party), waves: enc.waves, headless: true, seed }); let n = 0; while (!b.over && n++ < 6000) b.step(1 / 30); return b; }
 
 /* ───────── 한 판의 규칙 (화면 없이도 돈다) ─────────
-   6막. 막마다 고르는 칸 2개 + 보스 + 휴게실. 1~5막 휴게실을 나가면 동료 1명 합류. */
+   6막. 막마다 고르는 칸 2개 + 휴게실 + 보스. 1~5막 보스를 넘으면 동료 1명 합류. */
 const NODE = { battle: '전투', elite: '강적', shop: '상점', event: '이벤트', boss: '보스', rest: '휴게실' };
 
 function newRun(leadId, seed) {
   leadId = 'iris'; const r = rng(seed);
-  const G = { v: 2, seed, lead: leadId, party: [{ id: leadId, stage: 0, temper: CHARS[leadId].temper }], shards: 0, act: 0, col: 0, lane: null, lives: 2, notes: {}, evIdx: 0, done: null,
+  const G = { v: 3, seed, lead: leadId, party: [{ id: leadId, stage: 0, temper: CHARS[leadId].temper }], shards: 0, act: 0, col: 0, lane: null, lives: 2, notes: {}, evIdx: 0, done: null,
     stats: { battles: 0, dmg: 0, leadDmg: 0, heal: 0, leadHeal: 0, taken: 0, leadTaken: 0, shield: 0, leadShield: 0, adlib: 0, ult: 0, proc: 0, kills: 0, best: 0, stars: 0, mvp: 0, earned: 0, spent: 0, log: [] } };
   G.map = [];
   for (let a = 0; a < 6; a++) {
@@ -7128,8 +7128,8 @@ function newRun(leadId, seed) {
       if (nodes.every(n => n.type === nodes[0].type) && !(a === 0 && c === 0)) nodes[nodes.length - 1].type = nodes[0].type === 'battle' ? (r() < 0.5 ? 'event' : 'shop') : 'battle';
       cols.push(nodes);
     }
-    cols.push([{ type: 'boss', lane: 1, temper: BOSSES[a].temper }]);
     cols.push([{ type: 'rest', lane: 1, temper: 'sun' }]);
+    cols.push([{ type: 'boss', lane: 1, temper: BOSSES[a].temper }]);
     G.map.push(cols);
   }
   return G;
@@ -7196,7 +7196,7 @@ function autoRun(leadId, seed, star = 1, smart = true) {
   const spend = () => { let go = true; while (go) { go = false; const order = [G.party[0], ...G.party.slice(1).sort((a, b) => a.stage - b.stage)]; for (const m of (smart ? order : [])) if (m.stage < 3 && G.shards >= stageCost(m)) { grow(G, m, stageCost(m)); go = true; break; } } };
   while (G.act < 6) {
     const opts = G.map[G.act][G.col].filter(n => reachable(G, n)), node = opts[r() * opts.length | 0];
-    if (node.type === 'rest') { spend(); if (G.act < 5) { const c = recruitChoices(G, r); recruit(G, needFront(G) ? c.find(id => CHARS[id].row === 'front') || c[0] : c[0]); } }
+    if (node.type === 'rest') { spend(); }
     else if (node.type === 'shop') { for (const o of shopOffers(G, r)) if (o.kind === 'lesson' && G.shards >= o.cost) { const m = G.party.find(x => x.id === o.id); if (m.stage < 3) grow(G, m, o.cost); } }
     else if (node.type === 'event') { const o = eventOptions(G).find(x => x.kind === 'class'); if (o) G.party.find(m => m.id === o.id).stage++; else gain(G, REWARD.gift(G.act)); }
     else {
@@ -7206,6 +7206,7 @@ function autoRun(leadId, seed, star = 1, smart = true) {
       out.fights.push({ act: G.act, kind, win: b.over === 'win', why: b.why, t: b.t, hp: b.allies.reduce((s, u) => s + u.hp, 0) / b.allies.reduce((s, u) => s + u.maxHp, 0), n: G.party.length, stages: G.party.map(m => m.stage).join('') });
       if (b.over !== 'win') { out.reached = G.act; out.shards = G.stats.earned; return out; }
       recordBattle(G, b, node, st);
+      if (kind === 'boss' && G.act < 5) { const c = recruitChoices(G, r); recruit(G, needFront(G) ? c.find(id => CHARS[id].row === 'front') || c[0] : c[0]); }
     }
     advance(G, node);
   }
@@ -7216,7 +7217,7 @@ function autoRun(leadId, seed, star = 1, smart = true) {
 const $ = s => document.querySelector(s);
 const ACT = {};
 let G = null, OPT = { speed: 1, sound: true }, REC = {}, SEL = { lead: 'iris', node: null, star: 0 };
-const SAVE = 'starlight-trickcal-port-run-v2', SAVE_O = 'starlight-trickcal-port-opt', SAVE_R = 'starlight-trickcal-port-rec';
+const SAVE = 'starlight-trickcal-port-run-v3', SAVE_O = 'starlight-trickcal-port-opt', SAVE_R = 'starlight-trickcal-port-rec';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const saveRun = () => store.set(SAVE, G && !G.done ? G : null), saveOpt = () => store.set(SAVE_O, OPT);
 
@@ -7310,7 +7311,7 @@ function title() {
       </div>
     </article>
     <details class="skillfold"><summary>${c.name}의 스킬 자세히 보기 (3성 · 기본 기준)</summary>${skillsHTML(SEL.lead, 0)}</details>
-    <ol class="flow"><li><b>주연 한 명</b>으로 시작</li><li>전투 · 상점 · 이벤트 칸을 골라 전진</li><li>보스 도전</li><li>휴게실에서 <b>강화</b> 후 동료 합류</li><li>다 키운 파티로 <b>마지막 보스</b></li></ol>
+    <ol class="flow"><li><b>주연 한 명</b>으로 시작</li><li>전투 · 상점 · 이벤트 칸을 골라 전진</li><li>휴게실에서 <b>강화</b></li><li>보스 도전 후 동료 합류</li><li>다 키운 파티로 <b>마지막 보스</b></li></ol>
   </section>`;
 }
 ACT.pick = d => { SEL.lead = d.id; title(); };
@@ -7319,7 +7320,7 @@ ACT.start = () => {
   G = newRun(SEL.lead, (Math.random() * 2 ** 31) | 0); saveRun(); renderTop(); mapScreen();
   const c = CHARS[G.lead];
   modal(`<div class="scene"><img class="sceneart" src="${bodyURL(G.lead)}" alt=""><div><p class="eyebrow">리허설 시작</p><h2>${c.name}</h2><p class="quote">“${c.lines.start}”</p>
-    <ul class="tips"><li><b>칸을 골라 전진</b>하세요. 전투에서 이기면 성장 재화을 얻어요.</li><li>전투와 모든 스킬은 자동으로 진행돼요. <b>사도 조합과 성장</b>에 집중하세요.</li><li>성장 재화는 보스 뒤 <b>휴게실</b>에서 사도 강화에 쓸 수 있어요. 1막은 ${c.name} 혼자예요.</li></ul>
+    <ul class="tips"><li><b>칸을 골라 전진</b>하세요. 전투에서 이기면 성장 재화을 얻어요.</li><li>전투와 모든 스킬은 자동으로 진행돼요. <b>사도 조합과 성장</b>에 집중하세요.</li><li>성장 재화는 보스 전 <b>휴게실</b>에서 사도 강화에 쓸 수 있어요. 1막은 ${c.name} 혼자예요.</li></ul>
     <button class="btn" data-a="close">막을 올린다</button></div></div>`, 'wide');
 };
 
@@ -7328,8 +7329,8 @@ function mapScreen() {
   CUR = null; renderTop(); saveRun(); $('#screen').scrollTop = 0;
   if (G.pending === 'recruit') return recruitScreen();
   if (G.act >= 6) return endScreen(true);
-  if (G.col === 3) return restScreen(G.map[G.act][3][0]);
-  SEL.node = G.col === 2 ? G.map[G.act][2][0] : null;
+  if (G.col === 2) return restScreen(G.map[G.act][2][0]);
+  SEL.node = G.col === 3 ? G.map[G.act][3][0] : null;
   const lead = CHARS[G.lead], syn = partySynergy(G);
   const CW = 78, LH = 64, actHTML = G.map.map((cols, a) => {
     let lines = '';
@@ -7343,7 +7344,7 @@ function mapScreen() {
     }).join('')).join('');
     const joined = G.party[a + 1];
     return `<div class="act ${a === G.act ? 'cur' : a < G.act ? 'past' : ''}" id="act${a}"><h4>${ACTS[a].name}</h4><div class="actmap" style="width:${CW * cols.length}px;height:${LH * 3}px"><svg width="${CW * cols.length}" height="${LH * 3}">${lines}</svg>${nodes}</div>
-      <p class="actfoot">${a < 5 ? (joined ? `<img src="${faceURL(joined.id)}" alt="">${CHARS[joined.id].name} 합류` : '휴게실 뒤 동료 합류') : '마지막 휴게실 후 완료'}</p></div>`;
+      <p class="actfoot">${a < 5 ? (joined ? `<img src="${faceURL(joined.id)}" alt="">${CHARS[joined.id].name} 합류` : '보스 처치 후 동료 합류') : '마지막 보스 처치 후 완료'}</p></div>`;
   }).join('');
   $('#screen').innerHTML = `<section class="mapscreen">
     <div class="maptrack" id="maptrack">${actHTML}</div>
@@ -7365,7 +7366,7 @@ function mapScreen() {
 }
 function nodeInfo() {
   const n = SEL.node;
-  if (!n) return `<p class="pick">${G.col === 2 ? '보스 칸입니다. 눌러서 별 수를 고르세요.' : '갈 칸을 고르세요. 한 줄 위아래로만 움직일 수 있어요.'}</p>`;
+  if (!n) return `<p class="pick">${G.col === 3 ? '보스 칸입니다. 눌러서 별 수를 고르세요.' : '갈 칸을 고르세요. 한 줄 위아래로만 움직일 수 있어요.'}</p>`;
   const mu = matchup(G, n.temper), mtxt = `${tp(n.temper)} 성격의 적 · 유리 ${mu.good}명 / 불리 ${mu.bad}명`;
   if (n.type === 'boss') { const B = BOSSES[G.act]; return `<div class="ni"><img class="niart" src="${mobURL(B.kind, TEMPERS[B.temper].color, true)}" alt=""><div class="nitext"><p class="eyebrow">${G.act === 5 ? '마지막 보스' : '보스'}</p><h3>${B.name}</h3><p>${mtxt}</p><p class="small">고학년 스킬 <b>${B.ult.name}</b>: ${fxList(B.ult.fx, 0).replace(/적 /g, '아군 ').replace(/아군 전체 공격 속도/, '보스 측 공격 속도')}</p>
       <div class="stars" role="radiogroup" aria-label="보스 난이도">${[0, 1, 2].map(s => `<button role="radio" aria-checked="${SEL.star === s}" class="starbtn ${SEL.star === s ? 'on' : ''}" data-a="star" data-s="${s}"><b>${'★'.repeat(s + 1)}</b><small>${['기본', '강함', '매우 강함'][s]}</small>${shard(REWARD.boss(G.act, s))}</button>`).join('')}</div></div><button class="btn big" data-a="enter">도전</button></div>`; }
@@ -7376,7 +7377,7 @@ function nodeInfo() {
 ACT.node = d => { SEL.node = G.map[G.act][G.col].find(n => n.lane === +d.l); document.querySelectorAll('.node.sel').forEach(e => e.classList.remove('sel')); document.querySelector(`.node.open[data-l="${d.l}"]`).classList.add('sel'); $('#nodeinfo').innerHTML = nodeInfo(); };
 ACT.star = d => { SEL.star = +d.s; $('#nodeinfo').innerHTML = nodeInfo(); };
 ACT.enter = () => { const n = SEL.node; if (!n) return; if (n.type === 'rest') return restScreen(n); if (n.type === 'shop') return shopScreen(n); if (n.type === 'event') return eventScreen(n); startBattle(n, n.type === 'boss' ? SEL.star : 0); };
-function leaveNode(node) { G.trail = G.trail || {}; G.trail[G.act + '-' + G.col] = node.lane; advance(G, node); SEL.node = null; if (G.col === 2) SEL.node = G.map[G.act][2][0]; saveRun(); }
+function leaveNode(node) { G.trail = G.trail || {}; G.trail[G.act + '-' + G.col] = node.lane; advance(G, node); SEL.node = null; if (G.col === 3) SEL.node = G.map[G.act][3][0]; saveRun(); }
 
 /* ── 전투 결과 ── */
 function battleEnd(S) {
@@ -7388,8 +7389,8 @@ function battleEnd(S) {
     const isBoss = S.node.type === 'boss', final = isBoss && G.act === 5;
     modal(`<p class="eyebrow">${ACTS[G.act].name} · ${NODE[S.node.type]}</p><h2>무대 성공! ${shard('+' + res.reward)}</h2><p class="leadsay"><img src="${faceURL(G.lead)}" alt="">${say} <span class="small">(${Math.round(res.time)}초)</span></p>${meter}
       ${res.newNotes.map(n => `<div class="noteget"><b>주연 노트 달성 ${shard('+' + REWARD.note)}</b><span>${n.text}</span><q>${n.story}</q></div>`).join('')}
-      <button class="btn big" data-a="afterWin">${isBoss ? '휴게실로' : '계속'}</button>`, 'wide');
-    ACT.afterWin = () => { closeModal(); leaveNode(S.node); renderTop(); mapScreen(); };
+      <button class="btn big" data-a="afterWin">${final ? '최종 결과 보기' : isBoss ? '동료 영입' : '계속'}</button>`, 'wide');
+    ACT.afterWin = () => { closeModal(); if(isBoss && !final){G.pending='recruit';G.cands=recruitChoices(G,rng(G.seed+G.act*31));} leaveNode(S.node); if(final)return endScreen(true); renderTop(); mapScreen(); };
     sfx('coin');
   } else {
     G.lives--; saveRun(); const tip = S.b.why === 'time' ? '90초 안에 끝내지 못했어요. 딜러를 먼저 키우거나, 유리한 성격로 맞서 보세요.' : G.party.some(m => CHARS[m.id].row === 'front') ? '전열이 무너지면 뒤가 금방 쓰러져요. 탱커 성장이나 회복 동료를 고려해 보세요.' : '맨 앞에서 맞아 줄 전열 동료가 없어요.';
@@ -7410,13 +7411,13 @@ function memberCard(m, i) {
     <div class="mgrow">${next ? `<button class="btn small" data-a="grow" data-i="${i}" ${G.shards < cost ? 'disabled' : ''}>${next.short} ${shard(cost)}</button><p class="small">${next.note}</p>` : '<span class="maxed">다 키움</span>'}</div>
   </article>`;
 }
-function inRest(){return G && !G.done && G.act<6 && G.col===3 && G.map[G.act][3][0].type==='rest';}
+function inRest(){return G && !G.done && G.act<6 && G.col===2 && G.map[G.act][2][0].type==='rest';}
 function restScreen(node){
   if(!inRest())return mapScreen();
   CUR=null;closeModal();renderTop();saveRun();
-  $('#screen').innerHTML=`<section class="room restroom"><p class="eyebrow">${ACTS[G.act].name} · 4/4</p><h2>휴게실 ${shard(G.shards)}</h2><p>보스를 넘었어요. 보유 성장 재화로 원하는 사도를 여러 번 강화할 수 있습니다.</p><div class="mlist">${G.party.map(memberCard).join('')}</div><button class="btn big" data-a="leaveRest">${G.act===5?'최종 결과 보기':'강화 종료 · 동료 영입'}</button></section>`;
+  $('#screen').innerHTML=`<section class="room restroom"><p class="eyebrow">${ACTS[G.act].name} · 3/4</p><h2>휴게실 ${shard(G.shards)}</h2><p>보스전에 대비하세요. 보유 성장 재화로 원하는 사도를 여러 번 강화할 수 있습니다.</p><div class="mlist">${G.party.map(memberCard).join('')}</div><button class="btn big" data-a="leaveRest">강화 종료 · 보스 도전</button></section>`;
 }
-ACT.leaveRest=()=>{if(!inRest())return;const node=G.map[G.act][3][0],final=G.act===5;if(!final){G.pending='recruit';G.cands=recruitChoices(G,rng(G.seed+G.act*31));}leaveNode(node);closeModal();if(final)return endScreen(true);mapScreen();};
+ACT.leaveRest=()=>{if(!inRest())return;const node=G.map[G.act][2][0];leaveNode(node);closeModal();mapScreen();};
 ACT.member = d => { const m = G.party[+d.i], c = CHARS[m.id], s = statOf(m); modal(`<div class="scene"><img class="sceneart" src="${bodyURL(m.id)}" alt=""><div><p class="eyebrow">${c.title}</p><h2>${c.name} ${tp(m.temper)}</h2><p class="small">${ROWN[c.row]} · ${ROLE[c.role]} · 체력 ${s.hp} · 공격 ${s.atk} · ${pips(m.stage)} ${STAGES[m.stage].name}</p><p>${c.bio}</p></div></div>${skillsHTML(m.id, m.stage)}<button class="btn" data-a="close">닫기</button>`, 'wide'); };
 function doGrow(i, cost) {
   const m = G.party[i], c = CHARS[m.id], before = m.stage, s0 = statOf(m);
@@ -7430,7 +7431,7 @@ function doGrow(i, cost) {
   modal(`<div class="scene growscene" style="--c:${TEMPERS[m.temper].color}"><div class="growart"><img class="sceneart" src="${bodyURL(m.id)}" alt=""></div><div><p class="eyebrow">${c.name} 성장</p><h2>${STAGES[m.stage].name} ${pips(m.stage)}</h2><p class="quote">“${c.lines.grow[m.stage - 1]}”</p><ul class="tips">${ch.map(x => `<li>${x}</li>`).join('')}</ul>${m.stage === 3 ? '<p class="small">이게 다 키운 모습이에요. 다음 전투에서 자동 발동하는 스킬을 확인하세요.</p>' : ''}<button class="btn" data-a="close">좋아</button></div></div>`, 'wide');
   return true;
 }
-ACT.grow = d => { if(!inRest())return; const i=+d.i,m=G.party[i];if(!m||m.stage>=3)return; if(doGrow(i,stageCost(m))){if(i===0){const html=$('#modal').innerHTML;restScreen(G.map[G.act][3][0]);$('#modal').innerHTML=html;$('#modal').hidden=false;}else restScreen(G.map[G.act][3][0]);} };
+ACT.grow = d => { if(!inRest())return; const i=+d.i,m=G.party[i];if(!m||m.stage>=3)return; if(doGrow(i,stageCost(m))){if(i===0){const html=$('#modal').innerHTML;restScreen(G.map[G.act][2][0]);$('#modal').innerHTML=html;$('#modal').hidden=false;}else restScreen(G.map[G.act][2][0]);} };
 
 /* ── 상점 ── */
 function shopScreen(node) {
