@@ -23,6 +23,7 @@
 | 프로젝트 | 기간 | 내 역할 | 정리 |
 | --- | --- | --- | --- |
 | 야옹이는 못말려 (Thieflings) | 2026-09-22 킥오프 ~ 11-20 최종 빌드 (12-03 발표회) | 게임 원안, 시스템 기획, 프로그래밍 전반 | [projects/thieflings.md](projects/thieflings.md) |
+| 별빛 리허설 (픽업 체험 로그라이트 프로토타입) | 2026-12-03 | 기획 방향, 규칙·수치 자료 조사 (구현은 Claude Code) | [projects/starlight-rehearsal/](projects/starlight-rehearsal/) |
 
 ## 폴더
 

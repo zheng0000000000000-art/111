@@ -1,0 +1,101 @@
+/* ───────── 한 판의 규칙 (화면 없이도 돈다) ─────────
+   6막. 막마다 고르는 칸 2개 + 보스 1칸. 1~5막 보스를 넘으면 동료 1명 합류. */
+const NODE = { battle: '전투', elite: '강적', shop: '상점', event: '이벤트', boss: '보스' };
+
+function newRun(leadId, seed) {
+  const r = rng(seed);
+  const G = { v: 1, seed, lead: leadId, party: [{ id: leadId, stage: 0, temper: CHARS[leadId].temper }], shards: 0, act: 0, col: 0, lane: null, lives: 2, notes: {}, evIdx: 0, done: null,
+    stats: { battles: 0, dmg: 0, leadDmg: 0, heal: 0, leadHeal: 0, taken: 0, leadTaken: 0, shield: 0, leadShield: 0, adlib: 0, ult: 0, proc: 0, kills: 0, best: 0, stars: 0, mvp: 0, earned: 0, spent: 0, log: [] } };
+  G.map = [];
+  for (let a = 0; a < 6; a++) {
+    const cols = [];
+    for (let c = 0; c < 2; c++) {
+      const lanes = [[0, 1, 2], [0, 1, 2], [0, 1], [1, 2], [0, 2]][r() * 5 | 0];
+      let nodes = lanes.map(lane => { let x = r(), type = x < 0.46 ? 'battle' : x < 0.6 ? 'elite' : x < 0.8 ? 'event' : 'shop'; if (a === 0 && (c === 0 || type === 'elite')) type = c === 0 ? 'battle' : 'event'; return { type, lane, temper: TEMPER_KEYS[r() * 5 | 0] }; });
+      if (!nodes.some(n => n.type === 'battle' || n.type === 'elite')) nodes[r() * nodes.length | 0].type = 'battle';
+      if (nodes.every(n => n.type === nodes[0].type) && !(a === 0 && c === 0)) nodes[nodes.length - 1].type = nodes[0].type === 'battle' ? (r() < 0.5 ? 'event' : 'shop') : 'battle';
+      cols.push(nodes);
+    }
+    cols.push([{ type: 'boss', lane: 1, temper: BOSSES[a].temper }]);
+    G.map.push(cols);
+  }
+  return G;
+}
+function reachable(G, n) { return G.lane == null || n.type === 'boss' || Math.abs(n.lane - G.lane) <= 1; }
+function advance(G, node) { G.lane = node.lane; G.col++; if (G.col > 2) { G.col = 0; G.lane = null; G.act++; } }
+function stageCost(m) { return STAGES[m.stage].cost; }
+function lowestMember(G) { return G.party.reduce((a, b) => b.stage < a.stage ? b : a); }
+function grow(G, m, cost) { if (m.stage >= 3 || G.shards < cost) return false; G.shards -= cost; G.stats.spent += cost; m.stage++; return true; }
+function gain(G, n) { G.shards += n; G.stats.earned += n; }
+function partySynergy(G) { return synergyOf(G.party.map(m => m.temper)); }
+function matchup(G, temper) { let good = 0, bad = 0; G.party.forEach(m => { const a = affinity(m.temper, temper); if (a > 1) good++; else if (a < 1) bad++; }); return { good, bad }; }
+
+function recruitChoices(G, r) {
+  const have = new Set(G.party.map(m => m.id)), L = CHARS[G.lead];
+  const pool = Object.keys(CHARS).filter(id => !have.has(id));
+  const combo = L.combos.flatMap(c => c.ids).filter(id => !have.has(id));
+  const out = []; if (combo.length) out.push(combo[r() * combo.length | 0]);
+  // 역할이 겹치지 않게: 전열이 없으면 탱커를 한 명 끼워 준다
+  if (needFront(G)) { const t = pool.filter(id => CHARS[id].row === 'front' && !out.includes(id)); if (t.length) out.push(t[r() * t.length | 0]); }
+  while (out.length < 3) { const id = pool[r() * pool.length | 0]; if (!out.includes(id)) out.push(id); }
+  return out;
+}
+function needFront(G) { return G.party.filter(m => CHARS[m.id].row === 'front').length < (G.party.length >= 3 ? 2 : 1); }
+function recruit(G, id, temper) { const c = CHARS[id]; G.party.push({ id, stage: JOIN_STAGE[Math.min(G.act, 4)], temper: c.temper === 'prism' ? (temper || CHARS[G.lead].temper) : c.temper }); }
+function comboOf(G, id) { return CHARS[G.lead].combos.find(c => c.ids.includes(id)); }
+
+function shopOffers(G, r) {
+  const cand = G.party.filter(m => m.stage < 3), out = [];
+  const pick = cand.slice().sort(() => r() - 0.5).slice(0, 2);
+  pick.forEach(m => out.push({ kind: 'lesson', id: m.id, cost: Math.ceil(stageCost(m) * 0.6), full: stageCost(m) }));
+  const low = cand.slice().sort((a, b) => a.stage - b.stage).slice(0, 2);
+  if (low.length === 2) { const full = stageCost(low[0]) + stageCost(low[1]); out.push({ kind: 'duo', ids: low.map(m => m.id), cost: Math.ceil(full * 0.65), full }); }
+  return out;
+}
+function eventOptions(G) {
+  const lead = G.party[0], low = lowestMember(G), o = [{ kind: 'gift', n: REWARD.gift(G.act) }];
+  if (low.stage < 3) o.push({ kind: 'class', id: low.id });
+  if (lead.stage < 3 && low !== lead) o.push({ kind: 'focus', cost: Math.ceil(stageCost(lead) / 2) });
+  return o;
+}
+/* 전투가 끝난 뒤 기록을 모으고, 주연 노트를 확인한다 */
+function recordBattle(G, b, node, star) {
+  const lead = b.allies[0], S = G.stats, tot = k => b.allies.reduce((s, u) => s + u.st[k], 0);
+  const dmg = tot('dmg'), taken = tot('taken'), heal = tot('heal');
+  const rows = b.allies.map(u => ({ id: u.id, dmg: u.st.dmg, taken: u.st.taken, heal: u.st.heal + u.st.shield, kills: u.st.kills, adlib: u.st.adlib, ult: u.st.ult }));
+  const top = rows.reduce((a, x) => x.dmg > a.dmg ? x : a);
+  const res = { win: b.over === 'win', why: b.why, time: b.t, rows, dmg, leadShare: dmg ? lead.st.dmg / dmg : 0, takenShare: taken ? lead.st.taken / taken : 0, mvp: top.id, newNotes: [], reward: 0 };
+  if (!res.win) return res;
+  S.battles++; S.dmg += dmg; S.leadDmg += lead.st.dmg; S.taken += taken; S.leadTaken += lead.st.taken; S.heal += heal + tot('shield'); S.leadHeal += lead.st.heal + lead.st.shield;
+  S.adlib += lead.st.adlib; S.ult += lead.st.ult; S.proc += lead.st.proc; S.kills += lead.st.kills; S.best = Math.max(S.best, lead.st.best); if (top.id === G.lead) S.mvp++;
+  const ctx = { ...lead.st, takenShare: res.takenShare, party: b.allies.length };
+  for (const n of CHARS[G.lead].notes) if (!G.notes[n.id] && n.test(ctx)) { G.notes[n.id] = true; res.newNotes.push(n); gain(G, REWARD.note); }
+  res.reward = node.type === 'boss' ? REWARD.boss(G.act, star) : node.type === 'elite' ? REWARD.elite(G.act) : REWARD.battle(G.act);
+  if (node.type === 'boss') S.stars += star + 1;
+  gain(G, res.reward);
+  S.log.push({ act: G.act, type: node.type, share: res.leadShare });
+  return res;
+}
+
+/* 밸런스 확인용 자동 플레이: 무작위 경로, 주연부터 키우기 */
+function autoRun(leadId, seed, star = 1, smart = true) {
+  const G = newRun(leadId, seed), r = rng(seed * 7 + 1), out = { reached: 0, win: false, fights: [] };
+  const spend = () => { let go = true; while (go) { go = false; const order = [G.party[0], ...G.party.slice(1).sort((a, b) => a.stage - b.stage)]; for (const m of (smart ? order : [])) if (m.stage < 3 && G.shards >= stageCost(m)) { grow(G, m, stageCost(m)); go = true; break; } } };
+  while (G.act < 6) {
+    const opts = G.map[G.act][G.col].filter(n => reachable(G, n)), node = opts[r() * opts.length | 0];
+    if (node.type === 'shop') { for (const o of shopOffers(G, r)) if (o.kind === 'lesson' && G.shards >= o.cost) { const m = G.party.find(x => x.id === o.id); if (m.stage < 3) grow(G, m, o.cost); } }
+    else if (node.type === 'event') { const o = eventOptions(G).find(x => x.kind === 'class'); if (o) G.party.find(m => m.id === o.id).stage++; else gain(G, REWARD.gift(G.act)); }
+    else {
+      spend();
+      const kind = node.type, st = kind === 'boss' ? star : 0;
+      let b = simulate(G.party, buildEncounter(G.act, kind, node.temper, st, r), r() * 1e9 | 0);
+      if (b.over !== 'win' && G.lives > 1) { G.lives--; b = simulate(G.party, buildEncounter(G.act, kind, node.temper, st, r), r() * 1e9 | 0); }
+      out.fights.push({ act: G.act, kind, win: b.over === 'win', why: b.why, t: b.t, hp: b.allies.reduce((s, u) => s + u.hp, 0) / b.allies.reduce((s, u) => s + u.maxHp, 0), n: G.party.length, stages: G.party.map(m => m.stage).join('') });
+      if (b.over !== 'win') { out.reached = G.act; out.shards = G.stats.earned; return out; }
+      recordBattle(G, b, node, st);
+      if (kind === 'boss' && G.act < 5) { const c = recruitChoices(G, r); recruit(G, needFront(G) ? c.find(id => CHARS[id].row === 'front') || c[0] : c[0]); }
+    }
+    advance(G, node);
+  }
+  spend(); out.win = true; out.reached = 6; out.shards = G.stats.earned; out.stages = G.party.map(m => m.stage).join(''); out.notes = Object.keys(G.notes).length; return out;
+}
