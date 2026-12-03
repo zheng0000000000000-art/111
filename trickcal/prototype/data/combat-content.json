@@ -156,15 +156,15 @@
       "tagSynergy": []
     },
     "T6": {
-      "stageScale": 0.65,
+      "stageScale": 0.4,
       "endlessScale": 0.22,
       "curse": 0.3,
-      "normalHp": 14,
+      "normalHp": 3.5,
       "normalAtk": 0.12,
-      "addHp": 5,
+      "addHp": 2.5,
       "addAtk": 0.12,
-      "bossHpBase": 11,
-      "bossHpPerMember": 6,
+      "bossHpBase": 2.5,
+      "bossHpPerMember": 2.2,
       "bossAtkBase": 0.08,
       "bossAtkPerMember": 0.025,
       "tierMult": [
@@ -178,10 +178,10 @@
         3
       ],
       "bossHealMult": 0.5,
-      "firstStageMult": 0.7
+      "firstStageMult": 0.8
     },
     "HOST": {
-      "unitId": "에르핀(왕도)",
+      "unitId": "아이리스",
       "rule": "none",
       "guaranteeSame": false,
       "ruleText": ""
@@ -190,35 +190,33 @@
       "listSlotRate": 1,
       "parties": [
         {
-          "id": "wangdo",
-          "name": "에르핀(왕도) 조합",
-          "idea": "첫 처치가 나면 연사가 이어진다",
-          "why": "비비 · 아일라가 첫 마력 난타까지 버티고, 공격 지원으로 첫 처치를 당겨 연사를 잇는다 (상위 유저 집계, notes/r0-research.md 4-5)",
+          "id": "sp-supply",
+          "name": "SP 공급 조합",
+          "idea": "스킬을 더 자주 쓴다",
+          "why": "뮤트 · 우이 · 요미가 SP를 채워 줘 아이리스가 저학년 스킬을 더 자주 쓴다. 스킬 정보로 짠 예시 조합이며 정답은 아니다.",
           "core": [
-            "비비",
-            "아일라",
-            "비비(신성)",
-            "우로스"
+            "뮤트",
+            "우이",
+            "요미",
+            "비비"
           ],
           "oneOf": [
-            "란",
-            "뮤트",
-            "스패럿"
+            "우로스"
           ]
         },
         {
-          "id": "sp-supply",
-          "name": "시너지 파티 ② · SP 공급",
-          "idea": "SP 회복 지원으로 주요 스킬의 발동 기회를 늘린다",
-          "why": "우이는 SP 회복 효과, 뮤트는 고학년 스킬의 지속 SP 회복을 제공한다. 모모는 공격 담당으로 함께 편성해 지원 유무에 따른 전투 기여도와 스킬 발동 차이를 살핀다. 특정 조합의 강함은 실제 전투에서 비교한다.",
+          "id": "atk-speed",
+          "name": "공격 속도 조합",
+          "idea": "직접 공격을 더 자주 한다",
+          "why": "아네트 · 리뉴아 · 실비아가 공격을 빠르게 해 줘 정령 꼬임이 걸린 적을 더 자주 때린다. 스킬 정보로 짠 예시 조합이며 정답은 아니다.",
           "core": [
-            "우이",
-            "뮤트",
-            "모모"
+            "아네트",
+            "리뉴아",
+            "실비아",
+            "비비"
           ],
           "oneOf": [
-            "란",
-            "스패럿"
+            "우로스"
           ]
         }
       ]

@@ -1041,6 +1041,23 @@
       "level": 10,
       "sourceRegion": "kr",
       "sourceCheckedAt": "2026-12-01"
+    },
+    "아이리스": {
+      "source": "research/kr-3star-skill-reference.md",
+      "low": {
+        "name": "브언개 프억포웅",
+        "lv10": "총 물리 피해 1575% · 뿌듯함 총 물리 피해 2250% · 정령 꼬임 지속시간 10초 · 정령 꼬임 물리 피해 300% · 감전 지속시간 3초"
+      },
+      "high": {
+        "name": "자르아나라 나므나므",
+        "lv10": "SP 회복량 30 · SP 회복 지속시간 10초 · 타수당 물리 피해 125% · 녹지화 지대 지속시간 10초 · 꽃 물리 피해 1050% · 쓰라림 지속시간 2초",
+        "cooldownSec": 35
+      },
+      "verification": "source-lv10",
+      "runtimeStatus": "prototype-approximation",
+      "level": 10,
+      "sourceRegion": "kr",
+      "sourceCheckedAt": "2026-12-03"
     }
   }
 }

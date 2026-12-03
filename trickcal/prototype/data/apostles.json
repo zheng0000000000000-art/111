@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "game": "트릭컬 리바이브",
-  "scope": "포트폴리오 전투 프로토타입 사도 60명",
-  "updatedAt": "2026-11-30",
+  "scope": "포트폴리오 전투 프로토타입 사도 61명",
+  "updatedAt": "2026-12-03",
   "source": "https://note.trickcal.com/personal",
   "notes": [
     "스킬 효과 low/high는 현재 프로토타입 구현값이며 공식 수치와 1:1 대응하지 않는다.",
@@ -11,7 +11,8 @@
     "grades의 growthMultiplier=null은 미확인 값을 의미한다.",
     "어사이드 A2는 설명 데이터를 보유하나 일부 효과가 전투 엔진에 연결되지 않았다.",
     "신규 36명 저·고학년 스킬명, Lv.10 핵심 수치, 재사용 대기시간을 한국 서비스 참고 도감과 대조. 고유 효과는 공통 엔진에서 근사 적용.",
-    "R0 왕도 조합의 핵심 효과: 비비·아일라 보호막 종료 발동, 비비(신성) 피해 증가·방어력 감소, 우로스 최대 공격력 공유를 공통 엔진으로 재현. 원작의 세부 타수·거리·확률·시전연출은 축약."
+    "R0 왕도 조합의 핵심 효과: 비비·아일라 보호막 종료 발동, 비비(신성) 피해 증가·방어력 감소, 우로스 최대 공격력 공유를 공통 엔진으로 재현. 원작의 세부 타수·거리·확률·시전연출은 축약.",
+    "아이리스(2026-11-19 픽업)를 주인공으로 추가. 스킬은 한국 서비스 Lv.10 수치를 공통 엔진으로 근사, 기본 능력치는 실측이 없어 같은 유형(순수·후열·물리 딜러) 사도 평균으로 추정."
   ],
   "characters": [
     {
@@ -6222,6 +6223,123 @@
         "skills": "source-lv10-with-runtime-approximation",
         "aside": "excluded",
         "baseStats": "sheet-reference",
+        "grades": "prototype-uniform"
+      }
+    },
+    {
+      "star": 3,
+      "passive": {
+        "name": "강화 공격",
+        "onAttack": {
+          "chance": 0.25,
+          "effects": [
+            {
+              "type": "dmg",
+              "target": "one",
+              "mult": 1.0
+            },
+            {
+              "type": "vuln",
+              "target": "one",
+              "value": 0.1,
+              "dur": 3
+            }
+          ]
+        }
+      },
+      "source": "research/kr-3star-skill-reference.md",
+      "checked": false,
+      "id": "아이리스",
+      "name": "아이리스",
+      "element": "순수",
+      "role": "dealer",
+      "row": 2,
+      "low": {
+        "name": "브언개 프억포웅",
+        "effects": [
+          {
+            "type": "dmg",
+            "target": "one",
+            "mult": 15.75
+          },
+          {
+            "type": "vuln",
+            "target": "one",
+            "value": 0.3,
+            "dur": 10
+          }
+        ]
+      },
+      "high": {
+        "name": "자르아나라 나므나므",
+        "cd": 35,
+        "effects": [
+          {
+            "type": "spRegen",
+            "target": "self",
+            "pct": 0.075,
+            "dur": 10
+          },
+          {
+            "type": "dmg",
+            "target": "all",
+            "mult": 12.5
+          },
+          {
+            "type": "dmg",
+            "target": "all",
+            "mult": 10.5
+          }
+        ]
+      },
+      "note": "Lv.10 수치 기준 근사. 강화 공격(4타마다)은 25% 확률 발동으로, 정령 꼬임 추가 피해·감전은 대상이 받는 피해 증가 10초로, 고학년의 녹지화 지대(주기 피해)와 꽃은 전체 피해 두 번으로 옮겼다. 공격력 1위 대상 지정과 뿌듯함(강화 저학년)은 미구현.",
+      "skillLevel": 10,
+      "officialMax": null,
+      "aside": null,
+      "asideEquipped": false,
+      "attackType": "physical",
+      "grades": [
+        {
+          "grade": 1,
+          "lowUnlocked": true,
+          "highUnlocked": false,
+          "growthMultiplier": null
+        },
+        {
+          "grade": 2,
+          "lowUnlocked": true,
+          "highUnlocked": false,
+          "growthMultiplier": null
+        },
+        {
+          "grade": 3,
+          "lowUnlocked": true,
+          "highUnlocked": false,
+          "growthMultiplier": null
+        },
+        {
+          "grade": 4,
+          "lowUnlocked": true,
+          "highUnlocked": true,
+          "growthMultiplier": null
+        },
+        {
+          "grade": 5,
+          "lowUnlocked": true,
+          "highUnlocked": true,
+          "growthMultiplier": null
+        },
+        {
+          "grade": 6,
+          "lowUnlocked": true,
+          "highUnlocked": true,
+          "growthMultiplier": null
+        }
+      ],
+      "verification": {
+        "skills": "source-lv10-with-runtime-approximation",
+        "aside": "excluded",
+        "baseStats": "estimated",
         "grades": "prototype-uniform"
       }
     }
