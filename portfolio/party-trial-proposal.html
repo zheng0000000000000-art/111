@@ -85,6 +85,16 @@
   .cards .c.self { border-top-color: var(--sub) } .cards .c.now { border-top-color: var(--turn) }
   .cards .c b { font-family: var(--font-display); font-weight: 400; font-size: 20px; display: block } .cards .c i { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--accent); display: block; margin: 2px 0 6px }
   .cards .c.self i { color: var(--sub) } .cards .c.now i { color: var(--turn) } .cards .c span { font-size: 13.5px; color: var(--sub); line-height: 1.55; display: block }
+  .ba { display: grid; gap: 14px }
+  .ba .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px }
+  .ba .row > b { grid-column: 1 / -1; font-size: 13px; color: var(--sub) }
+  .ba .st { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 10px 10px; font-size: 13.5px; line-height: 1.45; position: relative }
+  .ba .st i { display: block; font-style: normal; font-size: 12px; color: var(--sub); margin-top: 2px }
+  .ba .st.hit { border: 1.5px solid var(--turn); background: var(--turn-soft); font-weight: 700 }
+  .ba .st + .st::before { content: "\2192"; position: absolute; left: -7px; top: 50%; transform: translate(-50%, -50%); color: var(--sub); font-size: 12px; font-weight: 400 }
+  .chart svg { display: block; width: 100%; height: auto; max-width: 660px }
+  .chart text { font-size: 12px; fill: currentColor } .chart .ax { fill: var(--sub) } .chart .g { stroke: var(--line); stroke-width: 1 }
+  .chart .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
   .mx { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; font-size: 14px }
   .mx .h { color: var(--sub); font-size: 13px; font-weight: 700; align-self: center; padding: 4px 6px } .mx .h.top { text-align: center }
   .mx .cell { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--surface); min-height: 92px } .mx .cell b { display: block; margin-bottom: 2px } .mx .cell span { color: var(--sub); font-size: 13px; line-height: 1.5; display: block }
@@ -226,6 +236,47 @@
     <p>사도를 좋아하게 되는 것은 보는 데서 온다. 서사, 외형, 대사, 상호작용이 모집 전부터 사도를 보여 주고, 이 길은 지금도 충분하다.</p>
     <p>좋아하는 사도를 내 파티에 들여 쓰는 것은 별개의 일이다. 쓰려면 이유가 필요하고, 그 이유는 성능이다. 성능이 애정을 만들지는 않는다. 그러나 좋아하는 사도가 내 파티에 머물 자리를 준다.</p>
     <p>그리고 성능은 그 사도를 계속 보게 될지를 정한다. 편성된 사도는 전투마다 움직임과 스킬 연출과 대사로 보인다. 편성에서 빠진 사도는 로비와 스토리에서만 보인다. 차원 대충돌 상위 300명의 편성에서, 폴랑은 2025년 상반기에 절반이 넘는 편성에 들었지만 2026년 하반기에는 1%에 든다.<sup><a href="#n26">26</a></sup></p>
+    <figure class="chart card">
+      <svg viewBox="0 0 650 282" role="img" aria-label="차원 대충돌 상위 300명 편성 비중. 키디언은 2024년 하반기 100%에서 2026년 하반기 0%로, 폴랑은 2025년 상반기 53%에서 1%로, 죠안은 59%에서 11%로 내려갔고 벨라는 75%에서 97%로 올라갔다.">
+      <line class="g" x1="50" x2="560" y1="250" y2="250"/><text class="ax" x="42" y="254" text-anchor="end">0%</text>
+      <line class="g" x1="50" x2="560" y1="140" y2="140"/><text class="ax" x="42" y="144" text-anchor="end">50%</text>
+      <line class="g" x1="50" x2="560" y1="30" y2="30"/><text class="ax" x="42" y="34" text-anchor="end">100%</text>
+      <text class="ax" x="50" y="272" text-anchor="middle">24 상</text>
+      <text class="ax" x="152" y="272" text-anchor="middle">24 하</text>
+      <text class="ax" x="254" y="272" text-anchor="middle">25 상</text>
+      <text class="ax" x="356" y="272" text-anchor="middle">25 하</text>
+      <text class="ax" x="458" y="272" text-anchor="middle">26 상</text>
+      <text class="ax" x="560" y="272" text-anchor="middle">26 하</text>
+      <polyline class="ln" style="stroke:var(--sub)" points="50,104.8 152,30.0 254,115.8 356,192.8 458,203.8 560,250.0"/>
+      <circle cx="50" cy="104.8" r="4" style="fill:var(--sub);stroke:var(--surface);stroke-width:2"><title>키디언 · 2024 상반기 · 66%</title></circle>
+      <circle cx="152" cy="30.0" r="4" style="fill:var(--sub);stroke:var(--surface);stroke-width:2"><title>키디언 · 2024 하반기 · 100%</title></circle>
+      <circle cx="254" cy="115.8" r="4" style="fill:var(--sub);stroke:var(--surface);stroke-width:2"><title>키디언 · 2025 상반기 · 61%</title></circle>
+      <circle cx="356" cy="192.8" r="4" style="fill:var(--sub);stroke:var(--surface);stroke-width:2"><title>키디언 · 2025 하반기 · 26%</title></circle>
+      <circle cx="458" cy="203.8" r="4" style="fill:var(--sub);stroke:var(--surface);stroke-width:2"><title>키디언 · 2026 상반기 · 21%</title></circle>
+      <circle cx="560" cy="250.0" r="4" style="fill:var(--sub);stroke:var(--surface);stroke-width:2"><title>키디언 · 2026 하반기 · 0%</title></circle>
+      <polyline class="ln" style="stroke:var(--accent)" points="254,85.0 356,63.0 458,52.0 560,36.6"/>
+      <circle cx="254" cy="85.0" r="4" style="fill:var(--accent);stroke:var(--surface);stroke-width:2"><title>벨라 · 2025 상반기 · 75%</title></circle>
+      <circle cx="356" cy="63.0" r="4" style="fill:var(--accent);stroke:var(--surface);stroke-width:2"><title>벨라 · 2025 하반기 · 85%</title></circle>
+      <circle cx="458" cy="52.0" r="4" style="fill:var(--accent);stroke:var(--surface);stroke-width:2"><title>벨라 · 2026 상반기 · 90%</title></circle>
+      <circle cx="560" cy="36.6" r="4" style="fill:var(--accent);stroke:var(--surface);stroke-width:2"><title>벨라 · 2026 하반기 · 97%</title></circle>
+      <polyline class="ln" style="stroke:var(--warn)" stroke-dasharray="6 4" points="254,120.2 356,166.4 458,201.6 560,225.8"/>
+      <circle cx="254" cy="120.2" r="4" style="fill:var(--warn);stroke:var(--surface);stroke-width:2"><title>죠안 · 2025 상반기 · 59%</title></circle>
+      <circle cx="356" cy="166.4" r="4" style="fill:var(--warn);stroke:var(--surface);stroke-width:2"><title>죠안 · 2025 하반기 · 38%</title></circle>
+      <circle cx="458" cy="201.6" r="4" style="fill:var(--warn);stroke:var(--surface);stroke-width:2"><title>죠안 · 2026 상반기 · 22%</title></circle>
+      <circle cx="560" cy="225.8" r="4" style="fill:var(--warn);stroke:var(--surface);stroke-width:2"><title>죠안 · 2026 하반기 · 11%</title></circle>
+      <polyline class="ln" style="stroke:var(--turn)" points="254,133.4 356,192.8 458,228.0 560,247.8"/>
+      <circle cx="254" cy="133.4" r="4" style="fill:var(--turn);stroke:var(--surface);stroke-width:2"><title>폴랑 · 2025 상반기 · 53%</title></circle>
+      <circle cx="356" cy="192.8" r="4" style="fill:var(--turn);stroke:var(--surface);stroke-width:2"><title>폴랑 · 2025 하반기 · 26%</title></circle>
+      <circle cx="458" cy="228.0" r="4" style="fill:var(--turn);stroke:var(--surface);stroke-width:2"><title>폴랑 · 2026 상반기 · 10%</title></circle>
+      <circle cx="560" cy="247.8" r="4" style="fill:var(--turn);stroke:var(--surface);stroke-width:2"><title>폴랑 · 2026 하반기 · 1%</title></circle>
+      <text x="152" y="20" text-anchor="middle">키디언 100%</text>
+      <text x="570" y="41">벨라 97%</text>
+      <text x="570" y="224">죠안 11%</text>
+      <text x="570" y="246">폴랑 1%</text>
+      <text x="254" y="150" text-anchor="end">폴랑 53%</text>
+      </svg>
+      <figcaption>차원 대충돌 상위 300명의 편성에 그 사도가 들어간 비율(반기 평균). 점선은 죠안이다. 키디언은 2026년 하반기에 0%다. 폴랑, 죠안, 벨라는 2025년 상반기 집계부터 나온다. 2024년 하반기는 집계된 시즌이 하나뿐이다.<sup><a href="#n26">26</a></sup></figcaption>
+    </figure>
     <p>좋아할 이유는 모집 전에 충분히 겪는다. 쓸 이유는 그렇지 않다. 지금 있는 체험 수단으로는 파티 안에서의 성능과 키운 뒤의 성능을 모집 전에 함께 겪을 수 없다.</p>
     <figure>
       <div class="mx">
@@ -317,6 +368,23 @@
     <p class="thesis">머리로 아는 것과 직접 해 본 것은 다르다.</p>
     <p>03.3에서 본 것처럼 좋아할 이유는 모집 전에 충분히 겪는다. 모자란 것은 쓸 이유다. 지금은 그 이유를 공략으로만 얻고, 직접 겪는 것은 모집하고 다 키운 뒤다. 픽업 기간에 유저는 "좋아하지만 쓸 이유는 모르는" 상태로 모집을 정한다.</p>
     <p>그래서 목표를 이렇게 정한다. 좋아하는 사도를 쓸 이유를, 픽업 기간 안에 직접 겪게 한다.</p>
+    <figure>
+      <div class="ba">
+        <div class="row"><b>지금</b>
+          <div class="st">좋아하게 된다<i>테마극장, 일러스트</i></div>
+          <div class="st">모집을 정한다<i>픽업 14일</i></div>
+          <div class="st">키운다<i>5성까지 약 2개월 반 ~ 3개월</i></div>
+          <div class="st hit">쓸 이유를 겪는다</div>
+        </div>
+        <div class="row"><b>제안</b>
+          <div class="st">좋아하게 된다<i>테마극장, 일러스트</i></div>
+          <div class="st hit">쓸 이유를 겪는다<i>본 콘텐츠, 픽업 기간 안</i></div>
+          <div class="st">모집을 정한다<i>픽업 14일</i></div>
+          <div class="st">키운다</div>
+        </div>
+      </div>
+      <figcaption>쓸 이유를 겪는 자리를 모집 결정 앞으로 옮긴다. 육성 기간은 04.1의 계산 기준이다.</figcaption>
+    </figure>
     <div class="tw"><table>
       <tr><th>구분</th><th>전투 시뮬레이터</th><th>본 콘텐츠</th></tr>
       <tr><td>들어오는 이유</td><td>성능이 궁금해서</td><td>콘텐츠가 할 만해서</td></tr>
