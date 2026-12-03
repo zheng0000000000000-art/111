@@ -66,6 +66,44 @@
   .toc li { margin: 0; display: grid; grid-template-columns: 11em 1fr; gap: 10px } .toc a { font-weight: 700; text-decoration: none } .toc span { color: var(--sub); font-size: 14px }
   h3.first { margin-top: 0 } h2 .n { min-width: 1.6em }
   @media (max-width: 520px) { .toc li { grid-template-columns: 1fr; gap: 0 } }
+  /* 그림과 도표 */
+  figure { margin: 6px 0 18px } figcaption { color: var(--sub); font-size: 13.5px; margin-top: 8px; line-height: 1.6 }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px }
+  .tl { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 0 }
+  .tl li { margin: 0; padding: 14px 8px 0 0; border-top: 2px solid var(--line); position: relative; font-size: 13px; line-height: 1.5 }
+  .tl li::before { content: ""; position: absolute; top: -6px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--accent) }
+  .tl li.now::before { background: var(--turn); box-shadow: 0 0 0 4px var(--turn-soft) }
+  .tl b { display: block; font-variant-numeric: tabular-nums; color: var(--accent); font-size: 13px } .tl li.now b { color: var(--turn) }
+  .loop { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: stretch; gap: 8px }
+  .loop .box { border: 1.5px solid var(--accent); border-radius: 12px; padding: 12px 14px; background: var(--accent-soft) }
+  .loop .box b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 20px } .loop .box span { font-size: 13px; color: var(--sub); line-height: 1.5; display: block }
+  .loop .ar { align-self: center; color: var(--accent); font-size: 22px; line-height: 1 }
+  .loop .back { grid-column: 1 / -1; border: 1.5px dashed var(--line); border-radius: 10px; padding: 8px 14px; font-size: 13.5px; color: var(--sub); text-align: center }
+  .loop .back b { color: var(--turn) }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px }
+  .cards .c { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 12px; padding: 14px 16px }
+  .cards .c.self { border-top-color: var(--sub) } .cards .c.now { border-top-color: var(--turn) }
+  .cards .c b { font-family: var(--font-display); font-weight: 400; font-size: 20px; display: block } .cards .c i { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--accent); display: block; margin: 2px 0 6px }
+  .cards .c.self i { color: var(--sub) } .cards .c.now i { color: var(--turn) } .cards .c span { font-size: 13.5px; color: var(--sub); line-height: 1.55; display: block }
+  .mx { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; font-size: 14px }
+  .mx .h { color: var(--sub); font-size: 13px; font-weight: 700; align-self: center; padding: 4px 6px } .mx .h.top { text-align: center }
+  .mx .cell { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--surface); min-height: 92px } .mx .cell b { display: block; margin-bottom: 2px } .mx .cell span { color: var(--sub); font-size: 13px; line-height: 1.5; display: block }
+  .mx .cell.none { background: transparent; border-style: dashed; color: var(--sub) }
+  .mx .cell.gap { border: 2px dashed var(--turn); background: var(--turn-soft) } .mx .cell.gap b { color: var(--turn) }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 14px }
+  .tiles div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px } .tiles b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1.2; font-variant-numeric: tabular-nums } .tiles span { font-size: 12.5px; color: var(--sub); line-height: 1.45; display: block }
+  .tiles div.hot b { color: var(--turn) }
+  .bars { display: grid; gap: 14px } .bars .row { display: grid; gap: 5px } .bars .lab { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px } .bars .lab span { color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap }
+  .bars .track { height: 14px; border-radius: 4px; background: var(--line); position: relative; overflow: hidden } .bars .fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 0 4px 4px 0 }
+  .bars .fill.soft { background: var(--accent); opacity: .38 } .bars .fill.hot { background: var(--turn) }
+  .bars h4 { margin: 0; font-size: 13px; color: var(--sub); font-weight: 700 }
+  .run { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px }
+  .run .st { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 10px 12px; font-size: 12.5px; line-height: 1.5; color: var(--sub) }
+  .run .st b { display: block; color: var(--ink); font-size: 14px } .run .st.last { border-color: var(--turn); background: var(--turn-soft) }
+  .run .dots { display: flex; gap: 3px; margin: 6px 0 } .run .dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--accent) } .run .dots i.on { background: var(--accent) } .run .dots i.host { background: var(--turn); border-color: var(--turn) }
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: start } .shots figure { margin: 0 } .shots img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 10px; background: #fff7ec }
+  @media (max-width: 620px) { .tl { grid-template-columns: 1fr; } .tl li { border-top: 0; border-left: 2px solid var(--line); padding: 0 0 14px 16px } .tl li::before { top: 4px; left: -6px }
+    .loop { grid-template-columns: 1fr } .loop .ar { transform: rotate(90deg); justify-self: center } .cards { grid-template-columns: 1fr } .tiles { grid-template-columns: repeat(2, 1fr) } .run { grid-template-columns: repeat(2, 1fr) } .shots { grid-template-columns: 1fr } .mx { font-size: 13px } .mx .cell { padding: 10px } }
 </style>
 
 <main>
@@ -100,9 +138,32 @@
     <h3 class="first">01.1 한 줄 소개와 연표</h3>
     <p>트릭컬 리바이브는 귀여운 캐릭터와 깊이 있는 스토리가 있는 수집형 게임이다. 유저는 교주가 되어 사도를 모집하고, 키우고, 6명의 덱을 짜서 전투를 진행한다.</p>
     <p>2021년에 이전 서비스가 중단된 뒤 2023년 9월 27일에 국내에 다시 출시되었고, 2025년 10월 9일에 글로벌 서비스를 시작했다. 이 문서와 관련된 콘텐츠로는 2024년 9월에 드림랜드가 베타로, 2025년 5월에 이세계 픽셀이 처음 열렸다. 2026년 9월에 3주년을 맞았고, 이 문서를 쓰는 시점의 신규 사도는 11월 19일에 나온 아이리스다.<sup><a href="#n1">1</a></sup></p>
+    <figure class="card">
+      <ol class="tl">
+        <li><b>2021</b>이전 서비스 중단</li>
+        <li><b>2023.09</b>리바이브 국내 출시</li>
+        <li><b>2024.09</b>드림랜드 첫 베타</li>
+        <li><b>2025.05</b>이세계 픽셀 첫 회차</li>
+        <li><b>2025.10</b>글로벌 서비스</li>
+        <li><b>2026.09</b>3주년</li>
+        <li class="now"><b>2026.11</b>아이리스 픽업</li>
+      </ol>
+      <figcaption>이 문서에 나오는 콘텐츠가 열린 시점. 체험 콘텐츠 두 가지는 출시 1년 뒤부터 차례로 들어왔다.</figcaption>
+    </figure>
     <h3>01.2 게임 구조: 모으고, 키우고, 진행한다</h3>
     <p>게임은 세 단계가 맞물려 돈다. 사도를 모집한다. 모집한 사도를 레벨, 스킬, 장비, 보드, 승급, 어사이드로 키운다. 키운 사도로 침략(메인 진행), 줘팸터, 차원 대충돌, 프론티어 같은 전투 콘텐츠와 약 2주마다 열리는 테마극장을 진행한다. 콘텐츠에서 얻은 재화가 다시 모집과 육성으로 돌아간다.</p>
     <p>신규 사도는 테마극장과 함께 약 2주 주기로 나온다. 그래서 유저는 2주마다 "이번 사도를 모집할 것인가, 모집한다면 어디까지 키울 것인가"를 정하게 된다. 이 문서는 그 결정의 순간을 다룬다.</p>
+    <figure>
+      <div class="loop">
+        <div class="box"><b>모집</b><span>약 2주마다 신규 사도. 테마극장의 주인공이 픽업 사도다</span></div>
+        <div class="ar" aria-hidden="true">→</div>
+        <div class="box"><b>육성</b><span>레벨, 스킬, 장비, 보드, 승급, 어사이드</span></div>
+        <div class="ar" aria-hidden="true">→</div>
+        <div class="box"><b>진행</b><span>침략, 줘팸터, 차원 대충돌, 프론티어, 테마극장</span></div>
+        <div class="back">진행에서 얻은 재화가 다시 모집과 육성으로 돌아간다 · <b>모집은 2주 안에 정하고, 육성은 몇 달이 걸린다</b></div>
+      </div>
+      <figcaption>게임의 순환. 이 문서가 다루는 것은 모집과 육성 사이의 시간 차이다.</figcaption>
+    </figure>
     <h3>01.3 사도를 모집하는 이유: 애정과 성능</h3>
     <p>유저가 사도를 모집하고 재화를 쓰는 동기는 두 가지다.</p>
     <ol><li>사도에 대한 애정</li><li>사도의 성능과 활용 가치</li></ol>
@@ -119,6 +180,15 @@
     <h3>02.2 성능의 두 구분</h3>
     <p>그래서 사도의 성능은 둘로 나눠 보아야 한다. 하나는 <b>사도 자체의 성능</b>이다. 스킬 계수, 공격 범위, 생존력처럼 그 사도 혼자서 갖는 것이다. 다른 하나는 <b>파티 안에서의 성능</b>이다. 누가 SP를 채워 주는지, 누가 앞에서 버텨 주는지, 같은 성격이 몇 명인지에 따라 달라지는 것이다. 여기에 육성 단계가 겹친다. 같은 사도, 같은 파티여도 어디까지 키웠는지에 따라 하는 일이 달라진다.</p>
     <h3>02.3 강한 사도의 조건</h3>
+    <figure>
+      <div class="cards">
+        <div class="c self"><b>에르핀(왕도)</b><i>혼자서도 강하다</i><span>버티기와 첫 처치를 스스로 해결한다</span></div>
+        <div class="c"><b>에피카</b><i>조건: 육성 단계</i><span>어사이드 2단계에서 공격 구조가 바뀐다</span></div>
+        <div class="c"><b>뮤트</b><i>조건: 파티</i><span>SP를 채워 주는 동료가 있으면 중첩이 빨라진다</span></div>
+        <div class="c now"><b>아이리스</b><i>조건: 지금 유저들이 찾는 중</i><span>긴 전투와 짧은 전투에서 평가가 갈린다</span></div>
+      </div>
+      <figcaption>네 사도가 강해지는 조건. 사도 안에 조건이 다 들어 있는 경우는 에르핀(왕도) 하나다.</figcaption>
+    </figure>
     <p><b>에르핀(왕도): 혼자서도 강하다.</b> 저학년 스킬 마력 난타는 SP를 20씩 쓰며 한 발에 760%의 피해를 연달아 넣고, 적을 처치하면 SP 10을 돌려받아 연사가 이어진다. 쓰는 동안 받는 피해는 60% 줄어든다. 버티는 것과 첫 처치를 스스로 해결하는 사도다. 같은 작성자의 2026년 7월과 10월 등급표에서 모두 "필수"로 적혔다.<sup><a href="#n4">4</a></sup> 사도 자체의 성능이 높은 경우다.</p>
     <p><b>에피카: 육성 단계가 조건이다.</b> 에피카가 그 사례다. 한 유저 정리 글은 엘다인을 "3성 그대로도 충분한 사도", "어사이드 2단계의 차이가 큰 사도", "어사이드 2단계 의존도가 매우 높은 사도"로 나누고 에피카를 마지막에 넣었다. 다른 공략은 "뉴비에게 있어 에피카 A2는 진입장벽이다. 에피카 A2 유무 차이가 극심함."이라고 적고, 없으면 다른 사도로 대체하라고 권한다.<sup><a href="#n5">5</a></sup> 어사이드 2단계에서 에피카는 강화 공격 확률이 오르고 일반 공격이 적 한 명을 더 때리게 되어, 공격 기회 자체가 늘어난다. 같은 사도인데 육성 단계가 편성 여부를 바꾼다. 다만 2025년의 평가이므로 지금의 순위가 아니라 "육성 조건으로 평가가 갈린 사례"로만 쓴다.</p>
     <p><b>뮤트: 파티가 조건이다.</b> 뮤트는 저학년 스킬을 반복해 최대 9중첩까지 쌓는 누적 피해형 사도다. 한 유저는 뮤트와 요미가 모두 3성 그대로인 상태로 차원 대충돌을 클리어하며 "요미, 뮤트, 우이 고학년으로 뮤트 sp 주유해주면서 최대한 빠르게 9스택 도달"이라고 적었다. 요미와 모모를 비교한 다른 글은 모모의 자체 피해가 더 높다고 하면서도 "고학년의 소소한 SP회복때문에 뮤트 저학년도 자주 나올 수 있고 괜찮아보임"이라고 요미를 따로 평가했다.<sup><a href="#n6">6</a></sup> 사도 한 명의 피해량만으로는 파티 안에서의 가치를 판단할 수 없다는 뜻이다.</p>
@@ -146,6 +216,18 @@
     <p>성능은 다르다. 정보로는 확인할 수 있지만 모집 전에 직접 써 볼 기회가 적다.</p>
     <p>성능이 모든 유저의 모집 동기는 아니다. 그러나 모집과 육성에 재화를 쓸지 판단할 때는 근거가 된다.</p>
     <p>지금 있는 체험 수단으로는 파티 안에서의 성능과 육성 후의 성능을 함께 확인할 수 없다.</p>
+    <figure>
+      <div class="mx">
+        <div></div><div class="h top">사도 한 명</div><div class="h top">파티 (여섯 명)</div>
+        <div class="h">보유와 무관</div>
+        <div class="cell"><b>이세계 픽셀</b><span>체험 사도 한 명, 기본 상태. 사기템으로 강해진다</span></div>
+        <div class="cell gap"><b>비어 있다</b><span>보유하지 않은 사도를 파티에 넣고, 키운 상태로 써 보는 곳. 이 문서가 제안하는 자리</span></div>
+        <div class="h">보유한 사도만</div>
+        <div class="cell none"><span>해당 콘텐츠 없음</span></div>
+        <div class="cell"><b>드림랜드</b><span>내가 키운 6인 덱. 키운 만큼만 반영된다</span></div>
+      </div>
+      <figcaption>지금 있는 체험 콘텐츠의 자리. 빈칸이라는 것만으로 필요하다고 할 수는 없어서, 필요한 이유는 04장에서 댄다.</figcaption>
+    </figure>
     <div class="tw"><table>
       <tr><th>사도를 모집하는 이유</th><th>지금 책임지는 콘텐츠</th><th>모집 전에 겪을 수 있는가</th></tr>
       <tr><td>애정 (서사, 외형)</td><td>테마극장, 미니게임, 일러스트</td><td>겪을 수 있다</td></tr>
@@ -159,13 +241,24 @@
     <h2><span class="n">04</span>아쉬웠던 점</h2>
     <h3 class="first">04.1 픽업 기간과 육성 기간의 불일치</h3>
     <p>신규 사도를 모집해도, 실전에서 쓸 수 있을 때까지 키우려면 추가 과금이 필요하거나 픽업 기간이 끝난 뒤에야 성능을 체감할 수 있다.</p>
-    <div class="tw"><table class="num">
-      <tr><th>항목</th><th>값</th></tr>
-      <tr><td>실전 투입(5성)까지 필요한 그 사도의 증명서</td><td>75장</td></tr>
-      <tr><td>픽업 기간</td><td>14일</td></tr>
-      <tr><td>그동안 이벤트 상점에서 얻는 증명서</td><td>약 10장</td></tr>
-      <tr><td>과금 없이 나머지를 모으는 기간</td><td>약 2개월 반 ~ 3개월</td></tr>
-    </table></div>
+    <div class="tiles">
+      <div><b>75장</b><span>5성까지 필요한 그 사도의 증명서</span></div>
+      <div><b>14일</b><span>픽업 기간</span></div>
+      <div class="hot"><b>약 10장</b><span>그동안 이벤트 상점에서 얻는 증명서</span></div>
+      <div class="hot"><b>약 3개월</b><span>과금 없이 나머지를 모으는 기간</span></div>
+    </div>
+    <figure class="card">
+      <div class="bars">
+        <h4>픽업 14일 동안 모이는 증명서</h4>
+        <div class="row"><div class="lab">5성까지<span>10 / 75장 · 약 13%</span></div><div class="track" style="width:65.2%"><div class="fill hot" style="width:13.3%"></div></div></div>
+        <div class="row"><div class="lab">어사이드 2단계까지<span>10 / 115장 · 약 9%</span></div><div class="track"><div class="fill hot" style="width:8.7%"></div></div></div>
+        <h4 style="margin-top:8px">걸리는 기간 (과금 없이, 한 달 수급을 이 사도에만 쓸 때)</h4>
+        <div class="row"><div class="lab">픽업 기간<span>14일</span></div><div class="track"><div class="fill hot" style="width:9%"></div></div></div>
+        <div class="row"><div class="lab">5성까지<span>약 73 ~ 94일</span></div><div class="track"><div class="fill soft" style="width:60.6%"></div><div class="fill" style="width:47.1%"></div></div></div>
+        <div class="row"><div class="lab">어사이드 2단계까지<span>약 118 ~ 152일</span></div><div class="track"><div class="fill soft" style="width:98%"></div><div class="fill" style="width:76.1%"></div></div></div>
+      </div>
+      <figcaption>위: 회색 칸이 필요한 양, 색칠한 부분이 픽업 기간에 모이는 양이다. 아래: 진한 부분은 수급이 많을 때, 옅은 부분은 적을 때의 기간이다. 계산은 각주에 있다.</figcaption>
+    </figure>
     <p>3성 사도를 5성으로 올리려면 그 사도의 증명서가 75장 필요하다(3성에서 4성 25장, 4성에서 5성 50장). 어사이드 2단계까지는 40장이 더 들어 115장이다.<sup><a href="#n13">13</a></sup> 신규 사도를 한 번 모집한 유저가 픽업 14일 동안 확실하게 얻는 증명서는 이벤트 상점의 약 10장이다.<sup><a href="#n14">14</a></sup> 5성 기준으로 약 13%, 어사이드 2단계 기준으로 약 9%다. 중복 모집으로 더 모을 수 있지만 그것은 추가 모집, 곧 추가 재화다.</p>
     <p>나머지는 교단 증명서로 바꿔야 한다. 사도 증명서 1장에 교단 증명서 15장이 들고, 보유한 사도의 것만 살 수 있다.<sup><a href="#n15">15</a></sup> 교단 증명서의 고정 수급은 월 약 310~400장이다.<sup><a href="#n16">16</a></sup> 5성까지 남은 65장은 975장이므로 약 2개월 반에서 3개월, 어사이드 2단계까지 남은 105장은 1,575장이므로 약 4개월에서 5개월이 걸린다. 한 달 수급을 전부 이 사도 하나에 쓴다고 가정한 값이라 실제로는 더 길다. 증명서를 직접 얻는 클론 팩토리는 로테이션에 든 사도만 대상이고 로테이션은 약 3개월마다 바뀌므로, 신규 사도는 한동안 여기에 없다.<sup><a href="#n17">17</a></sup></p>
     <p>증명서만 드는 것도 아니다. 저학년과 고학년 스킬을 10레벨까지 올리는 데 마시멜로 1,020개와 골드 116만이 들고, 장비를 1랭크에서 12랭크까지 올리는 데 왕사탕 약 16,800개, 하루 수급 기준으로 약 3주가 든다.<sup><a href="#n18">18</a></sup> 유저도 이 무게를 안다. "무소과금은 일단 어사이드는 고려대상에서 완전히 빼고"라는 조언이 공략에 그대로 적혀 있다.<sup><a href="#n19">19</a></sup></p>
@@ -237,6 +330,17 @@
       <li>후반 구간에서는 육성이 끝난 상태의 사도를 쓴다.</li>
     </ol>
     <p>사기 아이템은 없다. 그 판 안에서 사도가 강한 이유는 육성뿐이다.</p>
+    <figure>
+      <div class="run">
+        <div class="st"><b>1구간</b><div class="dots"><i class="host"></i><i></i><i></i><i></i><i></i><i></i></div>픽업 사도 혼자 시작</div>
+        <div class="st"><b>2구간</b><div class="dots"><i class="host"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>첫 동료 영입, 첫 성장</div>
+        <div class="st"><b>3구간</b><div class="dots"><i class="host"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>성격 시너지가 켜진다</div>
+        <div class="st"><b>4구간</b><div class="dots"><i class="host"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>조합의 방향이 정해진다</div>
+        <div class="st"><b>5구간</b><div class="dots"><i class="host"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>성능이 가장 크게 바뀌는 성장</div>
+        <div class="st last"><b>6구간</b><div class="dots"><i class="host"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>다 키운 여섯 명으로 마지막 보스</div>
+      </div>
+      <figcaption>한 판의 흐름 (프로토타입 기준 여섯 구간). 구간마다 전투, 상점, 이벤트 칸을 골라 지나고, 보스를 이기면 동료 한 명이 합류한다. 자주색 점이 픽업 사도다.</figcaption>
+    </figure>
     <h3>06.2 아쉬웠던 점에서 채우는 부분</h3>
     <div class="tw"><table>
       <tr><th>아쉬웠던 점</th><th>채우는 방법</th></tr>
@@ -290,6 +394,21 @@
         <li>다음 구간으로 넘어갈 때 동료를 한 명씩 영입한다.</li>
         <li>여섯 명이 차면, 다 키운 파티로 마지막 보스와 싸운다.</li>
       </ol>
+      <div class="shots">
+        <figure><a href="img/recruit.jpg" target="_blank" rel="noopener"><img src="img/recruit.jpg" alt="프로토타입 화면: 영입할 동료 세 명 중 한 명을 고른다" loading="lazy"></a><figcaption>보스를 고르면 그 사도가 동료가 된다</figcaption></figure>
+        <figure><a href="img/shop.jpg" target="_blank" rel="noopener"><img src="img/shop.jpg" alt="프로토타입 화면: 상점에서 성장 재화로 사도를 한 단계씩 키운다" loading="lazy"></a><figcaption>상점에서 누구를 먼저 키울지 정한다</figcaption></figure>
+        <figure><a href="img/battle.jpg" target="_blank" rel="noopener"><img src="img/battle.jpg" alt="프로토타입 화면: 아이리스와 동료 두 명이 보스와 자동으로 싸운다" loading="lazy"></a><figcaption>전투는 자동이고, 위쪽에 성장 단계가 보인다</figcaption></figure>
+      </div>
+      <p class="note">화면을 누르면 크게 볼 수 있다. 직접 만든 프로토타입을 캡처한 것이다. 캐릭터 그림은 임시로 그린 것이며 게임의 원화가 아니다.</p>
+      <figure class="card" style="margin-top:14px">
+        <div class="bars">
+          <h4>자동 플레이 200판의 완주율</h4>
+          <div class="row"><div class="lab">한 번도 키우지 않음<span>34%</span></div><div class="track"><div class="fill soft" style="width:34%;opacity:.5"></div></div></div>
+          <div class="row"><div class="lab">동료만 키움 (아이리스는 그대로)<span>57%</span></div><div class="track"><div class="fill" style="width:57%;opacity:.7"></div></div></div>
+          <div class="row"><div class="lab">아이리스와 동료를 함께 키움<span>85%</span></div><div class="track"><div class="fill" style="width:85%"></div></div></div>
+        </div>
+        <figcaption>성장이 결과를 바꾸고, 그중 시작 사도의 성장이 차지하는 몫이 크다.</figcaption>
+      </figure>
       <div class="tw"><table class="num">
         <tr><th>자동 플레이 200판</th><th>완주율</th><th>일반 전투 길이 (1구간 → 6구간)</th></tr>
         <tr><td>한 번도 키우지 않음</td><td>34%</td><td>약 31초 → 19초</td></tr>
