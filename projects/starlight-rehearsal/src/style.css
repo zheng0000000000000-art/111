@@ -193,3 +193,5 @@ b { font-weight: 700; } .small { font-size: 13px; color: var(--ink2); } s { text
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 .auto-status {display:inline-flex;align-items:center;padding:5px 9px;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;} .pt {cursor:default;}
+
+.node.rest {border-radius:14px;} .node.open.rest {color:#267e65;} .restroom .mlist {width:100%;} .restroom .btn.big {align-self:flex-end;}
