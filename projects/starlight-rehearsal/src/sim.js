@@ -55,7 +55,7 @@ class Battle {
     if (u.shield > 0) { u.shT -= dt; if (u.shT <= 0) u.shield = 0; }
     if (u.def.enrage && !u.enraged && u.hp < u.maxHp * 0.5) { u.enraged = true; u.buffs.push({ s: 'aspd', v: 0.5, d: 999, key: 'enr' }, { s: 'out', v: 0.15, d: 999, key: 'enr2' }); this.emit({ t: 'say', u, text: '직접 볼 필요는 없다니까!' }); }
     u.ultT -= dt;
-    if (u.def.adlib) u.sp = Math.min(u.spMax, u.sp + (u.spr + bsum(u, 'spr')) * dt);
+    if (u.def.adlib) u.sp = Math.min(u.spMax, u.sp + (u.spr + bsum(u, 'spr') + u.spMax * bsum(u, 'sprPct')) * dt);
     if (u.stun > 0) { u.stun -= dt; u.walk = false; return; }
     if (u.lock > 0) { u.lock -= dt; return; }
     const foes = this.foes(u); if (!foes.length) { u.walk = false; return; }
@@ -69,7 +69,7 @@ class Battle {
       u.atkT = u.def.as || 1.25; u.a.atk = 1;
       if (u.range > 100) this.emit({ t: 'proj', u, tg });
       this.hit(u, tg, 1, 'basic');
-      if (u.def.adlib) u.sp = Math.min(u.spMax, u.sp + 8);
+      if (u.def.adlib) u.sp = Math.min(u.spMax, u.sp + 0);
       const p = u.def.passive; if (p && p.on === 'atk' && this.r() < p.chance) { u.st.proc++; this.emit({ t: 'proc', u, name: p.name }); this.run(u, p.fx, { type: 'passive', cur: tg.alive ? tg : null }); }
     }
   }
@@ -113,7 +113,7 @@ class Battle {
           case 'buff': case 'debuff': this.addBuff(tg, { s: f.s, v: f.v, d: f.d, key: u.uid + ctx.type + f.s + (f.key || '') }); this.emit({ t: f.k, u: tg, s: f.s }); break;
           case 'bleed': this.addBuff(tg, { s: 'bleed', v: u.atk * f.m * (1 + u.skillBonus) * u.synDmg * affinity(u.temper, tg.temper), d: f.d, acc: 0, src: u, key: u.uid + ctx.type + 'bleed' }); break;
           case 'stun': { const d = f.d * (tg.boss ? 0.4 : 1); tg.stun = Math.max(tg.stun, d); this.emit({ t: 'stun', u: tg }); break; }
-          case 'sp': if (tg.def.adlib) { tg.sp = Math.min(tg.spMax, tg.sp + f.v); this.emit({ t: 'sp', u: tg }); } break;
+          case 'sp': if (tg.def.adlib) { tg.sp = Math.max(0, Math.min(tg.spMax, tg.sp + f.v)); this.emit({ t: 'sp', u: tg }); } break;
           case 'cdr': tg.ultT -= f.v; this.emit({ t: 'sp', u: tg }); break;
         }
       }
@@ -141,19 +141,12 @@ class Battle {
 }
 
 /* 전투 편성: 막 · 종류 · 기질 · 보스 별 수에 따라 적을 만든다 */
-function buildEncounter(act, kind, temper, star, r) {
-  const mk = (base, hpM, atkM, tp, extra) => ({ temper: tp, def: { ...base, ...extra, id: base.kind, hp: Math.round(MOB_HP * base.hp * hpM), atk: MOB_ATK * base.atk * atkM, spMax: 100, sp0: 0 } });
-  const pool = act < 1 ? ['dust', 'dust', 'bat'] : act < 2 ? ['dust', 'bat', 'tin', 'dust'] : ['dust', 'bat', 'tin', 'ghost'];
-  const el = kind === 'elite' ? TUNE.elite : 1, hpM = TUNE.mobHp[act] * el, atkM = TUNE.mobAtk[act] * el;
-  const offT = () => r() < 0.75 ? temper : TEMPER_KEYS[r() * 5 | 0];
-  const wave = n => { const w = []; for (let i = 0; i < n; i++) w.push(mk(MOBS[i === 0 ? (act > 0 && r() < 0.5 ? 'tin' : 'dust') : pool[r() * pool.length | 0]], hpM, atkM, offT())); return w; };
-  if (kind === 'boss') {
-    const B = BOSSES[act], s = TUNE.star[star];
-    const boss = mk(B, TUNE.bossHp[act] * s, TUNE.bossAtk[act] * (1 + (s - 1) * 0.6), B.temper, { boss: true });
-    const adds = act === 0 ? [] : wave(Math.min(1 + (act >> 1), 3)).map(a => (a.def.hp = Math.round(a.def.hp * 0.8), a));
-    return { boss: B, waves: act >= 3 ? [wave(TUNE.waves[act][0] - 1), [boss, ...adds]] : [[boss, ...adds]] };
-  }
-  return { waves: TUNE.waves[act].map(n => wave(n)) };
+function buildEncounter(act, kind, temper, star, r, party) {
+ const members=party&&party.length?party:[{id:'iris',stage:0}], n=members.length;
+ const hp=members.reduce((s,m)=>s+CHARS[m.id].hp*STAGES[m.stage].stat,0)/n, atk=members.reduce((s,m)=>s+CHARS[m.id].atk*STAGES[m.stage].stat,0)/n;
+ const scale=act===0?.8:1+.4*act, boss=kind==='boss', b=boss?BOSSES[act]:MOBS.dust, mult=boss?[1,1.4,1.8][star]:1;
+ const def={...b,id:b.kind,boss,hp:Math.max(1,Math.round(hp*scale*mult*(boss?2.5+2.2*n:3.5))),atk:atk*scale*mult*(boss?.08+.025*n:.12),spMax:100,sp0:0};
+ return {boss:boss?b:null,waves:[[{def,temper:boss?b.temper:temper}]]};
 }
 function partyUnits(party) {
   const tempers = party.map(m => m.temper), syn = synergyOf(tempers);

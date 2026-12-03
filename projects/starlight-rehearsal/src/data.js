@@ -3,252 +3,6461 @@
    단원 한 명 = 객체 하나. 스킬은 공통 효과(fx) 조합으로만 적는다. */
 
 const TEMPERS = {
-  sun:   { name: '햇살', color: '#ffb52e' },
-  frost: { name: '서리', color: '#5cc8ff' },
-  ember: { name: '불씨', color: '#ff6a4d' },
-  gale:  { name: '바람', color: '#3fd49a' },
-  shade: { name: '그늘', color: '#a184ff' },
-  prism: { name: '무지개', color: '#ff8ad1' },
+  sun:   { name: '순수', color: '#ffb52e' },
+  frost: { name: '냉정', color: '#5cc8ff' },
+  ember: { name: '광기', color: '#ff6a4d' },
+  gale:  { name: '활발', color: '#3fd49a' },
+  shade: { name: '우울', color: '#a184ff' },
+  prism: { name: '공명', color: '#ff8ad1' },
 };
 const TEMPER_KEYS = ['sun', 'frost', 'ember', 'gale', 'shade'];
-// 불씨 → 햇살 → 서리 → 불씨, 바람 ↔ 그늘
+// 광기 → 순수 → 냉정 → 광기, 활발 ↔ 우울
 const BEATS = { ember: 'sun', sun: 'frost', frost: 'ember', gale: 'shade', shade: 'gale' };
-const AFF_GOOD = 1.3, AFF_BAD = 0.85;
+const AFF_GOOD = 1.5, AFF_BAD = 0.75;
 
 const STAGES = [
-  { name: '★3 견습',     short: '★3',   stat: 1,   skill: 0,   cost: 12, note: '갓 합류한 모습' },
-  { name: '대본 숙지',   short: '숙지', stat: 1,   skill: 0.4, cost: 20, note: '스킬 피해 +40%' },
-  { name: '★5 주역',     short: '★5',   stat: 1.3, skill: 0.4, cost: 32, note: '체력·공격력 ×1.3' },
-  { name: '앙코르 각성', short: '각성', stat: 1.3, skill: 1.0, cost: null, note: '스킬 피해 +100% · 각성 효과 해금' },
+  { name: '3성 · 기본',     short: '★3',   stat: 1,   skill: 0,   cost: 12, note: '갓 합류한 모습' },
+  { name: '스킬 레벨 상승',   short: '숙지', stat: 1,   skill: 0.4, cost: 20, note: '스킬 피해 +40%' },
+  { name: '5성',     short: '★5',   stat: 1.3, skill: 0.4, cost: 32, note: '체력·공격력 ×1.3' },
+  { name: '어사이드 2단계', short: '각성', stat: 1.3, skill: 1.0, cost: null, note: '스킬 피해 +100% · 각성 효과 해금' },
 ];
-const SYNERGY = [[6, 0.7], [4, 0.4], [2, 0.2]];
+const SYNERGY = [[6, 1], [4, 0.55], [2, 0.2]];
 const ROLE = { dealer: '딜러', tank: '탱커', support: '서포터' };
 const ROWN = { front: '전열', mid: '중열', back: '후열' };
 
 const CHARS = {
-  /* ── 주연(픽업) 3명 ── */
-  lumi: {
-    name: '루미', title: '조명실의 견습 마법사', temper: 'sun', role: 'dealer', row: 'back',
-    hp: 760, atk: 74, spr: 5, ultCd: 26, lead: true,
-    look: { skin: '#ffe6d5', hair: '#ffd45e', style: 'twin', bangs: 'split', eye: '#ff7a59', eyes: 'round', outfit: '#5546c9', trim: '#ffd45e', acc: 'witch', accColor: '#3b2d9c', weapon: 'lantern' },
-    tagline: '“어두운 데 서 있지 마. 내가 비춰 줄게!”',
-    bio: '극단 조명실에서 먹고 자는 견습 마법사. 무대 위 누구든 가장 예쁘게 비추는 게 꿈인데, 정작 본인은 조명을 받으면 얼어붙는다.',
-    likes: '갓 닦은 전구, 암전 직전의 3초', habit: '긴장하면 등불을 껐다 켰다 한다',
-    play: ['기본 공격이 가끔 <b>조명</b>을 걸어 적이 받는 피해를 늘려요.', '<b>핀 조명</b>으로 한 명을 깊게 표시한 뒤 <b>풀 라이트 업!</b>으로 전체를 터뜨려요.', 'SP를 채워 주는 동료나 공격 속도를 올려 주는 동료와 만나면 표정이 달라져요.'],
-    passive: { name: '스포트라이트', on: 'atk', chance: 0.25, fx: [{ k: 'dmg', to: 'e1', m: 0.8 }, { k: 'debuff', to: 'e1', s: 'vuln', v: 0.12, d: 4 }] },
-    adlib: { name: '핀 조명', fx: [{ k: 'dmg', to: 'e1', m: 4.2 }, { k: 'debuff', to: 'e1', s: 'vuln', v: 0.3, d: 8 }] },
-    ult: { name: '풀 라이트 업!', fx: [{ k: 'buff', to: 'self', s: 'spr', v: 8, d: 10 }, { k: 'dmg', to: 'eAll', m: 2.6 }, { k: 'dmg', to: 'eAll', m: 2.2 }] },
-    awaken: { name: '앙코르 조명', desc: '조명에 걸린 적에게 하이라이트 피해 +50%, 아군 전체 공격력 +20% 8초', ultMod: { vsMarked: 0.5 }, ultAdd: [{ k: 'buff', to: 'aAll', s: 'atk', v: 0.2, d: 8 }] },
-    combos: [
-      { name: 'SP 공급 조합', ids: ['ribbon', 'kero', 'ciel'], why: 'SP를 채워 줘서 핀 조명을 훨씬 자주 써요' },
-      { name: '공격 속도 조합', ids: ['carol', 'grem', 'bark'], why: '공격이 빨라져 스포트라이트가 자주 터져요' },
+  "iris": {
+    "id": "iris",
+    "name": "아이리스",
+    "title": "순수 · 딜러",
+    "temper": "sun",
+    "role": "dealer",
+    "row": "back",
+    "hp": 93,
+    "atk": 12.63,
+    "defP": 3.6325,
+    "defM": 3.6325,
+    "attackType": "물리",
+    "spMax": 400,
+    "sp0": 0,
+    "spr": 20,
+    "ultCd": 35,
+    "portrait": null,
+    "lead": true,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 0
+    },
+    "bio": "Lv.10 수치 기준 근사. 강화 공격(4타마다)은 25% 확률 발동으로, 정령 꼬임 추가 피해·감전은 대상이 받는 피해 증가 10초로, 고학년의 녹지화 지대(주기 피해)와 꽃은 전체 피해 두 번으로 옮겼다. 공격력 1위 대상 지정과 뿌듯함(강화 저학년)은 미구현.",
+    "join": "아이리스 합류!",
+    "passive": {
+      "name": "강화 공격",
+      "on": "atk",
+      "chance": 0.25,
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "e1",
+          "m": 1
+        },
+        {
+          "k": "debuff",
+          "to": "e1",
+          "s": "vuln",
+          "v": 0.1,
+          "d": 3
+        }
+      ]
+    },
+    "adlib": {
+      "name": "브언개 프억포웅",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "e1",
+          "m": 15.75
+        },
+        {
+          "k": "debuff",
+          "to": "e1",
+          "s": "vuln",
+          "v": 0.3,
+          "d": 10
+        }
+      ]
+    },
+    "ult": {
+      "name": "자르아나라 나므나므",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "sprPct",
+          "v": 0.075,
+          "d": 10
+        },
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 12.5
+        },
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 10.5
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 1명 피해 1575% / 적 1명 받는 피해 +30% 10초",
+      "자신 SP 초당 7.5% 회복 10초 / 적 전체 피해 1250% / 적 전체 피해 1050%"
     ],
-    notes: [
-      { id: 'a', text: '조명이 걸린 적에게 하이라이트 맞히기', test: s => s.ultMarked > 0, story: '“봤어? 방금 그거, 조명이 먼저 닿았으니까 더 환하게 터진 거야. …우연 아니거든!”' },
-      { id: 'b', text: '한 전투에서 핀 조명 4번 쓰기', test: s => s.adlib >= 4, story: '“SP가 이렇게 빨리 차는 건 처음이야. 손이 바빠서 떨 시간도 없네.”' },
-      { id: 'c', text: '각성한 루미로 하이라이트 쓰기', test: s => s.ultAwk > 0, story: '“이번엔 나도 빛 안에 서 있었어. 생각보다… 따뜻하더라.”' },
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 1명 피해 1575% / 적 1명 받는 피해 +30% 10초",
+      "자신 SP 초당 7.5% 회복 10초 / 적 전체 피해 1250% / 적 전체 피해 1050%"
     ],
-    join: '저, 저도 같이 가도 돼? 조명은 내가 들게!', lines: { start: '조, 조명 체크 끝! 리허설 시작할게, 단장!', ult: '전부 다— 환하게!', win: '무대 밝기, 합격!', grow: ['대본에 형광펜 다 칠했어!', '주역이라니… 등불이 떨려.', '이제 내가 서 있는 곳이 무대 한가운데야.'] },
-    events: [
-      { title: '꺼진 전구 하나', text: ['객석 끝자리 전구 하나가 나가 있다.', '루미: “저 자리에 앉은 사람은 무대가 반쯤 어두울 텐데… 단장, 잠깐만 기다려 줄래?”', '사다리 위에서 루미가 전구를 갈아 끼운다. 손이 익숙하다.'] },
-      { title: '암전 3초', text: ['루미: “암전 직전 3초가 제일 좋아. 다들 숨을 참고 있잖아.”', '“그 3초 뒤에 누굴 비출지 내가 정하는 거야. 책임이 무겁지. 그래서 좋아.”'] },
-      { title: '빛을 받는 연습', text: ['빈 무대. 루미가 혼자 조명 아래 서 보고는 곧장 뛰어나온다.', '루미: “못 하겠어! 눈이 부셔서가 아니라… 다들 날 볼 거잖아.”', '“단장이 객석에 앉아 있으면… 한 번 더 해 볼게.”'] },
-      { title: '오래된 큐시트', text: ['조명실 서랍에서 낡은 큐시트가 나온다. 구석마다 작은 별표.', '루미: “선배 조명 감독님 거야. 별표는 ‘여기서 배우를 믿어라’는 뜻이래.”', '“내 큐시트엔 단장 자리에도 별표를 쳐 뒀어.”'] },
+    "notes": [
+      {
+        "id": "a",
+        "text": "받는 피해 증가 대상에게 고학년 스킬 사용",
+        "story": "스킬 연계 확인"
+      },
+      {
+        "id": "b",
+        "text": "한 전투에서 저학년 4회 사용",
+        "story": "SP 공급 효과 확인"
+      },
+      {
+        "id": "c",
+        "text": "어사이드 2단계에서 고학년 사용",
+        "story": "성장 효과 확인"
+      }
     ],
-  },
-  moka: {
-    name: '모카', title: '무너지지 않는 대도구 반장', temper: 'shade', role: 'tank', row: 'front',
-    hp: 1560, atk: 46, spr: 5, ultCd: 30, lead: true,
-    look: { skin: '#f6d2b8', hair: '#6b4a3a', style: 'pony', bangs: 'side', eye: '#3fb8a0', eyes: 'sleepy', outfit: '#c8553d', trim: '#ffe08a', acc: 'goggles', accColor: '#7ad7ff', weapon: 'hammer' },
-    tagline: '“…세트는 내가 받칠게. 넌 연기나 해.”',
-    bio: '무대 세트를 혼자 세우고 혼자 받치는 대도구 반장. 말수가 적고 늘 졸려 보이지만, 공연 중에 세트가 흔들린 적은 한 번도 없다.',
-    likes: '수평이 맞는 바닥, 낮잠', habit: '아무 데나 망치를 베고 잔다',
-    play: ['맞을 때마다 가끔 <b>보호막</b>이 생겨서 좀처럼 쓰러지지 않아요.', '<b>세트 전환!</b>으로 보호막을 두르고, 보호막이 있을 때 <b>무대 붕괴</b>를 쓰면 훨씬 아파요.', '보호막을 얹어 주는 동료, 그 뒤에서 마음껏 때리는 딜러와 잘 맞아요.'],
-    passive: { name: '버팀목', on: 'hit', chance: 0.2, fx: [{ k: 'shield', to: 'self', p: 0.06, d: 6 }] },
-    adlib: { name: '세트 전환!', fx: [{ k: 'shield', to: 'self', p: 0.25, d: 8 }, { k: 'dmg', to: 'eAll', m: 1.8 }, { k: 'debuff', to: 'eAll', s: 'weak', v: 0.15, d: 5 }] },
-    ult: { name: '무대 붕괴', fx: [{ k: 'dmg', to: 'eAll', m: 5.2, ifShield: 0.6 }, { k: 'stun', to: 'eAll', d: 2 }] },
-    awaken: { name: '안전 제일', desc: '하이라이트를 쓸 때 아군 전체에게 보호막(모카 최대 체력의 15%) 8초, 받는 피해 -20% 8초', ultAdd: [{ k: 'shield', to: 'aAll', p: 0.15, d: 8 }, { k: 'buff', to: 'aAll', s: 'guard', v: 0.2, d: 8 }] },
-    combos: [
-      { name: '철벽 조합', ids: ['popo', 'aria', 'kero'], why: '보호막과 회복이 겹쳐 모카가 끝까지 서 있어요' },
-      { name: '뒷심 조합', ids: ['sol', 'jin', 'nunu'], why: '모카가 버티는 동안 뒤에서 큰 피해를 넣어요' },
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
     ],
-    notes: [
-      { id: 'a', text: '보호막을 두른 채 하이라이트 쓰기', test: s => s.ultShield > 0, story: '“…보호막 있을 때 내려치면 반동이 덜해. 그래서 더 세게 칠 수 있어. 그뿐이야.”' },
-      { id: 'b', text: '한 전투에서 파티가 받은 피해의 절반 이상 받아 내기', test: s => s.takenShare >= 0.5 && s.party >= 3, story: '“다들 멀쩡하지? …그럼 됐어. 난 좀 잘게.”' },
-      { id: 'c', text: '각성한 모카로 하이라이트 쓰기', test: s => s.ultAwk > 0, story: '“세트만 받치는 줄 알았는데, 너희도 받칠 수 있더라. …나쁘지 않네.”' },
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "자르아나라 나므나므",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": [
+      {
+        "name": "SP 공급 조합",
+        "ids": [
+          "apostle9",
+          "apostle41",
+          "apostle58",
+          "apostle16",
+          "apostle19"
+        ],
+        "why": "스킬을 더 자주 사용"
+      },
+      {
+        "name": "공격 속도 조합",
+        "ids": [
+          "apostle56",
+          "apostle32",
+          "apostle54",
+          "apostle16",
+          "apostle19"
+        ],
+        "why": "기본 공격을 더 자주 사용"
+      }
+    ]
+  },
+  "apostle1": {
+    "id": "apostle1",
+    "name": "네티",
+    "title": "광기 · 탱커",
+    "temper": "ember",
+    "role": "tank",
+    "row": "front",
+    "hp": 138,
+    "atk": 10.535,
+    "defP": 4.230833333333333,
+    "defM": 4.230833333333333,
+    "attackType": "물리",
+    "spMax": 300,
+    "sp0": 150,
+    "spr": 25,
+    "ultCd": 30,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%84%A4%ED%8B%B0.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 1
+    },
+    "bio": "저학년 방어력 증가 뺌. 고학년 집착(공속 +300%)을 공속 증가로",
+    "join": "네티 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "낙석 조심",
+      "fx": [
+        {
+          "k": "shield",
+          "to": "aAll",
+          "p": 0.2,
+          "d": 6
+        }
+      ]
+    },
+    "ult": {
+      "name": "기가 드릴 차지",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "aspd",
+          "v": 1,
+          "d": 6
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "아군 전체 보호막 시전자 최대 체력의 20%",
+      "자신 공격 속도 +100% 6초"
     ],
-    join: '…세트 옮길 일 있으면 불러.', lines: { start: '…세트 점검 끝. 가자, 단장.', ult: '전부, 엎는다.', win: '수평 맞음. 이상 무.', grow: ['…대본? 읽었어. 진짜야.', '주역이라. 잠은 줄겠네.', '이제 뭐가 쓰러져도 내가 받쳐.'] },
-    events: [
-      { title: '삐걱이는 계단', text: ['무대 뒤 계단 세 번째 칸이 삐걱인다.', '모카가 말없이 못 두 개를 박고, 직접 세 번 밟아 본다.', '모카: “…이제 누가 뛰어 내려와도 돼.”'] },
-      { title: '망치 베개', text: ['모카가 망치를 베고 자고 있다. 깨우려 하자 눈만 뜬다.', '모카: “자는 거 아니야. 바닥 소리 듣는 거야. 세트가 틀어지면 소리가 달라지거든.”', '…그러고는 다시 잔다.'] },
-      { title: '아무도 모르는 일', text: ['모카: “관객은 세트가 안 무너진 걸 기억 못 해. 당연하니까.”', '“…괜찮아. 당연한 걸 만드는 게 내 일이니까.”', '“근데 단장은 기억해 줘도 돼.”'] },
-      { title: '첫 커튼콜', text: ['모카: “나보고 커튼콜에 나오래. 대도구가 인사를 왜 해.”', '“…인사 연습? 싫은데. …한 번만이야.”', '꾸벅. 생각보다 깊은 인사였다.'] },
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "아군 전체 보호막 시전자 최대 체력의 20%",
+      "자신 공격 속도 +100% 6초"
     ],
-  },
-  ciel: {
-    name: '시엘', title: '막이 오르면 달라지는 가수', temper: 'frost', role: 'support', row: 'mid',
-    hp: 900, atk: 50, spr: 6, ultCd: 30, lead: true,
-    look: { skin: '#fdeadf', hair: '#bfe6ff', style: 'long', bangs: 'straight', eye: '#7a6cff', eyes: 'sharp', outfit: '#f4f1ff', trim: '#7a6cff', acc: 'halo', accColor: '#ffd45e', weapon: 'mic' },
-    tagline: '“한 소절만 더. 다 같이, 앙코르.”',
-    bio: '평소엔 차갑고 깐깐한 음악 감독. 그런데 막이 오르면 누구보다 먼저 박자를 타고, 동료의 목소리를 제일 크게 만들어 준다.',
-    likes: '정확한 박자, 남이 부르는 자기 노래', habit: '화나면 계이름으로 잔소리한다',
-    play: ['혼자서는 약해요. 대신 <b>동료 전원을 한 단계 위로</b> 끌어올려요.', '<b>돌림노래</b>로 공격 속도를 올리고, <b>앙코르!</b>로 모두의 SP와 피해를 한꺼번에 채워요.', '하이라이트가 강한 동료가 많을수록, 평타가 빠른 동료가 많을수록 값어치가 커져요.'],
-    passive: { name: '화음', on: 'atk', chance: 0.3, fx: [{ k: 'heal', to: 'aLow', p: 0.1 }] },
-    adlib: { name: '돌림노래', fx: [{ k: 'buff', to: 'aAll', s: 'aspd', v: 0.3, d: 8 }, { k: 'heal', to: 'aAll', p: 0.12 }] },
-    ult: { name: '앙코르!', fx: [{ k: 'sp', to: 'aAll', v: 60 }, { k: 'buff', to: 'aAll', s: 'out', v: 0.4, d: 10 }, { k: 'dmg', to: 'eAll', m: 2.0 }] },
-    awaken: { name: '커튼콜 메들리', desc: '하이라이트를 쓸 때 다른 아군의 하이라이트 대기시간 6초 감소', ultAdd: [{ k: 'cdr', to: 'aOthers', v: 6 }] },
-    combos: [
-      { name: '하이라이트 연타 조합', ids: ['jin', 'sol', 'nunu'], why: '앙코르로 큰 스킬을 더 자주, 더 세게 써요' },
-      { name: '평타 폭풍 조합', ids: ['tan', 'bark', 'aurora'], why: '돌림노래의 공격 속도가 평타 딜러에게 그대로 얹혀요' },
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
     ],
-    notes: [
-      { id: 'a', text: '동료 3명 이상과 함께 앙코르! 쓰기', test: s => s.ultParty >= 4, story: '“방금 들었어? 넷이 한 박자였어. …칭찬이야. 드물게 하는.”' },
-      { id: 'b', text: '한 전투에서 화음 5번 울리기', test: s => s.proc >= 5, story: '“내 목소리는 작아도 돼. 네 목소리 밑에 깔려 있으면 그걸로 충분해.”' },
-      { id: 'c', text: '각성한 시엘로 하이라이트 쓰기', test: s => s.ultAwk > 0, story: '“앙코르는 관객이 외치는 거야. 근데 오늘은… 내가 먼저 외치고 싶었어.”' },
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "기가 드릴 차지",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle2": {
+    "id": "apostle2",
+    "name": "시스트",
+    "title": "광기 · 딜러",
+    "temper": "ember",
+    "role": "dealer",
+    "row": "mid",
+    "hp": 43,
+    "atk": 8.765,
+    "defP": 2.1333333333333333,
+    "defM": 2.13,
+    "attackType": "물리",
+    "spMax": 300,
+    "sp0": 0,
+    "spr": 25,
+    "ultCd": 24,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%8B%9C%EC%8A%A4%ED%8A%B8.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 2
+    },
+    "bio": "처치 시 SP 회복을 항상 SP 회복으로",
+    "join": "시스트 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "총알 배송",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eLow",
+          "m": 2.4
+        },
+        {
+          "k": "sp",
+          "to": "self",
+          "v": 30
+        }
+      ]
+    },
+    "ult": {
+      "name": "플렉스 건",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "out",
+          "v": 0.33,
+          "d": 10
+        },
+        {
+          "k": "sp",
+          "to": "self",
+          "v": 62
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "체력 낮은 적 1명 피해 240% / 자신 SP +30",
+      "자신 주는 피해 +33% 10초 / 자신 SP +62"
     ],
-    join: '박자는 내가 맞출게. 따라오기나 해.', lines: { start: '박자 틀리면 처음부터야. 시작해, 단장.', ult: '다 같이— 앙코르!', win: '음정, 박자, 합격.', grow: ['악보는 진작 외웠어. 당연하잖아.', '주역… 뭐, 실력대로 된 거지.', '오늘은 박자 틀려도 봐줄게. 오늘만.'] },
-    events: [
-      { title: '계이름 잔소리', text: ['시엘: “도, 레, 미— 거기! 미가 낮잖아. 솔직히 솔까지 틀렸어.”', '혼나던 단원이 웃음을 터뜨리자 시엘의 귀가 빨개진다.', '시엘: “…웃기려고 한 거 아니거든.”'] },
-      { title: '남이 부르는 내 노래', text: ['복도에서 누군가 시엘의 곡을 흥얼거린다. 음정은 엉망이다.', '시엘은 고쳐 주지 않고, 문 뒤에서 끝까지 듣는다.', '시엘: “…틀려도 좋더라. 내 노래가 걔 거가 된 거니까.”'] },
-      { title: '메트로놈', text: ['시엘의 책상엔 멈춘 메트로놈이 있다.', '시엘: “혼자 연습할 땐 저게 필요했어. 지금은… 너희 발소리가 박자야.”', '“그러니까 지각하지 마. 박자 흐트러져.”'] },
-      { title: '마이크를 넘기는 사람', text: ['시엘: “가수가 제일 빛나는 순간이 언젠지 알아?”', '“마이크를 객석으로 넘길 때야. 다들 따라 부르면… 그게 내 최고음이야.”'] },
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "체력 낮은 적 1명 피해 240% / 자신 SP +30",
+      "자신 주는 피해 +33% 10초 / 자신 SP +62"
     ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "플렉스 건",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
   },
-
-  /* ── 동료 16명 ── */
-  popo: {
-    name: '포포', title: '인형 탈 담당', temper: 'sun', role: 'tank', row: 'front', hp: 1500, atk: 40, spr: 5, ultCd: 30,
-    look: { skin: '#ffe2cc', hair: '#ff9f6b', style: 'bob', bangs: 'straight', eye: '#6b4a3a', eyes: 'happy', outfit: '#ffd45e', trim: '#ff7a59', acc: 'bunny', weapon: 'shield' },
-    bio: '탈을 쓰면 용감해지는 겁쟁이. 탈 안에서 다 듣고 있다.', join: '탈 쓰고 가도 되죠?!',
-    adlib: { name: '다 같이 숨어!', fx: [{ k: 'shield', to: 'aAll', p: 0.18, d: 8 }] },
-    ult: { name: '탈 박치기', fx: [{ k: 'dmg', to: 'eAll', m: 2.4 }, { k: 'debuff', to: 'eAll', s: 'weak', v: 0.15, d: 6 }] },
-    awaken: { desc: '하이라이트를 쓸 때 자신 받는 피해 -30% 8초', ultAdd: [{ k: 'buff', to: 'self', s: 'guard', v: 0.3, d: 8 }] },
+  "apostle3": {
+    "id": "apostle3",
+    "name": "네르",
+    "title": "광기 · 서포터",
+    "temper": "ember",
+    "role": "support",
+    "row": "front",
+    "hp": 84,
+    "atk": 8.805,
+    "defP": 2.7908333333333335,
+    "defM": 2.7975,
+    "attackType": "마법",
+    "spMax": 510,
+    "sp0": 255,
+    "spr": 34,
+    "ultCd": 36,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%84%A4%EB%A5%B4.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 3
+    },
+    "bio": "치명 피해 증가를 공격 증가로",
+    "join": "네르 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "세계수의 계시",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "out",
+          "v": 0.51,
+          "d": 7
+        }
+      ]
+    },
+    "ult": {
+      "name": "엘드르의 축복",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 9.8
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "아군 전체 주는 피해 +51% 7초",
+      "적 전체 피해 980% / 아군 전체 치명 피해 +47% 12초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "아군 전체 주는 피해 +51% 7초",
+      "적 전체 피해 980% / 아군 전체 치명 피해 +47% 12초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "엘드르의 축복",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
   },
-  ribbon: {
-    name: '리본', title: '의상실 막내', temper: 'sun', role: 'support', row: 'back', hp: 860, atk: 48, spr: 4, ultCd: 30,
-    look: { skin: '#ffe9dc', hair: '#ff9ec4', style: 'bun', bangs: 'straight', eye: '#c94f8a', eyes: 'round', outfit: '#fff1f6', trim: '#ff5d8f', acc: 'ribbon', accColor: '#ff5d8f', weapon: 'wand' },
-    bio: '바늘보다 수다가 빠르다. 응원이 곧 SP.', join: '치수 재 드릴게요, 응원도요!',
-    adlib: { name: '실밥 정리', fx: [{ k: 'dmg', to: 'e1', m: 2.0 }, { k: 'debuff', to: 'e1', s: 'weak', v: 0.25, d: 6 }] },
-    ult: { name: '의상 체인지!', fx: [{ k: 'buff', to: 'aAll', s: 'spr', v: 9, d: 9 }, { k: 'debuff', to: 'e1', s: 'vuln', v: 0.3, d: 10 }] },
-    awaken: { desc: '하이라이트를 쓸 때 아군 전체 SP +25', ultAdd: [{ k: 'sp', to: 'aAll', v: 25 }] },
+  "apostle4": {
+    "id": "apostle4",
+    "name": "벨벳",
+    "title": "냉정 · 탱커",
+    "temper": "frost",
+    "role": "tank",
+    "row": "front",
+    "hp": 153,
+    "atk": 7.22,
+    "defP": 3.7258333333333336,
+    "defM": 3.3233333333333333,
+    "attackType": "물리",
+    "spMax": 400,
+    "sp0": 0,
+    "spr": 26,
+    "ultCd": 44,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%B2%A8%EB%B2%B3.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 4
+    },
+    "bio": "도발·넉백 뺌. 받는 물리 피해 감소를 보호막으로",
+    "join": "벨벳 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "그냥 다 덤벼!",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "e1",
+          "m": 1
+        },
+        {
+          "k": "shield",
+          "to": "self",
+          "p": 0.3,
+          "d": 6
+        }
+      ]
+    },
+    "ult": {
+      "name": "마법 : 원심 분리",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 1.6
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 1명 피해 100% / 자신 보호막 시전자 최대 체력의 30%",
+      "적 전체 피해 160%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 1명 피해 100% / 자신 보호막 시전자 최대 체력의 30%",
+      "적 전체 피해 160%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "마법 : 원심 분리",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
   },
-  nunu: {
-    name: '누누', title: '꽃가루 대포수', temper: 'sun', role: 'dealer', row: 'mid', hp: 780, atk: 70, spr: 5, ultCd: 26,
-    look: { skin: '#f8dcc4', hair: '#8fd66b', style: 'short', bangs: 'side', eye: '#ffb52e', eyes: 'round', outfit: '#3d8f5a', trim: '#ffe08a', acc: 'leaf', weapon: 'megaphone' },
-    bio: '피날레 꽃가루를 한 번도 제때 쏜 적이 없다.', join: '발사 신호만 주세요! …지금인가?',
-    adlib: { name: '꽃가루 오발', fx: [{ k: 'dmg', to: 'eAll', m: 1.9 }, { k: 'bleed', to: 'eAll', m: 0.2, d: 5 }] },
-    ult: { name: '피날레 대포', fx: [{ k: 'dmg', to: 'eLow', m: 7.5 }] },
-    awaken: { desc: '하이라이트가 적 전체에게도 피해 250%', ultAdd: [{ k: 'dmg', to: 'eAll', m: 2.5 }] },
+  "apostle5": {
+    "id": "apostle5",
+    "name": "엘레나",
+    "title": "냉정 · 딜러",
+    "temper": "frost",
+    "role": "dealer",
+    "row": "mid",
+    "hp": 80,
+    "atk": 12.735,
+    "defP": 3.06,
+    "defM": 2.1308333333333334,
+    "attackType": "물리",
+    "spMax": 350,
+    "sp0": 0,
+    "spr": 25,
+    "ultCd": 28,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%97%98%EB%A0%88%EB%82%98.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 5
+    },
+    "bio": "저학년 감전 및 고학년 범위 피해를 공통 효과로 근사. 원작 피해 계수와 데모 계수 차이 유지.",
+    "join": "엘레나 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "전술 드론 MK-2",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 1.2
+        },
+        {
+          "k": "bleed",
+          "to": "eAll",
+          "m": 0.3,
+          "d": 4
+        }
+      ]
+    },
+    "ult": {
+      "name": "코드네임 D - CAT",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 2
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 120% / 적 전체 감전 30% 4초",
+      "적 전체 피해 200%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 120% / 적 전체 감전 30% 4초",
+      "적 전체 피해 200%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "코드네임 D - CAT",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
   },
-  belka: {
-    name: '벨카', title: '검술 지도', temper: 'frost', role: 'tank', row: 'front', hp: 1480, atk: 44, spr: 5, ultCd: 32,
-    look: { skin: '#f3d9c9', hair: '#dfe6f5', style: 'short', bangs: 'side', eye: '#4a7bd6', eyes: 'sharp', outfit: '#2f4a8a', trim: '#cfe0ff', acc: 'none', weapon: 'sword' },
-    bio: '무대 검술은 안 다치는 게 실력이라고 믿는다.', join: '합을 맞추지. 다치지 않게.',
-    adlib: { name: '받아 흘리기', fx: [{ k: 'dmg', to: 'e1', m: 2.2 }, { k: 'shield', to: 'self', p: 0.3, d: 8 }] },
-    ult: { name: '일도양단(안전)', fx: [{ k: 'dmg', to: 'eAll', m: 2.8 }, { k: 'stun', to: 'eAll', d: 1.5 }] },
-    awaken: { desc: '하이라이트 기절 시간 +1.5초', ultAdd: [{ k: 'stun', to: 'eAll', d: 3 }] },
+  "apostle6": {
+    "id": "apostle6",
+    "name": "아멜리아",
+    "title": "냉정 · 서포터",
+    "temper": "frost",
+    "role": "support",
+    "row": "back",
+    "hp": 61,
+    "atk": 7.97,
+    "defP": 2.6633333333333336,
+    "defM": 2.7933333333333334,
+    "attackType": "물리",
+    "spMax": 400,
+    "sp0": 0,
+    "spr": 27,
+    "ultCd": 29,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%95%84%EB%A9%9C%EB%A6%AC%EC%95%84.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 6
+    },
+    "bio": "저학년 감전과 고학년 조건부 기절을 공통 효과로 근사. 기절 조건과 피해 계수는 데모 가안.",
+    "join": "아멜리아 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "새틀라이트 전술폭격",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 1
+        },
+        {
+          "k": "bleed",
+          "to": "eAll",
+          "m": 0.3,
+          "d": 4
+        }
+      ]
+    },
+    "ult": {
+      "name": "초전도 레이저 캐논",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 2.2
+        },
+        {
+          "k": "stun",
+          "to": "eAll",
+          "d": 1.5
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 100% / 적 전체 감전 30% 4초",
+      "적 전체 피해 220% / 적 전체 기절 1.5초 (조건부)"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 100% / 적 전체 감전 30% 4초",
+      "적 전체 피해 220% / 적 전체 기절 1.5초 (조건부)"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "초전도 레이저 캐논",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
   },
-  aria: {
-    name: '아리아', title: '분장실의 약손', temper: 'frost', role: 'support', row: 'back', hp: 880, atk: 46, spr: 6, ultCd: 28,
-    look: { skin: '#fdebe0', hair: '#8fb8ff', style: 'braid', bangs: 'split', eye: '#3f8fd6', eyes: 'sleepy', outfit: '#eaf4ff', trim: '#5cc8ff', acc: 'flower', accColor: '#ffffff', weapon: 'brush' },
-    bio: '분장 붓 하나로 멍도 눈물 자국도 지운다.', join: '자, 얼굴 내밀어요. 금방 끝나요.',
-    adlib: { name: '톡톡 파우더', fx: [{ k: 'heal', to: 'aAll', p: 0.16 }] },
-    ult: { name: '무대 화장', fx: [{ k: 'dmg', to: 'eAll', m: 3.0 }, { k: 'debuff', to: 'eAll', s: 'vuln', v: 0.25, d: 6 }] },
-    awaken: { desc: '하이라이트를 쓸 때 아군 전체 회복 20%', ultAdd: [{ k: 'heal', to: 'aAll', p: 0.2 }] },
+  "apostle7": {
+    "id": "apostle7",
+    "name": "셰럼",
+    "title": "순수 · 탱커",
+    "temper": "sun",
+    "role": "tank",
+    "row": "front",
+    "hp": 125,
+    "atk": 8.13,
+    "defP": 4.230833333333333,
+    "defM": 4.230833333333333,
+    "attackType": "마법",
+    "spMax": 350,
+    "sp0": 175,
+    "spr": 25,
+    "ultCd": 40,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%85%B0%EB%9F%BC.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 7
+    },
+    "bio": "저학년 7회 받는 피해 감소 3%를 공통 효과로 구현. 받는 회복량 증가·고학년 치명타 감소는 미구현",
+    "join": "셰럼 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "위치 아카이브",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "guard",
+          "v": 0.03,
+          "d": 10
+        }
+      ]
+    },
+    "ult": {
+      "name": "생생한 흑역사",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 1.8
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "weak",
+          "v": 0.1,
+          "d": 6
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "아군 전체 받는 피해 -3% (7회 10초)",
+      "적 전체 피해 180% / 적 전체 공격력 -10% 6초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "아군 전체 받는 피해 -3% (7회 10초)",
+      "적 전체 피해 180% / 적 전체 공격력 -10% 6초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "생생한 흑역사",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
   },
-  jin: {
-    name: '진', title: '음향 엔지니어', temper: 'frost', role: 'dealer', row: 'mid', hp: 800, atk: 68, spr: 5, ultCd: 30,
-    look: { skin: '#f0d2bd', hair: '#3d4a6b', style: 'spiky', bangs: 'side', eye: '#5cf2e0', eyes: 'sleepy', outfit: '#232a45', trim: '#5cf2e0', acc: 'headphones', accColor: '#5cf2e0', weapon: 'book' },
-    bio: '하울링조차 무기로 쓴다. 볼륨은 늘 11.', join: '…마이크 체크. 하나, 둘.',
-    adlib: { name: '하울링', fx: [{ k: 'dmg', to: 'eAll', m: 2.0 }, { k: 'debuff', to: 'eAll', s: 'vuln', v: 0.15, d: 4 }] },
-    ult: { name: '볼륨 11', fx: [{ k: 'dmg', to: 'eAll', m: 5.0 }] },
-    awaken: { desc: '하이라이트가 적 전체를 1.5초 기절', ultAdd: [{ k: 'stun', to: 'eAll', d: 1.5 }] },
+  "apostle8": {
+    "id": "apostle8",
+    "name": "다야",
+    "title": "순수 · 딜러",
+    "temper": "sun",
+    "role": "dealer",
+    "row": "back",
+    "hp": 61,
+    "atk": 14.36,
+    "defP": 2.9283333333333332,
+    "defM": 3.06,
+    "attackType": "마법",
+    "spMax": 370,
+    "sp0": 0,
+    "spr": 24,
+    "ultCd": 40,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%8B%A4%EC%95%BC.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 8
+    },
+    "bio": "쓰라림 무작위 2~6명을 전체로. 고학년 기절은 어사이드 2단계 효과라 뺌",
+    "join": "다야 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "다이아 피어스",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "e1",
+          "m": 1.6
+        },
+        {
+          "k": "bleed",
+          "to": "eAll",
+          "m": 0.15,
+          "d": 5
+        }
+      ]
+    },
+    "ult": {
+      "name": "다이아 브레...츄!",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 2
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 1명 피해 160% / 적 전체 출혈 15%, 회복량 -30% 5초",
+      "적 전체 피해 200%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 1명 피해 160% / 적 전체 출혈 15%, 회복량 -30% 5초",
+      "적 전체 피해 200%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "다이아 브레...츄!",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
   },
-  tan: {
-    name: '탄', title: '불 쇼 곡예사', temper: 'ember', role: 'dealer', row: 'front', hp: 1040, atk: 62, spr: 5, ultCd: 22, as: 1.05,
-    look: { skin: '#eec3a2', hair: '#ff5a3d', style: 'spiky', bangs: 'split', eye: '#ffd45e', eyes: 'sharp', outfit: '#3a2238', trim: '#ff9f3d', acc: 'horns', weapon: 'daggers' },
-    bio: '불붙은 건 일단 돌리고 본다. 눈썹이 자주 없다.', join: '불 좀 붙여도 돼? 허락 구하는 척만 했어!',
-    adlib: { name: '불꽃 저글링', fx: [{ k: 'dmg', to: 'eAll', m: 2.2 }, { k: 'heal', to: 'self', p: 0.08 }] },
-    ult: { name: '앵콜 불쇼', fx: [{ k: 'buff', to: 'self', s: 'atk', v: 0.5, d: 8 }, { k: 'buff', to: 'self', s: 'aspd', v: 0.5, d: 8 }] },
-    awaken: { desc: '하이라이트 동안 받는 피해 -30%, 적 전체 피해 300%', ultAdd: [{ k: 'buff', to: 'self', s: 'guard', v: 0.3, d: 8 }, { k: 'dmg', to: 'eAll', m: 3.0 }] },
+  "apostle9": {
+    "id": "apostle9",
+    "name": "뮤트",
+    "title": "순수 · 서포터",
+    "temper": "sun",
+    "role": "support",
+    "row": "back",
+    "hp": 100,
+    "atk": 10.535,
+    "defP": 3.825833333333333,
+    "defM": 3.825833333333333,
+    "attackType": "마법",
+    "spMax": 480,
+    "sp0": 0,
+    "spr": 15,
+    "ultCd": 45,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%AE%A4%ED%8A%B8.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 9
+    },
+    "bio": "고학년 SP 최대치 10%/초 10초를 공통 지속 회복으로 구현. 원작 고학년 쿨타임 45초를 데모 시간으로 13.5초 축약. 홀로그램 포위·침묵·강화 평타는 미구현",
+    "join": "뮤트 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "웹트래핑",
+      "fx": [
+        {
+          "k": "debuff",
+          "to": "e1",
+          "s": "weak",
+          "v": 0.25,
+          "d": 5
+        }
+      ]
+    },
+    "ult": {
+      "name": "기초적인 해킹",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "sprPct",
+          "v": 0.1,
+          "d": 10
+        },
+        {
+          "k": "debuff",
+          "to": "e1",
+          "s": "vuln",
+          "v": 0.32,
+          "d": 10
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 1명 공격력 -25% 5초",
+      "아군 전체 SP 초당 10% 회복 10초 / 적 1명 받는 피해 +32% 10초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 1명 공격력 -25% 5초",
+      "아군 전체 SP 초당 10% 회복 10초 / 적 1명 받는 피해 +32% 10초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "기초적인 해킹",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
   },
-  carol: {
-    name: '캐롤', title: '열혈 무대 감독', temper: 'ember', role: 'support', row: 'mid', hp: 880, atk: 50, spr: 6, ultCd: 30,
-    look: { skin: '#ffe0cc', hair: '#c9403d', style: 'pony', bangs: 'straight', eye: '#ff9f3d', eyes: 'sharp', outfit: '#fff3e0', trim: '#c9403d', acc: 'cap', accColor: '#c9403d', weapon: 'flag' },
-    bio: '오늘의 주인공을 한 명 찍어 미친 듯이 밀어준다.', join: '오늘의 MVP는 내가 정한다! 큐!',
-    adlib: { name: 'MVP 지목', fx: [{ k: 'buff', to: 'aTop', s: 'aspd', v: 0.8, d: 8 }, { k: 'buff', to: 'aTop', s: 'out', v: 0.5, d: 8 }] },
-    ult: { name: '레디— 액션!', fx: [{ k: 'dmg', to: 'eAll', m: 4.2 }, { k: 'stun', to: 'e1', d: 3 }] },
-    awaken: { desc: '하이라이트를 쓸 때 아군 전체 공격 속도 +30% 8초', ultAdd: [{ k: 'buff', to: 'aAll', s: 'aspd', v: 0.3, d: 8 }] },
+  "apostle10": {
+    "id": "apostle10",
+    "name": "레비(졸업)",
+    "title": "활발 · 탱커",
+    "temper": "gale",
+    "role": "tank",
+    "row": "front",
+    "hp": 144,
+    "atk": 11.315,
+    "defP": 4.365833333333334,
+    "defM": 4.5008333333333335,
+    "attackType": "물리",
+    "spMax": 400,
+    "sp0": 0,
+    "spr": 25,
+    "ultCd": 30,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%A0%88%EB%B9%84(%EC%A1%B8%EC%97%85).webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 10
+    },
+    "bio": "디버프 면역·최대 HP 증가 뺌",
+    "join": "레비(졸업) 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "패기 가득한 인재",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 0.8
+        },
+        {
+          "k": "heal",
+          "to": "self",
+          "p": 0.2
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "weak",
+          "v": 0.2,
+          "d": 5
+        }
+      ]
+    },
+    "ult": {
+      "name": "열정 넘치는 신입",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "e1",
+          "m": 2.5
+        },
+        {
+          "k": "sp",
+          "to": "eAll",
+          "v": -30
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 80% / 자신 회복 최대 체력의 20% / 적 전체 공격력 -20% 5초",
+      "적 1명 피해 250% / 적 전체 SP -30"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 80% / 자신 회복 최대 체력의 20% / 적 전체 공격력 -20% 5초",
+      "적 1명 피해 250% / 적 전체 SP -30"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "열정 넘치는 신입",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
   },
-  grem: {
-    name: '그렘', title: '기계 장치 담당', temper: 'ember', role: 'tank', row: 'front', hp: 1520, atk: 42, spr: 5, ultCd: 32,
-    look: { skin: '#e8c4a8', hair: '#8a5a3a', style: 'bun', bangs: 'side', eye: '#ff6a4d', eyes: 'round', outfit: '#7a4a2a', trim: '#ffc83d', acc: 'goggles', accColor: '#ffc83d', weapon: 'hammer' },
-    bio: '톱니만 보면 돌려 봐야 직성이 풀린다.', join: '태엽 감았어! 어디부터 돌릴까?',
-    adlib: { name: '강철 커튼', fx: [{ k: 'shield', to: 'self', p: 0.45, d: 8 }] },
-    ult: { name: '태엽 풀가동', fx: [{ k: 'dmg', to: 'eAll', m: 3.6 }, { k: 'buff', to: 'aAll', s: 'aspd', v: 0.35, d: 8 }] },
-    awaken: { desc: '하이라이트의 공격 속도 증가 +25%', ultAdd: [{ k: 'buff', to: 'aAll', s: 'aspd', v: 0.25, d: 8, key: 'x' }] },
+  "apostle11": {
+    "id": "apostle11",
+    "name": "루포",
+    "title": "활발 · 딜러",
+    "temper": "gale",
+    "role": "dealer",
+    "row": "mid",
+    "hp": 53,
+    "atk": 8.79,
+    "defP": 2.26,
+    "defM": 2.1308333333333334,
+    "attackType": "물리",
+    "spMax": 400,
+    "sp0": 0,
+    "spr": 23,
+    "ultCd": 34,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%A3%A8%ED%8F%AC.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 11
+    },
+    "bio": "받는 피해 감소를 보호막으로, 넉백 뺌",
+    "join": "루포 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "루포류 신속베기",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eBack",
+          "m": 1.8
+        },
+        {
+          "k": "bleed",
+          "to": "eBack",
+          "m": 0.2,
+          "d": 5
+        }
+      ]
+    },
+    "ult": {
+      "name": "오의 여우회전!",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eBack",
+          "m": 3
+        },
+        {
+          "k": "shield",
+          "to": "self",
+          "p": 0.15,
+          "d": 6
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 뒷열 1명 피해 180% / 적 뒷열 1명 출혈 20%, 회복량 -30% 5초",
+      "적 뒷열 1명 피해 300% / 자신 보호막 시전자 최대 체력의 15%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 뒷열 1명 피해 180% / 적 뒷열 1명 출혈 20%, 회복량 -30% 5초",
+      "적 뒷열 1명 피해 300% / 자신 보호막 시전자 최대 체력의 15%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "오의 여우회전!",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
   },
-  tori: {
-    name: '토리', title: '와이어 액션 배우', temper: 'gale', role: 'dealer', row: 'mid', hp: 760, atk: 70, spr: 5, ultCd: 26,
-    look: { skin: '#ffe2cc', hair: '#5ad6b0', style: 'pony', bangs: 'split', eye: '#ff7ab0', eyes: 'happy', outfit: '#1f6b5a', trim: '#d6fff2', acc: 'catears', weapon: 'daggers' },
-    bio: '등장은 늘 천장에서. 착지는 가끔 실패.', join: '위에서 실례! …아야.',
-    adlib: { name: '공중제비', fx: [{ k: 'dmg', to: 'eBack', m: 3.2 }, { k: 'bleed', to: 'eBack', m: 0.3, d: 5 }] },
-    ult: { name: '와이어 급강하', fx: [{ k: 'dmg', to: 'eBack', m: 8.0 }, { k: 'shield', to: 'self', p: 0.2, d: 6 }] },
-    awaken: { desc: '하이라이트가 맨 뒤의 적을 2.5초 기절', ultAdd: [{ k: 'stun', to: 'eBack', d: 2.5 }] },
+  "apostle12": {
+    "id": "apostle12",
+    "name": "두두",
+    "title": "활발 · 서포터",
+    "temper": "gale",
+    "role": "support",
+    "row": "front",
+    "hp": 138,
+    "atk": 12.875,
+    "defP": 3.9608333333333334,
+    "defM": 4.770833333333333,
+    "attackType": "물리",
+    "spMax": 200,
+    "sp0": 0,
+    "spr": 25,
+    "ultCd": 25,
+    "portrait": null,
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 12
+    },
+    "bio": "버프 해제·해제 시 SP 회복 뺌. 넉백 뺌",
+    "join": "두두 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "안아두…!",
+      "fx": [
+        {
+          "k": "sp",
+          "to": "e1",
+          "v": -40
+        }
+      ]
+    },
+    "ult": {
+      "name": "놀아두!!",
+      "fx": [
+        {
+          "k": "shield",
+          "to": "self",
+          "p": 0.3,
+          "d": 6
+        },
+        {
+          "k": "stun",
+          "to": "eBack",
+          "d": 1.5
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "weak",
+          "v": 0.15,
+          "d": 5
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 1명 SP -40",
+      "자신 보호막 시전자 최대 체력의 30% / 적 뒷열 1명 기절 1.5초 / 적 전체 공격력 -15% 5초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 1명 SP -40",
+      "자신 보호막 시전자 최대 체력의 30% / 적 뒷열 1명 기절 1.5초 / 적 전체 공격력 -15% 5초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "놀아두!!",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
   },
-  kero: {
-    name: '케로', title: '간식차 사장', temper: 'gale', role: 'support', row: 'mid', hp: 900, atk: 46, spr: 6, ultCd: 28,
-    look: { skin: '#ffe6d5', hair: '#7ac74f', style: 'bob', bangs: 'side', eye: '#2f7a3a', eyes: 'happy', outfit: '#fff8d6', trim: '#7ac74f', acc: 'beret', accColor: '#2f7a3a', weapon: 'lute' },
-    bio: '배고픈 단원을 3초 안에 알아본다. 외상은 안 받는다.', join: '든든하게 먹고 가요! 계산은 단장님이.',
-    adlib: { name: '쉬는 시간 간식', fx: [{ k: 'heal', to: 'aAll', p: 0.12 }, { k: 'sp', to: 'aAll', v: 15 }] },
-    ult: { name: '특제 도시락', fx: [{ k: 'heal', to: 'aLow', p: 0.6 }, { k: 'shield', to: 'aLow', p: 0.3, d: 8 }, { k: 'sp', to: 'aAll', v: 35 }] },
-    awaken: { desc: '하이라이트의 SP 회복이 아군 전체 +30 추가', ultAdd: [{ k: 'sp', to: 'aAll', v: 30 }] },
+  "apostle13": {
+    "id": "apostle13",
+    "name": "스노키",
+    "title": "우울 · 탱커",
+    "temper": "shade",
+    "role": "tank",
+    "row": "front",
+    "hp": 131,
+    "atk": 10.49,
+    "defP": 4.095833333333333,
+    "defM": 3.825833333333333,
+    "attackType": "물리",
+    "spMax": 360,
+    "sp0": 210,
+    "spr": 30,
+    "ultCd": 48,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%8A%A4%EB%85%B8%ED%82%A4.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 13
+    },
+    "bio": "전열 보호막을 자신 보호막으로. 받는 물리 피해 증가를 받는 피해 증가로. 넉백 뺌",
+    "join": "스노키 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "불법 두유",
+      "fx": [
+        {
+          "k": "shield",
+          "to": "self",
+          "p": 0.3,
+          "d": 6
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "vuln",
+          "v": 0.15,
+          "d": 5
+        }
+      ]
+    },
+    "ult": {
+      "name": "구역 점거",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 1.5
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "자신 보호막 시전자 최대 체력의 30% / 적 전체 받는 피해 +15% 5초",
+      "적 전체 피해 150%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "자신 보호막 시전자 최대 체력의 30% / 적 전체 받는 피해 +15% 5초",
+      "적 전체 피해 150%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "구역 점거",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
   },
-  duri: {
-    name: '두리', title: '북 치는 문지기', temper: 'gale', role: 'tank', row: 'front', hp: 1460, atk: 46, spr: 5, ultCd: 28,
-    look: { skin: '#f2cdb0', hair: '#f2f2f2', style: 'twin', bangs: 'straight', eye: '#3fd49a', eyes: 'round', outfit: '#2a8a6a', trim: '#ffe08a', acc: 'tophat', accColor: '#1c5a46', weapon: 'shield' },
-    bio: '입장권 없는 손님은 북소리로 돌려보낸다.', join: '표 검사합니다! 둥! 둥!',
-    adlib: { name: '입장 금지', fx: [{ k: 'debuff', to: 'eAll', s: 'weak', v: 0.2, d: 5 }, { k: 'heal', to: 'self', p: 0.15 }] },
-    ult: { name: '둥둥 대북', fx: [{ k: 'dmg', to: 'eAll', m: 2.6 }, { k: 'stun', to: 'eBack', d: 2.5 }] },
-    awaken: { desc: '하이라이트를 쓸 때 아군 전체 보호막 15% 8초', ultAdd: [{ k: 'shield', to: 'aAll', p: 0.15, d: 8 }] },
+  "apostle14": {
+    "id": "apostle14",
+    "name": "림",
+    "title": "우울 · 딜러",
+    "temper": "shade",
+    "role": "dealer",
+    "row": "front",
+    "hp": 108,
+    "atk": 8.81,
+    "defP": 3.7258333333333336,
+    "defM": 3.3225,
+    "attackType": "물리",
+    "spMax": 380,
+    "sp0": 180,
+    "spr": 24,
+    "ultCd": 56,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%A6%BC.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 14
+    },
+    "bio": "넉백 뺌",
+    "join": "림 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "스크래치 사이드",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 1.2
+        },
+        {
+          "k": "heal",
+          "to": "self",
+          "p": 0.1
+        },
+        {
+          "k": "bleed",
+          "to": "eAll",
+          "m": 0.12,
+          "d": 5
+        }
+      ]
+    },
+    "ult": {
+      "name": "그림 하베스트",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 2
+        },
+        {
+          "k": "heal",
+          "to": "self",
+          "p": 0.15
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 120% / 자신 회복 최대 체력의 10% / 적 전체 출혈 12%, 회복량 -30% 5초",
+      "적 전체 피해 200% / 자신 회복 최대 체력의 15%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 120% / 자신 회복 최대 체력의 10% / 적 전체 출혈 12%, 회복량 -30% 5초",
+      "적 전체 피해 200% / 자신 회복 최대 체력의 15%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "그림 하베스트",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
   },
-  sol: {
-    name: '솔', title: '객석 3층의 저격수', temper: 'shade', role: 'dealer', row: 'back', hp: 720, atk: 78, spr: 5, ultCd: 24,
-    look: { skin: '#eed6c8', hair: '#3a2f5a', style: 'long', bangs: 'side', eye: '#ff5d7d', eyes: 'sleepy', outfit: '#2a2147', trim: '#a184ff', acc: 'beret', accColor: '#5a3fb0', weapon: 'bow' },
-    bio: '소품 화살을 3층에서 사과에 꽂는다. 사람 많은 곳은 질색.', join: '…멀리서 할게요. 가까이 오지 마세요.',
-    adlib: { name: '3층에서', fx: [{ k: 'dmg', to: 'eBack', m: 3.8 }, { k: 'buff', to: 'self', s: 'out', v: 0.2, d: 10 }] },
-    ult: { name: '사과 꿰뚫기', fx: [{ k: 'dmg', to: 'e1', m: 9.5 }] },
-    awaken: { desc: '하이라이트 대상이 받는 피해 +40% 8초', ultAdd: [{ k: 'debuff', to: 'e1', s: 'vuln', v: 0.4, d: 8 }] },
+  "apostle15": {
+    "id": "apostle15",
+    "name": "키샤",
+    "title": "우울 · 서포터",
+    "temper": "shade",
+    "role": "support",
+    "row": "mid",
+    "hp": 100,
+    "atk": 11.315,
+    "defP": 4.095833333333333,
+    "defM": 4.095833333333333,
+    "attackType": "마법",
+    "spMax": 370,
+    "sp0": 300,
+    "spr": 35,
+    "ultCd": 26,
+    "portrait": null,
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 15
+    },
+    "bio": "팬 서비스 뺌. 공격력 감소(고학년 종료 시)를 바로 적용",
+    "join": "키샤 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "궁극의 멜로디",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "atk",
+          "v": 0.2,
+          "d": 6
+        },
+        {
+          "k": "heal",
+          "to": "aAll",
+          "p": 0.1
+        }
+      ]
+    },
+    "ult": {
+      "name": "고! 고! 러브 스테이지!",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eLow",
+          "m": 2
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "weak",
+          "v": 0.2,
+          "d": 5
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "아군 전체 공격력 +20% 6초 / 아군 전체 회복 최대 체력의 10%",
+      "체력 낮은 적 1명 피해 200% / 적 전체 공격력 -20% 5초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "아군 전체 공격력 +20% 6초 / 아군 전체 회복 최대 체력의 10%",
+      "체력 낮은 적 1명 피해 200% / 적 전체 공격력 -20% 5초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "고! 고! 러브 스테이지!",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
   },
-  nia: {
-    name: '니아', title: '달밤의 낭독자', temper: 'shade', role: 'support', row: 'mid', hp: 880, atk: 50, spr: 6, ultCd: 30,
-    look: { skin: '#f7e4dc', hair: '#7a5ad6', style: 'bob', bangs: 'split', eye: '#ffd45e', eyes: 'sleepy', outfit: '#3a2f6b', trim: '#ffd45e', acc: 'none', weapon: 'book' },
-    bio: '나지막이 읽어 주는 대사 한 줄에 동료들의 어깨가 펴진다.', join: '…한 줄 읽어 드릴까요.',
-    adlib: { name: '낭독', fx: [{ k: 'buff', to: 'aAll', s: 'atk', v: 0.2, d: 6 }, { k: 'heal', to: 'aAll', p: 0.08 }] },
-    ult: { name: '자장가 독백', fx: [{ k: 'dmg', to: 'eAll', m: 3.0 }, { k: 'debuff', to: 'eAll', s: 'weak', v: 0.25, d: 6 }] },
-    awaken: { desc: '하이라이트를 쓸 때 아군 전체 SP +20', ultAdd: [{ k: 'sp', to: 'aAll', v: 20 }] },
+  "apostle16": {
+    "id": "apostle16",
+    "name": "비비",
+    "title": "순수 · 탱커",
+    "temper": "sun",
+    "role": "tank",
+    "row": "front",
+    "hp": 151,
+    "atk": 10.395,
+    "defP": 3.9908333333333332,
+    "defM": 5.850833333333333,
+    "attackType": "마법",
+    "spMax": 300,
+    "sp0": 40,
+    "spr": 20,
+    "ultCd": 30,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%B9%84%EB%B9%84.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 16
+    },
+    "bio": "보호막 파괴 시 범위 피해·방어력 감소를 받는 피해 증가로. 도발 뺌. 강화 공격의 자기 회복을 패시브로. 시작 SP 40/300",
+    "join": "비비 합류!",
+    "passive": {
+      "name": "흡혈 공격",
+      "on": "atk",
+      "chance": 0.3,
+      "fx": [
+        {
+          "k": "heal",
+          "to": "self",
+          "p": 0.15
+        }
+      ]
+    },
+    "adlib": {
+      "name": "소녀에게 오시려구요?",
+      "fx": [
+        {
+          "k": "shield",
+          "to": "self",
+          "p": 0.45,
+          "d": 6
+        }
+      ]
+    },
+    "ult": {
+      "name": "퀵실버랜스",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eBack",
+          "m": 3
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "weak",
+          "v": 0.125,
+          "d": 7
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "자신 보호막 45% 6초, 끝나면 피해 378%·방어력 감소",
+      "적 뒷열 1명 피해 300% / 적 전체 공격력 -12.5% 7초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "자신 보호막 45% 6초, 끝나면 피해 378%·방어력 감소",
+      "적 뒷열 1명 피해 300% / 적 전체 공격력 -12.5% 7초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "퀵실버랜스",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
   },
-  bark: {
-    name: '바크', title: '늑대 탈 배우', temper: 'shade', role: 'tank', row: 'front', hp: 1420, atk: 50, spr: 5, ultCd: 30,
-    look: { skin: '#e2bfa3', hair: '#5a5a6b', style: 'spiky', bangs: 'straight', eye: '#ffc83d', eyes: 'sharp', outfit: '#4a3a5a', trim: '#c9c9d6', acc: 'catears', weapon: 'sword' },
-    bio: '악역 전문. 무대 밖에선 강아지를 무서워한다.', join: '크르릉… 이 정도면 무섭지?',
-    adlib: { name: '으르렁', fx: [{ k: 'heal', to: 'self', p: 0.3 }] },
-    ult: { name: '보름달 난동', fx: [{ k: 'dmg', to: 'eAll', m: 3.0 }, { k: 'buff', to: 'self', s: 'aspd', v: 1.0, d: 10 }] },
-    awaken: { desc: '하이라이트 동안 주는 피해 +40%', ultAdd: [{ k: 'buff', to: 'self', s: 'out', v: 0.4, d: 10 }] },
+  "apostle17": {
+    "id": "apostle17",
+    "name": "아일라",
+    "title": "순수 · 서포터",
+    "temper": "sun",
+    "role": "support",
+    "row": "mid",
+    "hp": 106,
+    "atk": 11.315,
+    "defP": 3.9608333333333334,
+    "defM": 3.9608333333333334,
+    "attackType": "마법",
+    "spMax": 350,
+    "sp0": 250,
+    "spr": 25,
+    "ultCd": 60,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%95%84%EC%9D%BC%EB%9D%BC.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 17
+    },
+    "bio": "화산 보호막(아군 전체)을 그대로, 보호막 파괴 시 주는 피해 감소를 공격 감소로. 대분화(공격 속도)만 남기고 화상 · 기절 뺌. 시작 SP 250/350이라 첫 보호막이 빠름",
+    "join": "아일라 합류!",
+    "passive": {
+      "name": "돌봄",
+      "on": "atk",
+      "chance": 0.3,
+      "fx": [
+        {
+          "k": "heal",
+          "to": "aLow",
+          "p": 0.1
+        }
+      ]
+    },
+    "adlib": {
+      "name": "휴가 중 잠적",
+      "fx": [
+        {
+          "k": "shield",
+          "to": "aAll",
+          "p": 0.9,
+          "d": 8
+        }
+      ]
+    },
+    "ult": {
+      "name": "활활화산",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 1.5
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "aspd",
+          "v": 0.3,
+          "d": 8
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "아군 전체 보호막 90% 8초, 끝나면 피해 188%·공격력 감소",
+      "적 전체 피해 150% / 아군 전체 공격 속도 +30% 8초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "아군 전체 보호막 90% 8초, 끝나면 피해 188%·공격력 감소",
+      "적 전체 피해 150% / 아군 전체 공격 속도 +30% 8초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "활활화산",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
   },
-  aurora: {
-    name: '오로라', title: '어느 역이든 되는 배우', temper: 'prism', role: 'dealer', row: 'mid', hp: 820, atk: 66, spr: 5, ultCd: 28,
-    look: { skin: '#ffe9dc', hair: '#ff8ad1', hair2: '#7ad7ff', style: 'long', bangs: 'split', eye: '#3fd4c0', eyes: 'round', outfit: '#ffffff', trim: '#ff8ad1', acc: 'crown', weapon: 'fan' },
-    bio: '배역에 맞춰 성격까지 바뀐다. 합류할 때 기질을 골라 줄 수 있다.', join: '어떤 역이 필요해? 말만 해.',
-    passive: { name: '즉흥 연기', on: 'atk', chance: 0.25, fx: [{ k: 'dmg', to: 'eAll', m: 0.9, perSame: 0.15 }] },
-    adlib: { name: '분위기 메이커', fx: [{ k: 'buff', to: 'aAll', s: 'atk', v: 0.25, d: 8 }, { k: 'dmg', to: 'eAll', m: 1.8 }] },
-    ult: { name: '일인다역', fx: [{ k: 'dmg', to: 'eAll', m: 3.6, perSame: 0.12 }] },
-    awaken: { desc: '같은 기질 동료 1명당 하이라이트 피해 추가 +10%', ultMod: { perSame: 0.22 } },
+  "apostle18": {
+    "id": "apostle18",
+    "name": "비비(신성)",
+    "title": "공명 · 딜러",
+    "temper": "prism",
+    "role": "dealer",
+    "row": "mid",
+    "hp": 106,
+    "atk": 14.435,
+    "defP": 4.5008333333333335,
+    "defM": 4.5008333333333335,
+    "attackType": "마법",
+    "spMax": 400,
+    "sp0": 300,
+    "spr": 25,
+    "ultCd": 60,
+    "portrait": null,
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 18
+    },
+    "bio": "주변 아군 공격력 증가를 전체로. 신성 · 가피해 증가를 공격 증가로, 방어력 감소를 받는 피해 증가로. 무적 · 치명 관련 뺌. 공명 성격(영입할 때 성격 선택). 시작 SP 300/400",
+    "join": "비비(신성) 합류!",
+    "passive": {
+      "name": "세 번째 일격",
+      "on": "atk",
+      "chance": 0.33,
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "e1",
+          "m": 2
+        }
+      ]
+    },
+    "adlib": {
+      "name": "작은 뜻이 빛이 되어",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "atk",
+          "v": 0.6,
+          "d": 8
+        },
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 2.5
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "weak",
+          "v": 0.15,
+          "d": 8
+        }
+      ]
+    },
+    "ult": {
+      "name": "모든 이를 굽어살피리",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "out",
+          "v": 0.75,
+          "d": 25
+        },
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 4.31
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "아군 전체 공격력 +60% 8초 / 적 전체 피해 250% / 적 전체 공격력 -15% 8초",
+      "아군 전체 주는 피해 +75% 25초 / 적 전체 피해 431% / 적 전체 방어력 -9900 12초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "아군 전체 공격력 +60% 8초 / 적 전체 피해 250% / 적 전체 공격력 -15% 8초",
+      "아군 전체 주는 피해 +75% 25초 / 적 전체 피해 431% / 적 전체 방어력 -9900 12초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "모든 이를 굽어살피리",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
   },
+  "apostle19": {
+    "id": "apostle19",
+    "name": "우로스",
+    "title": "공명 · 서포터",
+    "temper": "prism",
+    "role": "support",
+    "row": "back",
+    "hp": 119,
+    "atk": 11.315,
+    "defP": 4.230833333333333,
+    "defM": 4.230833333333333,
+    "attackType": "물리",
+    "spMax": 400,
+    "sp0": 200,
+    "spr": 25,
+    "ultCd": 40,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%9A%B0%EB%A1%9C%EC%8A%A4.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 19
+    },
+    "bio": "영역 안 공격력 부여를 아군 전체 공격 증가로. 같은 성격 아군 1명당 추가 피해는 고른 성격 기준. 무적 뺌. 물리 서포터라 공격 ×1.3. 시작 SP 200/400",
+    "join": "우로스 합류!",
+    "passive": {
+      "name": "소환 공격",
+      "on": "atk",
+      "chance": 0.25,
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 1.2
+        }
+      ]
+    },
+    "adlib": {
+      "name": "순환",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "atk",
+          "v": 0.35,
+          "d": 10
+        },
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "out",
+          "v": 0.5,
+          "d": 10
+        }
+      ]
+    },
+    "ult": {
+      "name": "압도",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 1.8
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "아군 전체 시전자 공격력의 35% 공유 10초 / 자신 주는 피해 +50% 10초",
+      "적 전체 피해 180% (같은 성격 아군 1명당 +29%)"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "아군 전체 시전자 공격력의 35% 공유 10초 / 자신 주는 피해 +50% 10초",
+      "적 전체 피해 180% (같은 성격 아군 1명당 +29%)"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "압도",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle20": {
+    "id": "apostle20",
+    "name": "란",
+    "title": "순수 · 딜러",
+    "temper": "sun",
+    "role": "dealer",
+    "row": "back",
+    "hp": 100,
+    "atk": 12.875,
+    "defP": 4.095833333333333,
+    "defM": 4.230833333333333,
+    "attackType": "마법",
+    "spMax": 390,
+    "sp0": 270,
+    "spr": 30,
+    "ultCd": 12,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%9E%80.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 20
+    },
+    "bio": "늑대 표식(지속 피해 · 피해량 감소)을 쓰라림(회복 감소 없음)과 공격 감소로. 고학년 추가 사용 뺌. 시작 SP 210/390",
+    "join": "란 합류!",
+    "passive": {
+      "name": "네 번째 일격",
+      "on": "atk",
+      "chance": 0.25,
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 2.4
+        }
+      ]
+    },
+    "adlib": {
+      "name": "아랑의 여유",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 2
+        },
+        {
+          "k": "bleed",
+          "to": "eAll",
+          "m": 0.3,
+          "d": 10
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "weak",
+          "v": 0.2,
+          "d": 10
+        }
+      ]
+    },
+    "ult": {
+      "name": "몰이 사냥",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eLow",
+          "m": 4
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 200% / 적 전체 출혈 30% 10초 / 적 전체 공격력 -20% 10초",
+      "체력 낮은 적 1명 피해 400%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 200% / 적 전체 출혈 30% 10초 / 적 전체 공격력 -20% 10초",
+      "체력 낮은 적 1명 피해 400%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "몰이 사냥",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle21": {
+    "id": "apostle21",
+    "name": "스패럿",
+    "title": "순수 · 서포터",
+    "temper": "sun",
+    "role": "support",
+    "row": "back",
+    "hp": 87,
+    "atk": 11.315,
+    "defP": 3.6908333333333334,
+    "defM": 3.6908333333333334,
+    "attackType": "물리",
+    "spMax": 300,
+    "sp0": 0,
+    "spr": 35,
+    "ultCd": 9,
+    "portrait": null,
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 21
+    },
+    "bio": "낮은 아군 5명 회복을 전체 회복으로, 해적의 낙인 · 넉백 뺌. 강화 공격 소음(SP 감소)을 패시브로",
+    "join": "스패럿 합류!",
+    "passive": {
+      "name": "소음",
+      "on": "atk",
+      "chance": 0.25,
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "e1",
+          "m": 3.2
+        },
+        {
+          "k": "sp",
+          "to": "e1",
+          "v": -20
+        }
+      ]
+    },
+    "adlib": {
+      "name": "오늘은 저 녀석이다!",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eLow",
+          "m": 2
+        },
+        {
+          "k": "heal",
+          "to": "aAll",
+          "p": 0.15
+        }
+      ]
+    },
+    "ult": {
+      "name": "야아알~! 돌격!",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 2.5
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "체력 낮은 적 1명 피해 200% / 아군 전체 회복 최대 체력의 15%",
+      "적 전체 피해 250%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "체력 낮은 적 1명 피해 200% / 아군 전체 회복 최대 체력의 15%",
+      "적 전체 피해 250%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "야아알~! 돌격!",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle22": {
+    "id": "apostle22",
+    "name": "에르핀",
+    "title": "순수 · 딜러",
+    "temper": "sun",
+    "role": "dealer",
+    "row": "back",
+    "hp": 44,
+    "atk": 11.99,
+    "defP": 2.9283333333333332,
+    "defM": 3.06,
+    "attackType": "마법",
+    "spMax": 400,
+    "sp0": 0,
+    "spr": 20,
+    "ultCd": 44,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%97%90%EB%A5%B4%ED%95%80.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 22
+    },
+    "bio": "무작위 적 범위 피해를 전체 피해로. 강화 공격(확률 SP 회복)을 패시브로. 고학년 무적·주는 피해 감소는 어사이드 2단계 효과라 뺌",
+    "join": "에르핀 합류!",
+    "passive": {
+      "name": "강화 공격",
+      "on": "atk",
+      "chance": 0.25,
+      "fx": [
+        {
+          "k": "sp",
+          "to": "self",
+          "v": 50
+        }
+      ]
+    },
+    "adlib": {
+      "name": "마력탄 폭주",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 1.4
+        }
+      ]
+    },
+    "ult": {
+      "name": "돌겨어어어!!! 억…?",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 2.2
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 140%",
+      "적 전체 피해 220%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 140%",
+      "적 전체 피해 220%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "돌겨어어어!!! 억…?",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle23": {
+    "id": "apostle23",
+    "name": "에르핀(왕도)",
+    "title": "순수 · 딜러",
+    "temper": "sun",
+    "role": "dealer",
+    "row": "mid",
+    "hp": 119,
+    "atk": 15.215,
+    "defP": 4.5008333333333335,
+    "defM": 4.5008333333333335,
+    "attackType": "마법",
+    "spMax": 600,
+    "sp0": 400,
+    "spr": 40,
+    "ultCd": 60,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%97%90%EB%A5%B4%ED%95%80(%EC%99%95%EB%8F%84).webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 23
+    },
+    "bio": "마력 난타: 최대 600 SP를 정규화하여 발당 20 소모/처치당 10 회복, 시전 중 받는 피해 60% 감소, 종료 시 HP 20% 회복. 타격범위와 피해계수(0.65)는 데모 근사. 고학년 무적 미구현. 능력치 배율은 가안",
+    "join": "에르핀(왕도) 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "마력 난타",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "guard",
+          "v": 7.6,
+          "d": 0.2
+        }
+      ]
+    },
+    "ult": {
+      "name": "에르피엔 펀치",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "out",
+          "v": 0.6,
+          "d": 25
+        },
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 4
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "SP를 쓰며 연사: 한 발 760%, 0.2초 간격, 처치 시 SP 회복, 시전 중 받는 피해 -60%",
+      "자신 주는 피해 +60% 25초 / 적 전체 피해 400%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "SP를 쓰며 연사: 한 발 760%, 0.2초 간격, 처치 시 SP 회복, 시전 중 받는 피해 -60%",
+      "자신 주는 피해 +60% 25초 / 적 전체 피해 400%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "에르피엔 펀치",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle24": {
+    "id": "apostle24",
+    "name": "티그",
+    "title": "활발 · 딜러",
+    "temper": "gale",
+    "role": "dealer",
+    "row": "front",
+    "hp": 116,
+    "atk": 10.41,
+    "defP": 3.4583333333333335,
+    "defM": 2.665,
+    "attackType": "물리",
+    "spMax": 590,
+    "sp0": 0,
+    "spr": 14,
+    "ultCd": 20,
+    "portrait": null,
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 24
+    },
+    "bio": "오버드라이브 상태를 공격·공속 증가로 (실제 효과 확인 필요). 무적은 어사이드 2단계 효과라 뺌",
+    "join": "티그 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "소닉 블레이드",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 1.6
+        }
+      ]
+    },
+    "ult": {
+      "name": "오버드라이브",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "atk",
+          "v": 0.5,
+          "d": 8
+        },
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "aspd",
+          "v": 0.3,
+          "d": 8
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 160%",
+      "자신 공격력 +50% 8초 / 자신 공격 속도 +30% 8초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 160%",
+      "자신 공격력 +50% 8초 / 자신 공격 속도 +30% 8초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "오버드라이브",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle25": {
+    "id": "apostle25",
+    "name": "나이아",
+    "title": "순수 · 서포터",
+    "temper": "sun",
+    "role": "support",
+    "row": "mid",
+    "hp": 42,
+    "atk": 11.18,
+    "defP": 2.7925,
+    "defM": 2.9225,
+    "attackType": "마법",
+    "spMax": 240,
+    "sp0": 0,
+    "spr": 42,
+    "ultCd": 25,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%82%98%EC%9D%B4%EC%95%84.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 25
+    },
+    "bio": "공통 효과로 근사",
+    "join": "나이아 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "그게 씻은거야?",
+      "fx": [
+        {
+          "k": "heal",
+          "to": "aLow",
+          "p": 0.5
+        }
+      ]
+    },
+    "ult": {
+      "name": "물의 세례를 받아라!",
+      "fx": [
+        {
+          "k": "heal",
+          "to": "aAll",
+          "p": 0.3
+        },
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 4.3
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "아군 1명 회복 최대 체력의 50%",
+      "아군 전체 회복 최대 체력의 30% / 적 전체 피해 430%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "아군 1명 회복 최대 체력의 50%",
+      "아군 전체 회복 최대 체력의 30% / 적 전체 피해 430%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "물의 세례를 받아라!",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle26": {
+    "id": "apostle26",
+    "name": "라이카",
+    "title": "순수 · 딜러",
+    "temper": "sun",
+    "role": "dealer",
+    "row": "front",
+    "hp": 125,
+    "atk": 12.095,
+    "defP": 3.9608333333333334,
+    "defM": 3.9608333333333334,
+    "attackType": "물리",
+    "spMax": 510,
+    "sp0": 390,
+    "spr": 30,
+    "ultCd": 32,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%9D%BC%EC%9D%B4%EC%B9%B4.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 26
+    },
+    "bio": "공통 효과로 근사",
+    "join": "라이카 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "급속 충전!",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "guard",
+          "v": 0.48,
+          "d": 12
+        }
+      ]
+    },
+    "ult": {
+      "name": "원격 충전!!",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 13.25
+        },
+        {
+          "k": "stun",
+          "to": "eAll",
+          "d": 3
+        },
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "aspd",
+          "v": 0.42,
+          "d": 12
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "아군 전체 받는 피해 -48% (12초)",
+      "적 전체 피해 1325% / 적 전체 기절 3초 / 자신 공격 속도 +42% 12초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "아군 전체 받는 피해 -48% (12초)",
+      "적 전체 피해 1325% / 적 전체 기절 3초 / 자신 공격 속도 +42% 12초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "원격 충전!!",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle27": {
+    "id": "apostle27",
+    "name": "오팔",
+    "title": "순수 · 서포터",
+    "temper": "sun",
+    "role": "support",
+    "row": "mid",
+    "hp": 74,
+    "atk": 8.195,
+    "defP": 3.6908333333333334,
+    "defM": 3.6908333333333334,
+    "attackType": "물리",
+    "spMax": 360,
+    "sp0": 90,
+    "spr": 30,
+    "ultCd": 30,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%98%A4%ED%8C%94.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 27
+    },
+    "bio": "공통 효과로 근사",
+    "join": "오팔 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "가십 드래곤",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "out",
+          "v": 0.46,
+          "d": 10
+        },
+        {
+          "k": "heal",
+          "to": "aAll",
+          "p": 0.15
+        }
+      ]
+    },
+    "ult": {
+      "name": "오팔 파우더",
+      "fx": [
+        {
+          "k": "shield",
+          "to": "aAll",
+          "p": 0.39,
+          "d": 6
+        },
+        {
+          "k": "sp",
+          "to": "eAll",
+          "v": -25
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "아군 전체 주는 피해 +46% 10초 / 아군 전체 회복 최대 체력의 15%",
+      "아군 전체 보호막 시전자 최대 체력의 39% / 적 전체 SP -25"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "아군 전체 주는 피해 +46% 10초 / 아군 전체 회복 최대 체력의 15%",
+      "아군 전체 보호막 시전자 최대 체력의 39% / 적 전체 SP -25"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "오팔 파우더",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle28": {
+    "id": "apostle28",
+    "name": "캐시",
+    "title": "순수 · 딜러",
+    "temper": "sun",
+    "role": "dealer",
+    "row": "back",
+    "hp": 100,
+    "atk": 12.875,
+    "defP": 3.825833333333333,
+    "defM": 3.825833333333333,
+    "attackType": "물리",
+    "spMax": 400,
+    "sp0": 150,
+    "spr": 20,
+    "ultCd": 24,
+    "portrait": null,
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 28
+    },
+    "bio": "공통 효과로 근사",
+    "join": "캐시 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "바삭 지짐이",
+      "fx": [
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "vuln",
+          "v": 0.24,
+          "d": 8
+        },
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 11.5
+        }
+      ]
+    },
+    "ult": {
+      "name": "점프 스케어",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 9.6
+        },
+        {
+          "k": "stun",
+          "to": "e1",
+          "d": 2
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 받는 피해 +24% 8초 / 적 전체 피해 1150%",
+      "적 전체 피해 960% / 적 1명 기절 2초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 받는 피해 +24% 8초 / 적 전체 피해 1150%",
+      "적 전체 피해 960% / 적 1명 기절 2초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "점프 스케어",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle29": {
+    "id": "apostle29",
+    "name": "헤일리",
+    "title": "순수 · 딜러",
+    "temper": "sun",
+    "role": "dealer",
+    "row": "mid",
+    "hp": 96,
+    "atk": 12.065,
+    "defP": 3.1508333333333334,
+    "defM": 3.2525,
+    "attackType": "물리",
+    "spMax": 400,
+    "sp0": 340,
+    "spr": 30,
+    "ultCd": 36,
+    "portrait": null,
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 29
+    },
+    "bio": "공통 효과로 근사",
+    "join": "헤일리 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "논 그라타",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 5.64
+        },
+        {
+          "k": "bleed",
+          "to": "eAll",
+          "m": 0.14,
+          "d": 5
+        }
+      ]
+    },
+    "ult": {
+      "name": "플랜 B",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 10.43
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "weak",
+          "v": 0.2,
+          "d": 10
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 564% / 적 전체 출혈 14% 5초",
+      "적 전체 피해 1043% / 적 전체 공격력 -20% 10초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 564% / 적 전체 출혈 14% 5초",
+      "적 전체 피해 1043% / 적 전체 공격력 -20% 10초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "플랜 B",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle30": {
+    "id": "apostle30",
+    "name": "마요(멋짐)",
+    "title": "순수 · 딜러",
+    "temper": "sun",
+    "role": "dealer",
+    "row": "mid",
+    "hp": 100,
+    "atk": 12.875,
+    "defP": 3.9608333333333334,
+    "defM": 3.9608333333333334,
+    "attackType": "물리",
+    "spMax": 400,
+    "sp0": 120,
+    "spr": 40,
+    "ultCd": 22,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%A7%88%EC%9A%94(%EB%A9%8B%EC%A7%90).webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 30
+    },
+    "bio": "공통 효과로 근사",
+    "join": "마요(멋짐) 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "최강의 수집품임.",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 3.85
+        },
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "aspd",
+          "v": 0.6,
+          "d": 8
+        }
+      ]
+    },
+    "ult": {
+      "name": "비장의 수단임.",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 12.7
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "weak",
+          "v": 0.2,
+          "d": 6
+        },
+        {
+          "k": "stun",
+          "to": "e1",
+          "d": 3
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 385% / 자신 공격 속도 +60% 8초",
+      "적 전체 피해 1270% / 적 전체 공격력 -20% 6초 / 적 1명 기절 3초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 385% / 자신 공격 속도 +60% 8초",
+      "적 전체 피해 1270% / 적 전체 공격력 -20% 6초 / 적 1명 기절 3초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "비장의 수단임.",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle31": {
+    "id": "apostle31",
+    "name": "클로에",
+    "title": "광기 · 탱커",
+    "temper": "ember",
+    "role": "tank",
+    "row": "front",
+    "hp": 160,
+    "atk": 11.975,
+    "defP": 4.258333333333334,
+    "defM": 5.5808333333333335,
+    "attackType": "마법",
+    "spMax": 400,
+    "sp0": 240,
+    "spr": 16,
+    "ultCd": 50,
+    "portrait": null,
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 31
+    },
+    "bio": "공통 효과로 근사",
+    "join": "클로에 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "메리 고 라운드",
+      "fx": [
+        {
+          "k": "shield",
+          "to": "self",
+          "p": 0.89,
+          "d": 6
+        }
+      ]
+    },
+    "ult": {
+      "name": "쁘띠 세바스티안",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 10.5
+        },
+        {
+          "k": "stun",
+          "to": "eAll",
+          "d": 1
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "자신 보호막 시전자 최대 체력의 89%",
+      "적 전체 피해 1050% / 적 전체 기절 1초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "자신 보호막 시전자 최대 체력의 89%",
+      "적 전체 피해 1050% / 적 전체 기절 1초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "쁘띠 세바스티안",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle32": {
+    "id": "apostle32",
+    "name": "리뉴아",
+    "title": "광기 · 딜러",
+    "temper": "ember",
+    "role": "dealer",
+    "row": "mid",
+    "hp": 106,
+    "atk": 16.68,
+    "defP": 3.825833333333333,
+    "defM": 3.9608333333333334,
+    "attackType": "물리",
+    "spMax": 200,
+    "sp0": 80,
+    "spr": 40,
+    "ultCd": 50,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%A6%AC%EB%89%B4%EC%95%84.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 32
+    },
+    "bio": "공통 효과로 근사",
+    "join": "리뉴아 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "시공의 메아리",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 8.5
+        },
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "aspd",
+          "v": 0.8,
+          "d": 10
+        }
+      ]
+    },
+    "ult": {
+      "name": "타임 브레이크",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 16.8
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "aspd",
+          "v": 0.7,
+          "d": 7
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "guard",
+          "v": 0.3,
+          "d": 10
+        },
+        {
+          "k": "stun",
+          "to": "eAll",
+          "d": 3
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 850% / 적 전체 효과 1개 해제 / 자신 공격 속도 +80% 10초",
+      "적 전체 피해 1680% / 아군 전체 공격 속도 +70% 7초 / 아군 전체 받는 피해 -30% (10초) / 적 전체 기절 3초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 850% / 적 전체 효과 1개 해제 / 자신 공격 속도 +80% 10초",
+      "적 전체 피해 1680% / 아군 전체 공격 속도 +70% 7초 / 아군 전체 받는 피해 -30% (10초) / 적 전체 기절 3초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "타임 브레이크",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle33": {
+    "id": "apostle33",
+    "name": "벨리타",
+    "title": "광기 · 딜러",
+    "temper": "ember",
+    "role": "dealer",
+    "row": "back",
+    "hp": 52,
+    "atk": 11.115,
+    "defP": 2.1308333333333334,
+    "defM": 3.06,
+    "attackType": "마법",
+    "spMax": 350,
+    "sp0": 0,
+    "spr": 30,
+    "ultCd": 33,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%B2%A8%EB%A6%AC%ED%83%80.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 33
+    },
+    "bio": "공통 효과로 근사",
+    "join": "벨리타 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "디멘션 오브 위치",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 7.2
+        }
+      ]
+    },
+    "ult": {
+      "name": "크림슨 레인",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 10.6
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 720%",
+      "적 전체 피해 1060%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 720%",
+      "적 전체 피해 1060%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "크림슨 레인",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle34": {
+    "id": "apostle34",
+    "name": "림(혼돈)",
+    "title": "광기 · 딜러",
+    "temper": "ember",
+    "role": "dealer",
+    "row": "back",
+    "hp": 87,
+    "atk": 13.655,
+    "defP": 3.4208333333333334,
+    "defM": 3.4208333333333334,
+    "attackType": "물리",
+    "spMax": 400,
+    "sp0": 250,
+    "spr": 25,
+    "ultCd": 22,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%A6%BC(%ED%98%BC%EB%8F%88).webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 34
+    },
+    "bio": "공통 효과로 근사",
+    "join": "림(혼돈) 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "혼돈에 이끌림",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 10.5
+        },
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "aspd",
+          "v": 0.3,
+          "d": 12
+        },
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "out",
+          "v": 0.1,
+          "d": 12
+        }
+      ]
+    },
+    "ult": {
+      "name": "차원의 눈",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "e1",
+          "m": 16.5
+        },
+        {
+          "k": "stun",
+          "to": "e1",
+          "d": 4
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 1050% / 자신 공격 속도 +30% 12초 / 자신 주는 피해 +10% 12초",
+      "적 1명 피해 1650% / 적 1명 기절 4초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 1050% / 자신 공격 속도 +30% 12초 / 자신 주는 피해 +10% 12초",
+      "적 1명 피해 1650% / 적 1명 기절 4초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "차원의 눈",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle35": {
+    "id": "apostle35",
+    "name": "리츠",
+    "title": "광기 · 딜러",
+    "temper": "ember",
+    "role": "dealer",
+    "row": "front",
+    "hp": 125,
+    "atk": 8.975,
+    "defP": 3.1508333333333334,
+    "defM": 4.095833333333333,
+    "attackType": "물리",
+    "spMax": 260,
+    "sp0": 0,
+    "spr": 20,
+    "ultCd": 45,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%A6%AC%EC%B8%A0.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 35
+    },
+    "bio": "공통 효과로 근사",
+    "join": "리츠 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "담금질",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "guard",
+          "v": 0.6,
+          "d": 5
+        },
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 2.35
+        }
+      ]
+    },
+    "ult": {
+      "name": "벼리기",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 9.5
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "자신 받는 피해 -60% (5초) / 적 전체 피해 235%",
+      "적 전체 피해 950%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "자신 받는 피해 -60% (5초) / 적 전체 피해 235%",
+      "적 전체 피해 950%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "벼리기",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle36": {
+    "id": "apostle36",
+    "name": "이드",
+    "title": "냉정 · 탱커",
+    "temper": "frost",
+    "role": "tank",
+    "row": "front",
+    "hp": 157,
+    "atk": 12.095,
+    "defP": 5.0408333333333335,
+    "defM": 5.5808333333333335,
+    "attackType": "마법",
+    "spMax": 540,
+    "sp0": 360,
+    "spr": 24,
+    "ultCd": 42,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%9D%B4%EB%93%9C.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 36
+    },
+    "bio": "공통 효과로 근사",
+    "join": "이드 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "흐릿한 경계",
+      "fx": [
+        {
+          "k": "shield",
+          "to": "self",
+          "p": 0.81,
+          "d": 6
+        },
+        {
+          "k": "shield",
+          "to": "aAll",
+          "p": 0.45,
+          "d": 6
+        }
+      ]
+    },
+    "ult": {
+      "name": "너와 나의 우주",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "out",
+          "v": 0.5,
+          "d": 6
+        },
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 6.08
+        },
+        {
+          "k": "sp",
+          "to": "eAll",
+          "v": -35
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "자신 보호막 시전자 최대 체력의 81% / 아군 전체 보호막 시전자 최대 체력의 45%",
+      "아군 전체 주는 피해 +50% 6초 / 적 전체 피해 608% / 적 전체 SP -35"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "자신 보호막 시전자 최대 체력의 81% / 아군 전체 보호막 시전자 최대 체력의 45%",
+      "아군 전체 주는 피해 +50% 6초 / 적 전체 피해 608% / 적 전체 SP -35"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "너와 나의 우주",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle37": {
+    "id": "apostle37",
+    "name": "그윈",
+    "title": "냉정 · 서포터",
+    "temper": "frost",
+    "role": "support",
+    "row": "front",
+    "hp": 100,
+    "atk": 8.195,
+    "defP": 3.6908333333333334,
+    "defM": 3.6908333333333334,
+    "attackType": "마법",
+    "spMax": 450,
+    "sp0": 270,
+    "spr": 18,
+    "ultCd": 40,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EA%B7%B8%EC%9C%88.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 37
+    },
+    "bio": "공통 효과로 근사",
+    "join": "그윈 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "스노우포그",
+      "fx": [
+        {
+          "k": "bleed",
+          "to": "eAll",
+          "m": 1.84,
+          "d": 10
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "weak",
+          "v": 0.15,
+          "d": 4
+        }
+      ]
+    },
+    "ult": {
+      "name": "극지귀가길",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 13.5
+        },
+        {
+          "k": "bleed",
+          "to": "eAll",
+          "m": 0.15,
+          "d": 4
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 출혈 184% 10초 / 적 전체 공격력 -15% 4초",
+      "적 전체 피해 1350% / 적 전체 감전 15% 4초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 출혈 184% 10초 / 적 전체 공격력 -15% 4초",
+      "적 전체 피해 1350% / 적 전체 감전 15% 4초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "극지귀가길",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle38": {
+    "id": "apostle38",
+    "name": "리코타",
+    "title": "냉정 · 탱커",
+    "temper": "frost",
+    "role": "tank",
+    "row": "front",
+    "hp": 125,
+    "atk": 11.315,
+    "defP": 4.635833333333333,
+    "defM": 4.635833333333333,
+    "attackType": "물리",
+    "spMax": 400,
+    "sp0": 300,
+    "spr": 25,
+    "ultCd": 30,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%A6%AC%EC%BD%94%ED%83%80.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 38
+    },
+    "bio": "공통 효과로 근사",
+    "join": "리코타 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "리코타 풀코스",
+      "fx": [
+        {
+          "k": "heal",
+          "to": "aLow",
+          "p": 0.33
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "out",
+          "v": 0.3,
+          "d": 6
+        },
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "guard",
+          "v": 0.33,
+          "d": 6
+        }
+      ]
+    },
+    "ult": {
+      "name": "준비만전",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "e1",
+          "m": 12
+        },
+        {
+          "k": "heal",
+          "to": "self",
+          "p": 0.15
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "아군 1명 회복 최대 체력의 33% / 아군 전체 주는 피해 +30% 6초 / 자신 받는 피해 -33% (6초)",
+      "적 1명 피해 1200% / 자신 회복 최대 체력의 15%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "아군 1명 회복 최대 체력의 33% / 아군 전체 주는 피해 +30% 6초 / 자신 받는 피해 -33% (6초)",
+      "적 1명 피해 1200% / 자신 회복 최대 체력의 15%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "준비만전",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle39": {
+    "id": "apostle39",
+    "name": "멜루나",
+    "title": "냉정 · 서포터",
+    "temper": "frost",
+    "role": "support",
+    "row": "back",
+    "hp": 43,
+    "atk": 9.59,
+    "defP": 2.265,
+    "defM": 2.53,
+    "attackType": "마법",
+    "spMax": 400,
+    "sp0": 0,
+    "spr": 30,
+    "ultCd": 20,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%A9%9C%EB%A3%A8%EB%82%98.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 39
+    },
+    "bio": "공통 효과로 근사",
+    "join": "멜루나 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "올 때 멜루나~",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 7.2
+        },
+        {
+          "k": "heal",
+          "to": "aAll",
+          "p": 0.3
+        }
+      ]
+    },
+    "ult": {
+      "name": "멜론머스크 X",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 6
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 720% / 아군 전체 회복 최대 체력의 30%",
+      "적 전체 피해 600%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 720% / 아군 전체 회복 최대 체력의 30%",
+      "적 전체 피해 600%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "멜론머스크 X",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle40": {
+    "id": "apostle40",
+    "name": "아야",
+    "title": "냉정 · 딜러",
+    "temper": "frost",
+    "role": "dealer",
+    "row": "mid",
+    "hp": 99,
+    "atk": 12.8,
+    "defP": 3.72,
+    "defM": 3.8525,
+    "attackType": "마법",
+    "spMax": 480,
+    "sp0": 400,
+    "spr": 50,
+    "ultCd": 20,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%95%84%EC%95%BC.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 40
+    },
+    "bio": "공통 효과로 근사",
+    "join": "아야 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "싸락나비",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 2.7
+        },
+        {
+          "k": "sp",
+          "to": "self",
+          "v": 20
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "weak",
+          "v": 0.5,
+          "d": 6
+        }
+      ]
+    },
+    "ult": {
+      "name": "만개설화",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 6
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "vuln",
+          "v": 0.75,
+          "d": 10
+        },
+        {
+          "k": "bleed",
+          "to": "eAll",
+          "m": 0.1,
+          "d": 10
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 270% / 자신 SP +20 / 적 전체 공격력 -50% 6초",
+      "적 전체 피해 600% / 적 전체 받는 피해 +75% 10초 / 적 전체 출혈 10% 10초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 270% / 자신 SP +20 / 적 전체 공격력 -50% 6초",
+      "적 전체 피해 600% / 적 전체 받는 피해 +75% 10초 / 적 전체 출혈 10% 10초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "만개설화",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle41": {
+    "id": "apostle41",
+    "name": "우이",
+    "title": "활발 · 서포터",
+    "temper": "gale",
+    "role": "support",
+    "row": "mid",
+    "hp": 71,
+    "atk": 11.985,
+    "defP": 3.1958333333333333,
+    "defM": 3.3275,
+    "attackType": "마법",
+    "spMax": 420,
+    "sp0": 180,
+    "spr": 36,
+    "ultCd": 30,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%9A%B0%EC%9D%B4.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 41
+    },
+    "bio": "공통 효과로 근사",
+    "join": "우이 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "개굴비",
+      "fx": [
+        {
+          "k": "heal",
+          "to": "aAll",
+          "p": 0.23
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "sprPct",
+          "v": 0.028999999999999998,
+          "d": 8
+        },
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 3.5
+        }
+      ]
+    },
+    "ult": {
+      "name": "말하는대로!",
+      "fx": [
+        {
+          "k": "heal",
+          "to": "aLow",
+          "p": 1
+        },
+        {
+          "k": "shield",
+          "to": "aLow",
+          "p": 0.55,
+          "d": 6
+        },
+        {
+          "k": "sp",
+          "to": "aLow",
+          "v": 100
+        },
+        {
+          "k": "stun",
+          "to": "e1",
+          "d": 5.8
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "아군 전체 회복 최대 체력의 23% / 아군 전체 SP 초당 2.9% 회복 8초 / 적 전체 피해 350%",
+      "아군 1명 회복 최대 체력의 100% / 아군 1명 보호막 시전자 최대 체력의 55% / 아군 1명 SP +100 / 적 1명 기절 5.8초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "아군 전체 회복 최대 체력의 23% / 아군 전체 SP 초당 2.9% 회복 8초 / 적 전체 피해 350%",
+      "아군 1명 회복 최대 체력의 100% / 아군 1명 보호막 시전자 최대 체력의 55% / 아군 1명 SP +100 / 적 1명 기절 5.8초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "말하는대로!",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle42": {
+    "id": "apostle42",
+    "name": "에피카",
+    "title": "활발 · 딜러",
+    "temper": "gale",
+    "role": "dealer",
+    "row": "mid",
+    "hp": 80,
+    "atk": 13.655,
+    "defP": 3.6908333333333334,
+    "defM": 3.015833333333333,
+    "attackType": "물리",
+    "spMax": 450,
+    "sp0": 100,
+    "spr": 20,
+    "ultCd": 54,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%97%90%ED%94%BC%EC%B9%B4.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 42
+    },
+    "bio": "공통 효과로 근사",
+    "join": "에피카 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "극적인 연출",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "aspd",
+          "v": 0.87,
+          "d": 10
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "aspd",
+          "v": 0.125,
+          "d": 10
+        }
+      ]
+    },
+    "ult": {
+      "name": "교주에게 바칩니다",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 1.26
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "out",
+          "v": 0.27,
+          "d": 8
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "자신 공격 속도 +87% 10초 / 아군 전체 공격 속도 +12.5% 10초",
+      "적 전체 피해 126% / 아군 전체 주는 피해 +27% 8초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "자신 공격 속도 +87% 10초 / 아군 전체 공격 속도 +12.5% 10초",
+      "적 전체 피해 126% / 아군 전체 주는 피해 +27% 8초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "교주에게 바칩니다",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle43": {
+    "id": "apostle43",
+    "name": "벨라",
+    "title": "활발 · 탱커",
+    "temper": "gale",
+    "role": "tank",
+    "row": "front",
+    "hp": 151,
+    "atk": 12.095,
+    "defP": 4.635833333333333,
+    "defM": 5.445833333333334,
+    "attackType": "마법",
+    "spMax": 300,
+    "sp0": 100,
+    "spr": 25,
+    "ultCd": 20,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%B2%A8%EB%9D%BC.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 43
+    },
+    "bio": "공통 효과로 근사",
+    "join": "벨라 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "경계선상의 유령",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 6.75
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "atk",
+          "v": 0.29,
+          "d": 7
+        }
+      ]
+    },
+    "ult": {
+      "name": "앳된 존재의 증명",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 7.8
+        },
+        {
+          "k": "heal",
+          "to": "aAll",
+          "p": 0.28
+        },
+        {
+          "k": "heal",
+          "to": "self",
+          "p": 0.3
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 675% / 아군 전체 공격력 +29% 7초",
+      "적 전체 피해 780% / 아군 전체 회복 최대 체력의 28% / 자신 회복 최대 체력의 30%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 675% / 아군 전체 공격력 +29% 7초",
+      "적 전체 피해 780% / 아군 전체 회복 최대 체력의 28% / 자신 회복 최대 체력의 30%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "앳된 존재의 증명",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle44": {
+    "id": "apostle44",
+    "name": "네르(빡침)",
+    "title": "활발 · 딜러",
+    "temper": "gale",
+    "role": "dealer",
+    "row": "back",
+    "hp": 106,
+    "atk": 15.215,
+    "defP": 4.095833333333333,
+    "defM": 4.095833333333333,
+    "attackType": "물리",
+    "spMax": 400,
+    "sp0": 300,
+    "spr": 25,
+    "ultCd": 40,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%84%A4%EB%A5%B4(%EB%B9%A1%EC%B9%A8).webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 44
+    },
+    "bio": "공통 효과로 근사",
+    "join": "네르(빡침) 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "성전 선포",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 5.25
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "out",
+          "v": 0.25,
+          "d": 6
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "guard",
+          "v": 0.25,
+          "d": 10
+        }
+      ]
+    },
+    "ult": {
+      "name": "교단의 심판",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 10.5
+        },
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "aspd",
+          "v": 0.3,
+          "d": 20
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 525% / 아군 전체 주는 피해 +25% 6초 / 아군 전체 받는 피해 -25% (10초)",
+      "적 전체 피해 1050% / 자신 공격 속도 +30% 20초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 525% / 아군 전체 주는 피해 +25% 6초 / 아군 전체 받는 피해 -25% (10초)",
+      "적 전체 피해 1050% / 자신 공격 속도 +30% 20초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "교단의 심판",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle45": {
+    "id": "apostle45",
+    "name": "칸나",
+    "title": "활발 · 딜러",
+    "temper": "gale",
+    "role": "dealer",
+    "row": "back",
+    "hp": 81,
+    "atk": 8.78,
+    "defP": 3.1866666666666665,
+    "defM": 3.1883333333333335,
+    "attackType": "물리",
+    "spMax": 510,
+    "sp0": 0,
+    "spr": 20,
+    "ultCd": 45,
+    "portrait": null,
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 45
+    },
+    "bio": "공통 효과로 근사",
+    "join": "칸나 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "큰 거 한 방",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "e1",
+          "m": 9.38
+        }
+      ]
+    },
+    "ult": {
+      "name": "양자폭탄",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "e1",
+          "m": 18.3
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 1명 피해 938%",
+      "적 1명 피해 1830%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 1명 피해 938%",
+      "적 1명 피해 1830%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "양자폭탄",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle46": {
+    "id": "apostle46",
+    "name": "슈팡",
+    "title": "활발 · 서포터",
+    "temper": "gale",
+    "role": "support",
+    "row": "back",
+    "hp": 93,
+    "atk": 8.975,
+    "defP": 3.015833333333333,
+    "defM": 4.095833333333333,
+    "attackType": "마법",
+    "spMax": 300,
+    "sp0": 0,
+    "spr": 24,
+    "ultCd": 42,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%8A%88%ED%8C%A1.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 46
+    },
+    "bio": "공통 효과로 근사",
+    "join": "슈팡 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "무책임 배달부",
+      "fx": [
+        {
+          "k": "heal",
+          "to": "aAll",
+          "p": 0.25
+        }
+      ]
+    },
+    "ult": {
+      "name": "슈팡 배송",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 8.52
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "guard",
+          "v": 0.38,
+          "d": 10
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "weak",
+          "v": 0.2,
+          "d": 10
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "아군 전체 회복 최대 체력의 25%",
+      "적 전체 피해 852% / 아군 전체 받는 피해 -38% (10초) / 적 전체 공격력 -20% 10초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "아군 전체 회복 최대 체력의 25%",
+      "적 전체 피해 852% / 아군 전체 받는 피해 -38% (10초) / 적 전체 공격력 -20% 10초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "슈팡 배송",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle47": {
+    "id": "apostle47",
+    "name": "코미",
+    "title": "우울 · 탱커",
+    "temper": "shade",
+    "role": "tank",
+    "row": "front",
+    "hp": 128,
+    "atk": 11.975,
+    "defP": 4.1258333333333335,
+    "defM": 3.720833333333333,
+    "attackType": "물리",
+    "spMax": 510,
+    "sp0": 0,
+    "spr": 18,
+    "ultCd": 56,
+    "portrait": null,
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 47
+    },
+    "bio": "공통 효과로 근사",
+    "join": "코미 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "푹신푹신 타임",
+      "fx": [
+        {
+          "k": "heal",
+          "to": "self",
+          "p": 0.66
+        }
+      ]
+    },
+    "ult": {
+      "name": "엘프산 특제 사료",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 10.1
+        },
+        {
+          "k": "heal",
+          "to": "self",
+          "p": 0.3
+        },
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "out",
+          "v": 0.1,
+          "d": 12
+        },
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "aspd",
+          "v": 2.5,
+          "d": 12
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "자신 회복 최대 체력의 66%",
+      "적 전체 피해 1010% / 자신 회복 최대 체력의 30% / 자신 주는 피해 +10% 12초 / 자신 공격 속도 +250% 12초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "자신 회복 최대 체력의 66%",
+      "적 전체 피해 1010% / 자신 회복 최대 체력의 30% / 자신 주는 피해 +10% 12초 / 자신 공격 속도 +250% 12초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "엘프산 특제 사료",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle48": {
+    "id": "apostle48",
+    "name": "오르",
+    "title": "우울 · 서포터",
+    "temper": "shade",
+    "role": "support",
+    "row": "back",
+    "hp": 61,
+    "atk": 10.535,
+    "defP": 3.555833333333333,
+    "defM": 3.555833333333333,
+    "attackType": "마법",
+    "spMax": 400,
+    "sp0": 320,
+    "spr": 40,
+    "ultCd": 34,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%98%A4%EB%A5%B4.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 48
+    },
+    "bio": "공통 효과로 근사",
+    "join": "오르 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "강제 기상 장치",
+      "fx": [
+        {
+          "k": "debuff",
+          "to": "e1",
+          "s": "weak",
+          "v": 0.3,
+          "d": 8
+        },
+        {
+          "k": "dmg",
+          "to": "e1",
+          "m": 8.6
+        }
+      ]
+    },
+    "ult": {
+      "name": "휴대용 돔 전개기",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 17.28
+        },
+        {
+          "k": "heal",
+          "to": "aAll",
+          "p": 0.125
+        },
+        {
+          "k": "sp",
+          "to": "aAll",
+          "v": 6
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 1명 공격력 -30% 8초 / 적 1명 피해 860%",
+      "적 전체 피해 1728% / 아군 전체 회복 최대 체력의 12.5% / 아군 전체 SP +6"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 1명 공격력 -30% 8초 / 적 1명 피해 860%",
+      "적 전체 피해 1728% / 아군 전체 회복 최대 체력의 12.5% / 아군 전체 SP +6"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "휴대용 돔 전개기",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle49": {
+    "id": "apostle49",
+    "name": "블랑셰",
+    "title": "우울 · 딜러",
+    "temper": "shade",
+    "role": "dealer",
+    "row": "mid",
+    "hp": 68,
+    "atk": 12.875,
+    "defP": 3.4208333333333334,
+    "defM": 3.555833333333333,
+    "attackType": "마법",
+    "spMax": 330,
+    "sp0": 0,
+    "spr": 30,
+    "ultCd": 28,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%B8%94%EB%9E%91%EC%85%B0.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 49
+    },
+    "bio": "공통 효과로 근사",
+    "join": "블랑셰 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "싱크로즈",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 5.18
+        }
+      ]
+    },
+    "ult": {
+      "name": "파랑새 정원",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 8.63
+        },
+        {
+          "k": "stun",
+          "to": "eAll",
+          "d": 4
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 518%",
+      "적 전체 피해 863% / 적 전체 기절 4초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 518%",
+      "적 전체 피해 863% / 적 전체 기절 4초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "파랑새 정원",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle50": {
+    "id": "apostle50",
+    "name": "시온 더 다크블릿",
+    "title": "우울 · 딜러",
+    "temper": "shade",
+    "role": "dealer",
+    "row": "back",
+    "hp": 63,
+    "atk": 16.755,
+    "defP": 3.0625,
+    "defM": 3.055,
+    "attackType": "물리",
+    "spMax": 400,
+    "sp0": 160,
+    "spr": 30,
+    "ultCd": 14,
+    "portrait": null,
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 50
+    },
+    "bio": "공통 효과로 근사",
+    "join": "시온 더 다크블릿 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "마.탄.의.사.수",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eBack",
+          "m": 6.65
+        },
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "out",
+          "v": 0.36,
+          "d": 12
+        }
+      ]
+    },
+    "ult": {
+      "name": "종.말.의.폭.발★",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eBack",
+          "m": 6.1
+        },
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "atk",
+          "v": 0.15,
+          "d": 12
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 뒷열 1명 피해 665% / 자신 주는 피해 +36% 12초",
+      "적 뒷열 1명 피해 610% / 자신 공격력 +15% 12초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 뒷열 1명 피해 665% / 자신 주는 피해 +36% 12초",
+      "적 뒷열 1명 피해 610% / 자신 공격력 +15% 12초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "종.말.의.폭.발★",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle51": {
+    "id": "apostle51",
+    "name": "모모",
+    "title": "활발 · 딜러",
+    "temper": "gale",
+    "role": "dealer",
+    "row": "back",
+    "hp": 68,
+    "atk": 11.28,
+    "defP": 3.4208333333333334,
+    "defM": 3.555833333333333,
+    "attackType": "마법",
+    "spMax": 450,
+    "sp0": 225,
+    "spr": 26,
+    "ultCd": 40,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%AA%A8%EB%AA%A8.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 51
+    },
+    "bio": "공통 효과로 근사",
+    "join": "모모 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "두배로 안아준닷",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 3.44
+        },
+        {
+          "k": "bleed",
+          "to": "eAll",
+          "m": 0.1,
+          "d": 2
+        }
+      ]
+    },
+    "ult": {
+      "name": "초살 람쥐썬더",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eBack",
+          "m": 10
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 344% / 적 전체 감전 10% 2초",
+      "적 뒷열 1명 피해 1000%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 344% / 적 전체 감전 10% 2초",
+      "적 뒷열 1명 피해 1000%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "초살 람쥐썬더",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle52": {
+    "id": "apostle52",
+    "name": "폴랑",
+    "title": "광기 · 서포터",
+    "temper": "ember",
+    "role": "support",
+    "row": "back",
+    "hp": 80,
+    "atk": 0,
+    "defP": 3.6908333333333334,
+    "defM": 3.4208333333333334,
+    "attackType": "마법",
+    "spMax": 420,
+    "sp0": 0,
+    "spr": 35,
+    "ultCd": 17,
+    "portrait": null,
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 52
+    },
+    "bio": "공통 효과로 근사. 공격력 0은 확인 필요 (원작 고학년은 물리 피해인데 프로토타입은 마법 유형으로 들어가 있다)",
+    "join": "폴랑 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "요정 왕국에 경례",
+      "fx": [
+        {
+          "k": "heal",
+          "to": "aAll",
+          "p": 0.3
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "out",
+          "v": 1.25,
+          "d": 10
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "guard",
+          "v": 0.4,
+          "d": 2.5
+        }
+      ]
+    },
+    "ult": {
+      "name": "로얄 스트레이트",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 8.13
+        },
+        {
+          "k": "heal",
+          "to": "aAll",
+          "p": 0.15
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "아군 전체 회복 최대 체력의 30% / 아군 전체 주는 피해 +125% 10초 / 아군 전체 받는 피해 -40% (2.5초)",
+      "적 전체 피해 813% / 아군 전체 회복 최대 체력의 15%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "아군 전체 회복 최대 체력의 30% / 아군 전체 주는 피해 +125% 10초 / 아군 전체 받는 피해 -40% (2.5초)",
+      "적 전체 피해 813% / 아군 전체 회복 최대 체력의 15%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "로얄 스트레이트",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle53": {
+    "id": "apostle53",
+    "name": "슈로",
+    "title": "활발 · 서포터",
+    "temper": "gale",
+    "role": "support",
+    "row": "front",
+    "hp": 119,
+    "atk": 7.38,
+    "defP": 3.6908333333333334,
+    "defM": 3.6908333333333334,
+    "attackType": "물리",
+    "spMax": 375,
+    "sp0": 250,
+    "spr": 25,
+    "ultCd": 20,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%8A%88%EB%A1%9C.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 53
+    },
+    "bio": "공통 효과로 근사",
+    "join": "슈로 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "조율",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "guard",
+          "v": 0.43,
+          "d": 6
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "out",
+          "v": 0.52,
+          "d": 6
+        }
+      ]
+    },
+    "ult": {
+      "name": "종이 한 장 차이",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "atk",
+          "v": 1.1,
+          "d": 12
+        },
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 10.05
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "아군 전체 받는 피해 -43% (6초) / 아군 전체 주는 피해 +52% 6초",
+      "자신 공격력 +110% 12초 / 적 전체 피해 1005%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "아군 전체 받는 피해 -43% (6초) / 아군 전체 주는 피해 +52% 6초",
+      "자신 공격력 +110% 12초 / 적 전체 피해 1005%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "종이 한 장 차이",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle54": {
+    "id": "apostle54",
+    "name": "실비아",
+    "title": "광기 · 탱커",
+    "temper": "ember",
+    "role": "tank",
+    "row": "front",
+    "hp": 157,
+    "atk": 9.755,
+    "defP": 3.9608333333333334,
+    "defM": 5.5808333333333335,
+    "attackType": "마법",
+    "spMax": 400,
+    "sp0": 100,
+    "spr": 25,
+    "ultCd": 50,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%8B%A4%EB%B9%84%EC%95%84.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 54
+    },
+    "bio": "공통 효과로 근사",
+    "join": "실비아 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "궁극의 유희",
+      "fx": [
+        {
+          "k": "heal",
+          "to": "self",
+          "p": 0.45
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "vuln",
+          "v": 0.74,
+          "d": 30
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "aspd",
+          "v": 0.5,
+          "d": 30
+        }
+      ]
+    },
+    "ult": {
+      "name": "소녀에게 오시려고요?",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 18.7
+        },
+        {
+          "k": "shield",
+          "to": "aAll",
+          "p": 0.4,
+          "d": 6
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "guard",
+          "v": 0.4,
+          "d": 6
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "자신 회복 최대 체력의 45% / 적 전체 받는 피해 +74% 30초 / 아군 전체 공격 속도 +50% 30초",
+      "적 전체 피해 1870% / 아군 전체 보호막 시전자 최대 체력의 40% / 아군 전체 받는 피해 -40% (6초)"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "자신 회복 최대 체력의 45% / 적 전체 받는 피해 +74% 30초 / 아군 전체 공격 속도 +50% 30초",
+      "적 전체 피해 1870% / 아군 전체 보호막 시전자 최대 체력의 40% / 아군 전체 받는 피해 -40% (6초)"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "소녀에게 오시려고요?",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle55": {
+    "id": "apostle55",
+    "name": "이드(재활)",
+    "title": "광기 · 딜러",
+    "temper": "ember",
+    "role": "dealer",
+    "row": "mid",
+    "hp": 151,
+    "atk": 9.755,
+    "defP": 4.770833333333333,
+    "defM": 4.635833333333333,
+    "attackType": "마법",
+    "spMax": 440,
+    "sp0": 220,
+    "spr": 20,
+    "ultCd": 40,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%9D%B4%EB%93%9C(%EC%9E%AC%ED%99%9C).webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 55
+    },
+    "bio": "공통 효과로 근사",
+    "join": "이드(재활) 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "뚜렷한 경계",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 1.5
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "out",
+          "v": 0.3,
+          "d": 8
+        },
+        {
+          "k": "bleed",
+          "to": "eAll",
+          "m": 2.8,
+          "d": 6
+        },
+        {
+          "k": "heal",
+          "to": "aAll",
+          "p": 0.04
+        }
+      ]
+    },
+    "ult": {
+      "name": "이젠 스스로 마주하겠어",
+      "fx": [
+        {
+          "k": "heal",
+          "to": "self",
+          "p": 0.36
+        },
+        {
+          "k": "buff",
+          "to": "self",
+          "s": "guard",
+          "v": 0.4,
+          "d": 6
+        },
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 8
+        },
+        {
+          "k": "shield",
+          "to": "self",
+          "p": 0.5,
+          "d": 6
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 150% / 아군 전체 주는 피해 +30% 8초 / 적 전체 출혈 280% 6초 / 아군 전체 회복 최대 체력의 4%",
+      "자신 회복 최대 체력의 36% / 자신 받는 피해 -40% (6초) / 적 전체 피해 800% / 자신 보호막 시전자 최대 체력의 50%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 150% / 아군 전체 주는 피해 +30% 8초 / 적 전체 출혈 280% 6초 / 아군 전체 회복 최대 체력의 4%",
+      "자신 회복 최대 체력의 36% / 자신 받는 피해 -40% (6초) / 적 전체 피해 800% / 자신 보호막 시전자 최대 체력의 50%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "이젠 스스로 마주하겠어",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle56": {
+    "id": "apostle56",
+    "name": "아네트",
+    "title": "광기 · 서포터",
+    "temper": "ember",
+    "role": "support",
+    "row": "mid",
+    "hp": 87,
+    "atk": 10.535,
+    "defP": 3.555833333333333,
+    "defM": 3.825833333333333,
+    "attackType": "마법",
+    "spMax": 400,
+    "sp0": 200,
+    "spr": 25,
+    "ultCd": 40,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%95%84%EB%84%A4%ED%8A%B8.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 56
+    },
+    "bio": "공통 효과로 근사",
+    "join": "아네트 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "MVP 예측",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "aTop",
+          "s": "aspd",
+          "v": 1.25,
+          "d": 12
+        },
+        {
+          "k": "buff",
+          "to": "aTop",
+          "s": "out",
+          "v": 1.56,
+          "d": 12
+        }
+      ]
+    },
+    "ult": {
+      "name": "편파 중계",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 36
+        },
+        {
+          "k": "stun",
+          "to": "e1",
+          "d": 7
+        },
+        {
+          "k": "debuff",
+          "to": "e1",
+          "s": "weak",
+          "v": 0.25,
+          "d": 14
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "아군 1명 공격 속도 +125% 12초 / 아군 1명 주는 피해 +156% 12초",
+      "적 전체 피해 3600% / 적 1명 기절 7초 / 적 1명 공격력 -25% 14초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "아군 1명 공격 속도 +125% 12초 / 아군 1명 주는 피해 +156% 12초",
+      "적 전체 피해 3600% / 적 1명 기절 7초 / 적 1명 공격력 -25% 14초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "편파 중계",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle57": {
+    "id": "apostle57",
+    "name": "우이(기억)",
+    "title": "냉정 · 서포터",
+    "temper": "frost",
+    "role": "support",
+    "row": "back",
+    "hp": 112,
+    "atk": 7.34,
+    "defP": 3.9608333333333334,
+    "defM": 3.9608333333333334,
+    "attackType": "마법",
+    "spMax": 260,
+    "sp0": 180,
+    "spr": 40,
+    "ultCd": 27,
+    "portrait": null,
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 57
+    },
+    "bio": "공통 효과로 근사",
+    "join": "우이(기억) 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "행복 전파자",
+      "fx": [
+        {
+          "k": "heal",
+          "to": "self",
+          "p": 0.3
+        },
+        {
+          "k": "heal",
+          "to": "aAll",
+          "p": 0.15
+        }
+      ]
+    },
+    "ult": {
+      "name": "이젠 피하지 않아",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 6.84
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "vuln",
+          "v": 0.35,
+          "d": 5
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "자신 회복 최대 체력의 30% / 아군 전체 회복 최대 체력의 15%",
+      "적 전체 피해 684% / 적 전체 받는 피해 +35% 5초"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "자신 회복 최대 체력의 30% / 아군 전체 회복 최대 체력의 15%",
+      "적 전체 피해 684% / 적 전체 받는 피해 +35% 5초"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "이젠 피하지 않아",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle58": {
+    "id": "apostle58",
+    "name": "요미",
+    "title": "우울 · 서포터",
+    "temper": "shade",
+    "role": "support",
+    "row": "mid",
+    "hp": 106,
+    "atk": 14.435,
+    "defP": 4.230833333333333,
+    "defM": 4.230833333333333,
+    "attackType": "마법",
+    "spMax": 400,
+    "sp0": 250,
+    "spr": 25,
+    "ultCd": 40,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%9A%94%EB%AF%B8.webp",
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 58
+    },
+    "bio": "공통 효과로 근사",
+    "join": "요미 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "달바라기",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 3
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "weak",
+          "v": 0.4,
+          "d": 6
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "guard",
+          "v": 0.4,
+          "d": 6
+        }
+      ]
+    },
+    "ult": {
+      "name": "지극정성의 마중",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 3.38
+        },
+        {
+          "k": "sp",
+          "to": "eAll",
+          "v": -10
+        },
+        {
+          "k": "sp",
+          "to": "aAll",
+          "v": 10
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 300% / 적 전체 공격력 -40% 6초 / 아군 전체 받는 피해 -40% (6초)",
+      "적 전체 피해 338% / 적 전체 SP -10 / 아군 전체 SP +10"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 300% / 적 전체 공격력 -40% 6초 / 아군 전체 받는 피해 -40% (6초)",
+      "적 전체 피해 338% / 적 전체 SP -10 / 아군 전체 SP +10"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "지극정성의 마중",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle59": {
+    "id": "apostle59",
+    "name": "티그(영웅)",
+    "title": "광기 · 딜러",
+    "temper": "ember",
+    "role": "dealer",
+    "row": "front",
+    "hp": 112,
+    "atk": 14.435,
+    "defP": 4.5008333333333335,
+    "defM": 4.365833333333334,
+    "attackType": "물리",
+    "spMax": 400,
+    "sp0": 0,
+    "spr": 25,
+    "ultCd": 35,
+    "portrait": null,
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 59
+    },
+    "bio": "공통 효과로 근사",
+    "join": "티그(영웅) 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "사슴류 베기",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 22.7
+        },
+        {
+          "k": "heal",
+          "to": "self",
+          "p": 0.1
+        }
+      ]
+    },
+    "ult": {
+      "name": "맹호류 결착",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 29.7
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "적 전체 피해 2270% / 자신 회복 최대 체력의 10%",
+      "적 전체 피해 2970%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "적 전체 피해 2270% / 자신 회복 최대 체력의 10%",
+      "적 전체 피해 2970%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "맹호류 결착",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  },
+  "apostle60": {
+    "id": "apostle60",
+    "name": "죠안",
+    "title": "공명 · 서포터",
+    "temper": "prism",
+    "role": "support",
+    "row": "mid",
+    "hp": 112,
+    "atk": 12.875,
+    "defP": 3.9608333333333334,
+    "defM": 4.230833333333333,
+    "attackType": "물리",
+    "spMax": 480,
+    "sp0": 340,
+    "spr": 40,
+    "ultCd": 42,
+    "portrait": null,
+    "lead": false,
+    "look": {
+      "skin": "#ffe6d5",
+      "hair": "#b09bda",
+      "style": "bob",
+      "bangs": "split",
+      "eye": "#6954ac",
+      "eyes": "round",
+      "outfit": "#5546c9",
+      "trim": "#ffd45e",
+      "acc": "none",
+      "weapon": "wand",
+      "ph": 60
+    },
+    "bio": "공통 효과로 근사",
+    "join": "죠안 합류!",
+    "passive": null,
+    "adlib": {
+      "name": "교리를 행하고",
+      "fx": [
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "atk",
+          "v": 0.4,
+          "d": 10
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "guard",
+          "v": 0.2,
+          "d": 10
+        },
+        {
+          "k": "sp",
+          "to": "aAll",
+          "v": 10
+        }
+      ]
+    },
+    "ult": {
+      "name": "제가 목도한 것을",
+      "fx": [
+        {
+          "k": "dmg",
+          "to": "eAll",
+          "m": 7.6
+        },
+        {
+          "k": "shield",
+          "to": "aAll",
+          "p": 0.29,
+          "d": 6
+        }
+      ]
+    },
+    "awaken": {
+      "desc": "스킬 피해 +100%",
+      "ultAdd": []
+    },
+    "sourceEffects": [
+      "아군 전체 공격력 +40% 10초 / 아군 전체 받는 피해 -20% (10초) / 아군 전체 SP +10",
+      "적 전체 피해 760% / 아군 전체 보호막 시전자 최대 체력의 29%"
+    ],
+    "tagline": "",
+    "likes": "—",
+    "habit": "—",
+    "play": [
+      "아군 전체 공격력 +40% 10초 / 아군 전체 받는 피해 -20% (10초) / 아군 전체 SP +10",
+      "적 전체 피해 760% / 아군 전체 보호막 시전자 최대 체력의 29%"
+    ],
+    "notes": [],
+    "events": [
+      {
+        "title": "성장 지원",
+        "text": [
+          "사도 성장 재화를 선택하세요."
+        ]
+      }
+    ],
+    "lines": {
+      "start": "전투 시작!",
+      "ult": "제가 목도한 것을",
+      "win": "승리!",
+      "grow": [
+        "스킬 레벨 상승",
+        "5성 성장",
+        "어사이드 2단계"
+      ]
+    },
+    "combos": []
+  }
 };
-Object.keys(CHARS).forEach(id => { const c = CHARS[id]; c.id = id; c.spMax = 100; c.sp0 = c.sp0 || 0; c.look.ph = id.charCodeAt(0) + id.length; });
-const LEADS = ['lumi', 'moka', 'ciel'];
-
+CHARS.iris.notes.forEach((n,i)=>n.test=[s=>s.ultMarked>0,s=>s.adlib>=4,s=>s.ultAwk>0][i]);
+const LEADS = ['iris'];
 /* ── 적 ── */
 const MOB_HP = 300, MOB_ATK = 24;
 const MOBS = {
@@ -289,9 +6498,8 @@ const TUNE = {
   star: [1, 1.2, 1.45],
   elite: 1.2,
 };
-const REWARD = {
-  battle: a => 8 + 2 * a, elite: a => 15 + 3 * a,
-  boss: (a, star) => [14, 20, 26][star] + 2 * a,
-  gift: a => 12 + 2 * a, note: 8,
-};
-const JOIN_STAGE = [0, 1, 1, 2, 2];
+const REWARD = {battle:()=>6,elite:()=>6,boss:(a,star)=>[10,14,18][star],gift:()=>10,note:0};
+const JOIN_STAGE = [0, 0, 0, 0, 0];
+
+const PORT_MAPS = [{"name":"알현실","url":"https://assets.st-note.com/img/1770911348-6OsXekSGd7pRgELJc9iFVAzQ.png?width=1200"},{"name":"세계수 교단 본부","url":"https://assets.st-note.com/img/1770716667-yOZKLW6aVGFiocTAbzC3Rtl7.png?width=1200"},{"name":"교주 방","url":"https://assets.st-note.com/img/1770897579-78J0aGMXEnxLuFr1PIAlHDR5.png?width=1200"},{"name":"중정","url":"https://assets.st-note.com/img/1770813082-DSnvArlebgwzBU03oM7NY1JZ.png?width=1200"},{"name":"교단 지하","url":"https://assets.st-note.com/img/1770812901-2Lo1ixFbOe4nhw679SmDQ5uv.png?width=1200"},{"name":"세계수의 방","url":"https://assets.st-note.com/img/1770842806-K9Wrp1YjDoNM8q3Tgt5z2ZH7.png?width=1200"}];
+ACTS.forEach((a,i)=>a.name=`${i+1}구간 · ${PORT_MAPS[i].name}`);

@@ -4,7 +4,7 @@ let CUR = null;
 
 function startBattle(node, star) {
   const r = rng((G.seed ^ (G.act * 977 + G.col * 131 + G.stats.battles * 17 + G.lives * 7919)) >>> 0);
-  const enc = buildEncounter(G.act, node.type, node.temper, star, r);
+  const enc = buildEncounter(G.act, node.type, node.temper, star, r, G.party);
   const b = new Battle({ allies: partyUnits(G.party), waves: enc.waves, auto: OPT.auto, act: G.act, seed: r() * 1e9 | 0 });
   CUR = { b, node, star, enc, parts: [], shake: 0, flash: 0, T: 0, paused: false, endT: 0, banner: null, last: 0, acc: 0, sfxT: 0 };
   if (enc.boss) CUR.banner = { text: enc.boss.name, sub: enc.boss.quip, T: 2.2, boss: true };
@@ -14,18 +14,18 @@ function startBattle(node, star) {
       <div class="bwave"><b>${ACTS[G.act].name}</b><span id="bwave">${NODE[node.type]}${node.type === 'boss' ? ' ' + '★'.repeat(star + 1) : ''}</span></div>
       <div class="btime"><i id="btimebar"></i><span id="btime">90</span></div>
       <div class="bbtn">
-        <button class="mini ${OPT.auto ? 'on' : ''}" data-a="bAuto" id="bauto" title="하이라이트 자동 사용">AUTO</button>
+        <button class="mini ${OPT.auto ? 'on' : ''}" data-a="bAuto" id="bauto" title="고학년 스킬 자동 사용">AUTO</button>
         <button class="mini" data-a="bSpeed" id="bspeed">×${OPT.speed}</button>
         <button class="mini" data-a="bPause" id="bpause">Ⅱ</button>
       </div>
     </div>
     <div class="stagewrap"><canvas id="cv" width="1000" height="470" aria-label="전투 화면"></canvas></div>
     <div class="pbar" id="pbar">${b.allies.map((u, i) => `<button class="pt" data-a="bUlt" data-i="${i}" style="--c:${TEMPERS[u.temper].color}">
-        <span class="ptimg"><img src="${faceURL(u.id)}" alt=""><i class="cd"></i><em class="rdy">하이라이트</em></span>
+        <span class="ptimg"><img src="${faceURL(u.id)}" alt=""><i class="cd"></i><em class="rdy">고학년 스킬</em></span>
         <span class="ptname">${u.name}${i === 0 ? '<s>주연</s>' : ''}</span>
         <span class="bar hp"><i></i></span><span class="bar sp"><i></i></span>
       </button>`).join('')}</div>
-    <p class="bhint">${OPT.auto ? 'AUTO: 하이라이트를 자동으로 써요. 직접 쓰고 싶으면 AUTO를 끄세요.' : `초상화에 불이 들어오면 눌러서 <b>하이라이트</b>를 쓰세요. ${lead.name}의 SP가 차면 <b>${lead.adlib.name}</b>은 알아서 나가요.`}</p>
+    <p class="bhint">${OPT.auto ? 'AUTO: 고학년 스킬를 자동으로 써요. 직접 쓰고 싶으면 AUTO를 끄세요.' : `초상화에 불이 들어오면 눌러서 <b>고학년 스킬</b>를 쓰세요. ${lead.name}의 SP가 차면 <b>${lead.adlib.name}</b>은 알아서 나가요.`}</p>
   </section>`;
   CUR.cv = $('#cv'); CUR.ctx = CUR.cv.getContext('2d'); CUR.pts = [...document.querySelectorAll('.pt')];
   requestAnimationFrame(battleLoop);
@@ -149,7 +149,7 @@ function drawCut(c, cut, S) {
   c.restore();
   c.save(); c.beginPath(); c.rect(0, 0, BW, BH); c.clip(); c.translate(-260 + 500 * e + q * 40, BH * .5 + 250); c.scale(3.6, 3.6); drawChibi(c, cut.u.def.look, { t: S.T, cast: .5 }); c.restore();
   c.textAlign = 'left'; const x = BW - 520 * e - q * 30;
-  c.font = '24px Jua, sans-serif'; c.lineWidth = 6; c.strokeStyle = INK; c.strokeText(`${cut.u.name} · 하이라이트`, x, BH * .5 - 30); c.fillStyle = '#fff'; c.fillText(`${cut.u.name} · 하이라이트`, x, BH * .5 - 30);
+  c.font = '24px Jua, sans-serif'; c.lineWidth = 6; c.strokeStyle = INK; c.strokeText(`${cut.u.name} · 고학년 스킬`, x, BH * .5 - 30); c.fillStyle = '#fff'; c.fillText(`${cut.u.name} · 고학년 스킬`, x, BH * .5 - 30);
   c.font = '58px Jua, sans-serif'; c.lineWidth = 9; c.strokeText(cut.name, x, BH * .5 + 34); c.fillStyle = '#fff8d6'; c.fillText(cut.name, x, BH * .5 + 34);
   c.textAlign = 'center'; c.restore();
 }

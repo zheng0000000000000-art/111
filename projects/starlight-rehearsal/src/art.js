@@ -152,3 +152,10 @@ function artURL(key, w, h, draw) {
 function faceURL(id) { const L = CHARS[id].look; return artURL('f' + id, 72, 72, c => { c.translate(36, 93); c.scale(.8, .8); drawChibi(c, L, { t: 0 }); }); }
 function bodyURL(id) { const L = CHARS[id].look; return artURL('b' + id, 150, 170, c => { c.translate(72, 158); c.scale(1.22, 1.22); drawChibi(c, L, { t: .4 }); }); }
 function mobURL(kind, col, big) { return artURL('m' + kind + col, big ? 150 : 72, big ? 150 : 72, c => { c.translate(big ? 78 : 38, big ? 138 : 66); const s = big ? 1.5 : .9; c.scale(s, s); drawMob(c, kind, col, { t: .3 }); }); }
+
+// Remote artwork uses original canvas as a loading/error fallback.
+const portImages = new Map();
+function portImage(url){if(!url)return null;if(!portImages.has(url)){const img=new Image();img.src=url;portImages.set(url,img);}const img=portImages.get(url);return img.complete&&img.naturalWidth?img:null;}
+const fallbackChibi=drawChibi;drawChibi=function(c,L,p){const def=Object.values(CHARS).find(x=>x.look===L),im=portImage(def?.portrait);if(!im)return fallbackChibi(c,L,p);c.save();c.translate(0,-Math.abs(Math.sin((p.t||0)*8))*2);const w=84,h=84;c.drawImage(im,-w/2,-h,w,h);c.restore();};
+const fallbackBg=drawBg;drawBg=function(c,act,scroll,t,W,H){fallbackBg(c,act,scroll,t,W,H);const im=portImage(PORT_MAPS[act]?.url);if(im){const z=Math.max(W/im.naturalWidth,H/im.naturalHeight);c.drawImage(im,(W-im.naturalWidth*z)/2,(H-im.naturalHeight*z)/2,im.naturalWidth*z,im.naturalHeight*z);}};
+const fallbackFace=faceURL,fallbackBody=bodyURL;faceURL=id=>CHARS[id].portrait||fallbackFace(id);bodyURL=id=>CHARS[id].portrait||fallbackBody(id);

@@ -3,7 +3,7 @@
 const NODE = { battle: '전투', elite: '강적', shop: '상점', event: '이벤트', boss: '보스' };
 
 function newRun(leadId, seed) {
-  const r = rng(seed);
+  leadId = 'iris'; const r = rng(seed);
   const G = { v: 1, seed, lead: leadId, party: [{ id: leadId, stage: 0, temper: CHARS[leadId].temper }], shards: 0, act: 0, col: 0, lane: null, lives: 2, notes: {}, evIdx: 0, done: null,
     stats: { battles: 0, dmg: 0, leadDmg: 0, heal: 0, leadHeal: 0, taken: 0, leadTaken: 0, shield: 0, leadShield: 0, adlib: 0, ult: 0, proc: 0, kills: 0, best: 0, stars: 0, mvp: 0, earned: 0, spent: 0, log: [] } };
   G.map = [];
@@ -11,7 +11,7 @@ function newRun(leadId, seed) {
     const cols = [];
     for (let c = 0; c < 2; c++) {
       const lanes = [[0, 1, 2], [0, 1, 2], [0, 1], [1, 2], [0, 2]][r() * 5 | 0];
-      let nodes = lanes.map(lane => { let x = r(), type = x < 0.46 ? 'battle' : x < 0.6 ? 'elite' : x < 0.8 ? 'event' : 'shop'; if (a === 0 && (c === 0 || type === 'elite')) type = c === 0 ? 'battle' : 'event'; return { type, lane, temper: TEMPER_KEYS[r() * 5 | 0] }; });
+      let nodes = lanes.map(lane => { let x = r(), type = x < 0.46 ? 'battle' : x < 0.75 ? 'event' : 'shop'; if (a === 0 && (c === 0 || type === 'elite')) type = c === 0 ? 'battle' : 'event'; return { type, lane, temper: TEMPER_KEYS[r() * 5 | 0] }; });
       if (!nodes.some(n => n.type === 'battle' || n.type === 'elite')) nodes[r() * nodes.length | 0].type = 'battle';
       if (nodes.every(n => n.type === nodes[0].type) && !(a === 0 && c === 0)) nodes[nodes.length - 1].type = nodes[0].type === 'battle' ? (r() < 0.5 ? 'event' : 'shop') : 'battle';
       cols.push(nodes);
@@ -41,7 +41,7 @@ function recruitChoices(G, r) {
   return out;
 }
 function needFront(G) { return G.party.filter(m => CHARS[m.id].row === 'front').length < (G.party.length >= 3 ? 2 : 1); }
-function recruit(G, id, temper) { const c = CHARS[id]; G.party.push({ id, stage: JOIN_STAGE[Math.min(G.act, 4)], temper: c.temper === 'prism' ? (temper || CHARS[G.lead].temper) : c.temper }); }
+function recruit(G, id, temper) { if(G.party.length>=6||G.party.some(m=>m.id===id)) return; const c = CHARS[id]; G.party.push({ id, stage: JOIN_STAGE[Math.min(G.act, 4)], temper: c.temper === 'prism' ? (temper || CHARS[G.lead].temper) : c.temper }); }
 function comboOf(G, id) { return CHARS[G.lead].combos.find(c => c.ids.includes(id)); }
 
 function shopOffers(G, r) {
@@ -88,8 +88,8 @@ function autoRun(leadId, seed, star = 1, smart = true) {
     else {
       spend();
       const kind = node.type, st = kind === 'boss' ? star : 0;
-      let b = simulate(G.party, buildEncounter(G.act, kind, node.temper, st, r), r() * 1e9 | 0);
-      if (b.over !== 'win' && G.lives > 1) { G.lives--; b = simulate(G.party, buildEncounter(G.act, kind, node.temper, st, r), r() * 1e9 | 0); }
+      let b = simulate(G.party, buildEncounter(G.act, kind, node.temper, st, r, G.party), r() * 1e9 | 0);
+      if (b.over !== 'win' && G.lives > 1) { G.lives--; b = simulate(G.party, buildEncounter(G.act, kind, node.temper, st, r, G.party), r() * 1e9 | 0); }
       out.fights.push({ act: G.act, kind, win: b.over === 'win', why: b.why, t: b.t, hp: b.allies.reduce((s, u) => s + u.hp, 0) / b.allies.reduce((s, u) => s + u.maxHp, 0), n: G.party.length, stages: G.party.map(m => m.stage).join('') });
       if (b.over !== 'win') { out.reached = G.act; out.shards = G.stats.earned; return out; }
       recordBattle(G, b, node, st);

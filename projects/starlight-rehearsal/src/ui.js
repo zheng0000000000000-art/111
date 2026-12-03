@@ -1,8 +1,8 @@
-/* ───────── 화면: 타이틀 · 지도 · 단원실 · 상점 · 이벤트 · 영입 · 결과 ───────── */
+/* ───────── 화면: 타이틀 · 지도 · 사도실 · 상점 · 이벤트 · 영입 · 결과 ───────── */
 const $ = s => document.querySelector(s);
 const ACT = {};
-let G = null, OPT = { speed: 1, auto: false, sound: true }, REC = {}, SEL = { lead: 'lumi', node: null, star: 0 };
-const SAVE = 'starlight-rehearsal-run', SAVE_O = 'starlight-rehearsal-opt', SAVE_R = 'starlight-rehearsal-rec';
+let G = null, OPT = { speed: 1, auto: false, sound: true }, REC = {}, SEL = { lead: 'iris', node: null, star: 0 };
+const SAVE = 'starlight-trickcal-port-run', SAVE_O = 'starlight-trickcal-port-opt', SAVE_R = 'starlight-trickcal-port-rec';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const saveRun = () => store.set(SAVE, G && !G.done ? G : null), saveOpt = () => store.set(SAVE_O, OPT);
 
@@ -22,19 +22,19 @@ const tp = (t, txt) => `<span class="tp" style="--c:${TEMPERS[t].color}">${txt |
 const shard = n => `<span class="sh"><i></i>${n}</span>`;
 const pips = st => `<span class="pips" title="${STAGES[st].name}">${[0, 1, 2, 3].map(i => `<i class="${i <= st ? 'on' : ''}"></i>`).join('')}</span>`;
 const TO = { e1: '적 1명', eAll: '적 전체', eBack: '맨 뒤의 적', eLow: '체력이 가장 낮은 적', self: '자신', aAll: '아군 전체', aLow: '체력이 가장 낮은 아군', aTop: '공격력이 가장 높은 동료', aOthers: '다른 아군' };
-const SN = { atk: '공격력', aspd: '공격 속도', out: '주는 피해' };
+const SN = { sprPct:'SP 회복', atk: '공격력', aspd: '공격 속도', out: '주는 피해' };
 function fxText(f, bonus) {
   const T = TO[f.to];
   switch (f.k) {
-    case 'dmg': return `${T}에게 피해 <b>${pc(f.m * (1 + bonus))}</b>` + (f.ifShield ? ` (보호막이 있으면 +${pc(f.ifShield)})` : '') + (f.vsMarked ? ` (받는 피해 증가에 걸린 적에게 +${pc(f.vsMarked)})` : '') + (f.perSame ? ` (같은 기질 동료 1명당 +${pc(f.perSame)})` : '');
+    case 'dmg': return `${T}에게 피해 <b>${pc(f.m * (1 + bonus))}</b>` + (f.ifShield ? ` (보호막이 있으면 +${pc(f.ifShield)})` : '') + (f.vsMarked ? ` (받는 피해 증가에 걸린 적에게 +${pc(f.vsMarked)})` : '') + (f.perSame ? ` (같은 성격 동료 1명당 +${pc(f.perSame)})` : '');
     case 'heal': return `${T} 체력 ${pc(f.p)} 회복`;
     case 'shield': return `${T}에게 보호막(자신 최대 체력의 ${pc(f.p)}) ${f.d}초`;
-    case 'buff': return f.s === 'spr' ? `${T} 초당 SP 회복 +${f.v} ${f.d}초` : f.s === 'guard' ? `${T} 받는 피해 -${pc(f.v)} ${f.d}초` : `${T} ${SN[f.s]} +${pc(f.v)} ${f.d}초`;
+    case 'buff': return f.s === 'sprPct' ? `${T} 초당 최대 SP ${pc(f.v)} 회복 ${f.d}초` : f.s === 'spr' ? `${T} 초당 SP 회복 +${f.v} ${f.d}초` : f.s === 'guard' ? `${T} 받는 피해 -${pc(f.v)} ${f.d}초` : `${T} ${SN[f.s]} +${pc(f.v)} ${f.d}초`;
     case 'debuff': return f.s === 'vuln' ? `${T} 받는 피해 +${pc(f.v)} ${f.d}초` : `${T} 공격력 -${pc(f.v)} ${f.d}초`;
     case 'bleed': return `${T}에게 지속 피해 초당 <b>${pc(f.m * (1 + bonus))}</b> ${f.d}초`;
     case 'stun': return `${T} 기절 ${f.d}초`;
     case 'sp': return `${T} SP +${f.v}`;
-    case 'cdr': return `${T}의 하이라이트 대기시간 -${f.v}초`;
+    case 'cdr': return `${T}의 고학년 스킬 대기시간 -${f.v}초`;
   }
 }
 const fxList = (fx, bonus) => fx.map(f => fxText(f, bonus)).join(' · ');
@@ -42,9 +42,9 @@ function skillsHTML(id, stage) {
   const c = CHARS[id], b = STAGES[stage].skill;
   return `<div class="skills">
     ${c.passive ? `<div class="sk"><span class="skt pas">패시브</span><div><b>${c.passive.name}</b><p>${c.passive.on === 'hit' ? '맞을 때' : '기본 공격 때'} ${pc(c.passive.chance)} 확률: ${fxList(c.passive.fx, b)}</p></div></div>` : ''}
-    <div class="sk"><span class="skt adl">애드리브</span><div><b>${c.adlib.name}</b><p>SP가 가득 차면 자동 사용. ${fxList(c.adlib.fx, b)}</p></div></div>
-    <div class="sk"><span class="skt ult">하이라이트</span><div><b>${c.ult.name}</b><p>대기 ${c.ultCd}초, 직접 누르거나 AUTO. ${fxList(c.ult.fx, b)}</p></div></div>
-    <div class="sk ${stage < 3 ? 'locked' : ''}"><span class="skt awk">각성</span><div><b>${c.awaken.name || '앙코르 각성'}</b><p>${stage < 3 ? '앙코르 각성 단계에서 열려요. ' : ''}${c.awaken.desc}</p></div></div>
+    <div class="sk"><span class="skt adl">저학년 스킬</span><div><b>${c.adlib.name}</b><p>SP가 가득 차면 자동 사용. ${fxList(c.adlib.fx, b)}</p></div></div>
+    <div class="sk"><span class="skt ult">고학년 스킬</span><div><b>${c.ult.name}</b><p>대기 ${c.ultCd}초, 직접 누르거나 AUTO. ${fxList(c.ult.fx, b)}</p></div></div>
+    <div class="sk ${stage < 3 ? 'locked' : ''}"><span class="skt awk">각성</span><div><b>${c.awaken.name || '어사이드 2단계'}</b><p>${stage < 3 ? '어사이드 2단계 단계에서 열려요. ' : ''}${c.awaken.desc}</p></div></div>
   </div>`;
 }
 function statOf(m) { const c = CHARS[m.id], st = STAGES[m.stage], syn = G ? partySynergy(G).bonus : 0; return { hp: Math.round(c.hp * st.stat * (1 + syn)), atk: Math.round(c.atk * st.stat) }; }
@@ -58,9 +58,9 @@ const ICON = {
 
 /* ── 상단 바 ── */
 function renderTop() {
-  $('#top').innerHTML = `<button class="logo" data-a="home"><i></i>별빛 리허설</button>` + (G && !G.done ? `
+  $('#top').innerHTML = `<button class="logo" data-a="home"><i></i>별빛 리허설 · 트릭컬 이식판</button>` + (G && !G.done ? `
     <div class="tinfo"><span class="tact">${ACTS[Math.min(G.act, 5)].name}</span>${shard(G.shards)}<span class="lives" title="남은 재도전">${'<i class="on"></i>'.repeat(G.lives)}${'<i></i>'.repeat(2 - G.lives)}</span></div>` : '<div class="tinfo"></div>') +
-    `<div class="tbtn">${G && !G.done ? '<button class="mini" data-a="party">단원실</button>' : ''}<button class="mini" data-a="help">도움말</button><button class="mini ${OPT.sound ? 'on' : ''}" data-a="sound">소리</button></div>`;
+    `<div class="tbtn">${G && !G.done ? '<button class="mini" data-a="party">사도실</button>' : ''}<button class="mini" data-a="help">도움말</button><button class="mini ${OPT.sound ? 'on' : ''}" data-a="sound">소리</button></div>`;
 }
 ACT.sound = () => { OPT.sound = !OPT.sound; saveOpt(); renderTop(); };
 ACT.home = () => { if (CUR && !CUR.dead) return; if (G && !G.done) mapScreen(); else title(); };
@@ -72,7 +72,7 @@ function title() {
     <div class="hero">
       <p class="eyebrow">픽업 주연 체험 · 상시 리허설</p>
       <h1>뽑기 전에,<br>다 키운 모습까지 직접 써 보세요.</h1>
-      <p class="lede">주연 한 명으로 출발해 여섯 막을 지나는 동안 동료를 모으고, 별조각으로 키웁니다. 특별한 아이템은 없어요. 강해지는 이유는 성장뿐입니다.</p>
+      <p class="lede">주연 한 명으로 출발해 여섯 막을 지나는 동안 동료를 모으고, 성장 재화으로 키웁니다. 특별한 아이템은 없어요. 강해지는 이유는 성장뿐입니다.</p>
       ${saved && !saved.done ? `<button class="btn ghost" data-a="resume">이어하기 · ${CHARS[saved.lead].name} ${ACTS[Math.min(saved.act, 5)].name}</button>` : ''}
     </div>
     <div class="leadtabs" role="tablist">${LEADS.map(id => { const L = CHARS[id], r = REC[id]; return `<button role="tab" aria-selected="${id === SEL.lead}" class="leadtab ${id === SEL.lead ? 'on' : ''}" data-a="pick" data-id="${id}" style="--c:${TEMPERS[L.temper].color}"><img src="${faceURL(id)}" alt=""><span><b>${L.name}</b><small>${ROWN[L.row]} ${ROLE[L.role]}</small></span>${r && r.clears ? `<em>클리어 ${r.clears}</em>` : ''}</button>`; }).join('')}</div>
@@ -84,7 +84,7 @@ function title() {
         <p class="quote">${c.tagline}</p>
         <p>${c.bio}</p>
         <dl class="facts"><div><dt>좋아하는 것</dt><dd>${c.likes}</dd></div><div><dt>버릇</dt><dd>${c.habit}</dd></div></dl>
-        <h3>이렇게 쓰는 단원이에요</h3>
+        <h3>이렇게 쓰는 사도이에요</h3>
         <ul class="play">${c.play.map(p => `<li>${p}</li>`).join('')}</ul>
         <h3>직접 확인해 볼 것</h3>
         <ul class="notes">${c.notes.map(n => `<li><i></i>${n.text}</li>`).join('')}</ul>
@@ -92,8 +92,8 @@ function title() {
         ${rec ? `<p class="recline">최고 기록: 보스 별 ${rec.stars || 0}개 · 노트 ${rec.notes || 0}/3</p>` : ''}
       </div>
     </article>
-    <details class="skillfold"><summary>${c.name}의 스킬 자세히 보기 (★3 견습 기준)</summary>${skillsHTML(SEL.lead, 0)}</details>
-    <ol class="flow"><li><b>주연 한 명</b>으로 시작</li><li>전투 · 상점 · 이벤트 칸을 골라 전진</li><li>막을 넘을 때마다 <b>동료 합류</b></li><li>별조각으로 <b>성장</b></li><li>다 키운 파티로 <b>마지막 보스</b></li></ol>
+    <details class="skillfold"><summary>${c.name}의 스킬 자세히 보기 (3성 · 기본 기준)</summary>${skillsHTML(SEL.lead, 0)}</details>
+    <ol class="flow"><li><b>주연 한 명</b>으로 시작</li><li>전투 · 상점 · 이벤트 칸을 골라 전진</li><li>막을 넘을 때마다 <b>동료 합류</b></li><li>성장 재화으로 <b>성장</b></li><li>다 키운 파티로 <b>마지막 보스</b></li></ol>
   </section>`;
 }
 ACT.pick = d => { SEL.lead = d.id; title(); };
@@ -102,7 +102,7 @@ ACT.start = () => {
   G = newRun(SEL.lead, (Math.random() * 2 ** 31) | 0); saveRun(); renderTop(); mapScreen();
   const c = CHARS[G.lead];
   modal(`<div class="scene"><img class="sceneart" src="${bodyURL(G.lead)}" alt=""><div><p class="eyebrow">리허설 시작</p><h2>${c.name}</h2><p class="quote">“${c.lines.start}”</p>
-    <ul class="tips"><li><b>칸을 골라 전진</b>하세요. 전투에서 이기면 별조각을 얻어요.</li><li>전투는 자동으로 흘러가요. <b>초상화에 불이 들어오면 눌러서 하이라이트</b>를 쓰세요.</li><li>별조각은 <b>단원실</b>에서 언제든 성장에 쓸 수 있어요. 1막은 ${c.name} 혼자예요.</li></ul>
+    <ul class="tips"><li><b>칸을 골라 전진</b>하세요. 전투에서 이기면 성장 재화을 얻어요.</li><li>전투는 자동으로 흘러가요. <b>초상화에 불이 들어오면 눌러서 고학년 스킬</b>를 쓰세요.</li><li>성장 재화은 <b>사도실</b>에서 언제든 성장에 쓸 수 있어요. 1막은 ${c.name} 혼자예요.</li></ul>
     <button class="btn" data-a="close">막을 올린다</button></div></div>`, 'wide');
 };
 
@@ -132,12 +132,12 @@ function mapScreen() {
       <article class="panel notepanel" style="--c:${TEMPERS[lead.temper].color}">
         <header><img src="${faceURL(G.lead)}" alt=""><div><p class="eyebrow">주연 노트</p><h3>${lead.name} ${pips(G.party[0].stage)} <small>${STAGES[G.party[0].stage].name}</small></h3></div></header>
         <ul class="notes">${lead.notes.map(n => `<li class="${G.notes[n.id] ? 'done' : ''}"><i></i><div>${n.text}${G.notes[n.id] ? `<q>${n.story}</q>` : ''}</div></li>`).join('')}</ul>
-        <p class="hintline">노트를 채울 때마다 별조각 ${REWARD.note}개와 ${lead.name}의 한마디를 얻어요.</p>
+        <p class="hintline">노트를 채울 때마다 성장 재화 ${REWARD.note}개와 ${lead.name}의 한마디를 얻어요.</p>
       </article>
       <article class="panel">
-        <header><div><p class="eyebrow">파티 ${G.party.length}/6</p><h3>${syn.bonus ? `${tp(syn.temper)} ${syn.count}명 · 체력·피해 +${pc(syn.bonus)}` : '기질 시너지 없음'}</h3></div><button class="btn small" data-a="party">단원실에서 성장</button></header>
+        <header><div><p class="eyebrow">파티 ${G.party.length}/6</p><h3>${syn.bonus ? `${tp(syn.temper)} ${syn.count}명 · 체력·피해 +${pc(syn.bonus)}` : '성격 시너지 없음'}</h3></div><button class="btn small" data-a="party">사도실에서 성장</button></header>
         <div class="pchips">${G.party.map((m, i) => `<button class="pchip" data-a="member" data-i="${i}" style="--c:${TEMPERS[m.temper].color}"><img src="${faceURL(m.id)}" alt=""><span>${CHARS[m.id].name}</span>${pips(m.stage)}${m.stage < 3 && G.shards >= stageCost(m) ? '<em>성장 가능</em>' : ''}</button>`).join('')}</div>
-        <p class="hintline">같은 기질 2 · 4 · 6명이면 전원 체력·피해 +20 · 40 · 70%.</p>
+        <p class="hintline">같은 성격 2 · 4 · 6명이면 전원 체력·피해 +20 · 40 · 70%.</p>
       </article>
     </div>
   </section>`;
@@ -146,8 +146,8 @@ function mapScreen() {
 function nodeInfo() {
   const n = SEL.node;
   if (!n) return `<p class="pick">${G.col === 2 ? '보스 칸입니다. 눌러서 별 수를 고르세요.' : '갈 칸을 고르세요. 한 줄 위아래로만 움직일 수 있어요.'}</p>`;
-  const mu = matchup(G, n.temper), mtxt = `${tp(n.temper)} 기질의 적 · 유리 ${mu.good}명 / 불리 ${mu.bad}명`;
-  if (n.type === 'boss') { const B = BOSSES[G.act]; return `<div class="ni"><img class="niart" src="${mobURL(B.kind, TEMPERS[B.temper].color, true)}" alt=""><div class="nitext"><p class="eyebrow">${G.act === 5 ? '마지막 보스' : '보스'}</p><h3>${B.name}</h3><p>${mtxt}</p><p class="small">하이라이트 <b>${B.ult.name}</b>: ${fxList(B.ult.fx, 0).replace(/적 /g, '아군 ').replace(/아군 전체 공격 속도/, '보스 측 공격 속도')}</p>
+  const mu = matchup(G, n.temper), mtxt = `${tp(n.temper)} 성격의 적 · 유리 ${mu.good}명 / 불리 ${mu.bad}명`;
+  if (n.type === 'boss') { const B = BOSSES[G.act]; return `<div class="ni"><img class="niart" src="${mobURL(B.kind, TEMPERS[B.temper].color, true)}" alt=""><div class="nitext"><p class="eyebrow">${G.act === 5 ? '마지막 보스' : '보스'}</p><h3>${B.name}</h3><p>${mtxt}</p><p class="small">고학년 스킬 <b>${B.ult.name}</b>: ${fxList(B.ult.fx, 0).replace(/적 /g, '아군 ').replace(/아군 전체 공격 속도/, '보스 측 공격 속도')}</p>
       <div class="stars" role="radiogroup" aria-label="보스 난이도">${[0, 1, 2].map(s => `<button role="radio" aria-checked="${SEL.star === s}" class="starbtn ${SEL.star === s ? 'on' : ''}" data-a="star" data-s="${s}"><b>${'★'.repeat(s + 1)}</b><small>${['기본', '강함', '매우 강함'][s]}</small>${shard(REWARD.boss(G.act, s))}</button>`).join('')}</div></div><button class="btn big" data-a="enter">도전</button></div>`; }
   if (n.type === 'battle' || n.type === 'elite') return `<div class="ni"><div class="nitext"><p class="eyebrow">${NODE[n.type]}</p><h3>${n.type === 'elite' ? '강한 적 무리' : '적 무리'} ${shard(n.type === 'elite' ? REWARD.elite(G.act) : REWARD.battle(G.act))}</h3><p>${mtxt}</p><p class="small">${n.type === 'elite' ? '적이 20% 더 단단하고 아프지만 보상이 커요.' : '2번의 물결을 90초 안에 넘기면 승리.'}</p></div><button class="btn big" data-a="enter">입장</button></div>`;
   if (n.type === 'shop') return `<div class="ni"><div class="nitext"><p class="eyebrow">상점</p><h3>할인 수업</h3><p>성장 한 단계를 싸게 살 수 있어요. 아이템은 팔지 않아요.</p></div><button class="btn big" data-a="enter">들어가기</button></div>`;
@@ -163,7 +163,7 @@ function battleEnd(S) {
   const res = recordBattle(G, S.b, S.node, S.star), lead = CHARS[G.lead], max = Math.max(...res.rows.map(r => r.dmg), 1), maxT = Math.max(...res.rows.map(r => r.taken), 1), maxH = Math.max(...res.rows.map(r => r.heal), 1);
   const meter = `<div class="meter"><div class="mhead"><span></span><span>준 피해</span><span>받은 피해</span><span>회복·보호막</span></div>${res.rows.map((r, i) => `<div class="mrow ${i === 0 ? 'lead' : ''}"><span class="mwho"><img src="${faceURL(r.id)}" alt="">${CHARS[r.id].name}${r.id === res.mvp ? '<em>MVP</em>' : ''}</span>
     <span class="mbar d"><i style="width:${r.dmg / max * 100}%"></i><b>${Math.round(r.dmg).toLocaleString()}</b></span><span class="mbar t"><i style="width:${r.taken / maxT * 100}%"></i><b>${Math.round(r.taken).toLocaleString()}</b></span><span class="mbar h"><i style="width:${r.heal / maxH * 100}%"></i><b>${Math.round(r.heal).toLocaleString()}</b></span></div>`).join('')}</div>`;
-  const L = res.rows[0], say = lead.role === 'dealer' ? `파티 피해의 <b>${pc(res.leadShare)}</b>를 ${lead.name}가 냈어요.` : lead.role === 'tank' ? `파티가 받은 피해의 <b>${pc(res.takenShare)}</b>를 ${lead.name}가 받아 냈어요.` : `${lead.name}가 채운 회복·보호막 <b>${Math.round(L.heal).toLocaleString()}</b>. 애드리브 ${L.adlib}번, 하이라이트 ${L.ult}번.`;
+  const L = res.rows[0], say = lead.role === 'dealer' ? `파티 피해의 <b>${pc(res.leadShare)}</b>를 ${lead.name}가 냈어요.` : lead.role === 'tank' ? `파티가 받은 피해의 <b>${pc(res.takenShare)}</b>를 ${lead.name}가 받아 냈어요.` : `${lead.name}가 채운 회복·보호막 <b>${Math.round(L.heal).toLocaleString()}</b>. 저학년 스킬 ${L.adlib}번, 고학년 스킬 ${L.ult}번.`;
   if (res.win) {
     const isBoss = S.node.type === 'boss', final = isBoss && G.act === 5;
     modal(`<p class="eyebrow">${ACTS[G.act].name} · ${NODE[S.node.type]}</p><h2>무대 성공! ${shard('+' + res.reward)}</h2><p class="leadsay"><img src="${faceURL(G.lead)}" alt="">${say} <span class="small">(${Math.round(res.time)}초)</span></p>${meter}
@@ -172,16 +172,16 @@ function battleEnd(S) {
     ACT.afterWin = () => { closeModal(); if (final) { leaveNode(S.node); return endScreen(true); } if (isBoss) { G.pending = 'recruit'; G.cands = recruitChoices(G, rng(G.seed + G.act * 31)); } leaveNode(S.node); renderTop(); mapScreen(); };
     sfx('coin');
   } else {
-    G.lives--; saveRun(); const tip = S.b.why === 'time' ? '90초 안에 끝내지 못했어요. 딜러를 먼저 키우거나, 유리한 기질로 맞서 보세요.' : G.party.some(m => CHARS[m.id].row === 'front') ? '전열이 무너지면 뒤가 금방 쓰러져요. 탱커 성장이나 회복 동료를 고려해 보세요.' : '맨 앞에서 맞아 줄 전열 동료가 없어요.';
+    G.lives--; saveRun(); const tip = S.b.why === 'time' ? '90초 안에 끝내지 못했어요. 딜러를 먼저 키우거나, 유리한 성격로 맞서 보세요.' : G.party.some(m => CHARS[m.id].row === 'front') ? '전열이 무너지면 뒤가 금방 쓰러져요. 탱커 성장이나 회복 동료를 고려해 보세요.' : '맨 앞에서 맞아 줄 전열 동료가 없어요.';
     modal(`<p class="eyebrow">${ACTS[G.act].name} · ${NODE[S.node.type]}</p><h2>${S.b.why === 'time' ? '시간 초과' : '리허설 중단'}</h2><p>${tip}</p>${meter}
-      ${G.lives > 0 ? `<p class="small">재도전 기회가 ${G.lives}번 남았어요. 단원실에서 성장시키고 다시 올 수도 있어요.</p><div class="row"><button class="btn big" data-a="retry">지도에서 다시 준비</button><button class="btn ghost" data-a="giveup">여기서 결과 보기</button></div>` : `<button class="btn big" data-a="giveup">결과 보기</button>`}`, 'wide');
+      ${G.lives > 0 ? `<p class="small">재도전 기회가 ${G.lives}번 남았어요. 사도실에서 성장시키고 다시 올 수도 있어요.</p><div class="row"><button class="btn big" data-a="retry">지도에서 다시 준비</button><button class="btn ghost" data-a="giveup">여기서 결과 보기</button></div>` : `<button class="btn big" data-a="giveup">결과 보기</button>`}`, 'wide');
     ACT.retry = () => { closeModal(); renderTop(); mapScreen(); };
     ACT.giveup = () => { closeModal(); endScreen(false); };
   }
   renderTop();
 }
 
-/* ── 단원실 (성장) ── */
+/* ── 사도실 (성장) ── */
 function memberCard(m, i) {
   const c = CHARS[m.id], s = statOf(m), cost = stageCost(m), next = STAGES[m.stage + 1];
   return `<article class="mcard ${i === 0 ? 'lead' : ''}" style="--c:${TEMPERS[m.temper].color}">
@@ -190,9 +190,9 @@ function memberCard(m, i) {
     <div class="mgrow">${next ? `<button class="btn small" data-a="grow" data-i="${i}" ${G.shards < cost ? 'disabled' : ''}>${next.short} ${shard(cost)}</button><p class="small">${next.note}</p>` : '<span class="maxed">다 키움</span>'}</div>
   </article>`;
 }
-ACT.party = () => { if (CUR && !CUR.dead) return toast('전투 중에는 단원실에 갈 수 없어요'); modal(`<p class="eyebrow">단원실</p><h2>성장 ${shard(G.shards)}</h2><p class="small">강해지는 방법은 이것뿐이에요. 단계: ${STAGES.map(s => s.name).join(' → ')}</p><div class="mlist">${G.party.map(memberCard).join('')}</div><button class="btn" data-a="closeParty">닫기</button>`, 'wide'); };
+ACT.party = () => { if (CUR && !CUR.dead) return toast('전투 중에는 사도실에 갈 수 없어요'); modal(`<p class="eyebrow">사도실</p><h2>성장 ${shard(G.shards)}</h2><p class="small">강해지는 방법은 이것뿐이에요. 단계: ${STAGES.map(s => s.name).join(' → ')}</p><div class="mlist">${G.party.map(memberCard).join('')}</div><button class="btn" data-a="closeParty">닫기</button>`, 'wide'); };
 ACT.closeParty = () => { closeModal(); if (!CUR && $('.mapscreen')) mapScreen(); else if ($('.room .offers')) $('.room .offers').dispatchEvent(new Event('refresh')); };
-ACT.member = d => { const m = G.party[+d.i], c = CHARS[m.id], s = statOf(m); modal(`<div class="scene"><img class="sceneart" src="${bodyURL(m.id)}" alt=""><div><p class="eyebrow">${c.title}</p><h2>${c.name} ${tp(m.temper)}</h2><p class="small">${ROWN[c.row]} · ${ROLE[c.role]} · 체력 ${s.hp} · 공격 ${s.atk} · ${pips(m.stage)} ${STAGES[m.stage].name}</p><p>${c.bio}</p></div></div>${skillsHTML(m.id, m.stage)}<button class="btn" data-a="party">단원실로</button>`, 'wide'); };
+ACT.member = d => { const m = G.party[+d.i], c = CHARS[m.id], s = statOf(m); modal(`<div class="scene"><img class="sceneart" src="${bodyURL(m.id)}" alt=""><div><p class="eyebrow">${c.title}</p><h2>${c.name} ${tp(m.temper)}</h2><p class="small">${ROWN[c.row]} · ${ROLE[c.role]} · 체력 ${s.hp} · 공격 ${s.atk} · ${pips(m.stage)} ${STAGES[m.stage].name}</p><p>${c.bio}</p></div></div>${skillsHTML(m.id, m.stage)}<button class="btn" data-a="party">사도실로</button>`, 'wide'); };
 function doGrow(i, cost) {
   const m = G.party[i], c = CHARS[m.id], before = m.stage, s0 = statOf(m);
   if (!grow(G, m, cost)) return false;
@@ -202,7 +202,7 @@ function doGrow(i, cost) {
   if (s1.hp !== s0.hp) ch.push(`체력 ${s0.hp} → <b>${s1.hp}</b>, 공격 ${s0.atk} → <b>${s1.atk}</b>`);
   if (b1 !== b0) { const d = c.ult.fx.find(f => f.k === 'dmg'), a = c.adlib.fx.find(f => f.k === 'dmg'); if (a) ch.push(`${c.adlib.name} 피해 ${pc(a.m * (1 + b0))} → <b>${pc(a.m * (1 + b1))}</b>`); if (d) ch.push(`${c.ult.name} 피해 ${pc(d.m * (1 + b0))} → <b>${pc(d.m * (1 + b1))}</b>`); if (!a && !d) ch.push(`스킬 피해 +${pc(b0)} → <b>+${pc(b1)}</b>`); }
   if (m.stage === 3) ch.push(`각성 효과 <b>${c.awaken.name}</b> 해금: ${c.awaken.desc}`);
-  modal(`<div class="scene growscene" style="--c:${TEMPERS[m.temper].color}"><div class="growart"><img class="sceneart" src="${bodyURL(m.id)}" alt=""></div><div><p class="eyebrow">${c.name} 성장</p><h2>${STAGES[m.stage].name} ${pips(m.stage)}</h2><p class="quote">“${c.lines.grow[m.stage - 1]}”</p><ul class="tips">${ch.map(x => `<li>${x}</li>`).join('')}</ul>${m.stage === 3 ? '<p class="small">이게 다 키운 모습이에요. 다음 전투에서 하이라이트를 눌러 보세요.</p>' : ''}<button class="btn" data-a="party">좋아</button></div></div>`, 'wide');
+  modal(`<div class="scene growscene" style="--c:${TEMPERS[m.temper].color}"><div class="growart"><img class="sceneart" src="${bodyURL(m.id)}" alt=""></div><div><p class="eyebrow">${c.name} 성장</p><h2>${STAGES[m.stage].name} ${pips(m.stage)}</h2><p class="quote">“${c.lines.grow[m.stage - 1]}”</p><ul class="tips">${ch.map(x => `<li>${x}</li>`).join('')}</ul>${m.stage === 3 ? '<p class="small">이게 다 키운 모습이에요. 다음 전투에서 고학년 스킬를 눌러 보세요.</p>' : ''}<button class="btn" data-a="party">좋아</button></div></div>`, 'wide');
   return true;
 }
 ACT.grow = d => { const i = +d.i; if (doGrow(i, stageCost(G.party[i])) && i !== 0) ACT.party(); };
@@ -227,11 +227,11 @@ function doGrowFree(i) { return doGrow(i, 0); }
 /* ── 이벤트 ── */
 function eventScreen(node) {
   const lead = CHARS[G.lead], ev = lead.events[G.evIdx % lead.events.length], opts = eventOptions(G); G.evIdx++;
-  const label = o => o.kind === 'gift' ? [`선물`, `별조각 ${o.n}개를 받는다`] : o.kind === 'class' ? ['특별 수업', `가장 덜 자란 ${CHARS[o.id].name}가 한 단계 무료 성장`] : ['집중 훈련', `${lead.name}를 반값(${o.cost})에 한 단계 성장`];
+  const label = o => o.kind === 'gift' ? [`선물`, `성장 재화 ${o.n}개를 받는다`] : o.kind === 'class' ? ['특별 수업', `가장 덜 자란 ${CHARS[o.id].name}가 한 단계 무료 성장`] : ['집중 훈련', `${lead.name}를 반값(${o.cost})에 한 단계 성장`];
   renderTop();
   $('#screen').innerHTML = `<section class="room event"><div class="scene"><img class="sceneart" src="${bodyURL(G.lead)}" alt=""><div><p class="eyebrow">${ACTS[G.act].name} · 막간</p><h2>${ev.title}</h2>${ev.text.map(t => `<p>${t}</p>`).join('')}</div></div>
     <div class="choices">${opts.map((o, i) => { const [a, b] = label(o); return `<button class="choice" data-a="choose" data-i="${i}" ${o.kind === 'focus' && G.shards < o.cost ? 'disabled' : ''}><b>${a}</b><span>${b}</span></button>`; }).join('')}</div></section>`;
-  ACT.choose = d => { const o = opts[+d.i]; leaveNode(node); if (o.kind === 'gift') { gain(G, o.n); sfx('coin'); toast(`별조각 ${o.n}개를 받았어요`); mapScreen(); } else if (o.kind === 'class') { const i = G.party.findIndex(m => m.id === o.id); mapScreen(); doGrowFree(i); if (i !== 0) mapScreen(); } else { mapScreen(); doGrow(0, o.cost); } saveRun(); };
+  ACT.choose = d => { const o = opts[+d.i]; leaveNode(node); if (o.kind === 'gift') { gain(G, o.n); sfx('coin'); toast(`성장 재화 ${o.n}개를 받았어요`); mapScreen(); } else if (o.kind === 'class') { const i = G.party.findIndex(m => m.id === o.id); mapScreen(); doGrowFree(i); if (i !== 0) mapScreen(); } else { mapScreen(); doGrow(0, o.cost); } saveRun(); };
 }
 
 /* ── 영입 ── */
@@ -244,7 +244,7 @@ function recruitScreen() {
       <div class="cands">${G.cands.map(id => { const c = CHARS[id], t = c.temper === 'prism' ? (pick[id] || lead.temper) : c.temper, cb = comboOf(G, id), same = tempersNow.filter(x => x === t).length + 1, syn = synergyOf([...tempersNow, t]), now = synergyOf(tempersNow);
         return `<article class="cand" style="--c:${TEMPERS[t].color}"><div class="candart"><img src="${bodyURL(id)}" alt="${c.name}"></div><p class="eyebrow">${c.title}</p><h3>${c.name} ${tp(t)}</h3><p class="small">${ROWN[c.row]} · ${ROLE[c.role]} · 체력 ${Math.round(c.hp * STAGES[joinSt].stat)} · 공격 ${Math.round(c.atk * STAGES[joinSt].stat)}</p><p class="quote">“${c.join}”</p>
           <ul class="tags">${cb ? `<li class="combo"><b>${cb.name}</b> ${cb.why}</li>` : ''}${syn.bonus > now.bonus ? `<li class="syn">${TEMPERS[t].name} ${same}명 → 시너지 +${pc(syn.bonus)}</li>` : same > 1 ? `<li>${TEMPERS[t].name} ${same}명째</li>` : ''}${nf && c.row === 'front' ? '<li class="syn">전열을 맡아 줘요</li>' : ''}</ul>
-          ${c.temper === 'prism' ? `<div class="tpick" role="radiogroup" aria-label="기질 선택">${TEMPER_KEYS.map(k => `<button role="radio" aria-checked="${t === k}" class="${t === k ? 'on' : ''}" data-a="tpick" data-id="${id}" data-t="${k}" style="--c:${TEMPERS[k].color}">${TEMPERS[k].name}</button>`).join('')}</div>` : ''}
+          ${c.temper === 'prism' ? `<div class="tpick" role="radiogroup" aria-label="성격 선택">${TEMPER_KEYS.map(k => `<button role="radio" aria-checked="${t === k}" class="${t === k ? 'on' : ''}" data-a="tpick" data-id="${id}" data-t="${k}" style="--c:${TEMPERS[k].color}">${TEMPERS[k].name}</button>`).join('')}</div>` : ''}
           <p class="sline"><b>${c.adlib.name}</b> ${fxList(c.adlib.fx, STAGES[joinSt].skill)}</p><p class="sline"><b>${c.ult.name}</b> ${fxList(c.ult.fx, STAGES[joinSt].skill)}</p>
           <button class="btn" data-a="recruit" data-id="${id}">${c.name} 영입</button></article>`; }).join('')}</div></section>`;
   };
@@ -285,11 +285,13 @@ ACT.again = () => { SEL.lead = G.lead; G = null; ACT.start(); };
 ACT.other = () => { G = null; title(); };
 
 ACT.help = () => modal(`<p class="eyebrow">도움말</p><h2>한 판의 규칙</h2>
-  <div class="help"><div><h4>전투</h4><p>자동으로 싸워요. 전열은 앞에서 맞고, 중열·후열은 뒤에서 때려요. SP가 차면 <b>애드리브</b>가 자동으로 나가고, 대기시간이 끝나 초상화에 불이 들어오면 눌러서 <b>하이라이트</b>를 써요(숫자 키 1~6, AUTO 가능). 90초를 넘기거나 전원이 쓰러지면 패배. 한 판에 재도전은 2번까지.</p></div>
-  <div><h4>기질 상성</h4><p>${tp('ember')} → ${tp('sun')} → ${tp('frost')} → ${tp('ember')} 순으로 강하고, ${tp('gale')} ↔ ${tp('shade')}는 서로에게 강해요. 유리하면 피해 ×${AFF_GOOD}, 불리하면 ×${AFF_BAD}. 발밑 그림자 색이 그 유닛의 기질이에요.</p></div>
-  <div><h4>기질 시너지</h4><p>같은 기질이 2 · 4 · 6명이면 아군 전원의 체력과 주는 피해가 +20 · 40 · 70%.</p></div>
-  <div><h4>성장</h4><p>${STAGES.map((s, i) => `<b>${s.name}</b>${i < 3 ? ` (다음 단계 별조각 ${s.cost})` : ''}: ${s.note}`).join('<br>')}</p></div>
-  <div><h4>별조각</h4><p>전투 승리, 보스(별을 높게 고를수록 많이), 이벤트 선물, 주연 노트 달성으로 얻어요. 쓸 곳은 성장뿐이에요.</p></div></div>
+  <div class="help"><div><h4>전투</h4><p>자동으로 싸워요. 전열은 앞에서 맞고, 중열·후열은 뒤에서 때려요. SP가 차면 <b>저학년 스킬</b>가 자동으로 나가고, 대기시간이 끝나 초상화에 불이 들어오면 눌러서 <b>고학년 스킬</b>를 써요(숫자 키 1~6, AUTO 가능). 90초를 넘기거나 전원이 쓰러지면 패배. 한 판에 재도전은 2번까지.</p></div>
+  <div><h4>성격 상성</h4><p>${tp('ember')} → ${tp('sun')} → ${tp('frost')} → ${tp('ember')} 순으로 강하고, ${tp('gale')} ↔ ${tp('shade')}는 서로에게 강해요. 유리하면 피해 ×${AFF_GOOD}, 불리하면 ×${AFF_BAD}. 발밑 그림자 색이 그 유닛의 성격이에요.</p></div>
+  <div><h4>성격 시너지</h4><p>같은 성격이 2 · 4 · 6명이면 아군 전원의 체력과 주는 피해가 +20 · 40 · 70%.</p></div>
+  <div><h4>성장</h4><p>${STAGES.map((s, i) => `<b>${s.name}</b>${i < 3 ? ` (다음 단계 성장 재화 ${s.cost})` : ''}: ${s.note}`).join('<br>')}</p></div>
+  <div><h4>성장 재화</h4><p>전투 승리, 보스(별을 높게 고를수록 많이), 이벤트 선물, 주연 노트 달성으로 얻어요. 쓸 곳은 성장뿐이에요.</p></div></div>
   <button class="btn" data-a="close">닫기</button>`, 'wide');
 
 function boot() { OPT = Object.assign(OPT, store.get(SAVE_O) || {}); REC = store.get(SAVE_R) || {}; title(); }
+
+document.addEventListener('error',e=>{const el=e.target;if(el.tagName==='IMG'&&!el.dataset.portFallback){const c=Object.values(CHARS).find(x=>x.portrait===el.getAttribute('src'));if(c){el.dataset.portFallback='1';el.src=fallbackFace(c.id);}}},true);
