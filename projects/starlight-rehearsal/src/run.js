@@ -31,19 +31,21 @@ function gain(G, n) { G.shards += n; G.stats.earned += n; }
 function partySynergy(G) { return synergyOf(G.party.map(m => m.temper)); }
 function matchup(G, temper) { let good = 0, bad = 0; G.party.forEach(m => { const a = affinity(m.temper, temper); if (a > 1) good++; else if (a < 1) bad++; }); return { good, bad }; }
 
-function recruitChoices(G, r) {
-  const have = new Set(G.party.map(m => m.id)), L = CHARS[G.lead];
-  const pool = Object.keys(CHARS).filter(id => !have.has(id));
-  const combo = L.combos.flatMap(c => c.ids).filter(id => !have.has(id));
-  const out = []; if (combo.length) out.push(combo[r() * combo.length | 0]);
-  // 역할이 겹치지 않게: 전열이 없으면 탱커를 한 명 끼워 준다
-  if (needFront(G)) { const t = pool.filter(id => CHARS[id].row === 'front' && !out.includes(id)); if (t.length) out.push(t[r() * t.length | 0]); }
-  while (out.length < 3) { const id = pool[r() * pool.length | 0]; if (!out.includes(id)) out.push(id); }
-  return out;
+function recruitChoices(G,r){
+ const have=new Set(G.party.map(m=>m.id)),pool=Object.values(CHARS).filter(c=>!have.has(c.id)),out=[];
+ const counts={};G.party.forEach(m=>counts[m.temper]=(counts[m.temper]||0)+1);
+ const pick=(pred)=>{const p=pool.filter(c=>!out.includes(c.id)&&pred(c));if(p.length){const c=p[Math.floor(r()*p.length)];out.push(c.id);}};
+ const missingRoles=['tank','dealer','support'].filter(role=>!G.party.some(m=>CHARS[m.id].role===role));
+ if(missingRoles.length)pick(c=>missingRoles.includes(c.role));else pick(c=>c.row==='front'&&needFront(G));
+ if(out.length===0)pick(()=>true);
+ pick(c=>c.temper==='prism'||counts[c.temper]>0);
+ pick(c=>c.temper!=='prism'&&!counts[c.temper]);
+ while(out.length<3&&out.length<pool.length)pick(()=>true);
+ return out;
 }
 function needFront(G) { return G.party.filter(m => CHARS[m.id].row === 'front').length < (G.party.length >= 3 ? 2 : 1); }
 function recruit(G, id, temper) { if(G.party.length>=6||G.party.some(m=>m.id===id)) return; const c = CHARS[id]; G.party.push({ id, stage: JOIN_STAGE[Math.min(G.act, 4)], temper: c.temper === 'prism' ? (temper || CHARS[G.lead].temper) : c.temper }); }
-function comboOf(G, id) { return CHARS[G.lead].combos.find(c => c.ids.includes(id)); }
+function comboOf(G,id){const c=CHARS[id],fx=[...(c.adlib?.fx||[]),...(c.ult?.fx||[]),...(c.passive?.fx||[])],tags=[];if(fx.some(f=>f.k==='heal'||f.k==='shield'))tags.push('회복·보호막');if(fx.some(f=>f.k==='sp'||f.s==='sprPct'))tags.push('SP 지원');if(fx.some(f=>f.s==='aspd'))tags.push('공격 속도');if(fx.some(f=>f.k==='stun'||f.k==='debuff'||f.k==='dispel'))tags.push('적 제어');if(fx.some(f=>f.k==='dmg'))tags.push('공격');return tags;}
 
 function shopOffers(G, r) {
   const cand = G.party.filter(m => m.stage < 3), out = [];
@@ -59,7 +61,7 @@ function eventOptions(G) {
   if (lead.stage < 3 && low !== lead) o.push({ kind: 'focus', cost: Math.ceil(stageCost(lead) / 2) });
   return o;
 }
-/* 전투가 끝난 뒤 기록을 모으고, 주연 노트를 확인한다 */
+/* 전투가 끝난 뒤 기록을 모으고, 파티 연구 노트를 확인한다 */
 function recordBattle(G, b, node, star) {
   const lead = b.allies[0], S = G.stats, tot = k => b.allies.reduce((s, u) => s + u.st[k], 0);
   const dmg = tot('dmg'), taken = tot('taken'), heal = tot('heal');
@@ -69,8 +71,8 @@ function recordBattle(G, b, node, star) {
   if (!res.win) return res;
   S.battles++; S.dmg += dmg; S.leadDmg += lead.st.dmg; S.taken += taken; S.leadTaken += lead.st.taken; S.heal += heal + tot('shield'); S.leadHeal += lead.st.heal + lead.st.shield;
   S.adlib += lead.st.adlib; S.ult += lead.st.ult; S.proc += lead.st.proc; S.kills += lead.st.kills; S.best = Math.max(S.best, lead.st.best); if (top.id === G.lead) S.mvp++;
-  const ctx = { ...lead.st, takenShare: res.takenShare, party: b.allies.length };
-  for (const n of CHARS[G.lead].notes) if (!G.notes[n.id] && n.test(ctx)) { G.notes[n.id] = true; res.newNotes.push(n); gain(G, REWARD.note); }
+  const counts={};G.party.forEach(m=>counts[m.temper]=(counts[m.temper]||0)+1);const ctx={units:b.allies,dmg,counts,roles:new Set(G.party.map(m=>CHARS[m.id].role)),tempers:new Set(G.party.map(m=>m.temper)),synergy:partySynergy(G)};
+  for (const n of PARTY_NOTES) if (!G.notes[n.id] && n.test(ctx)) { G.notes[n.id] = true; res.newNotes.push(n); gain(G, REWARD.note); }
   res.reward = node.type === 'boss' ? REWARD.boss(G.act, star) : node.type === 'elite' ? REWARD.elite(G.act) : REWARD.battle(G.act);
   if (node.type === 'boss') S.stars += star + 1;
   gain(G, res.reward);

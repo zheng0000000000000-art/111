@@ -3,5 +3,6 @@ assert.equal(Object.keys(CHARS).length,61);assert.equal(LEADS[0],'iris');assert.
 for(const c of Object.values(CHARS)){assert.ok(c.portrait,c.name);assert.ok(c.hp>0&&c.spMax>0);for(const sk of [c.adlib,c.ult])assert.ok(sk.fx.length,c.name);}
 const ap=[{id:'iris',stage:0,temper:'sun'}], ae=buildEncounter(0,'boss','sun',2,rng(7),ap);const ab=new Battle({allies:partyUnits(ap),waves:ae.waves,auto:false,headless:true,seed:7});for(let i=0;i<2700&&!ab.over;i++)ab.step(1/30);assert.ok(ab.allies[0].st.ult>0,'ultimate must fire automatically even with legacy auto:false');
 const dg=newRun('iris',42);for(const cols of dg.map){assert.equal(cols.length,4);assert.equal(cols[2][0].type,'rest');assert.equal(cols[3][0].type,'boss');}for(let i=0;i<24;i++){const n=dg.map[dg.act][dg.col].find(n=>reachable(dg,n));assert.ok(n);advance(dg,n);}assert.equal(dg.act,6);assert.equal(dg.col,0);
+assert.equal(PARTY_NOTES.length,8);const rg=newRun('iris',42);for(let seed=1;seed<=100;seed++){const c=recruitChoices(rg,rng(seed));assert.equal(new Set(c).size,3);assert.ok(c.some(id=>!['sun','prism'].includes(CHARS[id].temper)));}
 let summary=[];for(let star=0;star<3;star++){let wins=0;for(let seed=1;seed<=30;seed++){const out=autoRun('iris',seed,star);if(out.win)wins++;}summary.push({star:star+1,wins,total:30});}console.log(summary);
 `,ctx);

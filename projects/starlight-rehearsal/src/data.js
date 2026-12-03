@@ -6526,7 +6526,16 @@ const CHARS = {
     "combos": []
   }
 };
-CHARS.iris.notes.forEach((n,i)=>n.test=[s=>s.ultMarked>0,s=>s.adlib>=4,s=>s.ultAwk>0][i]);
+const PARTY_NOTES = [
+{id:'balanced',name:'균형 잡힌 파티',text:'탱커·딜러·서포터가 모두 있는 파티로 승리',story:'세 역할의 협력',test:x=>x.roles.size===3},
+{id:'mono',name:'성격 집중',text:'같은 성격 4명 이상으로 승리',story:'집중 시너지',test:x=>x.synergy.count>=4},
+{id:'mixed',name:'다채로운 성격',text:'서로 다른 성격 4종 이상으로 승리',story:'혼합 파티의 가능성',test:x=>x.tempers.size>=4},
+{id:'split',name:'이중 시너지',text:'서로 다른 성격 두 종류를 각각 2명 이상 편성해 승리',story:'두 성격의 협력',test:x=>Object.values(x.counts).filter(n=>n>=2).length>=2},
+{id:'skills',name:'스킬 연계',text:'사도 2명 이상이 저학년·고학년 스킬을 각각 사용하고 승리',story:'함께 이어가는 스킬',test:x=>x.units.filter(u=>u.st.adlib>0&&u.st.ult>0).length>=2},
+{id:'sustain',name:'지속 전투',text:'2명 이상의 사도가 회복 또는 보호막을 제공하고 승리',story:'생존을 돕는 지원',test:x=>x.units.filter(u=>u.st.heal+u.st.shield>0).length>=2},
+{id:'damage',name:'공격 분담',text:'3명 이상이 각각 팀 전체 피해의 10% 이상을 기여하고 승리',story:'여러 공격원의 활약',test:x=>x.dmg>0&&x.units.filter(u=>u.st.dmg/x.dmg>=.1).length>=3},
+{id:'control',name:'전술 지원',text:'동료 2명 이상이 강화·약화·기절 효과를 실제 적용하고 승리',story:'다양한 전술의 조합',test:x=>x.units.filter(u=>u.id!=='iris'&&u.st.tactical>0).length>=2}
+];
 const LEADS = ['iris'];
 /* ── 적 ── */
 const MOB_HP = 300, MOB_ATK = 24;

@@ -16,7 +16,7 @@ function mkUnit(def, o = {}) {
     sp: def.sp0 || 0, spMax: def.spMax || 100, spr: def.spr ?? 5, ultT: (def.ultCd || 0) * (o.side ? 0.7 : 0.45),
     range: ROW[def.row].range, x: 0, y: 0, home: 0, buffs: [], shield: 0, shT: 0, stun: 0, atkT: 0.3, lock: 0, alive: true, walk: false,
     a: { atk: 0, cast: 0, hit: 0, die: 0 },
-    st: { dmg: 0, taken: 0, heal: 0, shield: 0, adlib: 0, ult: 0, proc: 0, kills: 0, best: 0, ultMarked: 0, ultShield: 0, ultAwk: 0, ultParty: 0, ultTargets: 0 },
+    st: { dmg: 0, taken: 0, heal: 0, shield: 0, adlib: 0, ult: 0, proc: 0, kills: 0, best: 0, ultMarked: 0, ultShield: 0, ultAwk: 0, ultParty: 0, ultTargets: 0, tactical: 0 },
   };
 }
 const bsum = (u, s) => { let v = 0; for (const b of u.buffs) if (b.s === s) v += b.v; return v; };
@@ -107,6 +107,7 @@ class Battle {
     for (const f of fxs) {
       const tgs = this.targets(u, f.to, ctx.cur);
       for (const tg of tgs) {
+        if(f.k==='buff'||f.k==='debuff'||f.k==='stun'||f.k==='dispel')u.st.tactical++;
         switch (f.k) {
           case 'dmg': { let m = f.m; const marked = bsum(tg, 'vuln') > 0; if (marked) ctx.marked++; if (f.vsMarked && marked) m *= 1 + f.vsMarked; if (f.ifShield && u.shield > 0) m *= 1 + f.ifShield; if (f.perSame) m *= 1 + f.perSame * u.same; ctx.n = Math.max(ctx.n, tgs.length); this.hit(u, tg, m, 'skill', ctx.type); break; }
           case 'heal': { const v = Math.min(tg.maxHp - tg.hp, tg.maxHp * f.p * (1-Math.min(.9,bsum(tg,'healDown')))); tg.hp += v; u.st.heal += v; this.emit({ t: 'heal', u: tg, v: tg.maxHp * f.p }); break; }
