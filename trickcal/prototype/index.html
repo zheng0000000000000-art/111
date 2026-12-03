@@ -316,6 +316,10 @@
     .card { padding: 12px; }
   }
 
+  .pips{display:inline-flex;gap:3px;vertical-align:middle}
+  .pips i{width:8px;height:8px;border-radius:50%;border:1px solid currentColor;opacity:.35;display:inline-block}
+  .pips i.on{background:currentColor;opacity:1}
+  .coin{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid var(--warn,#c80);font-size:13px}
 </style>
 </head>
 <body>
@@ -367,6 +371,10 @@
   const stars = n => `<span class="stars">${'★'.repeat(n)}</span>`;
   const bossBadge = b => b.eldain ? '<span class="tag" style="border-color:var(--warn);color:var(--warn)">엘다인 · 특별 영입</span>' : stars(b.tier);
   const roleName = r => C.T4.roles[r].name;
+  const GR = C.G;
+  const growName = m => GR.levels[Math.min(GR.levels.length - 1, m.growth || 0)].name;
+  const growPips = m => `<span class="pips" title="${esc(growName(m))}">${GR.levels.slice(1).map((_, i) => `<i class="${i < (m.growth || 0) ? 'on' : ''}"></i>`).join('')}</span>`;
+  const coinTag = () => `<span class="coin">${esc(GR.resourceName)} <b>${run.coins}</b></span>`;
   const rowName = u => ['전열', '중열', '후열'][u.row != null ? u.row : C.T4.roles[u.role].row];
   // 사도의 스킬·패시브 한 줄 요약
   const skillLine = u => {
@@ -415,11 +423,11 @@
     const prog = run.endless ? `무한 구간 ${lv} <span class="no" style="font-size:13px">저주 ${lv}단계 · 적 체력·공격 ×${Math.pow(1 + C.T6.curse, lv).toFixed(2)}</span>` : `${run.stage} / ${base} 구간`;
     const steps = Array.from({ length: C.T1.stepsPerStage + 1 }, (_, i) => `<span class="${i < run.step || ['recruit', 'clear'].includes(run.phase) || (i === C.T1.stepsPerStage && run.phase === 'boss' && false) ? 'done' : ''}"></span>`).join('');
     h.innerHTML = `
-      <div class="row" style="justify-content:space-between"><b>${prog}</b><span class="sub">파티 ${run.party.length} / ${C.T1.partyMax}</span></div>
+      <div class="row" style="justify-content:space-between"><b>${prog}</b><span>${coinTag()} <span class="sub" style="margin-left:8px">파티 ${run.party.length} / ${C.T1.partyMax}</span></span></div>
       <div class="progress">${steps}</div>
       <div class="party" style="margin-top:8px">${run.party.map(m => {
         const u = U[m.id];
-        return `<span class="chip ${m.host ? 'host' : ''}">${elTag(Game.memberEl(m))} <b>${esc(u.name)}</b>${u.element === '공명' ? ' <span class="sub">(공명)</span>' : ''} <span class="sub">${roleName(u.role)} · ${m.grade}학년${m.host ? ' · 호스트' : ''}</span></span>`;
+        return `<span class="chip ${m.host ? 'host' : ''}">${elTag(Game.memberEl(m))} <b>${esc(u.name)}</b>${u.element === '공명' ? ' <span class="sub">(공명)</span>' : ''} <span class="sub">${roleName(u.role)}${m.host ? ' · 주인공' : ''} · ${esc(growName(m))}</span> ${growPips(m)}</span>`;
       }).join('')}</div>
       <div class="syn" style="margin-top:6px">시너지: ${syn || '없음 (같은 성격 2명부터)'}${C.HOST.rule === 'bond' && run.party.some(m => !m.host && U[m.id].element === U[run.hostId].element) ? ' <span class="tag">호스트 규칙 +1 포함</span>' : ''}</div>`;
   }
@@ -437,9 +445,15 @@
     show(`<div class="mode-title"><span class="mode-badge main">본편</span><div><strong>이벤트 플레이</strong><p class="sub">사도를 영입하고 파티를 구성하며 모험을 진행합니다.</p></div></div>
     <div class="panel main-mode">
       <h2>본편 · 모험 모드</h2>
-      <p>호스트: ${elTag(host.element)} <b>${esc(host.name)}</b> <span class="sub">${roleName(host.role)} · ${rowName(host)} · 혼자 출발하는 주인공이라 체력·공격이 높음${host.promoteTo ? ` · 완주하면 ${esc(U[host.promoteTo].name)}(으)로 승급` : ''}</span></p>
+      <p>호스트: ${elTag(host.element)} <b>${esc(host.name)}</b> <span class="sub">${roleName(host.role)} · ${rowName(host)} · 이번 이벤트의 주인공</span></p>
+      <ol class="sub" style="margin:6px 0 10px 18px;padding:0">
+        <li>주인공 한 명으로 출발합니다.</li>
+        <li>전투 · 상점 · 이벤트 중에서 갈 곳을 고르며 나아갑니다. 전투에서 얻은 ${esc(GR.resourceName)}로 사도를 키웁니다.</li>
+        <li>구간 보스를 이기면 동료가 한 명씩 합류합니다.</li>
+        <li>마지막 구간에서 다 키운 파티로 마지막 보스와 싸웁니다.</li>
+      </ol>
       ${C.HOST.ruleText ? `<p><span class="tag">호스트 규칙</span> ${esc(C.HOST.ruleText)}</p>` : ''}
-      <p class="sub">기본 ${C.T1.baseStages}구간. 구간마다 ${C.T1.stepsPerStage}번 전투하고 보스와 싸웁니다. 보스전 이후 사도를 영입합니다. 장비 10랭크·주요 스킬 7레벨 기준으로 비교합니다(스킬 계수 검증 중).</p>
+      <p class="sub">기본 ${C.T1.baseStages}구간 · 구간마다 ${C.T1.stepsPerStage}칸을 지나 보스와 싸웁니다. 성장 단계: ${GR.levels.map(l => esc(l.name)).join(' → ')}</p>
       <div class="row"><button class="primary" id="go">${esc(host.name)}(으)로 출발</button>
       <button id="goRandom" ${unlocked ? '' : 'disabled'}>무작위 호스트로 출발</button></div>
       <p class="sub">${unlocked ? '무작위 호스트: 엘다인을 뺀 전체 사도 중 한 명이 호스트가 됩니다. 업적과 기록은 따로 남습니다.' : '무작위 호스트는 첫 완주 뒤에 열립니다.'}</p>
@@ -542,14 +556,14 @@
 
   function route() {
     if (!run) return startScreen();
-    ({ 'boss-select': bossSelect, path: pathScreen, boss: bossReady, recruit: recruitScreen, clear: clearScreen, over: resultScreen })[run.phase]();
+    ({ 'boss-select': bossSelect, path: pathScreen, shop: shopScreen, event: eventScreen, boss: bossReady, recruit: recruitScreen, clear: clearScreen, over: resultScreen })[run.phase]();
   }
 
   // ─── R3 보스 선택 ───
   function bossSelect() {
     const party = new Set(run.party.map(m => U[m.id].element));
     show(`<div class="panel"><h2>영입할 동료를 고르세요</h2>
-      <p class="sub">몬스터 <b>${esc(Game.enemyBoss(run).name)}</b>를 물리치면 선택한 사도가 합류합니다. ★이 높을수록 몬스터가 강하지만, 영입한 사도는 모두 동일한 육성 완료 상태로 합류합니다.</p>
+      <p class="sub">몬스터 <b>${esc(Game.enemyBoss(run).name)}</b>를 물리치면 선택한 사도가 합류합니다. ★이 높을수록 몬스터가 강하고, 이기면 ${esc(GR.resourceName)}를 더 많이 받습니다. 영입한 사도는 ${esc(GR.levels[GR.recruitGrowth].name)} 상태로 합류하고, 이번 판 안에서 키울 수 있습니다.</p>
       ${legend()}
       <div class="grid">${run.bossChoices.map((b, i) => {
         const u = U[b.id]; const grade = Game.bossGrade(b);
@@ -558,7 +572,7 @@
           <div class="row" style="justify-content:space-between">${elTag(u.element)} ${bossBadge(b)}</div>
           <div style="margin:6px 0"><b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${rowName(u)}</span></div>
           ${skillLine(u)}
-          <div class="sub">영입 시 ${grade}학년${u.element === '공명' ? ' · 영입할 때 성격을 고른다' : ''}</div>
+          <div class="sub">승리 시 ${esc(GR.resourceName)} +${GR.bossGain[b.tier - 1]}${u.element === '공명' ? ' · 영입할 때 성격을 고른다' : ''}</div>
           <div class="sub">${strongText(u.element)}</div>
           <div style="margin-top:4px">${match}</div></button>`;
       }).join('')}</div></div>`);
@@ -567,26 +581,63 @@
 
   // ─── R6 길 (11-27 개정: 전투 · 상점) ───
   const gradeTag = c => `<span class="tag">${esc(c.grade)}</span>${c.adapted ? ' <span class="tag" title="데모에 없는 스탯을 뺀 각색">각색</span>' : ''}`;
+  const NODE = {
+    battle: { icon: '⚔', name: '전투', desc: () => `승리하면 ${esc(GR.resourceName)} +${GR.battleGain}` },
+    shop: { icon: '🏪', name: '상점', desc: () => `${esc(GR.resourceName)}로 사도를 성장시킵니다` },
+    event: { icon: '❓', name: '이벤트', desc: () => '작은 선택지가 나옵니다' },
+  };
   function pathScreen() {
-    const b = run.chosenBoss; const u = U[b.id];
-    const first = run.stage === 1 && !run.endless && C.T1.firstStageBattleOnly;
-    show(`<div class="panel"><h2>전투 선택 (${run.step + 1} / ${C.T1.stepsPerStage})</h2>
-      <p class="sub">이번 구간 몬스터: <b>${esc(Game.enemyBoss(run).name)}</b> · 영입 대상: ${esc(u.name)} ${bossBadge(b)}</p>
-      <div class="grid">${run.nodeChoices.map((n, i) => `<button class="card" data-i="${i}"><b>⚔ 전투 시작</b><div class="sub">승리하면 다음 칸으로 진행합니다.</div></button>`).join('')}</div></div>`);
+    const b = run.chosenBoss; const u = b.id ? U[b.id] : null;
+    show(`<div class="panel"><h2>갈 곳을 고르세요 (${run.step + 1} / ${C.T1.stepsPerStage})</h2>
+      <p class="sub">이번 구간 몬스터: <b>${esc(Game.enemyBoss(run).name)}</b> · ${u ? `영입 대상: ${esc(u.name)} ${bossBadge(b)}` : '<b>마지막 구간</b> · 다 키운 파티로 마지막 보스와 싸웁니다'}</p>
+      <div class="grid">${run.nodeChoices.map((n, i) => `<button class="card" data-i="${i}"><b>${NODE[n].icon} ${NODE[n].name}</b><div class="sub">${NODE[n].desc()}</div></button>`).join('')}</div></div>`);
     document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
       const res = Game.chooseNode(run, +b.dataset.i);
       if (res.battle) playBattle(res.battle, '일반 전투', route); else route();
     });
   }
 
+  // ─── 상점: 성장 재화로 사도를 성장시킨다 (12-03) ───
+  function growCard(m, action) {
+    const u = U[m.id]; const cost = Game.growthCost(m); const next = cost == null ? null : GR.levels[(m.growth || 0) + 1];
+    return `<div class="card" style="cursor:default">
+      <div>${elTag(Game.memberEl(m))} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)}${m.host ? ' · 주인공' : ''}</span></div>
+      <div class="sub" style="margin:4px 0">지금: ${esc(growName(m))} ${growPips(m)}</div>
+      ${next ? `<div>다음: <b>${esc(next.name)}</b> <span class="sub">${esc(next.desc)}</span></div>${action(m, cost)}` : '<div class="ok">성장 완료</div>'}
+    </div>`;
+  }
+  function shopScreen() {
+    show(`<div class="panel"><h2>🏪 상점</h2>
+      <p class="sub">${esc(GR.resourceName)}로 사도를 한 단계씩 성장시킵니다. 누구를 먼저 키울지는 직접 정합니다. 특별한 아이템은 없고, 강해지는 이유는 성장뿐입니다.</p>
+      <p>${coinTag()}</p>
+      <div class="grid">${run.party.map(m => growCard(m, (mm, cost) => `<button class="mini ${run.coins >= cost ? 'primary' : ''}" data-grow="${mm.uid}" ${run.coins >= cost ? '' : 'disabled'} style="margin-top:6px">성장 (${cost})</button>`)).join('')}</div>
+      <div style="margin-top:10px"><button id="leave">상점 나가기</button></div></div>`);
+    document.querySelectorAll('[data-grow]').forEach(b => b.onclick = () => { Game.growMember(run, +b.dataset.grow); shopScreen(); });
+    $('leave').onclick = () => { Game.leaveShop(run); route(); };
+  }
+
+  // ─── 이벤트: 작은 선택 (12-03) ───
+  function eventScreen() {
+    const text = o => {
+      const m = o.uid != null ? run.party.find(x => x.uid === o.uid) : null; const u = m ? U[m.id] : null;
+      if (o.type === 'gift') return { t: `🎁 ${esc(GR.resourceName)} +${o.amount}`, d: '나중에 상점에서 원하는 사도에게 씁니다.', ok: true };
+      if (o.type === 'train') return { t: `📘 ${esc(u.name)} 특별 수업`, d: `가장 덜 자란 ${esc(u.name)}이(가) 한 단계 성장합니다 → ${esc(GR.levels[(m.growth || 0) + 1].name)}`, ok: true };
+      return { t: `⭐ ${esc(u.name)} 집중 훈련 (${o.amount})`, d: `주인공 ${esc(u.name)}이(가) 절반 값으로 한 단계 성장합니다 → ${esc(GR.levels[(m.growth || 0) + 1].name)}`, ok: run.coins >= o.amount };
+    };
+    show(`<div class="panel"><h2>❓ 이벤트</h2>
+      <p class="sub">하나를 고르세요.</p><p>${coinTag()}</p>
+      <div class="grid">${run.event.options.map((o, i) => { const x = text(o); return `<button class="card" data-i="${i}" ${x.ok ? '' : 'disabled'}><b>${x.t}</b><div class="sub">${x.d}${x.ok ? '' : ' · 재화 부족'}</div></button>`; }).join('')}</div></div>`);
+    document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (Game.chooseEvent(run, +b.dataset.i)) route(); });
+  }
+
   function bossReady() {
-    const b = run.chosenBoss; const u = U[b.id]; const m = Game.enemyBoss(run);
-    show(`<div class="panel"><h2>몬스터 보스전</h2>
+    const b = run.chosenBoss; const u = b.id ? U[b.id] : null; const m = Game.enemyBoss(run);
+    show(`<div class="panel"><h2>${b.final ? '마지막 보스전' : '몬스터 보스전'}</h2>
       <p>${elTag(m.element)} <b>${esc(m.name)}</b> <span class="sub">${esc(m.label)} · ${strongText(m.element)}</span></p>
-      <p class="sub">승리 후 영입: <b>${esc(u.name)}</b> ${bossBadge(b)}</p>
+      <p class="sub">${u ? `승리 후 영입: <b>${esc(u.name)}</b> ${bossBadge(b)}` : '지금까지 모으고 키운 파티의 힘을 확인합니다.'}</p>
       ${matchup(m.element)}
       <button class="primary" id="fight">싸우기</button></div>`);
-    $('fight').onclick = () => { const bt = Game.fightBoss(run); playBattle(bt, '보스전', route); };
+    $('fight').onclick = () => { const fin = !!run.chosenBoss.final; const bt = Game.fightBoss(run); if (fin) run.finalTime = bt.win ? bt.time : null; playBattle(bt, fin ? '마지막 보스전' : '보스전', route); };
   }
 
   // ─── R4 영입 / R5 교체 ───
@@ -602,7 +653,8 @@
     if (!full) {
       const render = () => {
         show(`<div class="panel"><h2>영입!</h2>
-          <p>${elTag(res ? chosenEl : u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${grade}학년</span>이(가) 동료가 되었습니다.</p>
+          <p>${elTag(res ? chosenEl : u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${esc(GR.levels[GR.recruitGrowth].name)}</span>이(가) 동료가 되었습니다.</p>
+          ${run.lastGain ? `<p class="sub">${esc(GR.resourceName)} +${run.lastGain}</p>` : ''}
           ${elPicker()}
           <button class="primary" id="ok">다음 구간으로</button></div>`);
         bindPicker(render);
@@ -611,24 +663,14 @@
       render();
       return;
     }
-    const renderFull = () => {
-      show(`<div class="panel"><h2>파티가 가득 찼습니다</h2>
-        <p>${elTag(res ? chosenEl : u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${grade}학년</span>과(와) 교체할 동료를 고르세요.</p>
-        ${elPicker()}
-        <div class="grid">${run.party.filter(m => !m.host).map(m => { const v = U[m.id];
-          return `<button class="card" data-uid="${m.uid}">${elTag(Game.memberEl(m))} <b>${esc(v.name)}</b> <span class="sub">${roleName(v.role)} · ${m.grade}학년</span></button>`; }).join('')}</div>
-        <div style="margin-top:8px"><button id="keep">교체하지 않기</button></div></div>`);
-      bindPicker(renderFull);
-      document.querySelectorAll('[data-uid]').forEach(b => b.onclick = () => { Game.recruit(run, +b.dataset.uid, res ? chosenEl : undefined); route(); });
-      $('keep').onclick = () => { Game.recruit(run, null); route(); };
-    };
-    renderFull();
+    Game.recruit(run, null); route();
   }
 
   function clearScreen() {
     saveAch(run.achievements, run);
     show(`<div class="panel"><h2>기본 구간 완주!</h2>
-      <p>사도 영입과 파티 시너지 체험을 완료했습니다.</p>
+      <p>주인공과 동료를 키워 마지막 보스를 쓰러뜨렸습니다.${run.finalTime ? ` 마지막 보스 처치 시간: <b>${run.finalTime}초</b>` : ''}</p>
+      <div class="party">${run.party.map(m => `<span class="chip ${m.host ? 'host' : ''}"><b>${esc(U[m.id].name)}</b> <span class="sub">${esc(growName(m))}</span> ${growPips(m)}</span>`).join('')}</div>
       <div class="row"><button class="primary" id="stop">결과 보기</button></div></div>`);
     $('stop').onclick = () => { Game.endRun(run); run.stage++; route(); };
   }

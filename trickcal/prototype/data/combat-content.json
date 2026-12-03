@@ -25,8 +25,8 @@
       ],
       "eldain": {
         "startStage": 2,
-        "perStage": 0.12,
-        "max": 0.6,
+        "perStage": 0,
+        "max": 0,
         "mult": 1.15,
         "gradeBonus": 1
       }
@@ -159,14 +159,14 @@
       "stageScale": 0.65,
       "endlessScale": 0.22,
       "curse": 0.3,
-      "normalHp": 0.82,
-      "normalAtk": 0.78,
-      "addHp": 0.72,
-      "addAtk": 0.77,
-      "bossHpBase": 0.65,
-      "bossHpPerMember": 0.35,
-      "bossAtkBase": 0.73,
-      "bossAtkPerMember": 0.27,
+      "normalHp": 14,
+      "normalAtk": 0.12,
+      "addHp": 5,
+      "addAtk": 0.12,
+      "bossHpBase": 11,
+      "bossHpPerMember": 6,
+      "bossAtkBase": 0.08,
+      "bossAtkPerMember": 0.025,
       "tierMult": [
         1,
         1.4,
@@ -178,7 +178,7 @@
         3
       ],
       "bossHealMult": 0.5,
-      "firstStageMult": 0.55
+      "firstStageMult": 0.7
     },
     "HOST": {
       "unitId": "에르핀(왕도)",
@@ -294,7 +294,54 @@
         "name": "엘다인 영입",
         "desc": "엘다인 사도를 동료로 영입"
       }
-    ]
+    ],
+    "G": {
+      "resourceName": "성장 재화",
+      "levels": [
+        {
+          "name": "3성 · 기본",
+          "short": "기본",
+          "stat": 1,
+          "skill": 0,
+          "desc": "시작 상태"
+        },
+        {
+          "name": "스킬 레벨 상승",
+          "short": "스킬↑",
+          "stat": 1,
+          "skill": 0.4,
+          "desc": "스킬 피해 +40%"
+        },
+        {
+          "name": "5성",
+          "short": "5성",
+          "stat": 1.3,
+          "skill": 0.4,
+          "desc": "체력·공격력 +30%"
+        },
+        {
+          "name": "어사이드 2단계",
+          "short": "어사이드2",
+          "stat": 1.3,
+          "skill": 1.0,
+          "desc": "스킬 피해 +100%"
+        }
+      ],
+      "cost": [
+        12,
+        20,
+        32
+      ],
+      "startCoins": 0,
+      "battleGain": 6,
+      "bossGain": [
+        10,
+        14,
+        18
+      ],
+      "recruitGrowth": 0,
+      "eventGift": 10
+    }
   },
   "artifacts": [
     {

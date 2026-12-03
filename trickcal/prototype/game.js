@@ -57,13 +57,13 @@
     const r = rng(seed);
     // 호스트: 기본은 이번 회차 호스트. 무작위 호스트(첫 완주 뒤 열림)는 엘다인을 뺀 전체에서
     const hostId = opts.hostId || (opts.randomHost ? r.pick(HOST_POOL).id : CONFIG.HOST.unitId);
-    const host = { uid: 0, id: hostId, grade: CONFIG.T4.fixedApostleGrade, host: true };
+    const host = { uid: 0, id: hostId, grade: CONFIG.T4.fixedApostleGrade, host: true, growth: 0 };
     return {
       seed, r, hostId, randomHost: !!opts.randomHost,
       stage: 1, step: 0, endless: false,
       party: [host], nextUid: 1,
       items: [], // 고른 스펠 (파티 전체)
-      bag: [], nextArt: 1, coins: CONFIG.T3.startCoins, shop: null, shopSeen: false,
+      bag: [], nextArt: 1, coins: CONFIG.G.startCoins, shop: null, shopSeen: false, event: null,
       phase: 'boss-select', // boss-select → path → (battle → spell | shop) … → boss → recruit → boss-select …
       bossChoices: null, chosenBoss: null, nodeChoices: null, itemChoices: null,
       log: [], achievements: new Set(), over: false, cleared: false,
@@ -173,15 +173,32 @@
     return 1;
   }
 
-  // R6. 갈림길 칸 만들기
+  // R6. 갈림길 칸 만들기 (12-03: 전투 · 상점 · 이벤트 중에서 고른다)
+  // 전투는 성장 재화를 주고, 상점은 재화로 성장시키고, 이벤트는 작은 선택을 준다.
   function rollNodes(run) {
-    const r = run.r; const T1 = CONFIG.T1;
-    // 1구간은 전투 칸만 (첫 구간에서 스펠과 코인을 모으는 구간)
-    if (run.stage === 1 && !run.endless && T1.firstStageBattleOnly) { run.nodeChoices = ['battle']; return run.nodeChoices; }
-    const nodes = [];
-    for (let i = 0; i < T1.nodeChoices; i++) nodes.push(r() < T1.battleNodeRate ? 'battle' : 'shop');
-    if (nodes.length > 1 && nodes.every(n => n === nodes[0])) nodes[r.int(nodes.length)] = nodes[0] === 'battle' ? 'shop' : 'battle';
-    run.nodeChoices = nodes; return nodes;
+    const r = run.r;
+    if (run.stage === 1 && !run.endless && run.step === 0) { run.nodeChoices = ['battle']; return run.nodeChoices; }
+    const side = r.shuffle(['shop', 'event']);
+    run.nodeChoices = ['battle', side[0]];
+    if (r() < 0.5) run.nodeChoices.push(side[1]);
+    return run.nodeChoices;
+  }
+  function rollEvent(run) {
+    const low = run.party.slice().sort((x, y) => (x.growth || 0) - (y.growth || 0) || (y.host ? 1 : 0) - (x.host ? 1 : 0))[0];
+    const options = [{ type: 'gift', amount: GROWTH.eventGift }];
+    if (low && growthCost(low) != null) options.push({ type: 'train', uid: low.uid });
+    const host = run.party.find(m => m.host);
+    if (host && host !== low && growthCost(host) != null) options.push({ type: 'discount', uid: host.uid, amount: Math.ceil(growthCost(host) / 2) });
+    run.event = { options };
+    return run.event;
+  }
+  function chooseEvent(run, idx) {
+    const o = run.event && run.event.options[idx]; if (!o) return false;
+    if (o.type === 'gift') run.coins += o.amount;
+    else if (o.type === 'train') growMember(run, o.uid, true);
+    else if (o.type === 'discount') { if (run.coins < o.amount) return false; run.coins -= o.amount; growMember(run, o.uid, true); }
+    log(run, 'event', { pick: o.type });
+    run.event = null; advanceStep(run); return true;
   }
 
   // 등급 비중으로 카드 n장 (같은 카드 없이)
@@ -265,8 +282,27 @@
     return run.party.map(m => {
       const f = makeFighter(m.id, m.grade, {el:m.el, host:m.host});
       f.synergyDamage = syn;
+      // 판 안 성장: 단계에 따라 체력·공격력과 스킬 피해가 오른다 (CONFIG.G.levels)
+      const g = growthOf(m);
+      f.maxHp = Math.round(f.maxHp * g.stat); f.hp = f.maxHp; f.atk *= g.stat;
+      f.asideSkill = (f.asideSkill || 0) + g.skill; f.growth = m.growth || 0;
       return f;
     });
+  }
+
+  // ───────────────────────── 판 안 성장 (12-03) ─────────────────────────
+  // 사기 아이템 없이, 그 판 안에서 강해지는 이유는 육성뿐이다.
+  const GROWTH = CONFIG.G;
+  const maxGrowth = GROWTH.levels.length - 1;
+  function growthOf(m) { return GROWTH.levels[Math.min(maxGrowth, m.growth || 0)]; }
+  function growthCost(m) { const g = m.growth || 0; return g >= maxGrowth ? null : GROWTH.cost[g]; }
+  function growMember(run, uid, free) {
+    const m = run.party.find(x => x.uid === uid); if (!m) return false;
+    const cost = growthCost(m); if (cost == null) return false;
+    if (!free) { if (run.coins < cost) return false; run.coins -= cost; }
+    m.growth = (m.growth || 0) + 1;
+    log(run, 'grow', { id: m.id, to: m.growth, free: !!free });
+    return true;
   }
 
   // 독립 몬스터 데이터. 사도 데이터·고유 스킬을 뽑아서 적으로 재사용하지 않는다.
@@ -655,18 +691,16 @@
     run.step = 0; run.shopSeen = false; run.phase = 'path'; rollNodes(run);
   }
 
-  function chooseNode(run, idx) { // R6 (11-27 개정: 전투 · 상점)
-    const node = 'battle';
+  function chooseNode(run, idx) { // R6 (12-03: 전투 · 상점 · 이벤트)
+    const node = run.nodeChoices[idx] || 'battle';
     log(run, 'node', { node });
     run.lastGain = null;
-    if (false && node === 'shop') {
-      run.shopSeen = true; run.phase = 'shop'; rollShop(run);
-      return { node };
-    }
+    if (node === 'shop') { run.phase = 'shop'; return { node }; }
+    if (node === 'event') { run.phase = 'event'; rollEvent(run); return { node }; }
     const battle = simulateBattle(run, 'normal', run.opts.frames);
     log(run, 'battle', { kind: 'normal', result: battle.result, time: battle.time });
     if (!battle.win) { endRun(run); return { node, battle }; } // 어느 전투든 지면 판 종료 (11-27)
-    // 체험 전투에서는 카드 보상 없이 다음 칸으로 진행한다.
+    run.coins += GROWTH.battleGain; run.lastGain = GROWTH.battleGain;
     advanceStep(run);
     return { node, battle };
   }
@@ -705,22 +739,21 @@
     const m = run.party.find(x => x.uid === memberUid); if (!m || !m.art) return false;
     run.bag.push(m.art); m.art = null; return true;
   }
-  function leaveShop(run) { run.shop = null; advanceStep(run); }
+  function leaveShop(run) { run.shop = null; log(run, 'shop-leave', { coins: run.coins }); advanceStep(run); }
 
   function advanceStep(run) {
     run.step++;
     if (run.step >= CONFIG.T1.stepsPerStage) { run.phase = 'boss'; return; }
     run.phase = 'path'; rollNodes(run);
-    // 2구간부터 구간마다 상점 칸 보장: 마지막 갈림길까지 상점이 없었으면 한 칸을 상점으로
-    if (run.stage > 1 && !run.shopSeen && CONFIG.T1.shopPerStage && run.step === CONFIG.T1.stepsPerStage - 1 && !run.nodeChoices.includes('shop'))
-      run.nodeChoices[run.nodeChoices.length - 1] = 'shop';
   }
 
   function fightBoss(run) {
     const battle = simulateBattle(run, 'boss', run.opts.frames);
     log(run, 'battle', { kind: 'boss', result: battle.result, time: battle.time, tier: run.chosenBoss.tier });
     if (!battle.win) { endRun(run); return battle; }
-    run.coins += CONFIG.T3.bossCoins;
+    const gain = GROWTH.bossGain[run.chosenBoss.tier - 1] || GROWTH.bossGain[0];
+    run.coins += gain; run.lastGain = gain;
+    if (run.chosenBoss.final) { finishStage(run); return battle; } // 마지막 구간: 영입 없이 완주
     run.phase = 'recruit';
     return battle;
   }
@@ -730,11 +763,9 @@
     const b = run.chosenBoss; const grade = CONFIG.T4.fixedApostleGrade;
     const pick = isResonance(b.id) ? (el || suggestEl(run)) : undefined; // 공명: 영입할 때 고른 성격
     const full = run.party.length >= CONFIG.T1.partyMax;
-    if (!full) { run.party.push({ uid: run.nextUid++, id: b.id, grade, el: pick }); log(run, 'recruit', { id: b.id, grade, el: pick }); }
-    else if (replaceUid != null) {
-      const i = run.party.findIndex(m => m.uid === replaceUid && !m.host);
-      if (i >= 0) { const out = run.party[i]; if (out.art) run.bag.push(out.art); run.party[i] = { uid: run.nextUid++, id: b.id, grade, el: pick }; log(run, 'swap', { in: b.id, out: out.id, el: pick }); }
-    } else log(run, 'recruit-skip', { id: b.id });
+    // 12-03: 6인이 찬 뒤 교체는 없다.
+    if (!full) { run.party.push({ uid: run.nextUid++, id: b.id, grade, el: pick, growth: GROWTH.recruitGrowth }); log(run, 'recruit', { id: b.id, grade, el: pick }); }
+    else log(run, 'recruit-skip', { id: b.id });
     if (b.tier === 3) run.achievements.add('star3');
     if (b.eldain || (unitById[b.id] && unitById[b.id].eldain)) run.achievements.add('eldain');
     // 특정 사도를 지정하지 않고 성격 구성 자체를 실험하도록 유도한다.
@@ -761,6 +792,8 @@
   }
   function nextStage(run) {
     run.stage++; if (run.endless && curseLevel(run) >= 6) run.achievements.add('endless6'); // 무한 구간 6구간 = 저주 6단계
+    // 파티가 다 찼으면 영입 없이 마지막 보스로 간다
+    if (run.party.length >= CONFIG.T1.partyMax) { run.bossChoices = null; run.chosenBoss = { id: null, tier: 3, final: true }; run.step = 0; run.phase = 'path'; rollNodes(run); log(run, 'final', {}); return; }
     run.phase = 'boss-select'; rollBossChoices(run);
   }
   function goEndless(run) {
@@ -785,6 +818,6 @@
   return {
     CONFIG, ITEMS, ARTIFACTS, SPELLS, UNITS, NORMAL_UNITS, ELDAIN_UNITS, HOST_POOL, unitById, TAG_NAMES, tagCounts, tagAmp, eldainRate, bossMult, bossGrade,
     combatReference, start, playTrial, playCustomTrial, TRIAL_PARTIES, enemyBoss, chooseBoss, chooseNode, chooseItem, skipItem, buyArtifact, rerollShop, equipArtifact, unequipArtifact, leaveShop, fightBoss, recruit, goEndless, endRun,
-    partyCounts, synergyBonus, curseLevel, memberEl, isResonance, suggestEl, r0Parties, r0PartyOf, r0Progress, r0Needed, teamSynergy, elemMult, reachedStage, playCode, buildPlayerTeam, stageMult,
+    partyCounts, synergyBonus, curseLevel, memberEl, isResonance, suggestEl, r0Parties, r0PartyOf, r0Progress, r0Needed, teamSynergy, elemMult, reachedStage, playCode, buildPlayerTeam, stageMult, GROWTH, growthOf, growthCost, growMember, chooseEvent, maxGrowth,
   };
 });
