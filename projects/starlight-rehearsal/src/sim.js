@@ -147,11 +147,12 @@ class Battle {
 }
 
 /* 전투 편성: 막 · 종류 · 기질 · 보스 별 수에 따라 적을 만든다 */
+const ENCOUNTER_TUNING = { normal: {hp:1.25,atk:1.4}, boss: {hp:1.65,atk:1.9} };
 function buildEncounter(act, kind, temper, star, r, party) {
  const members=party&&party.length?party:[{id:'iris',stage:0}], n=members.length;
  const hp=members.reduce((s,m)=>s+CHARS[m.id].hp*STAGES[m.stage].stat,0)/n, atk=members.reduce((s,m)=>s+CHARS[m.id].atk*STAGES[m.stage].stat,0)/n;
  const scale=act===0?.8:1+.4*act, boss=kind==='boss', b=boss?BOSSES[act]:MOBS.dust, mult=boss?[1,1.4,1.8][star]:1;
- const def={...b,id:b.kind,boss,hp:Math.max(1,Math.round(hp*scale*mult*(boss?2.5+2.2*n:3.5))),atk:atk*scale*mult*(boss?.08+.025*n:.12),spMax:100,sp0:0};
+ const def={...b,id:b.kind,boss,hp:Math.max(1,Math.round(hp*scale*mult*(boss?2.5+2.2*n:3.5)*(boss?ENCOUNTER_TUNING.boss.hp:ENCOUNTER_TUNING.normal.hp))),atk:atk*scale*mult*(boss?.08+.025*n:.12)*(boss?ENCOUNTER_TUNING.boss.atk:ENCOUNTER_TUNING.normal.atk),spMax:100,sp0:0};
  return {boss:boss?b:null,waves:[[{def,temper:boss?b.temper:temper}]]};
 }
 function partyUnits(party) {

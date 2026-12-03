@@ -7112,11 +7112,12 @@ class Battle {
 }
 
 /* 전투 편성: 막 · 종류 · 기질 · 보스 별 수에 따라 적을 만든다 */
+const ENCOUNTER_TUNING = { normal: {hp:1.25,atk:1.4}, boss: {hp:1.65,atk:1.9} };
 function buildEncounter(act, kind, temper, star, r, party) {
  const members=party&&party.length?party:[{id:'iris',stage:0}], n=members.length;
  const hp=members.reduce((s,m)=>s+CHARS[m.id].hp*STAGES[m.stage].stat,0)/n, atk=members.reduce((s,m)=>s+CHARS[m.id].atk*STAGES[m.stage].stat,0)/n;
  const scale=act===0?.8:1+.4*act, boss=kind==='boss', b=boss?BOSSES[act]:MOBS.dust, mult=boss?[1,1.4,1.8][star]:1;
- const def={...b,id:b.kind,boss,hp:Math.max(1,Math.round(hp*scale*mult*(boss?2.5+2.2*n:3.5))),atk:atk*scale*mult*(boss?.08+.025*n:.12),spMax:100,sp0:0};
+ const def={...b,id:b.kind,boss,hp:Math.max(1,Math.round(hp*scale*mult*(boss?2.5+2.2*n:3.5)*(boss?ENCOUNTER_TUNING.boss.hp:ENCOUNTER_TUNING.normal.hp))),atk:atk*scale*mult*(boss?.08+.025*n:.12)*(boss?ENCOUNTER_TUNING.boss.atk:ENCOUNTER_TUNING.normal.atk),spMax:100,sp0:0};
  return {boss:boss?b:null,waves:[[{def,temper:boss?b.temper:temper}]]};
 }
 function partyUnits(party) {
@@ -7391,8 +7392,8 @@ function nodeInfo() {
   if (!n) return `<p class="pick">${G.col === 3 ? '보스 칸입니다. 눌러서 별 수를 고르세요.' : '갈 칸을 고르세요. 한 줄 위아래로만 움직일 수 있어요.'}</p>`;
   const mu = matchup(G, n.temper), mtxt = `${tp(n.temper)} 성격의 적 · 유리 ${mu.good}명 / 불리 ${mu.bad}명`;
   if (n.type === 'boss') { const B = BOSSES[G.act]; return `<div class="ni"><img class="niart" src="${mobURL(B.kind, TEMPERS[B.temper].color, true)}" alt=""><div class="nitext"><p class="eyebrow">${G.act === 5 ? '마지막 보스' : '보스'}</p><h3>${B.name}</h3><p>${mtxt}</p><p class="small">고학년 스킬 <b>${B.ult.name}</b>: ${fxList(B.ult.fx, 0).replace(/적 /g, '아군 ').replace(/아군 전체 공격 속도/, '보스 측 공격 속도')}</p>
-      <div class="stars" role="radiogroup" aria-label="보스 난이도">${[0, 1, 2].map(s => `<button role="radio" aria-checked="${SEL.star === s}" class="starbtn ${SEL.star === s ? 'on' : ''}" data-a="star" data-s="${s}"><b>${'★'.repeat(s + 1)}</b><small>${['기본', '강함', '매우 강함'][s]}</small>${shard(REWARD.boss(G.act, s))}</button>`).join('')}</div></div><button class="btn big" data-a="enter">도전</button></div>`; }
-  if (n.type === 'battle' || n.type === 'elite') return `<div class="ni"><div class="nitext"><p class="eyebrow">${NODE[n.type]}</p><h3>${n.type === 'elite' ? '강한 적 무리' : '적 무리'} ${shard(n.type === 'elite' ? REWARD.elite(G.act) : REWARD.battle(G.act))}</h3><p>${mtxt}</p><p class="small">${n.type === 'elite' ? '적이 20% 더 단단하고 아프지만 보상이 커요.' : '2번의 물결을 90초 안에 넘기면 승리.'}</p></div><button class="btn big" data-a="enter">입장</button></div>`;
+      <div class="stars" role="radiogroup" aria-label="보스 난이도">${[0, 1, 2].map(s => `<button role="radio" aria-checked="${SEL.star === s}" class="starbtn ${SEL.star === s ? 'on' : ''}" data-a="star" data-s="${s}"><b>${'★'.repeat(s + 1)}</b><small>${['기본 · 안정적', '강함 · 성장 권장', '매우 강함 · 도전용'][s]}</small>${shard(REWARD.boss(G.act, s))}</button>`).join('')}</div></div><button class="btn big" data-a="enter">도전</button></div>`; }
+  if (n.type === 'battle' || n.type === 'elite') return `<div class="ni"><div class="nitext"><p class="eyebrow">${NODE[n.type]}</p><h3>${n.type === 'elite' ? '강한 적 무리' : '적 무리'} ${shard(n.type === 'elite' ? REWARD.elite(G.act) : REWARD.battle(G.act))}</h3><p>${mtxt}</p><p class="small">${n.type === 'elite' ? '적이 20% 더 단단하고 아프지만 보상이 커요.' : '90초 안에 적을 처치하면 승리.'}</p></div><button class="btn big" data-a="enter">입장</button></div>`;
   if (n.type === 'shop') return `<div class="ni"><div class="nitext"><p class="eyebrow">상점</p><h3>할인 수업</h3><p>성장 한 단계를 싸게 살 수 있어요. 아이템은 팔지 않아요.</p></div><button class="btn big" data-a="enter">들어가기</button></div>`;
   return `<div class="ni"><div class="nitext"><p class="eyebrow">이벤트</p><h3>${CHARS[G.lead].name}와의 막간</h3><p>${CHARS[G.lead].name}의 이야기를 듣고 선물·수업·훈련 중 하나를 골라요.</p></div><button class="btn big" data-a="enter">만나러 가기</button></div>`;
 }
