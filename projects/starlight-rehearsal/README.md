@@ -17,3 +17,5 @@ index.html을 브라우저로 실행. 원본과 분리된 브랜치.
 - 난이도 1차 조정: 기존 적 산식에 일반 체력 ×1.25·공격 ×1.4, 보스 체력 ×1.65·공격 ×1.9. 기존 성격/단계/별 배율과 보상 유지. 120시드×3별 자동 플레이(101~220): [{"star":1,"wins":117,"total":120,"bossSeconds":26,"normalWins":765,"normalTotal":765,"fail":{"5":3}},{"star":2,"wins":76,"total":120,"bossSeconds":35,"normalWins":701,"normalTotal":701,"fail":{"2":4,"3":5,"4":1,"5":31,"6":3}},{"star":3,"wins":20,"total":120,"bossSeconds":39,"normalWins":564,"normalTotal":564,"fail":{"2":31,"3":10,"4":12,"5":42,"6":5}}]
 
 - 국내 서버 기준 죠안 성격을 공명에서 우울로 수정(사용자 확인). 스킬 및 능력치 유지.
+
+- 적 능력치는 고정 구간 기준(체력 93, 공격 12.6, 구간/별 배율), 실제 파티 인원/능력치/성장 무관. 일반전 2웨이브 각 2~3종 혼합, 3~6구간 보스 추가 일반 적 1마리. 폴랑 공격 9.395 추정치(유사 사도 5명 평균), 고학년 물리 피해 적용. 시너지 안내는 실제 SYNERGY 값에서 생성. 테스트 100시드×3별×2성장전략: [[{"wins":97,"normalWins":652,"normalTotal":652},{"wins":70,"normalWins":582,"normalTotal":582}],[{"wins":65,"normalWins":604,"normalTotal":604},{"wins":22,"normalWins":426,"normalTotal":426}],[{"wins":31,"normalWins":473,"normalTotal":473},{"wins":1,"normalWins":308,"normalTotal":308}]]

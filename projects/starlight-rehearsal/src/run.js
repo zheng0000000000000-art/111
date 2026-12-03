@@ -83,14 +83,15 @@ function recordBattle(G, b, node, star) {
 }
 
 /* 밸런스 확인용 자동 플레이: 무작위 경로, 주연부터 키우기 */
-function autoRun(leadId, seed, star = 1, smart = true) {
+function autoRun(leadId, seed, star = 1, smart = true, noGrowth = false) {
   const G = newRun(leadId, seed), r = rng(seed * 7 + 1), out = { reached: 0, win: false, fights: [] };
-  const spend = () => { let go = true; while (go) { go = false; const order = [G.party[0], ...G.party.slice(1).sort((a, b) => a.stage - b.stage)]; for (const m of (smart ? order : [])) if (m.stage < 3 && G.shards >= stageCost(m)) { grow(G, m, stageCost(m)); go = true; break; } } };
+  const spend = () => { let go = true; while (go) { go = false; const order = [G.party[0], ...G.party.slice(1).sort((a, b) => a.stage - b.stage)]; for (const m of (smart && !noGrowth ? order : [])) if (m.stage < 3 && G.shards >= stageCost(m)) { grow(G, m, stageCost(m)); go = true; break; } } };
   while (G.act < 6) {
     const opts = G.map[G.act][G.col].filter(n => reachable(G, n)), node = opts[r() * opts.length | 0];
     if (node.type === 'rest') { spend(); }
-    else if (node.type === 'shop') { for (const o of shopOffers(G, r)) if (o.kind === 'lesson' && G.shards >= o.cost) { const m = G.party.find(x => x.id === o.id); if (m.stage < 3) grow(G, m, o.cost); } }
-    else if (node.type === 'event') { const o = eventOptions(G).find(x => x.kind === 'class'); if (o) G.party.find(m => m.id === o.id).stage++; else gain(G, REWARD.gift(G.act)); }
+    else if (node.type === 'shop' && !noGrowth) { for (const o of shopOffers(G, r)) if (o.kind === 'lesson' && G.shards >= o.cost) { const m = G.party.find(x => x.id === o.id); if (m.stage < 3) grow(G, m, o.cost); } }
+    else if (node.type === 'shop') { /* 무강화 비교용 */ }
+    else if (node.type === 'event') { const o = noGrowth ? null : eventOptions(G).find(x => x.kind === 'class'); if (o) G.party.find(m => m.id === o.id).stage++; else gain(G, REWARD.gift(G.act)); }
     else {
       const kind = node.type, st = kind === 'boss' ? star : 0;
       let b = simulate(G.party, buildEncounter(G.act, kind, node.temper, st, r, G.party), r() * 1e9 | 0);

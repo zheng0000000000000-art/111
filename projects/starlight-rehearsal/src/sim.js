@@ -109,7 +109,7 @@ class Battle {
       for (const tg of tgs) {
         if(f.k==='buff'||f.k==='debuff'||f.k==='stun'||f.k==='dispel')u.st.tactical++;
         switch (f.k) {
-          case 'dmg': { let m = f.m; const marked = bsum(tg, 'vuln') > 0; if (marked) ctx.marked++; if (f.vsMarked && marked) m *= 1 + f.vsMarked; if (f.ifShield && u.shield > 0) m *= 1 + f.ifShield; if (f.perSame) m *= 1 + f.perSame * u.same; ctx.n = Math.max(ctx.n, tgs.length); this.hit(u, tg, m, 'skill', ctx.type); break; }
+          case 'dmg': { let m = f.m; const marked = bsum(tg, 'vuln') > 0; if (marked) ctx.marked++; if (f.vsMarked && marked) m *= 1 + f.vsMarked; if (f.ifShield && u.shield > 0) m *= 1 + f.ifShield; if (f.perSame) m *= 1 + f.perSame * u.same; ctx.n = Math.max(ctx.n, tgs.length); this.hit(u, tg, m, 'skill', ctx.type, f.attackType); break; }
           case 'heal': { const v = Math.min(tg.maxHp - tg.hp, tg.maxHp * f.p * (1-Math.min(.9,bsum(tg,'healDown')))); tg.hp += v; u.st.heal += v; this.emit({ t: 'heal', u: tg, v: tg.maxHp * f.p }); break; }
           case 'shield': { const v = u.maxHp * f.p; tg.shield = Math.min(tg.maxHp * 0.9, tg.shield + v); tg.shT = Math.max(tg.shT, f.d); u.st.shield += v; if(f.endFx)tg.shieldEnd={src:u,fx:f.endFx}; this.emit({ t: 'shield', u: tg }); break; }
           case 'dispel': {const i=tg.buffs.findIndex(b=>b.positive);if(i>=0)tg.buffs.splice(i,1);else if(tg.shield>0){tg.shield=0;this.endShield(tg);}break;}
@@ -124,17 +124,17 @@ class Battle {
     }
   }
   addBuff(tg, b) { const i = tg.buffs.findIndex(x => x.key === b.key); if (i >= 0) tg.buffs[i] = b; else tg.buffs.push(b); }
-  hit(src, tg, mult, kind, sub) {
+  hit(src, tg, mult, kind, sub, attackType) {
     if (!tg.alive) return;
     let d = (src.atk+bsum(src,'atkShare')) * Math.max(0.3, 1 + bsum(src, 'atk') - bsum(src, 'weak')) * mult;
     if (kind === 'skill') d *= 1 + src.skillBonus;
     const aff = affinity(src.temper, tg.temper);
     d *= (1 + bsum(src, 'out')) * (1 + bsum(tg, 'vuln')) * (1 - Math.min(0.75, bsum(tg, 'guard'))) * aff * src.synDmg;
     let crit = false; if (this.r() < 0.15) { crit = true; d *= 1.5 + bsum(src,'critDmg'); } d *= 0.95 + this.r() * 0.1;
-    d *= this.defenseMultiplier(src,tg); this.raw(src, tg, d, { crit, kind, aff, big: sub === 'ult' });
+    d *= this.defenseMultiplier(src,tg,attackType); this.raw(src, tg, d, { crit, kind, aff, big: sub === 'ult' });
     const p = tg.def.passive; if (tg.alive && p && p.on === 'hit' && this.r() < p.chance) { tg.st.proc++; this.run(tg, p.fx, { type: 'passive', cur: src }); }
   }
-  defenseMultiplier(src,tg){const base=src.def.attackType==='마법'?tg.def.defM:tg.def.defP;const def=Math.max(0,(base||0)-bsum(tg,'defDown'));return 10/(10+def);}
+  defenseMultiplier(src,tg,attackType){const base=(attackType||src.def.attackType)==='마법'?tg.def.defM:tg.def.defP;const def=Math.max(0,(base||0)-bsum(tg,'defDown'));return 10/(10+def);}
   endShield(tg){const q=tg.shieldEnd;tg.shieldEnd=null;if(q&&q.src.alive)this.run(q.src,q.fx,{type:'shieldEnd',marked:0,n:0});}
   raw(src, tg, d, o) {
     if (!tg.alive) return;
@@ -147,13 +147,16 @@ class Battle {
 }
 
 /* 전투 편성: 막 · 종류 · 기질 · 보스 별 수에 따라 적을 만든다 */
-const ENCOUNTER_TUNING = { normal: {hp:1.25,atk:1.4}, boss: {hp:1.65,atk:1.9} };
+// 고정 구간 기준: 파티의 실제 인원, 능력치, 강화 단계에 영향받지 않는다.
+const ENCOUNTER_TUNING = { normal: {hp:1.5,atk:1.6}, boss: {hp:2.2,atk:2.25}, baseHp:93,baseAtk:12.6 };
 function buildEncounter(act, kind, temper, star, r, party) {
- const members=party&&party.length?party:[{id:'iris',stage:0}], n=members.length;
- const hp=members.reduce((s,m)=>s+CHARS[m.id].hp*STAGES[m.stage].stat,0)/n, atk=members.reduce((s,m)=>s+CHARS[m.id].atk*STAGES[m.stage].stat,0)/n;
- const scale=act===0?.8:1+.4*act, boss=kind==='boss', b=boss?BOSSES[act]:MOBS.dust, mult=boss?[1,1.4,1.8][star]:1;
- const def={...b,id:b.kind,boss,hp:Math.max(1,Math.round(hp*scale*mult*(boss?2.5+2.2*n:3.5)*(boss?ENCOUNTER_TUNING.boss.hp:ENCOUNTER_TUNING.normal.hp))),atk:atk*scale*mult*(boss?.08+.025*n:.12)*(boss?ENCOUNTER_TUNING.boss.atk:ENCOUNTER_TUNING.normal.atk),spMax:100,sp0:0};
- return {boss:boss?b:null,waves:[[{def,temper:boss?b.temper:temper}]]};
+ const n=act+1,hp=ENCOUNTER_TUNING.baseHp,atk=ENCOUNTER_TUNING.baseAtk,scale=act===0?.8:1+.4*act,boss=kind==='boss',b=BOSSES[act],mult=boss?[1,1.4,1.8][star]:1;
+ const make=(m,h,a,t,boss=false)=>({def:{...m,id:m.kind,boss,hp:Math.max(1,Math.round(h)),atk:a,spMax:100,sp0:0},temper:t});
+ const hpBudget=hp*scale*(boss?2.5+2.2*n:3.5),atkBudget=atk*scale*(boss?.08+.025*n:.12);
+ const types=Object.keys(MOBS),mob=(k,h,a,t)=>make(MOBS[k],h,a,t);
+ if(boss){const add=act>=2, hpTotal=hpBudget*mult*ENCOUNTER_TUNING.boss.hp, atkTotal=atkBudget*mult*ENCOUNTER_TUNING.boss.atk;const wave=[make(b,hpTotal*(add?.85:1),atkTotal*(add?.8:1),b.temper,true)];if(add){const k=types[Math.floor(r()*types.length)];wave.push(mob(k,hpTotal*.15,atkTotal*.2,b.temper));}return {boss:b,waves:[wave]};}
+ const elite=kind==='elite'?1.2:1;
+ const waves=Array.from({length:2},()=>{const count=act>=3?3:2,ks=types.slice(),selected=[];while(selected.length<count)selected.push(ks.splice(Math.floor(r()*ks.length),1)[0]);const hs=selected.reduce((s,k)=>s+MOBS[k].hp,0),as=selected.reduce((s,k)=>s+MOBS[k].atk,0);return selected.map(k=>mob(k,hpBudget*ENCOUNTER_TUNING.normal.hp*elite*MOBS[k].hp/hs/2,atkBudget*ENCOUNTER_TUNING.normal.atk*elite*MOBS[k].atk/as,temper));});return {boss:null,waves};
 }
 function partyUnits(party) {
   const tempers = party.map(m => m.temper), syn = synergyOf(tempers);

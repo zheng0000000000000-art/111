@@ -5755,7 +5755,7 @@ const CHARS = {
     "role": "support",
     "row": "back",
     "hp": 80,
-    "atk": 0,
+    "atk": 9.395,
     "defP": 3.6908333333333334,
     "defM": 3.4208333333333334,
     "attackType": "마법",
@@ -5778,7 +5778,7 @@ const CHARS = {
       "weapon": "wand",
       "ph": 52
     },
-    "bio": "공통 효과로 근사. 공격력 0은 확인 필요 (원작 고학년은 물리 피해인데 프로토타입은 마법 유형으로 들어가 있다)",
+    "bio": "공통 효과로 근사. 공격력 9.395는 유사 후열 마법 서포터 5명의 평균 추정치(실측 미확인). 고학년 피해 유형은 원작에 맞춰 물리로 적용.",
     "join": "폴랑 합류!",
     "passive": null,
     "adlib": {
@@ -5811,7 +5811,8 @@ const CHARS = {
         {
           "k": "dmg",
           "to": "eAll",
-          "m": 8.13
+          "m": 8.13,
+          "attackType": "물리"
         },
         {
           "k": "heal",
@@ -7073,7 +7074,7 @@ class Battle {
       for (const tg of tgs) {
         if(f.k==='buff'||f.k==='debuff'||f.k==='stun'||f.k==='dispel')u.st.tactical++;
         switch (f.k) {
-          case 'dmg': { let m = f.m; const marked = bsum(tg, 'vuln') > 0; if (marked) ctx.marked++; if (f.vsMarked && marked) m *= 1 + f.vsMarked; if (f.ifShield && u.shield > 0) m *= 1 + f.ifShield; if (f.perSame) m *= 1 + f.perSame * u.same; ctx.n = Math.max(ctx.n, tgs.length); this.hit(u, tg, m, 'skill', ctx.type); break; }
+          case 'dmg': { let m = f.m; const marked = bsum(tg, 'vuln') > 0; if (marked) ctx.marked++; if (f.vsMarked && marked) m *= 1 + f.vsMarked; if (f.ifShield && u.shield > 0) m *= 1 + f.ifShield; if (f.perSame) m *= 1 + f.perSame * u.same; ctx.n = Math.max(ctx.n, tgs.length); this.hit(u, tg, m, 'skill', ctx.type, f.attackType); break; }
           case 'heal': { const v = Math.min(tg.maxHp - tg.hp, tg.maxHp * f.p * (1-Math.min(.9,bsum(tg,'healDown')))); tg.hp += v; u.st.heal += v; this.emit({ t: 'heal', u: tg, v: tg.maxHp * f.p }); break; }
           case 'shield': { const v = u.maxHp * f.p; tg.shield = Math.min(tg.maxHp * 0.9, tg.shield + v); tg.shT = Math.max(tg.shT, f.d); u.st.shield += v; if(f.endFx)tg.shieldEnd={src:u,fx:f.endFx}; this.emit({ t: 'shield', u: tg }); break; }
           case 'dispel': {const i=tg.buffs.findIndex(b=>b.positive);if(i>=0)tg.buffs.splice(i,1);else if(tg.shield>0){tg.shield=0;this.endShield(tg);}break;}
@@ -7088,17 +7089,17 @@ class Battle {
     }
   }
   addBuff(tg, b) { const i = tg.buffs.findIndex(x => x.key === b.key); if (i >= 0) tg.buffs[i] = b; else tg.buffs.push(b); }
-  hit(src, tg, mult, kind, sub) {
+  hit(src, tg, mult, kind, sub, attackType) {
     if (!tg.alive) return;
     let d = (src.atk+bsum(src,'atkShare')) * Math.max(0.3, 1 + bsum(src, 'atk') - bsum(src, 'weak')) * mult;
     if (kind === 'skill') d *= 1 + src.skillBonus;
     const aff = affinity(src.temper, tg.temper);
     d *= (1 + bsum(src, 'out')) * (1 + bsum(tg, 'vuln')) * (1 - Math.min(0.75, bsum(tg, 'guard'))) * aff * src.synDmg;
     let crit = false; if (this.r() < 0.15) { crit = true; d *= 1.5 + bsum(src,'critDmg'); } d *= 0.95 + this.r() * 0.1;
-    d *= this.defenseMultiplier(src,tg); this.raw(src, tg, d, { crit, kind, aff, big: sub === 'ult' });
+    d *= this.defenseMultiplier(src,tg,attackType); this.raw(src, tg, d, { crit, kind, aff, big: sub === 'ult' });
     const p = tg.def.passive; if (tg.alive && p && p.on === 'hit' && this.r() < p.chance) { tg.st.proc++; this.run(tg, p.fx, { type: 'passive', cur: src }); }
   }
-  defenseMultiplier(src,tg){const base=src.def.attackType==='마법'?tg.def.defM:tg.def.defP;const def=Math.max(0,(base||0)-bsum(tg,'defDown'));return 10/(10+def);}
+  defenseMultiplier(src,tg,attackType){const base=(attackType||src.def.attackType)==='마법'?tg.def.defM:tg.def.defP;const def=Math.max(0,(base||0)-bsum(tg,'defDown'));return 10/(10+def);}
   endShield(tg){const q=tg.shieldEnd;tg.shieldEnd=null;if(q&&q.src.alive)this.run(q.src,q.fx,{type:'shieldEnd',marked:0,n:0});}
   raw(src, tg, d, o) {
     if (!tg.alive) return;
@@ -7111,13 +7112,16 @@ class Battle {
 }
 
 /* 전투 편성: 막 · 종류 · 기질 · 보스 별 수에 따라 적을 만든다 */
-const ENCOUNTER_TUNING = { normal: {hp:1.25,atk:1.4}, boss: {hp:1.65,atk:1.9} };
+// 고정 구간 기준: 파티의 실제 인원, 능력치, 강화 단계에 영향받지 않는다.
+const ENCOUNTER_TUNING = { normal: {hp:1.5,atk:1.6}, boss: {hp:2.2,atk:2.25}, baseHp:93,baseAtk:12.6 };
 function buildEncounter(act, kind, temper, star, r, party) {
- const members=party&&party.length?party:[{id:'iris',stage:0}], n=members.length;
- const hp=members.reduce((s,m)=>s+CHARS[m.id].hp*STAGES[m.stage].stat,0)/n, atk=members.reduce((s,m)=>s+CHARS[m.id].atk*STAGES[m.stage].stat,0)/n;
- const scale=act===0?.8:1+.4*act, boss=kind==='boss', b=boss?BOSSES[act]:MOBS.dust, mult=boss?[1,1.4,1.8][star]:1;
- const def={...b,id:b.kind,boss,hp:Math.max(1,Math.round(hp*scale*mult*(boss?2.5+2.2*n:3.5)*(boss?ENCOUNTER_TUNING.boss.hp:ENCOUNTER_TUNING.normal.hp))),atk:atk*scale*mult*(boss?.08+.025*n:.12)*(boss?ENCOUNTER_TUNING.boss.atk:ENCOUNTER_TUNING.normal.atk),spMax:100,sp0:0};
- return {boss:boss?b:null,waves:[[{def,temper:boss?b.temper:temper}]]};
+ const n=act+1,hp=ENCOUNTER_TUNING.baseHp,atk=ENCOUNTER_TUNING.baseAtk,scale=act===0?.8:1+.4*act,boss=kind==='boss',b=BOSSES[act],mult=boss?[1,1.4,1.8][star]:1;
+ const make=(m,h,a,t,boss=false)=>({def:{...m,id:m.kind,boss,hp:Math.max(1,Math.round(h)),atk:a,spMax:100,sp0:0},temper:t});
+ const hpBudget=hp*scale*(boss?2.5+2.2*n:3.5),atkBudget=atk*scale*(boss?.08+.025*n:.12);
+ const types=Object.keys(MOBS),mob=(k,h,a,t)=>make(MOBS[k],h,a,t);
+ if(boss){const add=act>=2, hpTotal=hpBudget*mult*ENCOUNTER_TUNING.boss.hp, atkTotal=atkBudget*mult*ENCOUNTER_TUNING.boss.atk;const wave=[make(b,hpTotal*(add?.85:1),atkTotal*(add?.8:1),b.temper,true)];if(add){const k=types[Math.floor(r()*types.length)];wave.push(mob(k,hpTotal*.15,atkTotal*.2,b.temper));}return {boss:b,waves:[wave]};}
+ const elite=kind==='elite'?1.2:1;
+ const waves=Array.from({length:2},()=>{const count=act>=3?3:2,ks=types.slice(),selected=[];while(selected.length<count)selected.push(ks.splice(Math.floor(r()*ks.length),1)[0]);const hs=selected.reduce((s,k)=>s+MOBS[k].hp,0),as=selected.reduce((s,k)=>s+MOBS[k].atk,0);return selected.map(k=>mob(k,hpBudget*ENCOUNTER_TUNING.normal.hp*elite*MOBS[k].hp/hs/2,atkBudget*ENCOUNTER_TUNING.normal.atk*elite*MOBS[k].atk/as,temper));});return {boss:null,waves};
 }
 function partyUnits(party) {
   const tempers = party.map(m => m.temper), syn = synergyOf(tempers);
@@ -7210,14 +7214,15 @@ function recordBattle(G, b, node, star) {
 }
 
 /* 밸런스 확인용 자동 플레이: 무작위 경로, 주연부터 키우기 */
-function autoRun(leadId, seed, star = 1, smart = true) {
+function autoRun(leadId, seed, star = 1, smart = true, noGrowth = false) {
   const G = newRun(leadId, seed), r = rng(seed * 7 + 1), out = { reached: 0, win: false, fights: [] };
-  const spend = () => { let go = true; while (go) { go = false; const order = [G.party[0], ...G.party.slice(1).sort((a, b) => a.stage - b.stage)]; for (const m of (smart ? order : [])) if (m.stage < 3 && G.shards >= stageCost(m)) { grow(G, m, stageCost(m)); go = true; break; } } };
+  const spend = () => { let go = true; while (go) { go = false; const order = [G.party[0], ...G.party.slice(1).sort((a, b) => a.stage - b.stage)]; for (const m of (smart && !noGrowth ? order : [])) if (m.stage < 3 && G.shards >= stageCost(m)) { grow(G, m, stageCost(m)); go = true; break; } } };
   while (G.act < 6) {
     const opts = G.map[G.act][G.col].filter(n => reachable(G, n)), node = opts[r() * opts.length | 0];
     if (node.type === 'rest') { spend(); }
-    else if (node.type === 'shop') { for (const o of shopOffers(G, r)) if (o.kind === 'lesson' && G.shards >= o.cost) { const m = G.party.find(x => x.id === o.id); if (m.stage < 3) grow(G, m, o.cost); } }
-    else if (node.type === 'event') { const o = eventOptions(G).find(x => x.kind === 'class'); if (o) G.party.find(m => m.id === o.id).stage++; else gain(G, REWARD.gift(G.act)); }
+    else if (node.type === 'shop' && !noGrowth) { for (const o of shopOffers(G, r)) if (o.kind === 'lesson' && G.shards >= o.cost) { const m = G.party.find(x => x.id === o.id); if (m.stage < 3) grow(G, m, o.cost); } }
+    else if (node.type === 'shop') { /* 무강화 비교용 */ }
+    else if (node.type === 'event') { const o = noGrowth ? null : eventOptions(G).find(x => x.kind === 'class'); if (o) G.party.find(m => m.id === o.id).stage++; else gain(G, REWARD.gift(G.act)); }
     else {
       const kind = node.type, st = kind === 'boss' ? star : 0;
       let b = simulate(G.party, buildEncounter(G.act, kind, node.temper, st, r, G.party), r() * 1e9 | 0);
@@ -7380,7 +7385,7 @@ function mapScreen() {
       <article class="panel">
         <header><div><p class="eyebrow">파티 ${G.party.length}/6</p><h3>${syn.bonus ? `${tp(syn.temper)} ${syn.count}명 · 체력·피해 +${pc(syn.bonus)}` : '성격 시너지 없음'}</h3></div><span class="small">휴게실에서 강화</span></header>
         <div class="pchips">${G.party.map((m, i) => `<button class="pchip" data-a="member" data-i="${i}" style="--c:${TEMPERS[m.temper].color}"><img src="${faceURL(m.id)}" alt=""><span>${CHARS[m.id].name}</span>${pips(m.stage)}${m.stage < 3 && G.shards >= stageCost(m) ? '<em>성장 가능</em>' : ''}</button>`).join('')}</div>
-        <p class="hintline">같은 성격 2 · 4 · 6명이면 전원 체력·피해 +20 · 55 · 100%.</p>
+        <p class="hintline">같은 성격 2 · 4 · 6명이면 전원 체력·피해 +${SYNERGY.slice().reverse().map(x=>Math.round(x[1]*100)).join(' · ')}%.</p>
       </article>
     </div>
   </section>`;
@@ -7392,7 +7397,7 @@ function nodeInfo() {
   const mu = matchup(G, n.temper), mtxt = `${tp(n.temper)} 성격의 적 · 유리 ${mu.good}명 / 불리 ${mu.bad}명`;
   if (n.type === 'boss') { const B = BOSSES[G.act]; return `<div class="ni"><img class="niart" src="${mobURL(B.kind, TEMPERS[B.temper].color, true)}" alt=""><div class="nitext"><p class="eyebrow">${G.act === 5 ? '마지막 보스' : '보스'}</p><h3>${B.name}</h3><p>${mtxt}</p><p class="small">고학년 스킬 <b>${B.ult.name}</b>: ${fxList(B.ult.fx, 0).replace(/적 /g, '아군 ').replace(/아군 전체 공격 속도/, '보스 측 공격 속도')}</p>
       <div class="stars" role="radiogroup" aria-label="보스 난이도">${[0, 1, 2].map(s => `<button role="radio" aria-checked="${SEL.star === s}" class="starbtn ${SEL.star === s ? 'on' : ''}" data-a="star" data-s="${s}"><b>${'★'.repeat(s + 1)}</b><small>${['기본 · 안정적', '강함 · 성장 권장', '매우 강함 · 도전용'][s]}</small>${shard(REWARD.boss(G.act, s))}</button>`).join('')}</div></div><button class="btn big" data-a="enter">도전</button></div>`; }
-  if (n.type === 'battle' || n.type === 'elite') return `<div class="ni"><div class="nitext"><p class="eyebrow">${NODE[n.type]}</p><h3>${n.type === 'elite' ? '강한 적 무리' : '적 무리'} ${shard(n.type === 'elite' ? REWARD.elite(G.act) : REWARD.battle(G.act))}</h3><p>${mtxt}</p><p class="small">${n.type === 'elite' ? '적이 20% 더 단단하고 아프지만 보상이 커요.' : '90초 안에 적을 처치하면 승리.'}</p></div><button class="btn big" data-a="enter">입장</button></div>`;
+  if (n.type === 'battle' || n.type === 'elite') return `<div class="ni"><div class="nitext"><p class="eyebrow">${NODE[n.type]}</p><h3>${n.type === 'elite' ? '강한 적 무리' : '적 무리'} ${shard(n.type === 'elite' ? REWARD.elite(G.act) : REWARD.battle(G.act))}</h3><p>${mtxt}</p><p class="small">${n.type === 'elite' ? '적이 20% 더 단단하고 아프지만 보상이 커요.' : '90초 안에 두 웨이브의 적을 모두 처치하면 승리.'}</p></div><button class="btn big" data-a="enter">입장</button></div>`;
   if (n.type === 'shop') return `<div class="ni"><div class="nitext"><p class="eyebrow">상점</p><h3>할인 수업</h3><p>성장 한 단계를 싸게 살 수 있어요. 아이템은 팔지 않아요.</p></div><button class="btn big" data-a="enter">들어가기</button></div>`;
   return `<div class="ni"><div class="nitext"><p class="eyebrow">이벤트</p><h3>${CHARS[G.lead].name}와의 막간</h3><p>${CHARS[G.lead].name}의 이야기를 듣고 선물·수업·훈련 중 하나를 골라요.</p></div><button class="btn big" data-a="enter">만나러 가기</button></div>`;
 }
@@ -7536,7 +7541,7 @@ ACT.other = () => { G = null; title(); };
 ACT.help = () => modal(`<p class="eyebrow">도움말</p><h2>한 판의 규칙</h2>
   <div class="help"><div><h4>전투</h4><p>자동으로 싸워요. 전열은 앞에서 맞고, 중열·후열은 뒤에서 때려요. SP가 차면 <b>저학년 스킬</b>이, 대기시간이 끝나면 <b>고학년 스킬</b>이 자동 발동해요. 수동 스킬 조작은 없어요. 90초를 넘기거나 전원이 쓰러지면 패배. 한 판에 재도전은 2번까지.</p></div>
   <div><h4>성격 상성</h4><p>${tp('ember')} → ${tp('sun')} → ${tp('frost')} → ${tp('ember')} 순으로 강하고, ${tp('gale')} ↔ ${tp('shade')}는 서로에게 강해요. 유리하면 피해 ×${AFF_GOOD}, 불리하면 ×${AFF_BAD}. 발밑 그림자 색이 그 유닛의 성격이에요.</p></div>
-  <div><h4>성격 시너지</h4><p>같은 성격이 2 · 4 · 6명이면 아군 전원의 체력과 주는 피해가 +20 · 55 · 100%.</p></div>
+  <div><h4>성격 시너지</h4><p>같은 성격이 2 · 4 · 6명이면 아군 전원의 체력과 주는 피해가 +${SYNERGY.slice().reverse().map(x=>Math.round(x[1]*100)).join(' · ')}%.</p></div>
   <div><h4>성장</h4><p>${STAGES.map((s, i) => `<b>${s.name}</b>${i < 3 ? ` (다음 단계 성장 재화 ${s.cost})` : ''}: ${s.note}`).join('<br>')}</p></div>
   <div><h4>성장 재화</h4><p>전투 승리, 보스(별을 높게 고를수록 많이), 이벤트 선물, 아이리스 인게임 업적으로 얻어요. 쓸 곳은 성장뿐이에요.</p></div></div>
   <button class="btn" data-a="close">닫기</button>`, 'wide');

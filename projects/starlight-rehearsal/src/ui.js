@@ -146,7 +146,7 @@ function mapScreen() {
       <article class="panel">
         <header><div><p class="eyebrow">파티 ${G.party.length}/6</p><h3>${syn.bonus ? `${tp(syn.temper)} ${syn.count}명 · 체력·피해 +${pc(syn.bonus)}` : '성격 시너지 없음'}</h3></div><span class="small">휴게실에서 강화</span></header>
         <div class="pchips">${G.party.map((m, i) => `<button class="pchip" data-a="member" data-i="${i}" style="--c:${TEMPERS[m.temper].color}"><img src="${faceURL(m.id)}" alt=""><span>${CHARS[m.id].name}</span>${pips(m.stage)}${m.stage < 3 && G.shards >= stageCost(m) ? '<em>성장 가능</em>' : ''}</button>`).join('')}</div>
-        <p class="hintline">같은 성격 2 · 4 · 6명이면 전원 체력·피해 +20 · 55 · 100%.</p>
+        <p class="hintline">같은 성격 2 · 4 · 6명이면 전원 체력·피해 +${SYNERGY.slice().reverse().map(x=>Math.round(x[1]*100)).join(' · ')}%.</p>
       </article>
     </div>
   </section>`;
@@ -158,7 +158,7 @@ function nodeInfo() {
   const mu = matchup(G, n.temper), mtxt = `${tp(n.temper)} 성격의 적 · 유리 ${mu.good}명 / 불리 ${mu.bad}명`;
   if (n.type === 'boss') { const B = BOSSES[G.act]; return `<div class="ni"><img class="niart" src="${mobURL(B.kind, TEMPERS[B.temper].color, true)}" alt=""><div class="nitext"><p class="eyebrow">${G.act === 5 ? '마지막 보스' : '보스'}</p><h3>${B.name}</h3><p>${mtxt}</p><p class="small">고학년 스킬 <b>${B.ult.name}</b>: ${fxList(B.ult.fx, 0).replace(/적 /g, '아군 ').replace(/아군 전체 공격 속도/, '보스 측 공격 속도')}</p>
       <div class="stars" role="radiogroup" aria-label="보스 난이도">${[0, 1, 2].map(s => `<button role="radio" aria-checked="${SEL.star === s}" class="starbtn ${SEL.star === s ? 'on' : ''}" data-a="star" data-s="${s}"><b>${'★'.repeat(s + 1)}</b><small>${['기본 · 안정적', '강함 · 성장 권장', '매우 강함 · 도전용'][s]}</small>${shard(REWARD.boss(G.act, s))}</button>`).join('')}</div></div><button class="btn big" data-a="enter">도전</button></div>`; }
-  if (n.type === 'battle' || n.type === 'elite') return `<div class="ni"><div class="nitext"><p class="eyebrow">${NODE[n.type]}</p><h3>${n.type === 'elite' ? '강한 적 무리' : '적 무리'} ${shard(n.type === 'elite' ? REWARD.elite(G.act) : REWARD.battle(G.act))}</h3><p>${mtxt}</p><p class="small">${n.type === 'elite' ? '적이 20% 더 단단하고 아프지만 보상이 커요.' : '90초 안에 적을 처치하면 승리.'}</p></div><button class="btn big" data-a="enter">입장</button></div>`;
+  if (n.type === 'battle' || n.type === 'elite') return `<div class="ni"><div class="nitext"><p class="eyebrow">${NODE[n.type]}</p><h3>${n.type === 'elite' ? '강한 적 무리' : '적 무리'} ${shard(n.type === 'elite' ? REWARD.elite(G.act) : REWARD.battle(G.act))}</h3><p>${mtxt}</p><p class="small">${n.type === 'elite' ? '적이 20% 더 단단하고 아프지만 보상이 커요.' : '90초 안에 두 웨이브의 적을 모두 처치하면 승리.'}</p></div><button class="btn big" data-a="enter">입장</button></div>`;
   if (n.type === 'shop') return `<div class="ni"><div class="nitext"><p class="eyebrow">상점</p><h3>할인 수업</h3><p>성장 한 단계를 싸게 살 수 있어요. 아이템은 팔지 않아요.</p></div><button class="btn big" data-a="enter">들어가기</button></div>`;
   return `<div class="ni"><div class="nitext"><p class="eyebrow">이벤트</p><h3>${CHARS[G.lead].name}와의 막간</h3><p>${CHARS[G.lead].name}의 이야기를 듣고 선물·수업·훈련 중 하나를 골라요.</p></div><button class="btn big" data-a="enter">만나러 가기</button></div>`;
 }
@@ -302,7 +302,7 @@ ACT.other = () => { G = null; title(); };
 ACT.help = () => modal(`<p class="eyebrow">도움말</p><h2>한 판의 규칙</h2>
   <div class="help"><div><h4>전투</h4><p>자동으로 싸워요. 전열은 앞에서 맞고, 중열·후열은 뒤에서 때려요. SP가 차면 <b>저학년 스킬</b>이, 대기시간이 끝나면 <b>고학년 스킬</b>이 자동 발동해요. 수동 스킬 조작은 없어요. 90초를 넘기거나 전원이 쓰러지면 패배. 한 판에 재도전은 2번까지.</p></div>
   <div><h4>성격 상성</h4><p>${tp('ember')} → ${tp('sun')} → ${tp('frost')} → ${tp('ember')} 순으로 강하고, ${tp('gale')} ↔ ${tp('shade')}는 서로에게 강해요. 유리하면 피해 ×${AFF_GOOD}, 불리하면 ×${AFF_BAD}. 발밑 그림자 색이 그 유닛의 성격이에요.</p></div>
-  <div><h4>성격 시너지</h4><p>같은 성격이 2 · 4 · 6명이면 아군 전원의 체력과 주는 피해가 +20 · 55 · 100%.</p></div>
+  <div><h4>성격 시너지</h4><p>같은 성격이 2 · 4 · 6명이면 아군 전원의 체력과 주는 피해가 +${SYNERGY.slice().reverse().map(x=>Math.round(x[1]*100)).join(' · ')}%.</p></div>
   <div><h4>성장</h4><p>${STAGES.map((s, i) => `<b>${s.name}</b>${i < 3 ? ` (다음 단계 성장 재화 ${s.cost})` : ''}: ${s.note}`).join('<br>')}</p></div>
   <div><h4>성장 재화</h4><p>전투 승리, 보스(별을 높게 고를수록 많이), 이벤트 선물, 아이리스 인게임 업적으로 얻어요. 쓸 곳은 성장뿐이에요.</p></div></div>
   <button class="btn" data-a="close">닫기</button>`, 'wide');
