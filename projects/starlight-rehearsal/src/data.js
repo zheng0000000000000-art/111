@@ -3,10 +3,10 @@
    단원 한 명 = 객체 하나. 스킬은 공통 효과(fx) 조합으로만 적는다. */
 
 const TEMPERS = {
-  sun:   { name: '순수', color: '#ffb52e' },
+  sun:   { name: '순수', color: '#3fd49a' },
   frost: { name: '냉정', color: '#5cc8ff' },
   ember: { name: '광기', color: '#ff6a4d' },
-  gale:  { name: '활발', color: '#3fd49a' },
+  gale:  { name: '활발', color: '#ffb52e' },
   shade: { name: '우울', color: '#a184ff' },
   prism: { name: '공명', color: '#ff8ad1' },
 };
