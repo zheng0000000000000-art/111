@@ -1,7 +1,7 @@
 /* ───────── 화면: 타이틀 · 지도 · 사도실 · 상점 · 이벤트 · 영입 · 결과 ───────── */
 const $ = s => document.querySelector(s);
 const ACT = {};
-let G = null, OPT = { speed: 1, auto: false, sound: true }, REC = {}, SEL = { lead: 'iris', node: null, star: 0 };
+let G = null, OPT = { speed: 1, sound: true }, REC = {}, SEL = { lead: 'iris', node: null, star: 0 };
 const SAVE = 'starlight-trickcal-port-run', SAVE_O = 'starlight-trickcal-port-opt', SAVE_R = 'starlight-trickcal-port-rec';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const saveRun = () => store.set(SAVE, G && !G.done ? G : null), saveOpt = () => store.set(SAVE_O, OPT);
@@ -45,7 +45,7 @@ function skillsHTML(id, stage) {
   return `<div class="skills">
     ${c.passive ? `<div class="sk"><span class="skt pas">패시브</span><div><b>${c.passive.name}</b><p>${c.passive.on === 'hit' ? '맞을 때' : '기본 공격 때'} ${pc(c.passive.chance)} 확률: ${fxList(c.passive.fx, b)}</p></div></div>` : ''}
     <div class="sk"><span class="skt adl">저학년 스킬</span><div><b>${c.adlib.name}</b><p>SP가 가득 차면 자동 사용. ${fxList(c.adlib.fx, b)}</p></div></div>
-    <div class="sk"><span class="skt ult">고학년 스킬</span><div><b>${c.ult.name}</b><p>대기 ${c.ultCd}초, 직접 누르거나 AUTO. ${fxList(c.ult.fx, b)}</p></div></div>
+    <div class="sk"><span class="skt ult">고학년 스킬</span><div><b>${c.ult.name}</b><p>대기 ${c.ultCd}초 후 자동 사용. ${fxList(c.ult.fx, b)}</p></div></div>
     <div class="sk ${stage < 3 ? 'locked' : ''}"><span class="skt awk">각성</span><div><b>${c.awaken.name || '어사이드 2단계'}</b><p>${stage < 3 ? '어사이드 2단계 단계에서 열려요. ' : ''}${c.awaken.desc}</p></div></div>
   </div>`;
 }
@@ -104,7 +104,7 @@ ACT.start = () => {
   G = newRun(SEL.lead, (Math.random() * 2 ** 31) | 0); saveRun(); renderTop(); mapScreen();
   const c = CHARS[G.lead];
   modal(`<div class="scene"><img class="sceneart" src="${bodyURL(G.lead)}" alt=""><div><p class="eyebrow">리허설 시작</p><h2>${c.name}</h2><p class="quote">“${c.lines.start}”</p>
-    <ul class="tips"><li><b>칸을 골라 전진</b>하세요. 전투에서 이기면 성장 재화을 얻어요.</li><li>전투는 자동으로 흘러가요. <b>초상화에 불이 들어오면 눌러서 고학년 스킬</b>를 쓰세요.</li><li>성장 재화은 <b>사도실</b>에서 언제든 성장에 쓸 수 있어요. 1막은 ${c.name} 혼자예요.</li></ul>
+    <ul class="tips"><li><b>칸을 골라 전진</b>하세요. 전투에서 이기면 성장 재화을 얻어요.</li><li>전투와 모든 스킬은 자동으로 진행돼요. <b>사도 조합과 성장</b>에 집중하세요.</li><li>성장 재화은 <b>사도실</b>에서 언제든 성장에 쓸 수 있어요. 1막은 ${c.name} 혼자예요.</li></ul>
     <button class="btn" data-a="close">막을 올린다</button></div></div>`, 'wide');
 };
 
@@ -287,13 +287,13 @@ ACT.again = () => { SEL.lead = G.lead; G = null; ACT.start(); };
 ACT.other = () => { G = null; title(); };
 
 ACT.help = () => modal(`<p class="eyebrow">도움말</p><h2>한 판의 규칙</h2>
-  <div class="help"><div><h4>전투</h4><p>자동으로 싸워요. 전열은 앞에서 맞고, 중열·후열은 뒤에서 때려요. SP가 차면 <b>저학년 스킬</b>가 자동으로 나가고, 대기시간이 끝나 초상화에 불이 들어오면 눌러서 <b>고학년 스킬</b>를 써요(숫자 키 1~6, AUTO 가능). 90초를 넘기거나 전원이 쓰러지면 패배. 한 판에 재도전은 2번까지.</p></div>
+  <div class="help"><div><h4>전투</h4><p>자동으로 싸워요. 전열은 앞에서 맞고, 중열·후열은 뒤에서 때려요. SP가 차면 <b>저학년 스킬</b>이, 대기시간이 끝나면 <b>고학년 스킬</b>이 자동 발동해요. 수동 스킬 조작은 없어요. 90초를 넘기거나 전원이 쓰러지면 패배. 한 판에 재도전은 2번까지.</p></div>
   <div><h4>성격 상성</h4><p>${tp('ember')} → ${tp('sun')} → ${tp('frost')} → ${tp('ember')} 순으로 강하고, ${tp('gale')} ↔ ${tp('shade')}는 서로에게 강해요. 유리하면 피해 ×${AFF_GOOD}, 불리하면 ×${AFF_BAD}. 발밑 그림자 색이 그 유닛의 성격이에요.</p></div>
   <div><h4>성격 시너지</h4><p>같은 성격이 2 · 4 · 6명이면 아군 전원의 체력과 주는 피해가 +20 · 40 · 70%.</p></div>
   <div><h4>성장</h4><p>${STAGES.map((s, i) => `<b>${s.name}</b>${i < 3 ? ` (다음 단계 성장 재화 ${s.cost})` : ''}: ${s.note}`).join('<br>')}</p></div>
   <div><h4>성장 재화</h4><p>전투 승리, 보스(별을 높게 고를수록 많이), 이벤트 선물, 주연 노트 달성으로 얻어요. 쓸 곳은 성장뿐이에요.</p></div></div>
   <button class="btn" data-a="close">닫기</button>`, 'wide');
 
-function boot() { OPT = Object.assign(OPT, store.get(SAVE_O) || {}); REC = store.get(SAVE_R) || {}; title(); }
+function boot() { { const saved = store.get(SAVE_O) || {}; OPT = {speed: [1,2,3].includes(saved.speed) ? saved.speed : 1, sound: saved.sound !== false}; } REC = store.get(SAVE_R) || {}; title(); }
 
 document.addEventListener('error',e=>{const el=e.target;if(el.tagName==='IMG'&&!el.dataset.portFallback){const c=Object.values(CHARS).find(x=>x.portrait===el.getAttribute('src'));if(c){el.dataset.portFallback='1';el.src=fallbackFace(c.id);}}},true);

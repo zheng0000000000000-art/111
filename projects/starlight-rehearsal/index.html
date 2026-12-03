@@ -135,7 +135,7 @@ b { font-weight: 700; } .small { font-size: 13px; color: var(--ink2); } s { text
 .cd { position: absolute; inset: 0; background: conic-gradient(rgba(23,18,46,.72) var(--cd, 0deg), transparent 0); }
 .rdy { position: absolute; inset: auto 0 0 0; font-style: normal; font-family: var(--disp); font-size: 11px; background: var(--coral); color: #fff; text-align: center; padding: 1px 0; display: none; }
 .pt.ready { border-color: var(--gold); background: rgba(255,200,61,.3); animation: pulse 1s ease-in-out infinite; } .pt.ready .rdy { display: block; }
-.pt.queued { border-color: var(--coral); } .pt.dead { filter: grayscale(1); opacity: .45; }
+.pt.dead { filter: grayscale(1); opacity: .45; }
 .ptname { font-family: var(--disp); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; } .ptname s, .minfo s { font-size: 10.5px; background: var(--gold); color: var(--ink); border-radius: 999px; padding: 0 5px; margin-left: 3px; vertical-align: middle; }
 .bar { height: 6px; border-radius: 3px; background: rgba(0,0,0,.4); overflow: hidden; display: block; } .bar i { display: block; height: 100%; border-radius: 3px; }
 .bar.hp i { width: var(--hp, 100%); background: #6dff9a; } .bar.sp { height: 4px; } .bar.sp i { width: var(--sp, 0%); background: var(--sky); }
@@ -197,6 +197,8 @@ b { font-weight: 700; } .small { font-size: 13px; color: var(--ink2); } s { text
   .mbox { padding: 16px; } .room { padding: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.auto-status {display:inline-flex;align-items:center;padding:5px 9px;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;} .pt {cursor:default;}
 
 </style>
 <div id="app">
@@ -6947,7 +6949,7 @@ const fallbackFace=faceURL,fallbackBody=bodyURL;faceURL=id=>CHARS[id].portrait||
 
 /* ───────── 전투 시뮬레이션 (화면과 분리: 밸런스 검증도 이 코드로 돌린다) ─────────
    실시간 자동 전투. 전열·중열·후열이 사거리만큼 다가가 싸운다.
-   SP가 차면 애드리브(자동), 대기시간이 끝나면 하이라이트(직접 누르거나 AUTO). */
+   SP가 차면 저학년 스킬, 대기시간이 끝나면 고학년 스킬이 자동 발동한다. */
 function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const ROW = { front: { range: 76, home: 340 }, mid: { range: 250, home: 235 }, back: { range: 400, home: 130 } };
 function affinity(a, b) { if ((a==='gale'&&b==='shade')||(a==='shade'&&b==='gale')) return AFF_GOOD; if (BEATS[a] === b) return AFF_GOOD; if (BEATS[b] === a) return AFF_BAD; return 1; }
@@ -6960,7 +6962,7 @@ function mkUnit(def, o = {}) {
   return {
     uid: UID++, def, id: def.id, name: def.name, side: o.side || 0, temper: o.temper || def.temper, row: def.row, stage: o.stage || 0, boss: !!def.boss,
     maxHp, hp: maxHp, atk: def.atk * st.stat, skillBonus: st.skill, synDmg: 1 + syn, same: o.same || 0,
-    sp: def.sp0 || 0, spMax: def.spMax || 100, spr: def.spr ?? 5, ultT: (def.ultCd || 0) * (o.side ? 0.7 : 0.45), ultQ: false,
+    sp: def.sp0 || 0, spMax: def.spMax || 100, spr: def.spr ?? 5, ultT: (def.ultCd || 0) * (o.side ? 0.7 : 0.45),
     range: ROW[def.row].range, x: 0, y: 0, home: 0, buffs: [], shield: 0, shT: 0, stun: 0, atkT: 0.3, lock: 0, alive: true, walk: false,
     a: { atk: 0, cast: 0, hit: 0, die: 0 },
     st: { dmg: 0, taken: 0, heal: 0, shield: 0, adlib: 0, ult: 0, proc: 0, kills: 0, best: 0, ultMarked: 0, ultShield: 0, ultAwk: 0, ultParty: 0, ultTargets: 0 },
@@ -6970,7 +6972,7 @@ const bsum = (u, s) => { let v = 0; for (const b of u.buffs) if (b.s === s) v +=
 
 class Battle {
   constructor(o) {
-    Object.assign(this, { r: rng(o.seed || (Math.random() * 1e9 | 0)), t: 0, limit: o.limit || 90, auto: !!o.auto, headless: !!o.headless, ev: [], over: null, why: '', wi: -1, waveSpecs: o.waves, enemies: [], phase: 'advance', phT: 1.0, scroll: 0, cut: null, act: o.act || 0 });
+    Object.assign(this, { r: rng(o.seed || (Math.random() * 1e9 | 0)), t: 0, limit: o.limit || 90, headless: !!o.headless, ev: [], over: null, why: '', wi: -1, waveSpecs: o.waves, enemies: [], phase: 'advance', phT: 1.0, scroll: 0, cut: null, act: o.act || 0 });
     this.allies = o.allies; this.place(this.allies, 0); this.allies.forEach(u => { u.x = u.home - 280; });
   }
   place(list, side) {
@@ -7009,7 +7011,7 @@ class Battle {
     const foes = this.foes(u); if (!foes.length) { u.walk = false; return; }
     let tg = foes[0], best = 1e9; for (const f of foes) { const d = Math.abs(f.x - u.x); if (d < best) { best = d; tg = f; } }
     const near = best <= u.range + 70;
-    if (u.def.ult && u.ultT <= 0 && near && (u.side === 1 || this.auto || u.ultQ)) return this.cast(u, 'ult', tg);
+    if (u.def.ult && u.ultT <= 0 && near) return this.cast(u, 'ult', tg);
     if (u.def.adlib && u.sp >= u.spMax && near) return this.cast(u, 'adlib', tg);
     if (best > u.range) { u.x += Math.sign(tg.x - u.x) * 115 * dt; u.walk = true; return; }
     u.walk = false; u.atkT -= dt * (1 + bsum(u, 'aspd'));
@@ -7024,7 +7026,7 @@ class Battle {
   cast(u, type, tg) {
     const d = u.def, sk = d[type]; let fx = sk.fx;
     if (type === 'ult') {
-      u.ultT = d.ultCd; u.ultQ = false; u.st.ult++;
+      u.ultT = d.ultCd; u.st.ult++;
       if (u.stage >= 3 && d.awaken) { const aw = d.awaken; fx = fx.map(f => f.k === 'dmg' && aw.ultMod ? { ...f, ...aw.ultMod } : f).concat(aw.ultAdd || []); u.st.ultAwk++; }
       if (u.shield > 0) u.st.ultShield++;
       u.st.ultParty = Math.max(u.st.ultParty, this.pals(u).length);
@@ -7104,7 +7106,7 @@ function partyUnits(party) {
   const tempers = party.map(m => m.temper), syn = synergyOf(tempers);
   return party.map(m => mkUnit(CHARS[m.id], { stage: m.stage, temper: m.temper, syn: syn.bonus, same: tempers.filter(t => t === m.temper).length - 1 }));
 }
-function simulate(party, enc, seed) { const b = new Battle({ allies: partyUnits(party), waves: enc.waves, auto: true, headless: true, seed }); let n = 0; while (!b.over && n++ < 6000) b.step(1 / 30); return b; }
+function simulate(party, enc, seed) { const b = new Battle({ allies: partyUnits(party), waves: enc.waves, headless: true, seed }); let n = 0; while (!b.over && n++ < 6000) b.step(1 / 30); return b; }
 
 /* ───────── 한 판의 규칙 (화면 없이도 돈다) ─────────
    6막. 막마다 고르는 칸 2개 + 보스 1칸. 1~5막 보스를 넘으면 동료 1명 합류. */
@@ -7211,7 +7213,7 @@ function autoRun(leadId, seed, star = 1, smart = true) {
 /* ───────── 화면: 타이틀 · 지도 · 사도실 · 상점 · 이벤트 · 영입 · 결과 ───────── */
 const $ = s => document.querySelector(s);
 const ACT = {};
-let G = null, OPT = { speed: 1, auto: false, sound: true }, REC = {}, SEL = { lead: 'iris', node: null, star: 0 };
+let G = null, OPT = { speed: 1, sound: true }, REC = {}, SEL = { lead: 'iris', node: null, star: 0 };
 const SAVE = 'starlight-trickcal-port-run', SAVE_O = 'starlight-trickcal-port-opt', SAVE_R = 'starlight-trickcal-port-rec';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const saveRun = () => store.set(SAVE, G && !G.done ? G : null), saveOpt = () => store.set(SAVE_O, OPT);
@@ -7255,7 +7257,7 @@ function skillsHTML(id, stage) {
   return `<div class="skills">
     ${c.passive ? `<div class="sk"><span class="skt pas">패시브</span><div><b>${c.passive.name}</b><p>${c.passive.on === 'hit' ? '맞을 때' : '기본 공격 때'} ${pc(c.passive.chance)} 확률: ${fxList(c.passive.fx, b)}</p></div></div>` : ''}
     <div class="sk"><span class="skt adl">저학년 스킬</span><div><b>${c.adlib.name}</b><p>SP가 가득 차면 자동 사용. ${fxList(c.adlib.fx, b)}</p></div></div>
-    <div class="sk"><span class="skt ult">고학년 스킬</span><div><b>${c.ult.name}</b><p>대기 ${c.ultCd}초, 직접 누르거나 AUTO. ${fxList(c.ult.fx, b)}</p></div></div>
+    <div class="sk"><span class="skt ult">고학년 스킬</span><div><b>${c.ult.name}</b><p>대기 ${c.ultCd}초 후 자동 사용. ${fxList(c.ult.fx, b)}</p></div></div>
     <div class="sk ${stage < 3 ? 'locked' : ''}"><span class="skt awk">각성</span><div><b>${c.awaken.name || '어사이드 2단계'}</b><p>${stage < 3 ? '어사이드 2단계 단계에서 열려요. ' : ''}${c.awaken.desc}</p></div></div>
   </div>`;
 }
@@ -7314,7 +7316,7 @@ ACT.start = () => {
   G = newRun(SEL.lead, (Math.random() * 2 ** 31) | 0); saveRun(); renderTop(); mapScreen();
   const c = CHARS[G.lead];
   modal(`<div class="scene"><img class="sceneart" src="${bodyURL(G.lead)}" alt=""><div><p class="eyebrow">리허설 시작</p><h2>${c.name}</h2><p class="quote">“${c.lines.start}”</p>
-    <ul class="tips"><li><b>칸을 골라 전진</b>하세요. 전투에서 이기면 성장 재화을 얻어요.</li><li>전투는 자동으로 흘러가요. <b>초상화에 불이 들어오면 눌러서 고학년 스킬</b>를 쓰세요.</li><li>성장 재화은 <b>사도실</b>에서 언제든 성장에 쓸 수 있어요. 1막은 ${c.name} 혼자예요.</li></ul>
+    <ul class="tips"><li><b>칸을 골라 전진</b>하세요. 전투에서 이기면 성장 재화을 얻어요.</li><li>전투와 모든 스킬은 자동으로 진행돼요. <b>사도 조합과 성장</b>에 집중하세요.</li><li>성장 재화은 <b>사도실</b>에서 언제든 성장에 쓸 수 있어요. 1막은 ${c.name} 혼자예요.</li></ul>
     <button class="btn" data-a="close">막을 올린다</button></div></div>`, 'wide');
 };
 
@@ -7497,25 +7499,25 @@ ACT.again = () => { SEL.lead = G.lead; G = null; ACT.start(); };
 ACT.other = () => { G = null; title(); };
 
 ACT.help = () => modal(`<p class="eyebrow">도움말</p><h2>한 판의 규칙</h2>
-  <div class="help"><div><h4>전투</h4><p>자동으로 싸워요. 전열은 앞에서 맞고, 중열·후열은 뒤에서 때려요. SP가 차면 <b>저학년 스킬</b>가 자동으로 나가고, 대기시간이 끝나 초상화에 불이 들어오면 눌러서 <b>고학년 스킬</b>를 써요(숫자 키 1~6, AUTO 가능). 90초를 넘기거나 전원이 쓰러지면 패배. 한 판에 재도전은 2번까지.</p></div>
+  <div class="help"><div><h4>전투</h4><p>자동으로 싸워요. 전열은 앞에서 맞고, 중열·후열은 뒤에서 때려요. SP가 차면 <b>저학년 스킬</b>이, 대기시간이 끝나면 <b>고학년 스킬</b>이 자동 발동해요. 수동 스킬 조작은 없어요. 90초를 넘기거나 전원이 쓰러지면 패배. 한 판에 재도전은 2번까지.</p></div>
   <div><h4>성격 상성</h4><p>${tp('ember')} → ${tp('sun')} → ${tp('frost')} → ${tp('ember')} 순으로 강하고, ${tp('gale')} ↔ ${tp('shade')}는 서로에게 강해요. 유리하면 피해 ×${AFF_GOOD}, 불리하면 ×${AFF_BAD}. 발밑 그림자 색이 그 유닛의 성격이에요.</p></div>
   <div><h4>성격 시너지</h4><p>같은 성격이 2 · 4 · 6명이면 아군 전원의 체력과 주는 피해가 +20 · 40 · 70%.</p></div>
   <div><h4>성장</h4><p>${STAGES.map((s, i) => `<b>${s.name}</b>${i < 3 ? ` (다음 단계 성장 재화 ${s.cost})` : ''}: ${s.note}`).join('<br>')}</p></div>
   <div><h4>성장 재화</h4><p>전투 승리, 보스(별을 높게 고를수록 많이), 이벤트 선물, 주연 노트 달성으로 얻어요. 쓸 곳은 성장뿐이에요.</p></div></div>
   <button class="btn" data-a="close">닫기</button>`, 'wide');
 
-function boot() { OPT = Object.assign(OPT, store.get(SAVE_O) || {}); REC = store.get(SAVE_R) || {}; title(); }
+function boot() { { const saved = store.get(SAVE_O) || {}; OPT = {speed: [1,2,3].includes(saved.speed) ? saved.speed : 1, sound: saved.sound !== false}; } REC = store.get(SAVE_R) || {}; title(); }
 
 document.addEventListener('error',e=>{const el=e.target;if(el.tagName==='IMG'&&!el.dataset.portFallback){const c=Object.values(CHARS).find(x=>x.portrait===el.getAttribute('src'));if(c){el.dataset.portFallback='1';el.src=fallbackFace(c.id);}}},true);
 
-/* ───────── 전투 화면: 캔버스 렌더링 + 초상화 조작 ───────── */
+/* ───────── 전투 화면: 캔버스 렌더링 + 전투 상태 표시 ───────── */
 const BW = 1000, BH = 470, STEP = 1 / 30;
 let CUR = null;
 
 function startBattle(node, star) {
   const r = rng((G.seed ^ (G.act * 977 + G.col * 131 + G.stats.battles * 17 + G.lives * 7919)) >>> 0);
   const enc = buildEncounter(G.act, node.type, node.temper, star, r, G.party);
-  const b = new Battle({ allies: partyUnits(G.party), waves: enc.waves, auto: OPT.auto, act: G.act, seed: r() * 1e9 | 0 });
+  const b = new Battle({ allies: partyUnits(G.party), waves: enc.waves, act: G.act, seed: r() * 1e9 | 0 });
   CUR = { b, node, star, enc, parts: [], shake: 0, flash: 0, T: 0, paused: false, endT: 0, banner: null, last: 0, acc: 0, sfxT: 0 };
   if (enc.boss) CUR.banner = { text: enc.boss.name, sub: enc.boss.quip, T: 2.2, boss: true };
   const lead = CHARS[G.lead];
@@ -7524,27 +7526,25 @@ function startBattle(node, star) {
       <div class="bwave"><b>${ACTS[G.act].name}</b><span id="bwave">${NODE[node.type]}${node.type === 'boss' ? ' ' + '★'.repeat(star + 1) : ''}</span></div>
       <div class="btime"><i id="btimebar"></i><span id="btime">90</span></div>
       <div class="bbtn">
-        <button class="mini ${OPT.auto ? 'on' : ''}" data-a="bAuto" id="bauto" title="고학년 스킬 자동 사용">AUTO</button>
+        <span class="auto-status" aria-label="완전 자동 전투">자동 전투</span>
         <button class="mini" data-a="bSpeed" id="bspeed">×${OPT.speed}</button>
         <button class="mini" data-a="bPause" id="bpause">Ⅱ</button>
       </div>
     </div>
     <div class="stagewrap"><canvas id="cv" width="1000" height="470" aria-label="전투 화면"></canvas></div>
-    <div class="pbar" id="pbar">${b.allies.map((u, i) => `<button class="pt" data-a="bUlt" data-i="${i}" style="--c:${TEMPERS[u.temper].color}">
-        <span class="ptimg"><img src="${faceURL(u.id)}" alt=""><i class="cd"></i><em class="rdy">고학년 스킬</em></span>
+    <div class="pbar" id="pbar">${b.allies.map((u, i) => `<div class="pt" style="--c:${TEMPERS[u.temper].color}">
+        <span class="ptimg"><img src="${faceURL(u.id)}" alt=""><i class="cd"></i><em class="rdy">발동 대기</em></span>
         <span class="ptname">${u.name}${i === 0 ? '<s>주연</s>' : ''}</span>
         <span class="bar hp"><i></i></span><span class="bar sp"><i></i></span>
-      </button>`).join('')}</div>
-    <p class="bhint">${OPT.auto ? 'AUTO: 고학년 스킬를 자동으로 써요. 직접 쓰고 싶으면 AUTO를 끄세요.' : `초상화에 불이 들어오면 눌러서 <b>고학년 스킬</b>를 쓰세요. ${lead.name}의 SP가 차면 <b>${lead.adlib.name}</b>은 알아서 나가요.`}</p>
+      </div>`).join('')}</div>
+    <p class="bhint">기본 공격과 저학년·고학년 스킬은 모두 자동 발동합니다. 초상화는 체력·SP·재사용 대기시간을 표시합니다.</p>
   </section>`;
   CUR.cv = $('#cv'); CUR.ctx = CUR.cv.getContext('2d'); CUR.pts = [...document.querySelectorAll('.pt')];
   requestAnimationFrame(battleLoop);
 }
-ACT.bAuto = () => { OPT.auto = !OPT.auto; CUR.b.auto = OPT.auto; $('#bauto').classList.toggle('on', OPT.auto); saveOpt(); };
 ACT.bSpeed = () => { OPT.speed = OPT.speed % 3 + 1; $('#bspeed').textContent = '×' + OPT.speed; saveOpt(); };
 ACT.bPause = () => { CUR.paused = !CUR.paused; $('#bpause').textContent = CUR.paused ? '▶' : 'Ⅱ'; };
-ACT.bUlt = d => { const u = CUR.b.allies[+d.i]; if (u && u.alive && u.ultT <= 0) u.ultQ = true; };
-document.addEventListener('keydown', e => { if (!CUR || CUR.dead) return; const n = +e.key; if (n >= 1 && n <= 6) ACT.bUlt({ i: n - 1 }); if (e.key === ' ') { e.preventDefault(); ACT.bPause(); } });
+document.addEventListener('keydown', e => { if (!CUR || CUR.dead) return; if (e.key === ' ') { e.preventDefault(); ACT.bPause(); } });
 
 function part(p) { CUR.parts.push(Object.assign({ t: 0, life: .8, vx: 0, vy: 0, size: 16 }, p)); }
 function unitTop(u) { return u.y - (u.side ? (u.def.scale ? 78 * u.def.scale : 66) : 116); }
@@ -7596,7 +7596,7 @@ function syncHud(S) {
   $('#btime').textContent = Math.ceil(left); const tb = $('#btimebar'); tb.style.width = (left / b.limit * 100) + '%'; tb.classList.toggle('low', left < 20);
   b.allies.forEach((u, i) => {
     const el = S.pts[i], rdy = u.alive && u.ultT <= 0;
-    el.classList.toggle('ready', rdy && !u.ultQ); el.classList.toggle('queued', rdy && u.ultQ); el.classList.toggle('dead', !u.alive);
+    el.classList.toggle('ready', rdy); el.classList.toggle('dead', !u.alive);
     el.style.setProperty('--hp', (u.hp / u.maxHp * 100) + '%'); el.style.setProperty('--sp', (u.sp / u.spMax * 100) + '%'); el.style.setProperty('--cd', (Math.max(0, u.ultT) / u.def.ultCd * 360) + 'deg');
   });
 }

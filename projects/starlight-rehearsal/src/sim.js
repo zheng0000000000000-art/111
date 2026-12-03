@@ -1,6 +1,6 @@
 /* ───────── 전투 시뮬레이션 (화면과 분리: 밸런스 검증도 이 코드로 돌린다) ─────────
    실시간 자동 전투. 전열·중열·후열이 사거리만큼 다가가 싸운다.
-   SP가 차면 애드리브(자동), 대기시간이 끝나면 하이라이트(직접 누르거나 AUTO). */
+   SP가 차면 저학년 스킬, 대기시간이 끝나면 고학년 스킬이 자동 발동한다. */
 function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const ROW = { front: { range: 76, home: 340 }, mid: { range: 250, home: 235 }, back: { range: 400, home: 130 } };
 function affinity(a, b) { if ((a==='gale'&&b==='shade')||(a==='shade'&&b==='gale')) return AFF_GOOD; if (BEATS[a] === b) return AFF_GOOD; if (BEATS[b] === a) return AFF_BAD; return 1; }
@@ -13,7 +13,7 @@ function mkUnit(def, o = {}) {
   return {
     uid: UID++, def, id: def.id, name: def.name, side: o.side || 0, temper: o.temper || def.temper, row: def.row, stage: o.stage || 0, boss: !!def.boss,
     maxHp, hp: maxHp, atk: def.atk * st.stat, skillBonus: st.skill, synDmg: 1 + syn, same: o.same || 0,
-    sp: def.sp0 || 0, spMax: def.spMax || 100, spr: def.spr ?? 5, ultT: (def.ultCd || 0) * (o.side ? 0.7 : 0.45), ultQ: false,
+    sp: def.sp0 || 0, spMax: def.spMax || 100, spr: def.spr ?? 5, ultT: (def.ultCd || 0) * (o.side ? 0.7 : 0.45),
     range: ROW[def.row].range, x: 0, y: 0, home: 0, buffs: [], shield: 0, shT: 0, stun: 0, atkT: 0.3, lock: 0, alive: true, walk: false,
     a: { atk: 0, cast: 0, hit: 0, die: 0 },
     st: { dmg: 0, taken: 0, heal: 0, shield: 0, adlib: 0, ult: 0, proc: 0, kills: 0, best: 0, ultMarked: 0, ultShield: 0, ultAwk: 0, ultParty: 0, ultTargets: 0 },
@@ -23,7 +23,7 @@ const bsum = (u, s) => { let v = 0; for (const b of u.buffs) if (b.s === s) v +=
 
 class Battle {
   constructor(o) {
-    Object.assign(this, { r: rng(o.seed || (Math.random() * 1e9 | 0)), t: 0, limit: o.limit || 90, auto: !!o.auto, headless: !!o.headless, ev: [], over: null, why: '', wi: -1, waveSpecs: o.waves, enemies: [], phase: 'advance', phT: 1.0, scroll: 0, cut: null, act: o.act || 0 });
+    Object.assign(this, { r: rng(o.seed || (Math.random() * 1e9 | 0)), t: 0, limit: o.limit || 90, headless: !!o.headless, ev: [], over: null, why: '', wi: -1, waveSpecs: o.waves, enemies: [], phase: 'advance', phT: 1.0, scroll: 0, cut: null, act: o.act || 0 });
     this.allies = o.allies; this.place(this.allies, 0); this.allies.forEach(u => { u.x = u.home - 280; });
   }
   place(list, side) {
@@ -62,7 +62,7 @@ class Battle {
     const foes = this.foes(u); if (!foes.length) { u.walk = false; return; }
     let tg = foes[0], best = 1e9; for (const f of foes) { const d = Math.abs(f.x - u.x); if (d < best) { best = d; tg = f; } }
     const near = best <= u.range + 70;
-    if (u.def.ult && u.ultT <= 0 && near && (u.side === 1 || this.auto || u.ultQ)) return this.cast(u, 'ult', tg);
+    if (u.def.ult && u.ultT <= 0 && near) return this.cast(u, 'ult', tg);
     if (u.def.adlib && u.sp >= u.spMax && near) return this.cast(u, 'adlib', tg);
     if (best > u.range) { u.x += Math.sign(tg.x - u.x) * 115 * dt; u.walk = true; return; }
     u.walk = false; u.atkT -= dt * (1 + bsum(u, 'aspd'));
@@ -77,7 +77,7 @@ class Battle {
   cast(u, type, tg) {
     const d = u.def, sk = d[type]; let fx = sk.fx;
     if (type === 'ult') {
-      u.ultT = d.ultCd; u.ultQ = false; u.st.ult++;
+      u.ultT = d.ultCd; u.st.ult++;
       if (u.stage >= 3 && d.awaken) { const aw = d.awaken; fx = fx.map(f => f.k === 'dmg' && aw.ultMod ? { ...f, ...aw.ultMod } : f).concat(aw.ultAdd || []); u.st.ultAwk++; }
       if (u.shield > 0) u.st.ultShield++;
       u.st.ultParty = Math.max(u.st.ultParty, this.pals(u).length);
@@ -157,4 +157,4 @@ function partyUnits(party) {
   const tempers = party.map(m => m.temper), syn = synergyOf(tempers);
   return party.map(m => mkUnit(CHARS[m.id], { stage: m.stage, temper: m.temper, syn: syn.bonus, same: tempers.filter(t => t === m.temper).length - 1 }));
 }
-function simulate(party, enc, seed) { const b = new Battle({ allies: partyUnits(party), waves: enc.waves, auto: true, headless: true, seed }); let n = 0; while (!b.over && n++ < 6000) b.step(1 / 30); return b; }
+function simulate(party, enc, seed) { const b = new Battle({ allies: partyUnits(party), waves: enc.waves, headless: true, seed }); let n = 0; while (!b.over && n++ < 6000) b.step(1 / 30); return b; }

@@ -1,11 +1,11 @@
-/* ───────── 전투 화면: 캔버스 렌더링 + 초상화 조작 ───────── */
+/* ───────── 전투 화면: 캔버스 렌더링 + 전투 상태 표시 ───────── */
 const BW = 1000, BH = 470, STEP = 1 / 30;
 let CUR = null;
 
 function startBattle(node, star) {
   const r = rng((G.seed ^ (G.act * 977 + G.col * 131 + G.stats.battles * 17 + G.lives * 7919)) >>> 0);
   const enc = buildEncounter(G.act, node.type, node.temper, star, r, G.party);
-  const b = new Battle({ allies: partyUnits(G.party), waves: enc.waves, auto: OPT.auto, act: G.act, seed: r() * 1e9 | 0 });
+  const b = new Battle({ allies: partyUnits(G.party), waves: enc.waves, act: G.act, seed: r() * 1e9 | 0 });
   CUR = { b, node, star, enc, parts: [], shake: 0, flash: 0, T: 0, paused: false, endT: 0, banner: null, last: 0, acc: 0, sfxT: 0 };
   if (enc.boss) CUR.banner = { text: enc.boss.name, sub: enc.boss.quip, T: 2.2, boss: true };
   const lead = CHARS[G.lead];
@@ -14,27 +14,25 @@ function startBattle(node, star) {
       <div class="bwave"><b>${ACTS[G.act].name}</b><span id="bwave">${NODE[node.type]}${node.type === 'boss' ? ' ' + '★'.repeat(star + 1) : ''}</span></div>
       <div class="btime"><i id="btimebar"></i><span id="btime">90</span></div>
       <div class="bbtn">
-        <button class="mini ${OPT.auto ? 'on' : ''}" data-a="bAuto" id="bauto" title="고학년 스킬 자동 사용">AUTO</button>
+        <span class="auto-status" aria-label="완전 자동 전투">자동 전투</span>
         <button class="mini" data-a="bSpeed" id="bspeed">×${OPT.speed}</button>
         <button class="mini" data-a="bPause" id="bpause">Ⅱ</button>
       </div>
     </div>
     <div class="stagewrap"><canvas id="cv" width="1000" height="470" aria-label="전투 화면"></canvas></div>
-    <div class="pbar" id="pbar">${b.allies.map((u, i) => `<button class="pt" data-a="bUlt" data-i="${i}" style="--c:${TEMPERS[u.temper].color}">
-        <span class="ptimg"><img src="${faceURL(u.id)}" alt=""><i class="cd"></i><em class="rdy">고학년 스킬</em></span>
+    <div class="pbar" id="pbar">${b.allies.map((u, i) => `<div class="pt" style="--c:${TEMPERS[u.temper].color}">
+        <span class="ptimg"><img src="${faceURL(u.id)}" alt=""><i class="cd"></i><em class="rdy">발동 대기</em></span>
         <span class="ptname">${u.name}${i === 0 ? '<s>주연</s>' : ''}</span>
         <span class="bar hp"><i></i></span><span class="bar sp"><i></i></span>
-      </button>`).join('')}</div>
-    <p class="bhint">${OPT.auto ? 'AUTO: 고학년 스킬를 자동으로 써요. 직접 쓰고 싶으면 AUTO를 끄세요.' : `초상화에 불이 들어오면 눌러서 <b>고학년 스킬</b>를 쓰세요. ${lead.name}의 SP가 차면 <b>${lead.adlib.name}</b>은 알아서 나가요.`}</p>
+      </div>`).join('')}</div>
+    <p class="bhint">기본 공격과 저학년·고학년 스킬은 모두 자동 발동합니다. 초상화는 체력·SP·재사용 대기시간을 표시합니다.</p>
   </section>`;
   CUR.cv = $('#cv'); CUR.ctx = CUR.cv.getContext('2d'); CUR.pts = [...document.querySelectorAll('.pt')];
   requestAnimationFrame(battleLoop);
 }
-ACT.bAuto = () => { OPT.auto = !OPT.auto; CUR.b.auto = OPT.auto; $('#bauto').classList.toggle('on', OPT.auto); saveOpt(); };
 ACT.bSpeed = () => { OPT.speed = OPT.speed % 3 + 1; $('#bspeed').textContent = '×' + OPT.speed; saveOpt(); };
 ACT.bPause = () => { CUR.paused = !CUR.paused; $('#bpause').textContent = CUR.paused ? '▶' : 'Ⅱ'; };
-ACT.bUlt = d => { const u = CUR.b.allies[+d.i]; if (u && u.alive && u.ultT <= 0) u.ultQ = true; };
-document.addEventListener('keydown', e => { if (!CUR || CUR.dead) return; const n = +e.key; if (n >= 1 && n <= 6) ACT.bUlt({ i: n - 1 }); if (e.key === ' ') { e.preventDefault(); ACT.bPause(); } });
+document.addEventListener('keydown', e => { if (!CUR || CUR.dead) return; if (e.key === ' ') { e.preventDefault(); ACT.bPause(); } });
 
 function part(p) { CUR.parts.push(Object.assign({ t: 0, life: .8, vx: 0, vy: 0, size: 16 }, p)); }
 function unitTop(u) { return u.y - (u.side ? (u.def.scale ? 78 * u.def.scale : 66) : 116); }
@@ -86,7 +84,7 @@ function syncHud(S) {
   $('#btime').textContent = Math.ceil(left); const tb = $('#btimebar'); tb.style.width = (left / b.limit * 100) + '%'; tb.classList.toggle('low', left < 20);
   b.allies.forEach((u, i) => {
     const el = S.pts[i], rdy = u.alive && u.ultT <= 0;
-    el.classList.toggle('ready', rdy && !u.ultQ); el.classList.toggle('queued', rdy && u.ultQ); el.classList.toggle('dead', !u.alive);
+    el.classList.toggle('ready', rdy); el.classList.toggle('dead', !u.alive);
     el.style.setProperty('--hp', (u.hp / u.maxHp * 100) + '%'); el.style.setProperty('--sp', (u.sp / u.spMax * 100) + '%'); el.style.setProperty('--cd', (Math.max(0, u.ultT) / u.def.ultCd * 360) + 'deg');
   });
 }
