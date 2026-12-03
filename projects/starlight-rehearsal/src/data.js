@@ -42,7 +42,7 @@ const CHARS = {
     "sp0": 0,
     "spr": 20,
     "ultCd": 35,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%95%84%EC%9D%B4%EB%A6%AC%EC%8A%A4.webp",
     "lead": true,
     "look": {
       "skin": "#ffe6d5",
@@ -440,6 +440,13 @@ const CHARS = {
           "k": "dmg",
           "to": "eAll",
           "m": 9.8
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "critDmg",
+          "v": 0.47,
+          "d": 12
         }
       ]
     },
@@ -918,6 +925,13 @@ const CHARS = {
           "to": "eAll",
           "m": 0.15,
           "d": 5
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "healDown",
+          "v": 0.3,
+          "d": 5
         }
       ]
     },
@@ -1222,6 +1236,13 @@ const CHARS = {
           "to": "eBack",
           "m": 0.2,
           "d": 5
+        },
+        {
+          "k": "debuff",
+          "to": "eBack",
+          "s": "healDown",
+          "v": 0.3,
+          "d": 5
         }
       ]
     },
@@ -1293,7 +1314,7 @@ const CHARS = {
     "sp0": 0,
     "spr": 25,
     "ultCd": 25,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%91%90%EB%91%90.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -1530,6 +1551,13 @@ const CHARS = {
           "to": "eAll",
           "m": 0.12,
           "d": 5
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "healDown",
+          "v": 0.3,
+          "d": 5
         }
       ]
     },
@@ -1600,7 +1628,7 @@ const CHARS = {
     "sp0": 300,
     "spr": 35,
     "ultCd": 26,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%ED%82%A4%EC%83%A4.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -1740,7 +1768,21 @@ const CHARS = {
           "k": "shield",
           "to": "self",
           "p": 0.45,
-          "d": 6
+          "d": 6,
+          "endFx": [
+            {
+              "k": "dmg",
+              "to": "eAll",
+              "m": 3.78
+            },
+            {
+              "k": "debuff",
+              "to": "eAll",
+              "s": "vuln",
+              "v": 0.2,
+              "d": 16
+            }
+          ]
         }
       ]
     },
@@ -1849,7 +1891,21 @@ const CHARS = {
           "k": "shield",
           "to": "aAll",
           "p": 0.9,
-          "d": 8
+          "d": 8,
+          "endFx": [
+            {
+              "k": "dmg",
+              "to": "eAll",
+              "m": 1.88
+            },
+            {
+              "k": "debuff",
+              "to": "eAll",
+              "s": "weak",
+              "v": 0.5,
+              "d": 6
+            }
+          ]
         }
       ]
     },
@@ -1922,7 +1978,7 @@ const CHARS = {
     "sp0": 300,
     "spr": 25,
     "ultCd": 60,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%B9%84%EB%B9%84(%EC%8B%A0%EC%84%B1).webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -1989,6 +2045,13 @@ const CHARS = {
           "k": "dmg",
           "to": "eAll",
           "m": 4.31
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "defDown",
+          "v": 8.25,
+          "d": 12
         }
       ]
     },
@@ -2036,7 +2099,7 @@ const CHARS = {
     "role": "support",
     "row": "back",
     "hp": 119,
-    "atk": 11.315,
+    "atk": 14.7095,
     "defP": 4.230833333333333,
     "defM": 4.230833333333333,
     "attackType": "물리",
@@ -2069,7 +2132,8 @@ const CHARS = {
         {
           "k": "dmg",
           "to": "eAll",
-          "m": 1.2
+          "m": 1.2,
+          "perSame": 0.2
         }
       ]
     },
@@ -2079,7 +2143,7 @@ const CHARS = {
         {
           "k": "buff",
           "to": "aAll",
-          "s": "atk",
+          "s": "atkShare",
           "v": 0.35,
           "d": 10
         },
@@ -2098,7 +2162,8 @@ const CHARS = {
         {
           "k": "dmg",
           "to": "eAll",
-          "m": 1.8
+          "m": 1.8,
+          "perSame": 0.29
         }
       ]
     },
@@ -2268,7 +2333,7 @@ const CHARS = {
     "sp0": 0,
     "spr": 35,
     "ultCd": 9,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%8A%A4%ED%8C%A8%EB%9F%BF.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -2502,11 +2567,12 @@ const CHARS = {
       "name": "마력 난타",
       "fx": [
         {
-          "k": "buff",
-          "to": "self",
-          "s": "guard",
-          "v": 7.6,
-          "d": 0.2
+          "k": "barrage",
+          "to": "e1",
+          "m": 4.9399999999999995,
+          "cost": 20,
+          "interval": 0.2,
+          "killSP": 10
         }
       ]
     },
@@ -2579,7 +2645,7 @@ const CHARS = {
     "sp0": 0,
     "spr": 14,
     "ultCd": 20,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%ED%8B%B0%EA%B7%B8.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -2980,7 +3046,7 @@ const CHARS = {
     "sp0": 150,
     "spr": 20,
     "ultCd": 24,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%BA%90%EC%8B%9C.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -3082,7 +3148,7 @@ const CHARS = {
     "sp0": 340,
     "spr": 30,
     "ultCd": 36,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%ED%97%A4%EC%9D%BC%EB%A6%AC.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -3294,7 +3360,7 @@ const CHARS = {
     "sp0": 240,
     "spr": 16,
     "ultCd": 50,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%ED%81%B4%EB%A1%9C%EC%97%90.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -3415,6 +3481,10 @@ const CHARS = {
           "k": "dmg",
           "to": "eAll",
           "m": 8.5
+        },
+        {
+          "k": "dispel",
+          "to": "eAll"
         },
         {
           "k": "buff",
@@ -4776,7 +4846,7 @@ const CHARS = {
     "sp0": 0,
     "spr": 20,
     "ultCd": 45,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%B9%B8%EB%82%98.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -4970,7 +5040,7 @@ const CHARS = {
     "sp0": 0,
     "spr": 18,
     "ultCd": 56,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%BD%94%EB%AF%B8.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -5281,7 +5351,7 @@ const CHARS = {
     "sp0": 160,
     "spr": 30,
     "ultCd": 14,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%8B%9C%EC%98%A8%20%EB%8D%94%20%EB%8B%A4%ED%81%AC%EB%B6%88%EB%A6%BF.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -5481,7 +5551,7 @@ const CHARS = {
     "sp0": 0,
     "spr": 35,
     "ultCd": 17,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%ED%8F%B4%EB%9E%91.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -6050,7 +6120,7 @@ const CHARS = {
     "sp0": 180,
     "spr": 40,
     "ultCd": 27,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%9A%B0%EC%9D%B4(%EA%B8%B0%EC%96%B5).webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -6266,7 +6336,7 @@ const CHARS = {
     "sp0": 0,
     "spr": 25,
     "ultCd": 35,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%ED%8B%B0%EA%B7%B8(%EC%98%81%EC%9B%85).webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -6361,7 +6431,7 @@ const CHARS = {
     "sp0": 340,
     "spr": 40,
     "ultCd": 42,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%A3%A0%EC%95%88.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",

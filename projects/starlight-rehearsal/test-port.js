@@ -1,0 +1,5 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');const ctx=vm.createContext({console,assert});for(const f of ['data.js','sim.js','run.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'src',f),'utf8'),ctx);vm.runInContext(`
+assert.equal(Object.keys(CHARS).length,61);assert.equal(LEADS[0],'iris');assert.equal(affinity('ember','sun'),1.5);assert.equal(synergyOf(Array(6).fill('sun')).bonus,1);assert.equal(REWARD.boss(0,2),18);
+for(const c of Object.values(CHARS)){assert.ok(c.portrait,c.name);assert.ok(c.hp>0&&c.spMax>0);for(const sk of [c.adlib,c.ult])assert.ok(sk.fx.length,c.name);}
+let summary=[];for(let star=0;star<3;star++){let wins=0;for(let seed=1;seed<=30;seed++){const out=autoRun('iris',seed,star);if(out.win)wins++;}summary.push({star:star+1,wins,total:30});}console.log(summary);
+`,ctx);

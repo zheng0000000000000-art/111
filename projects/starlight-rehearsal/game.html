@@ -250,7 +250,7 @@ const CHARS = {
     "sp0": 0,
     "spr": 20,
     "ultCd": 35,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%95%84%EC%9D%B4%EB%A6%AC%EC%8A%A4.webp",
     "lead": true,
     "look": {
       "skin": "#ffe6d5",
@@ -648,6 +648,13 @@ const CHARS = {
           "k": "dmg",
           "to": "eAll",
           "m": 9.8
+        },
+        {
+          "k": "buff",
+          "to": "aAll",
+          "s": "critDmg",
+          "v": 0.47,
+          "d": 12
         }
       ]
     },
@@ -1126,6 +1133,13 @@ const CHARS = {
           "to": "eAll",
           "m": 0.15,
           "d": 5
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "healDown",
+          "v": 0.3,
+          "d": 5
         }
       ]
     },
@@ -1430,6 +1444,13 @@ const CHARS = {
           "to": "eBack",
           "m": 0.2,
           "d": 5
+        },
+        {
+          "k": "debuff",
+          "to": "eBack",
+          "s": "healDown",
+          "v": 0.3,
+          "d": 5
         }
       ]
     },
@@ -1501,7 +1522,7 @@ const CHARS = {
     "sp0": 0,
     "spr": 25,
     "ultCd": 25,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%91%90%EB%91%90.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -1738,6 +1759,13 @@ const CHARS = {
           "to": "eAll",
           "m": 0.12,
           "d": 5
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "healDown",
+          "v": 0.3,
+          "d": 5
         }
       ]
     },
@@ -1808,7 +1836,7 @@ const CHARS = {
     "sp0": 300,
     "spr": 35,
     "ultCd": 26,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%ED%82%A4%EC%83%A4.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -1948,7 +1976,21 @@ const CHARS = {
           "k": "shield",
           "to": "self",
           "p": 0.45,
-          "d": 6
+          "d": 6,
+          "endFx": [
+            {
+              "k": "dmg",
+              "to": "eAll",
+              "m": 3.78
+            },
+            {
+              "k": "debuff",
+              "to": "eAll",
+              "s": "vuln",
+              "v": 0.2,
+              "d": 16
+            }
+          ]
         }
       ]
     },
@@ -2057,7 +2099,21 @@ const CHARS = {
           "k": "shield",
           "to": "aAll",
           "p": 0.9,
-          "d": 8
+          "d": 8,
+          "endFx": [
+            {
+              "k": "dmg",
+              "to": "eAll",
+              "m": 1.88
+            },
+            {
+              "k": "debuff",
+              "to": "eAll",
+              "s": "weak",
+              "v": 0.5,
+              "d": 6
+            }
+          ]
         }
       ]
     },
@@ -2130,7 +2186,7 @@ const CHARS = {
     "sp0": 300,
     "spr": 25,
     "ultCd": 60,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EB%B9%84%EB%B9%84(%EC%8B%A0%EC%84%B1).webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -2197,6 +2253,13 @@ const CHARS = {
           "k": "dmg",
           "to": "eAll",
           "m": 4.31
+        },
+        {
+          "k": "debuff",
+          "to": "eAll",
+          "s": "defDown",
+          "v": 8.25,
+          "d": 12
         }
       ]
     },
@@ -2244,7 +2307,7 @@ const CHARS = {
     "role": "support",
     "row": "back",
     "hp": 119,
-    "atk": 11.315,
+    "atk": 14.7095,
     "defP": 4.230833333333333,
     "defM": 4.230833333333333,
     "attackType": "물리",
@@ -2277,7 +2340,8 @@ const CHARS = {
         {
           "k": "dmg",
           "to": "eAll",
-          "m": 1.2
+          "m": 1.2,
+          "perSame": 0.2
         }
       ]
     },
@@ -2287,7 +2351,7 @@ const CHARS = {
         {
           "k": "buff",
           "to": "aAll",
-          "s": "atk",
+          "s": "atkShare",
           "v": 0.35,
           "d": 10
         },
@@ -2306,7 +2370,8 @@ const CHARS = {
         {
           "k": "dmg",
           "to": "eAll",
-          "m": 1.8
+          "m": 1.8,
+          "perSame": 0.29
         }
       ]
     },
@@ -2476,7 +2541,7 @@ const CHARS = {
     "sp0": 0,
     "spr": 35,
     "ultCd": 9,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%8A%A4%ED%8C%A8%EB%9F%BF.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -2710,11 +2775,12 @@ const CHARS = {
       "name": "마력 난타",
       "fx": [
         {
-          "k": "buff",
-          "to": "self",
-          "s": "guard",
-          "v": 7.6,
-          "d": 0.2
+          "k": "barrage",
+          "to": "e1",
+          "m": 4.9399999999999995,
+          "cost": 20,
+          "interval": 0.2,
+          "killSP": 10
         }
       ]
     },
@@ -2787,7 +2853,7 @@ const CHARS = {
     "sp0": 0,
     "spr": 14,
     "ultCd": 20,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%ED%8B%B0%EA%B7%B8.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -3188,7 +3254,7 @@ const CHARS = {
     "sp0": 150,
     "spr": 20,
     "ultCd": 24,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%BA%90%EC%8B%9C.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -3290,7 +3356,7 @@ const CHARS = {
     "sp0": 340,
     "spr": 30,
     "ultCd": 36,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%ED%97%A4%EC%9D%BC%EB%A6%AC.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -3502,7 +3568,7 @@ const CHARS = {
     "sp0": 240,
     "spr": 16,
     "ultCd": 50,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%ED%81%B4%EB%A1%9C%EC%97%90.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -3623,6 +3689,10 @@ const CHARS = {
           "k": "dmg",
           "to": "eAll",
           "m": 8.5
+        },
+        {
+          "k": "dispel",
+          "to": "eAll"
         },
         {
           "k": "buff",
@@ -4984,7 +5054,7 @@ const CHARS = {
     "sp0": 0,
     "spr": 20,
     "ultCd": 45,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%B9%B8%EB%82%98.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -5178,7 +5248,7 @@ const CHARS = {
     "sp0": 0,
     "spr": 18,
     "ultCd": 56,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%BD%94%EB%AF%B8.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -5489,7 +5559,7 @@ const CHARS = {
     "sp0": 160,
     "spr": 30,
     "ultCd": 14,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%8B%9C%EC%98%A8%20%EB%8D%94%20%EB%8B%A4%ED%81%AC%EB%B6%88%EB%A6%BF.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -5689,7 +5759,7 @@ const CHARS = {
     "sp0": 0,
     "spr": 35,
     "ultCd": 17,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%ED%8F%B4%EB%9E%91.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -6258,7 +6328,7 @@ const CHARS = {
     "sp0": 180,
     "spr": 40,
     "ultCd": 27,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%9A%B0%EC%9D%B4(%EA%B8%B0%EC%96%B5).webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -6474,7 +6544,7 @@ const CHARS = {
     "sp0": 0,
     "spr": 25,
     "ultCd": 35,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%ED%8B%B0%EA%B7%B8(%EC%98%81%EC%9B%85).webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -6569,7 +6639,7 @@ const CHARS = {
     "sp0": 340,
     "spr": 40,
     "ultCd": 42,
-    "portrait": null,
+    "portrait": "https://raw.githubusercontent.com/mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8/main/assets/images/%EC%A3%A0%EC%95%88.webp",
     "lead": false,
     "look": {
       "skin": "#ffe6d5",
@@ -6870,7 +6940,7 @@ function mobURL(kind, col, big) { return artURL('m' + kind + col, big ? 150 : 72
 // Remote artwork uses original canvas as a loading/error fallback.
 const portImages = new Map();
 function portImage(url){if(!url)return null;if(!portImages.has(url)){const img=new Image();img.src=url;portImages.set(url,img);}const img=portImages.get(url);return img.complete&&img.naturalWidth?img:null;}
-const fallbackChibi=drawChibi;drawChibi=function(c,L,p){const def=Object.values(CHARS).find(x=>x.look===L),im=portImage(def?.portrait);if(!im)return fallbackChibi(c,L,p);c.save();c.translate(0,-Math.abs(Math.sin((p.t||0)*8))*2);const w=84,h=84;c.drawImage(im,-w/2,-h,w,h);c.restore();};
+const fallbackChibi=drawChibi;drawChibi=function(c,L,p){const def=Object.values(CHARS).find(x=>x.look===L),im=portImage(def?.portrait);if(!im)return fallbackChibi(c,L,p);c.save();c.translate(0,-Math.abs(Math.sin((p.t||0)*8))*2);const z=Math.min(92/im.naturalWidth,105/im.naturalHeight),w=im.naturalWidth*z,h=im.naturalHeight*z;c.drawImage(im,-w/2,-h,w,h);c.restore();};
 const fallbackBg=drawBg;drawBg=function(c,act,scroll,t,W,H){fallbackBg(c,act,scroll,t,W,H);const im=portImage(PORT_MAPS[act]?.url);if(im){const z=Math.max(W/im.naturalWidth,H/im.naturalHeight);c.drawImage(im,(W-im.naturalWidth*z)/2,(H-im.naturalHeight*z)/2,im.naturalWidth*z,im.naturalHeight*z);}};
 const fallbackFace=faceURL,fallbackBody=bodyURL;faceURL=id=>CHARS[id].portrait||fallbackFace(id);bodyURL=id=>CHARS[id].portrait||fallbackBody(id);
 
@@ -6879,7 +6949,7 @@ const fallbackFace=faceURL,fallbackBody=bodyURL;faceURL=id=>CHARS[id].portrait||
    SP가 차면 애드리브(자동), 대기시간이 끝나면 하이라이트(직접 누르거나 AUTO). */
 function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const ROW = { front: { range: 76, home: 340 }, mid: { range: 250, home: 235 }, back: { range: 400, home: 130 } };
-function affinity(a, b) { if (BEATS[a] === b) return AFF_GOOD; if (BEATS[b] === a) return AFF_BAD; return 1; }
+function affinity(a, b) { if ((a==='gale'&&b==='shade')||(a==='shade'&&b==='gale')) return AFF_GOOD; if (BEATS[a] === b) return AFF_GOOD; if (BEATS[b] === a) return AFF_BAD; return 1; }
 function synergyOf(tempers) { const n = {}; let best = 0, key = null; tempers.forEach(t => { n[t] = (n[t] || 0) + 1; if (n[t] > best) { best = n[t]; key = t; } }); for (const [need, v] of SYNERGY) if (best >= need) return { count: best, temper: key, bonus: v, need }; return { count: best, temper: key, bonus: 0, need: 0 }; }
 
 let UID = 1;
@@ -6889,7 +6959,7 @@ function mkUnit(def, o = {}) {
   return {
     uid: UID++, def, id: def.id, name: def.name, side: o.side || 0, temper: o.temper || def.temper, row: def.row, stage: o.stage || 0, boss: !!def.boss,
     maxHp, hp: maxHp, atk: def.atk * st.stat, skillBonus: st.skill, synDmg: 1 + syn, same: o.same || 0,
-    sp: def.sp0 || 0, spMax: def.spMax || 100, spr: def.spr || 5, ultT: (def.ultCd || 0) * (o.side ? 0.7 : 0.45), ultQ: false,
+    sp: def.sp0 || 0, spMax: def.spMax || 100, spr: def.spr ?? 5, ultT: (def.ultCd || 0) * (o.side ? 0.7 : 0.45), ultQ: false,
     range: ROW[def.row].range, x: 0, y: 0, home: 0, buffs: [], shield: 0, shT: 0, stun: 0, atkT: 0.3, lock: 0, alive: true, walk: false,
     a: { atk: 0, cast: 0, hit: 0, die: 0 },
     st: { dmg: 0, taken: 0, heal: 0, shield: 0, adlib: 0, ult: 0, proc: 0, kills: 0, best: 0, ultMarked: 0, ultShield: 0, ultAwk: 0, ultParty: 0, ultTargets: 0 },
@@ -6927,10 +6997,11 @@ class Battle {
     if (!this.enemies.some(u => u.alive)) { if (this.wi < this.waveSpecs.length - 1) { this.phase = 'advance'; this.phT = 1.3; } else this.finish('win'); }
   }
   tick(u, dt) {
-    for (let i = u.buffs.length - 1; i >= 0; i--) { const b = u.buffs[i]; b.d -= dt; if (b.s === 'bleed') { b.acc += dt; if (b.acc >= 0.5) { b.acc -= 0.5; this.raw(b.src, u, b.v * 0.5 * (1 + bsum(u, 'vuln')), { kind: 'dot' }); if (!u.alive) return; } } if (b.d <= 0) u.buffs.splice(i, 1); }
-    if (u.shield > 0) { u.shT -= dt; if (u.shT <= 0) u.shield = 0; }
+    for (let i = u.buffs.length - 1; i >= 0; i--) { const b = u.buffs[i]; b.d -= dt; if (b.s === 'bleed') { b.acc += dt; if (b.acc >= 0.5) { b.acc -= 0.5; this.raw(b.src, u, b.v * 0.5 * (1 + bsum(u, 'vuln')) * this.defenseMultiplier(b.src,u), { kind: 'dot' }); if (!u.alive) return; } } if (b.d <= 0) u.buffs.splice(i, 1); }
+    if (u.shield > 0) { u.shT -= dt; if (u.shT <= 0) {u.shield = 0; this.endShield(u);} }
     if (u.def.enrage && !u.enraged && u.hp < u.maxHp * 0.5) { u.enraged = true; u.buffs.push({ s: 'aspd', v: 0.5, d: 999, key: 'enr' }, { s: 'out', v: 0.15, d: 999, key: 'enr2' }); this.emit({ t: 'say', u, text: '직접 볼 필요는 없다니까!' }); }
     u.ultT -= dt;
+    if(u.barrage){const q=u.barrage;q.t-=dt;if(q.t<=0){const target=this.foes(u)[0];if(!target||u.sp<q.cost){u.barrage=null;u.buffs=u.buffs.filter(b=>b.key!=='barrageGuard');this.run(u,[{k:'heal',to:'self',p:.2}],{type:'adlib'});return;}u.sp-=q.cost;const kills=u.st.kills;this.hit(u,target,q.m,'skill','adlib');if(u.st.kills>kills)u.sp=Math.min(u.spMax,u.sp+q.killSP);q.t=q.interval;}return;}
     if (u.def.adlib) u.sp = Math.min(u.spMax, u.sp + (u.spr + bsum(u, 'spr') + u.spMax * bsum(u, 'sprPct')) * dt);
     if (u.stun > 0) { u.stun -= dt; u.walk = false; return; }
     if (u.lock > 0) { u.lock -= dt; return; }
@@ -6945,7 +7016,7 @@ class Battle {
       u.atkT = u.def.as || 1.25; u.a.atk = 1;
       if (u.range > 100) this.emit({ t: 'proj', u, tg });
       this.hit(u, tg, 1, 'basic');
-      if (u.def.adlib) u.sp = Math.min(u.spMax, u.sp + 0);
+      if (u.def.adlib) u.sp = Math.min(u.spMax, u.sp);
       const p = u.def.passive; if (p && p.on === 'atk' && this.r() < p.chance) { u.st.proc++; this.emit({ t: 'proc', u, name: p.name }); this.run(u, p.fx, { type: 'passive', cur: tg.alive ? tg : null }); }
     }
   }
@@ -6956,7 +7027,7 @@ class Battle {
       if (u.stage >= 3 && d.awaken) { const aw = d.awaken; fx = fx.map(f => f.k === 'dmg' && aw.ultMod ? { ...f, ...aw.ultMod } : f).concat(aw.ultAdd || []); u.st.ultAwk++; }
       if (u.shield > 0) u.st.ultShield++;
       u.st.ultParty = Math.max(u.st.ultParty, this.pals(u).length);
-    } else { u.sp = 0; u.st.adlib++; }
+    } else { if(!fx.some(f=>f.k==='barrage'))u.sp = 0; u.st.adlib++; }
     u.lock = type === 'ult' ? 0.7 : 0.4; u.a.cast = 1;
     const go = () => { const ctx = { type, cur: tg, n: 0, marked: 0 }; this.run(u, fx, ctx); if (type === 'ult') { u.st.ultTargets = Math.max(u.st.ultTargets, ctx.n); if (ctx.marked) u.st.ultMarked++; } };
     this.emit({ t: 'cast', u, name: sk.name, ult: type === 'ult' });
@@ -6984,12 +7055,14 @@ class Battle {
       for (const tg of tgs) {
         switch (f.k) {
           case 'dmg': { let m = f.m; const marked = bsum(tg, 'vuln') > 0; if (marked) ctx.marked++; if (f.vsMarked && marked) m *= 1 + f.vsMarked; if (f.ifShield && u.shield > 0) m *= 1 + f.ifShield; if (f.perSame) m *= 1 + f.perSame * u.same; ctx.n = Math.max(ctx.n, tgs.length); this.hit(u, tg, m, 'skill', ctx.type); break; }
-          case 'heal': { const v = Math.min(tg.maxHp - tg.hp, tg.maxHp * f.p); tg.hp += v; u.st.heal += v; this.emit({ t: 'heal', u: tg, v: tg.maxHp * f.p }); break; }
-          case 'shield': { const v = u.maxHp * f.p; tg.shield = Math.min(tg.maxHp * 0.9, tg.shield + v); tg.shT = Math.max(tg.shT, f.d); u.st.shield += v; this.emit({ t: 'shield', u: tg }); break; }
-          case 'buff': case 'debuff': this.addBuff(tg, { s: f.s, v: f.v, d: f.d, key: u.uid + ctx.type + f.s + (f.key || '') }); this.emit({ t: f.k, u: tg, s: f.s }); break;
+          case 'heal': { const v = Math.min(tg.maxHp - tg.hp, tg.maxHp * f.p * (1-Math.min(.9,bsum(tg,'healDown')))); tg.hp += v; u.st.heal += v; this.emit({ t: 'heal', u: tg, v: tg.maxHp * f.p }); break; }
+          case 'shield': { const v = u.maxHp * f.p; tg.shield = Math.min(tg.maxHp * 0.9, tg.shield + v); tg.shT = Math.max(tg.shT, f.d); u.st.shield += v; if(f.endFx)tg.shieldEnd={src:u,fx:f.endFx}; this.emit({ t: 'shield', u: tg }); break; }
+          case 'dispel': {const i=tg.buffs.findIndex(b=>b.positive);if(i>=0)tg.buffs.splice(i,1);else if(tg.shield>0){tg.shield=0;this.endShield(tg);}break;}
+          case 'barrage': u.barrage={...f,t:0};this.addBuff(u,{s:'guard',v:.6,d:999,key:'barrageGuard',positive:true});break;
+          case 'buff': case 'debuff': this.addBuff(tg, { s: f.s, v: f.s==='atkShare'?u.atk*f.v:f.v, positive:f.k==='buff', d: f.d, key: u.uid + ctx.type + f.s + (f.key || '') }); this.emit({ t: f.k, u: tg, s: f.s }); break;
           case 'bleed': this.addBuff(tg, { s: 'bleed', v: u.atk * f.m * (1 + u.skillBonus) * u.synDmg * affinity(u.temper, tg.temper), d: f.d, acc: 0, src: u, key: u.uid + ctx.type + 'bleed' }); break;
           case 'stun': { const d = f.d * (tg.boss ? 0.4 : 1); tg.stun = Math.max(tg.stun, d); this.emit({ t: 'stun', u: tg }); break; }
-          case 'sp': if (tg.def.adlib) { tg.sp = Math.max(0, Math.min(tg.spMax, tg.sp + f.v)); this.emit({ t: 'sp', u: tg }); } break;
+          case 'sp': if (tg.def.adlib || tg.def.ult) { tg.sp = Math.max(0, Math.min(tg.spMax, tg.sp + f.v)); this.emit({ t: 'sp', u: tg }); } break;
           case 'cdr': tg.ultT -= f.v; this.emit({ t: 'sp', u: tg }); break;
         }
       }
@@ -6998,18 +7071,20 @@ class Battle {
   addBuff(tg, b) { const i = tg.buffs.findIndex(x => x.key === b.key); if (i >= 0) tg.buffs[i] = b; else tg.buffs.push(b); }
   hit(src, tg, mult, kind, sub) {
     if (!tg.alive) return;
-    let d = src.atk * Math.max(0.3, 1 + bsum(src, 'atk') - bsum(src, 'weak')) * mult;
+    let d = (src.atk+bsum(src,'atkShare')) * Math.max(0.3, 1 + bsum(src, 'atk') - bsum(src, 'weak')) * mult;
     if (kind === 'skill') d *= 1 + src.skillBonus;
     const aff = affinity(src.temper, tg.temper);
     d *= (1 + bsum(src, 'out')) * (1 + bsum(tg, 'vuln')) * (1 - Math.min(0.75, bsum(tg, 'guard'))) * aff * src.synDmg;
-    let crit = false; if (this.r() < 0.15) { crit = true; d *= 1.5; } d *= 0.95 + this.r() * 0.1;
-    this.raw(src, tg, d, { crit, kind, aff, big: sub === 'ult' });
+    let crit = false; if (this.r() < 0.15) { crit = true; d *= 1.5 + bsum(src,'critDmg'); } d *= 0.95 + this.r() * 0.1;
+    d *= this.defenseMultiplier(src,tg); this.raw(src, tg, d, { crit, kind, aff, big: sub === 'ult' });
     const p = tg.def.passive; if (tg.alive && p && p.on === 'hit' && this.r() < p.chance) { tg.st.proc++; this.run(tg, p.fx, { type: 'passive', cur: src }); }
   }
+  defenseMultiplier(src,tg){const base=src.def.attackType==='마법'?tg.def.defM:tg.def.defP;const def=Math.max(0,(base||0)-bsum(tg,'defDown'));return 10/(10+def);}
+  endShield(tg){const q=tg.shieldEnd;tg.shieldEnd=null;if(q&&q.src.alive)this.run(q.src,q.fx,{type:'shieldEnd',marked:0,n:0});}
   raw(src, tg, d, o) {
     if (!tg.alive) return;
     src.st.dmg += d; tg.st.taken += d; if (d > src.st.best) src.st.best = d;
-    let rest = d; if (tg.shield > 0) { const ab = Math.min(tg.shield, rest); tg.shield -= ab; rest -= ab; }
+    let rest = d; if (tg.shield > 0) { const ab = Math.min(tg.shield, rest); tg.shield -= ab; rest -= ab; if(tg.shield<=0)this.endShield(tg); }
     tg.hp -= rest; tg.a.hit = 1;
     this.emit({ t: 'num', u: tg, v: d, crit: o.crit, kind: o.kind, aff: o.aff, big: o.big, src });
     if (tg.hp <= 0) { tg.hp = 0; tg.alive = false; src.st.kills++; this.emit({ t: 'die', u: tg }); }
@@ -7156,15 +7231,17 @@ const tp = (t, txt) => `<span class="tp" style="--c:${TEMPERS[t].color}">${txt |
 const shard = n => `<span class="sh"><i></i>${n}</span>`;
 const pips = st => `<span class="pips" title="${STAGES[st].name}">${[0, 1, 2, 3].map(i => `<i class="${i <= st ? 'on' : ''}"></i>`).join('')}</span>`;
 const TO = { e1: '적 1명', eAll: '적 전체', eBack: '맨 뒤의 적', eLow: '체력이 가장 낮은 적', self: '자신', aAll: '아군 전체', aLow: '체력이 가장 낮은 아군', aTop: '공격력이 가장 높은 동료', aOthers: '다른 아군' };
-const SN = { sprPct:'SP 회복', atk: '공격력', aspd: '공격 속도', out: '주는 피해' };
+const SN = { critDmg:'치명 피해', atkShare:'시전자 공격력 공유', healDown:'회복량 감소', defDown:'방어력 감소', sprPct:'SP 회복', atk: '공격력', aspd: '공격 속도', out: '주는 피해' };
 function fxText(f, bonus) {
   const T = TO[f.to];
   switch (f.k) {
+    case 'dispel': return `${T} 강화 효과 1개 해제`;
+    case 'barrage': return `SP ${f.cost} 소모, ${f.interval}초마다 피해 ${pc(f.m)}, 처치 시 SP ${f.killSP} 회복`;
     case 'dmg': return `${T}에게 피해 <b>${pc(f.m * (1 + bonus))}</b>` + (f.ifShield ? ` (보호막이 있으면 +${pc(f.ifShield)})` : '') + (f.vsMarked ? ` (받는 피해 증가에 걸린 적에게 +${pc(f.vsMarked)})` : '') + (f.perSame ? ` (같은 성격 동료 1명당 +${pc(f.perSame)})` : '');
     case 'heal': return `${T} 체력 ${pc(f.p)} 회복`;
     case 'shield': return `${T}에게 보호막(자신 최대 체력의 ${pc(f.p)}) ${f.d}초`;
     case 'buff': return f.s === 'sprPct' ? `${T} 초당 최대 SP ${pc(f.v)} 회복 ${f.d}초` : f.s === 'spr' ? `${T} 초당 SP 회복 +${f.v} ${f.d}초` : f.s === 'guard' ? `${T} 받는 피해 -${pc(f.v)} ${f.d}초` : `${T} ${SN[f.s]} +${pc(f.v)} ${f.d}초`;
-    case 'debuff': return f.s === 'vuln' ? `${T} 받는 피해 +${pc(f.v)} ${f.d}초` : `${T} 공격력 -${pc(f.v)} ${f.d}초`;
+    case 'debuff': return f.s === 'defDown' ? `${T} 방어력 -${f.v.toFixed(2)} ${f.d}초` : f.s === 'healDown' ? `${T} 회복량 -${pc(f.v)} ${f.d}초` : f.s === 'vuln' ? `${T} 받는 피해 +${pc(f.v)} ${f.d}초` : `${T} 공격력 -${pc(f.v)} ${f.d}초`;
     case 'bleed': return `${T}에게 지속 피해 초당 <b>${pc(f.m * (1 + bonus))}</b> ${f.d}초`;
     case 'stun': return `${T} 기절 ${f.d}초`;
     case 'sp': return `${T} SP +${f.v}`;

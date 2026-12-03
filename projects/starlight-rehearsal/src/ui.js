@@ -22,15 +22,17 @@ const tp = (t, txt) => `<span class="tp" style="--c:${TEMPERS[t].color}">${txt |
 const shard = n => `<span class="sh"><i></i>${n}</span>`;
 const pips = st => `<span class="pips" title="${STAGES[st].name}">${[0, 1, 2, 3].map(i => `<i class="${i <= st ? 'on' : ''}"></i>`).join('')}</span>`;
 const TO = { e1: '적 1명', eAll: '적 전체', eBack: '맨 뒤의 적', eLow: '체력이 가장 낮은 적', self: '자신', aAll: '아군 전체', aLow: '체력이 가장 낮은 아군', aTop: '공격력이 가장 높은 동료', aOthers: '다른 아군' };
-const SN = { sprPct:'SP 회복', atk: '공격력', aspd: '공격 속도', out: '주는 피해' };
+const SN = { critDmg:'치명 피해', atkShare:'시전자 공격력 공유', healDown:'회복량 감소', defDown:'방어력 감소', sprPct:'SP 회복', atk: '공격력', aspd: '공격 속도', out: '주는 피해' };
 function fxText(f, bonus) {
   const T = TO[f.to];
   switch (f.k) {
+    case 'dispel': return `${T} 강화 효과 1개 해제`;
+    case 'barrage': return `SP ${f.cost} 소모, ${f.interval}초마다 피해 ${pc(f.m)}, 처치 시 SP ${f.killSP} 회복`;
     case 'dmg': return `${T}에게 피해 <b>${pc(f.m * (1 + bonus))}</b>` + (f.ifShield ? ` (보호막이 있으면 +${pc(f.ifShield)})` : '') + (f.vsMarked ? ` (받는 피해 증가에 걸린 적에게 +${pc(f.vsMarked)})` : '') + (f.perSame ? ` (같은 성격 동료 1명당 +${pc(f.perSame)})` : '');
     case 'heal': return `${T} 체력 ${pc(f.p)} 회복`;
     case 'shield': return `${T}에게 보호막(자신 최대 체력의 ${pc(f.p)}) ${f.d}초`;
     case 'buff': return f.s === 'sprPct' ? `${T} 초당 최대 SP ${pc(f.v)} 회복 ${f.d}초` : f.s === 'spr' ? `${T} 초당 SP 회복 +${f.v} ${f.d}초` : f.s === 'guard' ? `${T} 받는 피해 -${pc(f.v)} ${f.d}초` : `${T} ${SN[f.s]} +${pc(f.v)} ${f.d}초`;
-    case 'debuff': return f.s === 'vuln' ? `${T} 받는 피해 +${pc(f.v)} ${f.d}초` : `${T} 공격력 -${pc(f.v)} ${f.d}초`;
+    case 'debuff': return f.s === 'defDown' ? `${T} 방어력 -${f.v.toFixed(2)} ${f.d}초` : f.s === 'healDown' ? `${T} 회복량 -${pc(f.v)} ${f.d}초` : f.s === 'vuln' ? `${T} 받는 피해 +${pc(f.v)} ${f.d}초` : `${T} 공격력 -${pc(f.v)} ${f.d}초`;
     case 'bleed': return `${T}에게 지속 피해 초당 <b>${pc(f.m * (1 + bonus))}</b> ${f.d}초`;
     case 'stun': return `${T} 기절 ${f.d}초`;
     case 'sp': return `${T} SP +${f.v}`;
