@@ -6,6 +6,8 @@ const policies = {
   none: { node: run => 0, shop: () => {}, event: run => 0 },
   // 주인공 우선 성장
   host: { node: pickGrow, shop: run => buy(run, m => (m.host ? 0 : 1) * 10 + (m.growth || 0)), event: evPick },
+  // 주인공은 키우지 않는다: 동료만
+  nohost: { node: pickGrow, shop: run => buy(run, m => (m.host ? 1e6 : 0) + (m.growth || 0)), event: run => { const o = run.event.options; const h = run.party.find(m => m.host); const t = o.findIndex(x => x.type === 'train' && x.uid !== h.uid); return t >= 0 ? t : 0; } },
   // 고르게 성장
   even: { node: pickGrow, shop: run => buy(run, m => (m.growth || 0) * 10 + (m.host ? 0 : 1)), event: evPick },
 };
@@ -18,7 +20,7 @@ function pickGrow(run) {
 }
 function buy(run, key) {
   for (;;) {
-    const c = run.party.filter(m => { const k = G.growthCost(m); return k != null && k <= run.coins; }).sort((a, b) => key(a) - key(b))[0];
+    const c = run.party.filter(m => { const k = G.growthCost(m); return k != null && k <= run.coins && key(m) < 1e6; }).sort((a, b) => key(a) - key(b))[0];
     if (!c) break; G.growMember(run, c.uid);
   }
 }
