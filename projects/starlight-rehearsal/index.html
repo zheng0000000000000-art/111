@@ -6739,6 +6739,11 @@ const CHARS = {
     "combos": []
   }
 };
+const LEAD_ACHIEVEMENTS = [
+{id:'iris_mark',name:'정령의 연계',text:'아이리스가 받는 피해 증가 상태의 적에게 고학년 스킬 적중 후 승리',reward:8,test:s=>s.ultMarked>0},
+{id:'iris_sp',name:'끊임없는 번개',text:'한 전투에서 아이리스의 저학년 스킬 4회 이상 발동 후 승리',reward:8,test:s=>s.adlib>=4},
+{id:'iris_awaken',name:'완성된 아이리스',text:'어사이드 2단계 아이리스가 고학년 스킬을 발동한 전투에서 승리',reward:8,test:s=>s.ultAwk>0}
+];
 const PARTY_NOTES = [
 {id:'balanced',name:'균형 잡힌 파티',text:'탱커·딜러·서포터가 모두 있는 파티로 승리',story:'세 역할의 협력',test:x=>x.roles.size===3},
 {id:'mono',name:'성격 집중',text:'같은 성격 4명 이상으로 승리',story:'집중 시너지',test:x=>x.synergy.count>=4},
@@ -7126,7 +7131,7 @@ const NODE = { battle: '전투', elite: '강적', shop: '상점', event: '이벤
 
 function newRun(leadId, seed) {
   leadId = 'iris'; const r = rng(seed);
-  const G = { v: 3, seed, lead: leadId, party: [{ id: leadId, stage: 0, temper: CHARS[leadId].temper }], shards: 0, act: 0, col: 0, lane: null, lives: 2, notes: {}, evIdx: 0, done: null,
+  const G = { v: 3, seed, lead: leadId, party: [{ id: leadId, stage: 0, temper: CHARS[leadId].temper }], shards: 0, act: 0, col: 0, lane: null, lives: 2, notes: {}, achievements: {}, evIdx: 0, done: null,
     stats: { battles: 0, dmg: 0, leadDmg: 0, heal: 0, leadHeal: 0, taken: 0, leadTaken: 0, shield: 0, leadShield: 0, adlib: 0, ult: 0, proc: 0, kills: 0, best: 0, stars: 0, mvp: 0, earned: 0, spent: 0, log: [] } };
   G.map = [];
   for (let a = 0; a < 6; a++) {
@@ -7189,12 +7194,14 @@ function recordBattle(G, b, node, star) {
   const dmg = tot('dmg'), taken = tot('taken'), heal = tot('heal');
   const rows = b.allies.map(u => ({ id: u.id, dmg: u.st.dmg, taken: u.st.taken, heal: u.st.heal + u.st.shield, kills: u.st.kills, adlib: u.st.adlib, ult: u.st.ult }));
   const top = rows.reduce((a, x) => x.dmg > a.dmg ? x : a);
-  const res = { win: b.over === 'win', why: b.why, time: b.t, rows, dmg, leadShare: dmg ? lead.st.dmg / dmg : 0, takenShare: taken ? lead.st.taken / taken : 0, mvp: top.id, newNotes: [], reward: 0 };
+  const res = { win: b.over === 'win', why: b.why, time: b.t, rows, dmg, leadShare: dmg ? lead.st.dmg / dmg : 0, takenShare: taken ? lead.st.taken / taken : 0, mvp: top.id, newNotes: [], newAchievements: [], achievementReward: 0, reward: 0 };
   if (!res.win) return res;
   S.battles++; S.dmg += dmg; S.leadDmg += lead.st.dmg; S.taken += taken; S.leadTaken += lead.st.taken; S.heal += heal + tot('shield'); S.leadHeal += lead.st.heal + lead.st.shield;
   S.adlib += lead.st.adlib; S.ult += lead.st.ult; S.proc += lead.st.proc; S.kills += lead.st.kills; S.best = Math.max(S.best, lead.st.best); if (top.id === G.lead) S.mvp++;
   const counts={};G.party.forEach(m=>counts[m.temper]=(counts[m.temper]||0)+1);const ctx={units:b.allies,dmg,counts,roles:new Set(G.party.map(m=>CHARS[m.id].role)),tempers:new Set(G.party.map(m=>m.temper)),synergy:partySynergy(G)};
   for (const n of PARTY_NOTES) if (!G.notes[n.id] && n.test(ctx)) { G.notes[n.id] = true; res.newNotes.push(n); gain(G, REWARD.note); }
+  G.achievements=G.achievements||{};
+  for(const a of LEAD_ACHIEVEMENTS)if(!G.achievements[a.id]&&a.test(lead.st)){G.achievements[a.id]=true;res.newAchievements.push(a);res.achievementReward+=a.reward;gain(G,a.reward);}
   res.reward = node.type === 'boss' ? REWARD.boss(G.act, star) : node.type === 'elite' ? REWARD.elite(G.act) : REWARD.battle(G.act);
   if (node.type === 'boss') S.stars += star + 1;
   gain(G, res.reward);
@@ -7222,7 +7229,7 @@ function autoRun(leadId, seed, star = 1, smart = true) {
     }
     advance(G, node);
   }
-  out.win = true; out.reached = 6; out.shards = G.stats.earned; out.stages = G.party.map(m => m.stage).join(''); out.notes = Object.keys(G.notes).length; return out;
+  out.win = true; out.reached = 6; out.shards = G.stats.earned; out.stages = G.party.map(m => m.stage).join(''); out.notes = Object.keys(G.notes).length; out.achievements=Object.keys(G.achievements||{}).length; return out;
 }
 
 /* ───────── 화면: 타이틀 · 지도 · 휴게실 · 상점 · 이벤트 · 영입 · 결과 ───────── */
@@ -7286,11 +7293,14 @@ const ICON = {
   boss: '<svg viewBox="0 0 24 24"><path d="M3 18l-1-11 6 5 4-8 4 8 6-5-1 11z" fill="currentColor"/></svg>',
 };
 
+/* ── 인게임 업적 ── */
+function achievementList(){return `<ul class="notes">${LEAD_ACHIEVEMENTS.map(n=>`<li class="${G?.achievements?.[n.id]?'done':''}"><i></i><div><b>${n.name}</b> ${shard('+'+n.reward)}<p>${n.text}</p><small>${G?.achievements?.[n.id]?'달성 · 지급 완료':'미달성'}</small></div></li>`).join('')}</ul>`;}
+ACT.achievements=()=>{if(!G||G.done||CUR&&!CUR.dead)return;modal(`<p class="eyebrow">인게임 업적</p><h2>아이리스 업적 ${LEAD_ACHIEVEMENTS.filter(n=>G.achievements?.[n.id]).length}/${LEAD_ACHIEVEMENTS.length}</h2><p>이번 도전에서 처음 달성하면 성장 재화가 즉시 지급됩니다.</p>${achievementList()}<button class="btn" data-a="close">닫기</button>`,'wide');};
 /* ── 상단 바 ── */
 function renderTop() {
   $('#top').innerHTML = `<button class="logo" data-a="home"><i></i>별빛 리허설 · 트릭컬 이식판</button>` + (G && !G.done ? `
     <div class="tinfo"><span class="tact">${ACTS[Math.min(G.act, 5)].name}</span>${shard(G.shards)}<span class="lives" title="남은 재도전">${'<i class="on"></i>'.repeat(G.lives)}${'<i></i>'.repeat(2 - G.lives)}</span></div>` : '<div class="tinfo"></div>') +
-    `<div class="tbtn"><button class="mini" data-a="help">도움말</button><button class="mini ${OPT.sound ? 'on' : ''}" data-a="sound">소리</button></div>`;
+    `<div class="tbtn">${G && !G.done && (!CUR || CUR.dead) ? '<button class="mini" data-a="achievements">업적</button>' : ''}<button class="mini" data-a="help">도움말</button><button class="mini ${OPT.sound ? 'on' : ''}" data-a="sound">소리</button></div>`;
 }
 ACT.sound = () => { OPT.sound = !OPT.sound; saveOpt(); renderTop(); };
 ACT.home = () => { if (CUR && !CUR.dead) return; if (G && !G.done) mapScreen(); else title(); };
@@ -7400,6 +7410,7 @@ function battleEnd(S) {
   if (res.win) {
     const isBoss = S.node.type === 'boss', final = isBoss && G.act === 5;
     modal(`<p class="eyebrow">${ACTS[G.act].name} · ${NODE[S.node.type]}</p><h2>무대 성공! ${shard('+' + res.reward)}</h2><p class="leadsay"><img src="${faceURL(G.lead)}" alt="">${say} <span class="small">(${Math.round(res.time)}초)</span></p>${meter}
+      ${res.newAchievements.map(n=>`<div class="noteget"><b>인게임 업적 달성 ${shard('+'+n.reward)}</b><span>${n.name} · ${n.text}</span></div>`).join('')}
       ${res.newNotes.map(n => `<div class="noteget"><b>파티 연구 노트 달성</b><span>${n.text}</span><q>${n.story}</q></div>`).join('')}
       <button class="btn big" data-a="afterWin">${final ? '최종 결과 보기' : isBoss ? '동료 영입' : '계속'}</button>`, 'wide');
     ACT.afterWin = () => { closeModal(); if(isBoss && !final){G.pending='recruit';G.cands=recruitChoices(G,rng(G.seed+G.act*31));} leaveNode(S.node); if(final)return endScreen(true); renderTop(); mapScreen(); };
@@ -7427,7 +7438,7 @@ function inRest(){return G && !G.done && G.act<6 && G.col===2 && G.map[G.act][2]
 function restScreen(node){
   if(!inRest())return mapScreen();
   CUR=null;closeModal();renderTop();saveRun();
-  $('#screen').innerHTML=`<section class="room restroom"><p class="eyebrow">${ACTS[G.act].name} · 3/4</p><h2>휴게실 ${shard(G.shards)}</h2><p>보스전에 대비하세요. 보유 성장 재화로 원하는 사도를 여러 번 강화할 수 있습니다.</p><div class="mlist">${G.party.map(memberCard).join('')}</div><button class="btn big" data-a="leaveRest">강화 종료 · 보스 도전</button></section>`;
+  $('#screen').innerHTML=`<section class="room restroom"><p class="eyebrow">${ACTS[G.act].name} · 3/4</p><h2>휴게실 ${shard(G.shards)}</h2><p>보스전에 대비하세요. 보유 성장 재화로 원하는 사도를 여러 번 강화할 수 있습니다. 업적 보상도 이곳에서 사용할 수 있어요.</p><div class="mlist">${G.party.map(memberCard).join('')}</div><button class="btn big" data-a="leaveRest">강화 종료 · 보스 도전</button></section>`;
 }
 ACT.leaveRest=()=>{if(!inRest())return;const node=G.map[G.act][2][0];leaveNode(node);closeModal();mapScreen();};
 ACT.member = d => { const m = G.party[+d.i], c = CHARS[m.id], s = statOf(m); modal(`<div class="scene"><img class="sceneart" src="${bodyURL(m.id)}" alt=""><div><p class="eyebrow">${c.title}</p><h2>${c.name} ${tp(m.temper)}</h2><p class="small">${ROWN[c.row]} · ${ROLE[c.role]} · 체력 ${s.hp} · 공격 ${s.atk} · ${pips(m.stage)} ${STAGES[m.stage].name}</p><p>${c.bio}</p></div></div>${skillsHTML(m.id, m.stage)}<button class="btn" data-a="close">닫기</button>`, 'wide'); };
@@ -7510,11 +7521,11 @@ function endScreen(win) {
       <div class="spark">${S.log.map(l => `<i class="${l.type}" style="height:${Math.max(4, l.share * 100)}%" title="${ACTS[l.act].name} ${NODE[l.type]} ${pc(l.share)}"></i>`).join('') || '<span class="small">기록된 전투가 없어요.</span>'}</div>
       <p class="small">막대 하나가 전투 한 번. 왼쪽은 혼자였던 1막, 오른쪽으로 갈수록 동료가 늘어요. 진한 막대는 보스전.</p></article>
     <div class="underm">
-      <article class="panel notepanel"><p class="eyebrow">파티 연구 노트 ${notes.length}/${PARTY_NOTES.length}</p><h3>이번 파티의 성과</h3><ul class="notes">${lead.notes.map(n => `<li class="${G.notes[n.id] ? 'done' : ''}"><i></i><div>${n.text}${G.notes[n.id] ? `<q>${n.story}</q>` : ''}</div></li>`).join('')}</ul></article>
+      <article class="panel notepanel"><p class="eyebrow">파티 연구 노트 ${notes.length}/${PARTY_NOTES.length}</p><h3>이번 파티의 성과</h3><ul class="notes">${PARTY_NOTES.map(n => `<li class="${G.notes[n.id] ? 'done' : ''}"><i></i><div>${n.text}${G.notes[n.id] ? `<q>${n.story}</q>` : ''}</div></li>`).join('')}</ul></article>
       <article class="panel"><p class="eyebrow">함께한 파티</p><h3>${syn.bonus ? `${TEMPERS[syn.temper].name} ${syn.count}명 시너지` : '성격 혼합 파티'}</h3><div class="pchips">${G.party.map(x => `<span class="pchip" style="--c:${TEMPERS[x.temper].color}"><img src="${faceURL(x.id)}" alt=""><span>${CHARS[x.id].name}</span>${pips(x.stage)}</span>`).join('')}</div>
         <p class="small">${TEMPER_KEYS.map(t=>({t,n:G.party.filter(m=>m.temper===t).length})).filter(x=>x.n).map(x=>`${TEMPERS[x.t].name} ${x.n}명`).join(' · ')}</p></article>
     </div>
-    <p class="thesis">머리로 아는 것과 직접 해 본 것은 다르다.</p>
+    <article class="panel notepanel"><p class="eyebrow">인게임 업적</p><h3>아이리스 업적 ${LEAD_ACHIEVEMENTS.filter(n=>G.achievements?.[n.id]).length}/${LEAD_ACHIEVEMENTS.length}</h3>${achievementList()}<p class="small">획득 성장 재화 ${LEAD_ACHIEVEMENTS.filter(n=>G.achievements?.[n.id]).reduce((s,n)=>s+n.reward,0)}개</p></article><p class="thesis">머리로 아는 것과 직접 해 본 것은 다르다.</p>
     <div class="row center"><button class="btn big" data-a="again">${lead.name}로 한 번 더</button><button class="btn ghost" data-a="other">타이틀로</button></div>
   </section>`;
   $('#screen').scrollTop = 0;
@@ -7527,7 +7538,7 @@ ACT.help = () => modal(`<p class="eyebrow">도움말</p><h2>한 판의 규칙</h
   <div><h4>성격 상성</h4><p>${tp('ember')} → ${tp('sun')} → ${tp('frost')} → ${tp('ember')} 순으로 강하고, ${tp('gale')} ↔ ${tp('shade')}는 서로에게 강해요. 유리하면 피해 ×${AFF_GOOD}, 불리하면 ×${AFF_BAD}. 발밑 그림자 색이 그 유닛의 성격이에요.</p></div>
   <div><h4>성격 시너지</h4><p>같은 성격이 2 · 4 · 6명이면 아군 전원의 체력과 주는 피해가 +20 · 55 · 100%.</p></div>
   <div><h4>성장</h4><p>${STAGES.map((s, i) => `<b>${s.name}</b>${i < 3 ? ` (다음 단계 성장 재화 ${s.cost})` : ''}: ${s.note}`).join('<br>')}</p></div>
-  <div><h4>성장 재화</h4><p>전투 승리, 보스(별을 높게 고를수록 많이), 이벤트 선물로 얻어요. 쓸 곳은 성장뿐이에요.</p></div></div>
+  <div><h4>성장 재화</h4><p>전투 승리, 보스(별을 높게 고를수록 많이), 이벤트 선물, 아이리스 인게임 업적으로 얻어요. 쓸 곳은 성장뿐이에요.</p></div></div>
   <button class="btn" data-a="close">닫기</button>`, 'wide');
 
 function boot() { { const saved = store.get(SAVE_O) || {}; OPT = {speed: [1,2,3].includes(saved.speed) ? saved.speed : 1, sound: saved.sound !== false}; } REC = store.get(SAVE_R) || {}; title(); }

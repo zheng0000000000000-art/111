@@ -6526,6 +6526,11 @@ const CHARS = {
     "combos": []
   }
 };
+const LEAD_ACHIEVEMENTS = [
+{id:'iris_mark',name:'정령의 연계',text:'아이리스가 받는 피해 증가 상태의 적에게 고학년 스킬 적중 후 승리',reward:8,test:s=>s.ultMarked>0},
+{id:'iris_sp',name:'끊임없는 번개',text:'한 전투에서 아이리스의 저학년 스킬 4회 이상 발동 후 승리',reward:8,test:s=>s.adlib>=4},
+{id:'iris_awaken',name:'완성된 아이리스',text:'어사이드 2단계 아이리스가 고학년 스킬을 발동한 전투에서 승리',reward:8,test:s=>s.ultAwk>0}
+];
 const PARTY_NOTES = [
 {id:'balanced',name:'균형 잡힌 파티',text:'탱커·딜러·서포터가 모두 있는 파티로 승리',story:'세 역할의 협력',test:x=>x.roles.size===3},
 {id:'mono',name:'성격 집중',text:'같은 성격 4명 이상으로 승리',story:'집중 시너지',test:x=>x.synergy.count>=4},

@@ -4,7 +4,7 @@ const NODE = { battle: '전투', elite: '강적', shop: '상점', event: '이벤
 
 function newRun(leadId, seed) {
   leadId = 'iris'; const r = rng(seed);
-  const G = { v: 3, seed, lead: leadId, party: [{ id: leadId, stage: 0, temper: CHARS[leadId].temper }], shards: 0, act: 0, col: 0, lane: null, lives: 2, notes: {}, evIdx: 0, done: null,
+  const G = { v: 3, seed, lead: leadId, party: [{ id: leadId, stage: 0, temper: CHARS[leadId].temper }], shards: 0, act: 0, col: 0, lane: null, lives: 2, notes: {}, achievements: {}, evIdx: 0, done: null,
     stats: { battles: 0, dmg: 0, leadDmg: 0, heal: 0, leadHeal: 0, taken: 0, leadTaken: 0, shield: 0, leadShield: 0, adlib: 0, ult: 0, proc: 0, kills: 0, best: 0, stars: 0, mvp: 0, earned: 0, spent: 0, log: [] } };
   G.map = [];
   for (let a = 0; a < 6; a++) {
@@ -67,12 +67,14 @@ function recordBattle(G, b, node, star) {
   const dmg = tot('dmg'), taken = tot('taken'), heal = tot('heal');
   const rows = b.allies.map(u => ({ id: u.id, dmg: u.st.dmg, taken: u.st.taken, heal: u.st.heal + u.st.shield, kills: u.st.kills, adlib: u.st.adlib, ult: u.st.ult }));
   const top = rows.reduce((a, x) => x.dmg > a.dmg ? x : a);
-  const res = { win: b.over === 'win', why: b.why, time: b.t, rows, dmg, leadShare: dmg ? lead.st.dmg / dmg : 0, takenShare: taken ? lead.st.taken / taken : 0, mvp: top.id, newNotes: [], reward: 0 };
+  const res = { win: b.over === 'win', why: b.why, time: b.t, rows, dmg, leadShare: dmg ? lead.st.dmg / dmg : 0, takenShare: taken ? lead.st.taken / taken : 0, mvp: top.id, newNotes: [], newAchievements: [], achievementReward: 0, reward: 0 };
   if (!res.win) return res;
   S.battles++; S.dmg += dmg; S.leadDmg += lead.st.dmg; S.taken += taken; S.leadTaken += lead.st.taken; S.heal += heal + tot('shield'); S.leadHeal += lead.st.heal + lead.st.shield;
   S.adlib += lead.st.adlib; S.ult += lead.st.ult; S.proc += lead.st.proc; S.kills += lead.st.kills; S.best = Math.max(S.best, lead.st.best); if (top.id === G.lead) S.mvp++;
   const counts={};G.party.forEach(m=>counts[m.temper]=(counts[m.temper]||0)+1);const ctx={units:b.allies,dmg,counts,roles:new Set(G.party.map(m=>CHARS[m.id].role)),tempers:new Set(G.party.map(m=>m.temper)),synergy:partySynergy(G)};
   for (const n of PARTY_NOTES) if (!G.notes[n.id] && n.test(ctx)) { G.notes[n.id] = true; res.newNotes.push(n); gain(G, REWARD.note); }
+  G.achievements=G.achievements||{};
+  for(const a of LEAD_ACHIEVEMENTS)if(!G.achievements[a.id]&&a.test(lead.st)){G.achievements[a.id]=true;res.newAchievements.push(a);res.achievementReward+=a.reward;gain(G,a.reward);}
   res.reward = node.type === 'boss' ? REWARD.boss(G.act, star) : node.type === 'elite' ? REWARD.elite(G.act) : REWARD.battle(G.act);
   if (node.type === 'boss') S.stars += star + 1;
   gain(G, res.reward);
@@ -100,5 +102,5 @@ function autoRun(leadId, seed, star = 1, smart = true) {
     }
     advance(G, node);
   }
-  out.win = true; out.reached = 6; out.shards = G.stats.earned; out.stages = G.party.map(m => m.stage).join(''); out.notes = Object.keys(G.notes).length; return out;
+  out.win = true; out.reached = 6; out.shards = G.stats.earned; out.stages = G.party.map(m => m.stage).join(''); out.notes = Object.keys(G.notes).length; out.achievements=Object.keys(G.achievements||{}).length; return out;
 }

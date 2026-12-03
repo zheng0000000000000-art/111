@@ -59,11 +59,14 @@ const ICON = {
   boss: '<svg viewBox="0 0 24 24"><path d="M3 18l-1-11 6 5 4-8 4 8 6-5-1 11z" fill="currentColor"/></svg>',
 };
 
+/* ── 인게임 업적 ── */
+function achievementList(){return `<ul class="notes">${LEAD_ACHIEVEMENTS.map(n=>`<li class="${G?.achievements?.[n.id]?'done':''}"><i></i><div><b>${n.name}</b> ${shard('+'+n.reward)}<p>${n.text}</p><small>${G?.achievements?.[n.id]?'달성 · 지급 완료':'미달성'}</small></div></li>`).join('')}</ul>`;}
+ACT.achievements=()=>{if(!G||G.done||CUR&&!CUR.dead)return;modal(`<p class="eyebrow">인게임 업적</p><h2>아이리스 업적 ${LEAD_ACHIEVEMENTS.filter(n=>G.achievements?.[n.id]).length}/${LEAD_ACHIEVEMENTS.length}</h2><p>이번 도전에서 처음 달성하면 성장 재화가 즉시 지급됩니다.</p>${achievementList()}<button class="btn" data-a="close">닫기</button>`,'wide');};
 /* ── 상단 바 ── */
 function renderTop() {
   $('#top').innerHTML = `<button class="logo" data-a="home"><i></i>별빛 리허설 · 트릭컬 이식판</button>` + (G && !G.done ? `
     <div class="tinfo"><span class="tact">${ACTS[Math.min(G.act, 5)].name}</span>${shard(G.shards)}<span class="lives" title="남은 재도전">${'<i class="on"></i>'.repeat(G.lives)}${'<i></i>'.repeat(2 - G.lives)}</span></div>` : '<div class="tinfo"></div>') +
-    `<div class="tbtn"><button class="mini" data-a="help">도움말</button><button class="mini ${OPT.sound ? 'on' : ''}" data-a="sound">소리</button></div>`;
+    `<div class="tbtn">${G && !G.done && (!CUR || CUR.dead) ? '<button class="mini" data-a="achievements">업적</button>' : ''}<button class="mini" data-a="help">도움말</button><button class="mini ${OPT.sound ? 'on' : ''}" data-a="sound">소리</button></div>`;
 }
 ACT.sound = () => { OPT.sound = !OPT.sound; saveOpt(); renderTop(); };
 ACT.home = () => { if (CUR && !CUR.dead) return; if (G && !G.done) mapScreen(); else title(); };
@@ -173,6 +176,7 @@ function battleEnd(S) {
   if (res.win) {
     const isBoss = S.node.type === 'boss', final = isBoss && G.act === 5;
     modal(`<p class="eyebrow">${ACTS[G.act].name} · ${NODE[S.node.type]}</p><h2>무대 성공! ${shard('+' + res.reward)}</h2><p class="leadsay"><img src="${faceURL(G.lead)}" alt="">${say} <span class="small">(${Math.round(res.time)}초)</span></p>${meter}
+      ${res.newAchievements.map(n=>`<div class="noteget"><b>인게임 업적 달성 ${shard('+'+n.reward)}</b><span>${n.name} · ${n.text}</span></div>`).join('')}
       ${res.newNotes.map(n => `<div class="noteget"><b>파티 연구 노트 달성</b><span>${n.text}</span><q>${n.story}</q></div>`).join('')}
       <button class="btn big" data-a="afterWin">${final ? '최종 결과 보기' : isBoss ? '동료 영입' : '계속'}</button>`, 'wide');
     ACT.afterWin = () => { closeModal(); if(isBoss && !final){G.pending='recruit';G.cands=recruitChoices(G,rng(G.seed+G.act*31));} leaveNode(S.node); if(final)return endScreen(true); renderTop(); mapScreen(); };
@@ -200,7 +204,7 @@ function inRest(){return G && !G.done && G.act<6 && G.col===2 && G.map[G.act][2]
 function restScreen(node){
   if(!inRest())return mapScreen();
   CUR=null;closeModal();renderTop();saveRun();
-  $('#screen').innerHTML=`<section class="room restroom"><p class="eyebrow">${ACTS[G.act].name} · 3/4</p><h2>휴게실 ${shard(G.shards)}</h2><p>보스전에 대비하세요. 보유 성장 재화로 원하는 사도를 여러 번 강화할 수 있습니다.</p><div class="mlist">${G.party.map(memberCard).join('')}</div><button class="btn big" data-a="leaveRest">강화 종료 · 보스 도전</button></section>`;
+  $('#screen').innerHTML=`<section class="room restroom"><p class="eyebrow">${ACTS[G.act].name} · 3/4</p><h2>휴게실 ${shard(G.shards)}</h2><p>보스전에 대비하세요. 보유 성장 재화로 원하는 사도를 여러 번 강화할 수 있습니다. 업적 보상도 이곳에서 사용할 수 있어요.</p><div class="mlist">${G.party.map(memberCard).join('')}</div><button class="btn big" data-a="leaveRest">강화 종료 · 보스 도전</button></section>`;
 }
 ACT.leaveRest=()=>{if(!inRest())return;const node=G.map[G.act][2][0];leaveNode(node);closeModal();mapScreen();};
 ACT.member = d => { const m = G.party[+d.i], c = CHARS[m.id], s = statOf(m); modal(`<div class="scene"><img class="sceneart" src="${bodyURL(m.id)}" alt=""><div><p class="eyebrow">${c.title}</p><h2>${c.name} ${tp(m.temper)}</h2><p class="small">${ROWN[c.row]} · ${ROLE[c.role]} · 체력 ${s.hp} · 공격 ${s.atk} · ${pips(m.stage)} ${STAGES[m.stage].name}</p><p>${c.bio}</p></div></div>${skillsHTML(m.id, m.stage)}<button class="btn" data-a="close">닫기</button>`, 'wide'); };
@@ -283,11 +287,11 @@ function endScreen(win) {
       <div class="spark">${S.log.map(l => `<i class="${l.type}" style="height:${Math.max(4, l.share * 100)}%" title="${ACTS[l.act].name} ${NODE[l.type]} ${pc(l.share)}"></i>`).join('') || '<span class="small">기록된 전투가 없어요.</span>'}</div>
       <p class="small">막대 하나가 전투 한 번. 왼쪽은 혼자였던 1막, 오른쪽으로 갈수록 동료가 늘어요. 진한 막대는 보스전.</p></article>
     <div class="underm">
-      <article class="panel notepanel"><p class="eyebrow">파티 연구 노트 ${notes.length}/${PARTY_NOTES.length}</p><h3>이번 파티의 성과</h3><ul class="notes">${lead.notes.map(n => `<li class="${G.notes[n.id] ? 'done' : ''}"><i></i><div>${n.text}${G.notes[n.id] ? `<q>${n.story}</q>` : ''}</div></li>`).join('')}</ul></article>
+      <article class="panel notepanel"><p class="eyebrow">파티 연구 노트 ${notes.length}/${PARTY_NOTES.length}</p><h3>이번 파티의 성과</h3><ul class="notes">${PARTY_NOTES.map(n => `<li class="${G.notes[n.id] ? 'done' : ''}"><i></i><div>${n.text}${G.notes[n.id] ? `<q>${n.story}</q>` : ''}</div></li>`).join('')}</ul></article>
       <article class="panel"><p class="eyebrow">함께한 파티</p><h3>${syn.bonus ? `${TEMPERS[syn.temper].name} ${syn.count}명 시너지` : '성격 혼합 파티'}</h3><div class="pchips">${G.party.map(x => `<span class="pchip" style="--c:${TEMPERS[x.temper].color}"><img src="${faceURL(x.id)}" alt=""><span>${CHARS[x.id].name}</span>${pips(x.stage)}</span>`).join('')}</div>
         <p class="small">${TEMPER_KEYS.map(t=>({t,n:G.party.filter(m=>m.temper===t).length})).filter(x=>x.n).map(x=>`${TEMPERS[x.t].name} ${x.n}명`).join(' · ')}</p></article>
     </div>
-    <p class="thesis">머리로 아는 것과 직접 해 본 것은 다르다.</p>
+    <article class="panel notepanel"><p class="eyebrow">인게임 업적</p><h3>아이리스 업적 ${LEAD_ACHIEVEMENTS.filter(n=>G.achievements?.[n.id]).length}/${LEAD_ACHIEVEMENTS.length}</h3>${achievementList()}<p class="small">획득 성장 재화 ${LEAD_ACHIEVEMENTS.filter(n=>G.achievements?.[n.id]).reduce((s,n)=>s+n.reward,0)}개</p></article><p class="thesis">머리로 아는 것과 직접 해 본 것은 다르다.</p>
     <div class="row center"><button class="btn big" data-a="again">${lead.name}로 한 번 더</button><button class="btn ghost" data-a="other">타이틀로</button></div>
   </section>`;
   $('#screen').scrollTop = 0;
@@ -300,7 +304,7 @@ ACT.help = () => modal(`<p class="eyebrow">도움말</p><h2>한 판의 규칙</h
   <div><h4>성격 상성</h4><p>${tp('ember')} → ${tp('sun')} → ${tp('frost')} → ${tp('ember')} 순으로 강하고, ${tp('gale')} ↔ ${tp('shade')}는 서로에게 강해요. 유리하면 피해 ×${AFF_GOOD}, 불리하면 ×${AFF_BAD}. 발밑 그림자 색이 그 유닛의 성격이에요.</p></div>
   <div><h4>성격 시너지</h4><p>같은 성격이 2 · 4 · 6명이면 아군 전원의 체력과 주는 피해가 +20 · 55 · 100%.</p></div>
   <div><h4>성장</h4><p>${STAGES.map((s, i) => `<b>${s.name}</b>${i < 3 ? ` (다음 단계 성장 재화 ${s.cost})` : ''}: ${s.note}`).join('<br>')}</p></div>
-  <div><h4>성장 재화</h4><p>전투 승리, 보스(별을 높게 고를수록 많이), 이벤트 선물로 얻어요. 쓸 곳은 성장뿐이에요.</p></div></div>
+  <div><h4>성장 재화</h4><p>전투 승리, 보스(별을 높게 고를수록 많이), 이벤트 선물, 아이리스 인게임 업적으로 얻어요. 쓸 곳은 성장뿐이에요.</p></div></div>
   <button class="btn" data-a="close">닫기</button>`, 'wide');
 
 function boot() { { const saved = store.get(SAVE_O) || {}; OPT = {speed: [1,2,3].includes(saved.speed) ? saved.speed : 1, sound: saved.sound !== false}; } REC = store.get(SAVE_R) || {}; title(); }
