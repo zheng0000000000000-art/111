@@ -104,6 +104,9 @@
   .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: start } .shots figure { margin: 0 } .shots img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 10px; background: #fff7ec }
   @media (max-width: 620px) { .tl { grid-template-columns: 1fr; } .tl li { border-top: 0; border-left: 2px solid var(--line); padding: 0 0 14px 16px } .tl li::before { top: 4px; left: -6px }
     .loop { grid-template-columns: 1fr } .loop .ar { transform: rotate(90deg); justify-self: center } .cards { grid-template-columns: 1fr } .tiles { grid-template-columns: repeat(2, 1fr) } .run { grid-template-columns: repeat(2, 1fr) } .shots { grid-template-columns: 1fr } .mx { font-size: 13px } .mx .cell { padding: 10px } }
+  img.game { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line) }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 18px } .pair figure { margin: 0 }
+  .hero { margin: 0 }
 </style>
 
 <main>
@@ -112,6 +115,8 @@
     <h1>픽업 사도 파티 체험 콘텐츠</h1>
     <div class="by">최재혁 · 2026-12-03</div>
   </header>
+
+  <figure class="hero"><img class="game" src="img/store-cute.jpg" alt="공식 스토어 이미지: 볼을 맞대고 있는 사도 세 명과 "언제나 쭈욱 늘어나는 볼따구" 문구" loading="lazy"><figcaption>게임이 스스로를 소개하는 이미지. 캐릭터의 귀여움을 맨 앞에 둔다.<sup><a href="#n24">24</a></sup></figcaption></figure>
 
   <section class="summary" aria-label="요약">
     <div><b>문제</b><span>신규 사도의 가치는 모집하고 육성한 뒤에야 확인된다. 유저는 그 전에 공략과 평가에 의존해 모집을 결정한다.</span></div>
@@ -167,6 +172,10 @@
     <h3>01.3 사도를 모집하는 이유: 애정과 성능</h3>
     <p>유저가 사도를 모집하고 재화를 쓰는 동기는 두 가지다.</p>
     <ol><li>사도에 대한 애정</li><li>사도의 성능과 활용 가치</li></ol>
+    <div class="pair">
+      <figure><img class="game" src="img/store-story.jpg" alt="공식 스토어 이미지: 풀더빙 스토리 소개" loading="lazy"><figcaption>애정: 스토리와 캐릭터<sup><a href="#n24">24</a></sup></figcaption></figure>
+      <figure><img class="game" src="img/store-battle-promo.jpg" alt="공식 스토어 이미지: 다채로운 전투 콘텐츠 소개" loading="lazy"><figcaption>성능: 전략과 조합<sup><a href="#n24">24</a></sup></figcaption></figure>
+    </div>
     <p>애정 쪽은 유저 반응에서 확인된다. 테마극장 28개의 커뮤니티 반응을 모아 보니 27개 극장에서 반응을 찾았고, 그 대부분이 스토리와 캐릭터에 관한 이야기였다. 보상이나 재화를 이야기한 극장은 4개뿐이었다.<sup><a href="#n2">2</a></sup> 유저가 극장을 두고 이야기하는 것은 주로 "이 사도가 어떤 아이인가"이다.</p>
     <p>성능 쪽은 유저가 만든 자료의 양에서 확인된다. 출시 직후인 2023년 10월부터 사도 등급표가 돌았고, 1주년 무렵의 표는 줘팸터, 차원 대충돌, 프론티어 같은 콘텐츠별로, 그리고 어사이드 유무로 나눠서 사도를 평가했다. 같은 시온이 줘팸터에서 어사이드 적용 시 최상위, 미적용 시 하위로 적혀 있다.<sup><a href="#n3">3</a></sup> 유저는 "누가 좋은가"를 넘어 "어떤 조건에서 좋은가"까지 따진다.</p>
     <p>내 경험도 같다. 사도를 갖고 싶게 만든 것은 서사와 외형이었지만, 실제로 모집할 때는 초보자 가이드를 따랐다. 게임을 계속하려면 일정 수준의 전투력이 필요하고, 그래서 성능은 좋든 싫든 고려하게 되는 조건이다. 애정이 큰 사도는 이 제안이 없어도 모집한다. 이 제안이 향하는 대상은 애정과 별개로 망설이는 유저, 그 사도가 왜 필요한지 모르겠는 유저다.</p>
@@ -176,6 +185,7 @@
     <h2><span class="n">02</span>전투와 성능</h2>
     <h3 class="first">02.1 전투의 구조</h3>
     <p>전투는 6명의 덱으로 치르는 자동 전투다. 사도는 스스로 공격하고, SP가 차면 저학년 스킬을, 대기 시간이 돌면 고학년 스킬을 쓴다. 유저가 정하는 것은 전투 전의 편성과, 침략에서는 웨이브 사이에 코인으로 사는 사도 카드와 아티팩트, 스펠이다.</p>
+    <figure><img class="game" src="img/store-battle.jpg" alt="게임 전투 화면: 왼쪽의 아군 사도들이 오른쪽의 적과 자동으로 싸우고, 아래에 스킬 아이콘이 있다" loading="lazy"><figcaption>실제 전투 화면. 사도는 스스로 싸우고, 유저는 전투 전에 누구를 넣을지를 정한다.<sup><a href="#n24">24</a></sup></figcaption></figure>
     <p>편성에는 두 가지 규칙이 걸린다. 같은 성격의 사도가 2명, 4명, 6명 모이면 덱 전원의 체력과 피해량이 20%, 55%, 100% 오른다. 그리고 성격 사이에는 상성이 있다.<sup><a href="#n1">1</a></sup> 전투 중에 손으로 바꿀 수 있는 것이 적기 때문에, 이 게임에서 실력은 대부분 "누구를 어떻게 키워서 누구와 함께 넣는가"에서 나온다.</p>
     <h3>02.2 성능의 두 구분</h3>
     <p>그래서 사도의 성능은 둘로 나눠 보아야 한다. 하나는 <b>사도 자체의 성능</b>이다. 스킬 계수, 공격 범위, 생존력처럼 그 사도 혼자서 갖는 것이다. 다른 하나는 <b>파티 안에서의 성능</b>이다. 누가 SP를 채워 주는지, 누가 앞에서 버텨 주는지, 같은 성격이 몇 명인지에 따라 달라지는 것이다. 여기에 육성 단계가 겹친다. 같은 사도, 같은 파티여도 어디까지 키웠는지에 따라 하는 일이 달라진다.</p>
@@ -202,6 +212,7 @@
     <h3 class="first">03.1 테마극장과 미니게임</h3>
     <p>애정을 만드는 장치는 약 2주마다 돌아온다. 테마극장은 약 2주 주기로 열리고, 그 극장의 주인공이 곧 픽업 사도다. 아이리스도 테마극장과 픽업이 같은 날(2026-11-19) 시작해 12월 3일에 함께 끝난다.<sup><a href="#n9">9</a></sup> 유저는 모집 화면을 열기 전에 이미 그 사도의 이야기를 읽는다.</p>
     <p>테마극장에는 거의 매번 미니게임이 붙는다. 확인한 것만 17종이고, 그중 반응이 좋았던 6종은 오락실로 옮겨져 상시로 남아 있다. 미니게임은 그 극장 사도의 이야기를 조작으로 옮긴다. 죠안의 미니게임은 사도를 포섭하는 것이고, 힐데의 미니게임은 환자를 진단하는 것이다.<sup><a href="#n10">10</a></sup> 이야기를 읽는 것에 더해 그 사도가 하는 일을 손으로 해 보게 한다. 테마극장과 미니게임은 사도에 대한 애정을 만드는 장치다.</p>
+    <figure><img class="game" src="img/store-contents.jpg" alt="공식 스토어 이미지: 여러 미니게임과 콘텐츠 화면" loading="lazy"><figcaption>테마극장에 붙는 미니게임과 콘텐츠들.<sup><a href="#n24">24</a></sup></figcaption></figure>
     <h3>03.2 캐릭터 체험 콘텐츠: 이세계 픽셀과 드림랜드</h3>
     <div class="tw"><table>
       <tr><th>콘텐츠</th><th>사용하는 사도</th><th>육성 상태</th><th>한계</th></tr>
@@ -472,6 +483,7 @@
       <li id="n21"><a href="https://gall.dcinside.com/mgallery/board/view/?id=rollthechess&no=3122753">뉴비 덱 구성 질문 (2026-03-23)</a></li>
       <li id="n22"><a href="https://namu.wiki/w/%EB%B8%8C%EB%9D%BC%EC%9A%B4%EB%8D%94%EC%8A%A4%ED%8A%B8%202">나무위키 브라운더스트2</a>. 비교 표는 나무위키와 커뮤니티 공략 기준이며, "확인 전" 표시는 직접 플레이로 확인하기 전인 항목이다.</li>
       <li id="n23">아이리스와 에르핀(왕도)의 스킬 문구는 한국판 3성 사도 스킬을 직접 정리한 자료 기준이다. <a href="https://www.trickcal.com/revive/intro/iris">공식 소개 페이지</a></li>
+      <li id="n24">게임 이미지: <a href="https://play.google.com/store/apps/details?id=com.epidgames.trickcalrevive&hl=ko">Google Play 「트릭컬 리바이브」 스토어 페이지</a>에 에피드게임즈가 올린 소개 이미지 (2026-12-03 확인). 저작권은 에피드게임즈에 있다.</li>
     </ol>
   </footer>
 </main>
