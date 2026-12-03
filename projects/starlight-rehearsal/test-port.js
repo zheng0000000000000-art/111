@@ -6,5 +6,6 @@ const dg=newRun('iris',42);for(const cols of dg.map){assert.equal(cols.length,4)
 assert.equal(PARTY_NOTES.length,8);const rg=newRun('iris',42);for(let seed=1;seed<=100;seed++){const c=recruitChoices(rg,rng(seed));assert.equal(new Set(c).size,3);assert.ok(c.some(id=>!['sun','prism'].includes(CHARS[id].temper)));}
 const g=newRun('iris',42),u=mkUnit(CHARS.iris,{stage:3,temper:'sun'});u.st.ultMarked=1;u.st.adlib=4;u.st.ultAwk=1;u.st.dmg=100;const b={allies:[u],over:'win',t:20,why:''};const first=recordBattle(g,b,{type:'battle'},0);if(first.achievementReward!==24||g.shards!==30||first.newAchievements.length!==3)throw Error('initial rewards');const second=recordBattle(g,b,{type:'battle'},0);if(second.achievementReward!==0||g.shards!==36)throw Error('duplicate rewards');const lost=newRun('iris',1);recordBattle(lost,{...b,over:'lose'},{type:'battle'},0);if(lost.shards!==0||Object.keys(lost.achievements).length!==0)throw Error('loss reward');
 assert.equal(ENCOUNTER_TUNING.normal.hp,1.25);assert.equal(ENCOUNTER_TUNING.boss.atk,1.9);
+assert.equal(CHARS.apostle60.temper,'shade');
 let summary=[];for(let star=0;star<3;star++){let wins=0;for(let seed=1;seed<=30;seed++){const out=autoRun('iris',seed,star);if(out.win)wins++;}summary.push({star:star+1,wins,total:30});}console.log(summary);
 `,ctx);
