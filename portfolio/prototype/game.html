@@ -214,6 +214,7 @@ b { font-weight: 700; } .small { font-size: 13px; color: var(--ink2); } s { text
 .splash .lede { max-width: 30em; }
 .splash .fine { font-size: 12px; opacity: .6; }
 
+.mrow.cmp { grid-template-columns: minmax(120px, 1.2fr) 3fr; }
 </style>
 <div id="app">
   <header id="top"></header>
@@ -6753,6 +6754,7 @@ const CHARS = {
 };
 CHARS.iris.notes.forEach((n,i)=>n.test=[s=>s.ultMarked>0,s=>s.adlib>=4,s=>s.ultAwk>0][i]);
 const LEADS = ['iris'];
+CHARS.iris.rival = 'apostle9'; // 같은 자리를 겨루는 사도: 뮤트
 /* ── 적 ── */
 const MOB_HP = 300, MOB_ATK = 24;
 const MOBS = {
@@ -7109,9 +7111,13 @@ class Battle {
 }
 
 /* 전투 편성: 막 · 종류 · 기질 · 보스 별 수에 따라 적을 만든다 */
-function buildEncounter(act, kind, temper, star, r, party) {
- const members=party&&party.length?party:[{id:'iris',stage:0}], n=members.length;
- const hp=members.reduce((s,m)=>s+CHARS[m.id].hp*STAGES[m.stage].stat,0)/n, atk=members.reduce((s,m)=>s+CHARS[m.id].atk*STAGES[m.stage].stat,0)/n;
+/* 적의 강함은 구간마다 정해 둔다. 파티에 맞춰 조정하지 않는다.
+   기준: 그 구간에 있어야 할 인원수(구간 번호)와 사도 전체의 평균 능력치. 1~5구간은 키우지 않은 상태, 마지막 구간은 다 키운 상태에 맞춘다. */
+const REF_STAT = [1, 1, 1, 1, 1, 1.3];
+let REF = null;
+function refBase() { if (!REF) { const cs = Object.values(CHARS); REF = { hp: cs.reduce((s, c) => s + c.hp, 0) / cs.length, atk: cs.reduce((s, c) => s + c.atk, 0) / cs.length }; } return REF; }
+function buildEncounter(act, kind, temper, star, r, party, hpMul = 1) {
+ const n=act+1, ref=refBase(), hp=ref.hp*REF_STAT[act]*hpMul, atk=ref.atk*REF_STAT[act];
  const scale=act===0?.8:1+.4*act, boss=kind==='boss', b=boss?BOSSES[act]:MOBS.dust, mult=boss?[1,1.4,1.8][star]:1;
  const def={...b,id:b.kind,boss,hp:Math.max(1,Math.round(hp*scale*mult*(boss?2.5+2.2*n:3.5))),atk:atk*scale*mult*(boss?.08+.025*n:.12),spMax:100,sp0:0};
  return {boss:boss?b:null,waves:[[{def,temper:boss?b.temper:temper}]]};
@@ -7147,7 +7153,8 @@ function newRun(leadId, seed) {
   return G;
 }
 function reachable(G, n) { return G.lane == null || n.type === 'boss' || n.type === 'rest' || Math.abs(n.lane - G.lane) <= 1; }
-function advance(G, node) { G.lane = node.lane; G.col++; if (G.col >= G.map[G.act].length) { G.col = 0; G.lane = null; G.act++; } }
+function maxAll(G) { G.party.forEach(m => { m.stage = 3; }); }
+function advance(G, node) { G.lane = node.lane; G.col++; if (G.col >= G.map[G.act].length) { G.col = 0; G.lane = null; G.act++; if (G.act === 5) maxAll(G); } }
 function stageCost(m) { return STAGES[m.stage].cost; }
 function lowestMember(G) { return G.party.reduce((a, b) => b.stage < a.stage ? b : a); }
 function grow(G, m, cost) { if (m.stage >= 3 || G.shards < cost) return false; G.shards -= cost; G.stats.spent += cost; m.stage++; return true; }
@@ -7166,7 +7173,7 @@ function recruitChoices(G, r) {
   return out;
 }
 function needFront(G) { return G.party.filter(m => CHARS[m.id].row === 'front').length < (G.party.length >= 3 ? 2 : 1); }
-function recruit(G, id, temper) { if(G.party.length>=6||G.party.some(m=>m.id===id)) return; const c = CHARS[id]; G.party.push({ id, stage: JOIN_STAGE[Math.min(G.act, 4)], temper: c.temper === 'prism' ? (temper || CHARS[G.lead].temper) : c.temper }); }
+function recruit(G, id, temper) { if(G.party.length>=6||G.party.some(m=>m.id===id)) return; const c = CHARS[id]; G.party.push({ id, stage: G.act >= 5 ? 3 : JOIN_STAGE[Math.min(G.act, 4)], temper: c.temper === 'prism' ? (temper || CHARS[G.lead].temper) : c.temper }); }
 function comboOf(G, id) { return CHARS[G.lead].combos.find(c => c.ids.includes(id)); }
 
 function shopOffers(G, r) {
@@ -7194,7 +7201,7 @@ function recordBattle(G, b, node, star) {
   S.battles++; S.dmg += dmg; S.leadDmg += lead.st.dmg; S.taken += taken; S.leadTaken += lead.st.taken; S.heal += heal + tot('shield'); S.leadHeal += lead.st.heal + lead.st.shield;
   S.adlib += lead.st.adlib; S.ult += lead.st.ult; S.proc += lead.st.proc; S.kills += lead.st.kills; S.best = Math.max(S.best, lead.st.best); if (top.id === G.lead) S.mvp++;
   const ctx = { ...lead.st, takenShare: res.takenShare, party: b.allies.length };
-  for (const n of CHARS[G.lead].notes) if (!G.notes[n.id] && n.test(ctx)) { G.notes[n.id] = true; res.newNotes.push(n); gain(G, REWARD.note); }
+  if (G.act < 5) for (const n of CHARS[G.lead].notes) if (!G.notes[n.id] && n.test(ctx)) { G.notes[n.id] = true; res.newNotes.push(n); gain(G, REWARD.note); }
   res.reward = node.type === 'boss' ? REWARD.boss(G.act, star) : node.type === 'elite' ? REWARD.elite(G.act) : REWARD.battle(G.act);
   if (node.type === 'boss') S.stars += star + 1;
   gain(G, res.reward);
@@ -7343,7 +7350,7 @@ function title() {
   </section>`;
 }
 ACT.pick = d => { SEL.lead = d.id; title(); };
-ACT.resume = () => { G = store.get(SAVE); renderTop(); mapScreen(); };
+ACT.resume = () => { G = store.get(SAVE); if (G.act >= 5) maxAll(G); renderTop(); mapScreen(); };
 ACT.start = () => {
   G = newRun(SEL.lead, (Math.random() * 2 ** 31) | 0); saveRun(); renderTop(); mapScreen();
   const c = CHARS[G.lead];
@@ -7381,7 +7388,7 @@ function mapScreen() {
       <article class="panel notepanel" style="--c:${TEMPERS[lead.temper].color}">
         <header><img src="${faceURL(G.lead)}" alt=""><div><p class="eyebrow">확인 노트</p><h3>${lead.name} ${pips(G.party[0].stage)} <small>${STAGES[G.party[0].stage].name}</small></h3></div></header>
         <ul class="notes">${lead.notes.map(n => `<li class="${G.notes[n.id] ? 'done' : ''}"><i></i><div>${n.text}${G.notes[n.id] ? `<q>${n.story}</q>` : ''}</div></li>`).join('')}</ul>
-        <p class="hintline">노트를 채울 때마다 성장 재화 ${REWARD.note}개와 ${lead.name}의 한마디를 얻어요.</p>
+        <p class="hintline">확인 노트는 5구간까지의 전투에서만 채워져요. 노트를 채울 때마다 성장 재화 ${REWARD.note}개와 ${lead.name}의 한마디를 얻어요.</p>
       </article>
       <article class="panel">
         <header><div><p class="eyebrow">파티 ${G.party.length}/6</p><h3>${syn.bonus ? `${tp(syn.temper)} ${syn.count}명 · 체력·피해 +${pc(syn.bonus)}` : '성격 시너지 없음'}</h3></div><span class="small">휴게실에서 강화</span></header>
@@ -7503,8 +7510,21 @@ function recruitScreen() {
           <button class="btn" data-a="recruit" data-id="${id}">${c.name} 영입</button></article>`; }).join('')}</div></section>`;
   };
   ACT.tpick = d => { pick[d.id] = d.t; draw(); };
-  ACT.recruit = d => { const c = CHARS[d.id]; G.act--; recruit(G, d.id, pick[d.id]); G.act++; G.pending = null; G.cands = null; saveRun(); sfx('grow'); toast(`<b>${c.name}</b> 합류! “${c.join}”`); mapScreen(); };
+  ACT.recruit = d => { const c = CHARS[d.id]; G.act--; recruit(G, d.id, pick[d.id]); G.act++; if (G.act >= 5) { maxAll(G); toast('마지막 구간이에요. <b>모두 어사이드 2단계</b>가 됐어요.'); } G.pending = null; G.cands = null; saveRun(); sfx('grow'); toast(`<b>${c.name}</b> 합류! “${c.join}”`); mapScreen(); };
   draw();
+}
+
+/* 파츠 회차의 비교: 마지막 덱에서 픽업 사도만 경쟁 사도로 바꿔, 마지막 보스(★1)에게 60초 동안 준 덱 전체 피해를 30판 평균으로 견준다 */
+function deckDamage(party, n = 30) {
+  let sum = 0;
+  for (let i = 0; i < n; i++) { const b = new Battle({ allies: partyUnits(party), waves: buildEncounter(5, 'boss', null, 0, null, null, 1000).waves, headless: true, seed: 7001 + i }); let k = 0; while (!b.over && k++ < 1800) b.step(1 / 30); sum += b.allies.reduce((s, u) => s + u.st.dmg, 0); }
+  return sum / n;
+}
+function rivalCompare(G) {
+  const rv = CHARS[G.lead].rival; if (!rv || !CHARS[rv]) return null;
+  if (G.party.some(m => m.id === rv)) return { rival: rv, skip: true };
+  const alt = G.party.map((m, i) => i ? m : { id: rv, stage: 3, temper: CHARS[rv].temper === 'prism' ? m.temper : CHARS[rv].temper });
+  return { rival: rv, mine: deckDamage(G.party), theirs: deckDamage(alt) };
 }
 
 /* ── 결과 리포트 ── */
@@ -7512,6 +7532,7 @@ function endScreen(win) {
   const S = G.stats, lead = CHARS[G.lead], m = G.party[0], notes = lead.notes.filter(n => G.notes[n.id]), syn = partySynergy(G);
   G.done = win ? 'win' : 'lose'; store.set(SAVE, null);
   const r = REC[G.lead] = REC[G.lead] || { clears: 0, stars: 0, notes: 0 }; if (win) r.clears++; r.stars = Math.max(r.stars, S.stars); r.notes = Math.max(r.notes, notes.length); store.set(SAVE_R, REC);
+  const cmp = win ? rivalCompare(G) : null, cmpMax = cmp && !cmp.skip ? Math.max(cmp.mine, cmp.theirs, 1) : 1;
   const dShare = S.dmg ? S.leadDmg / S.dmg : 0, tShare = S.taken ? S.leadTaken / S.taken : 0, hShare = S.heal ? S.leadHeal / S.heal : 0;
   const head = lead.role === 'dealer' ? `파티 피해의 <b>${pc(dShare)}</b>를 ${lead.name} 혼자 냈어요.` : lead.role === 'tank' ? `파티가 받은 피해의 <b>${pc(tShare)}</b>를 ${lead.name}가 받아 냈어요.` : `파티 회복·보호막의 <b>${pc(hShare)}</b>가 ${lead.name}에게서 나왔어요.`;
   renderTop();
@@ -7525,6 +7546,10 @@ function endScreen(win) {
     <article class="panel"><p class="eyebrow">키울수록 달라진 비중</p><h3>전투마다 ${lead.name}가 ${lead.role === 'tank' ? '낸' : '낸'} 피해 비중</h3>
       <div class="spark">${S.log.map(l => `<i class="${l.type}" style="height:${Math.max(4, l.share * 100)}%" title="${ACTS[l.act].name} ${NODE[l.type]} ${pc(l.share)}"></i>`).join('') || '<span class="small">기록된 전투가 없어요.</span>'}</div>
       <p class="small">막대 하나가 전투 한 번. 왼쪽은 혼자였던 1구간, 오른쪽으로 갈수록 동료가 늘어요. 진한 막대는 보스전.</p></article>
+    ${cmp ? `<article class="panel"><p class="eyebrow">같은 자리에 ${CHARS[cmp.rival].name}를 세웠다면</p>${cmp.skip ? `<p class="small">${CHARS[cmp.rival].name}가 이미 덱에 있어서 이 비교는 보여 주지 않아요.</p>` : `<h3>마지막 보스에게 60초 동안 준 덱 전체 피해 <small>30판 평균</small></h3>
+      <div class="meter"><div class="mrow cmp lead"><span class="mwho"><img src="${faceURL(G.lead)}" alt="">${lead.name}를 넣은 덱</span><span class="mbar d"><i style="width:${cmp.mine / cmpMax * 100}%"></i><b>${Math.round(cmp.mine).toLocaleString()}</b></span></div>
+      <div class="mrow cmp"><span class="mwho"><img src="${faceURL(cmp.rival)}" alt="">${CHARS[cmp.rival].name}를 넣은 덱</span><span class="mbar d"><i style="width:${cmp.theirs / cmpMax * 100}%"></i><b>${Math.round(cmp.theirs).toLocaleString()}</b></span></div></div>
+      <p class="small">내 마지막 덱에서 ${lead.name}만 ${CHARS[cmp.rival].name}로 바꿔 자동으로 계산했어요. 프로토타입의 수치이고 게임의 실제 값이 아니에요.</p>`}</article>` : ''}
     <div class="underm">
       <article class="panel notepanel"><p class="eyebrow">확인 노트 ${notes.length}/3</p><h3>${STAGES[m.stage].name}까지 키웠어요 ${pips(m.stage)}</h3><ul class="notes">${lead.notes.map(n => `<li class="${G.notes[n.id] ? 'done' : ''}"><i></i><div>${n.text}${G.notes[n.id] ? `<q>${n.story}</q>` : ''}</div></li>`).join('')}</ul></article>
       <article class="panel"><p class="eyebrow">함께한 파티</p><h3>${syn.bonus ? `${TEMPERS[syn.temper].name} ${syn.count}명 시너지` : '시너지 없이 완주'}</h3><div class="pchips">${G.party.map(x => `<span class="pchip" style="--c:${TEMPERS[x.temper].color}"><img src="${faceURL(x.id)}" alt=""><span>${CHARS[x.id].name}</span>${pips(x.stage)}</span>`).join('')}</div>
@@ -7543,6 +7568,7 @@ ACT.help = () => modal(`<p class="eyebrow">도움말</p><h2>한 판의 규칙</h
   <div><h4>성격 상성</h4><p>${tp('ember')} → ${tp('sun')} → ${tp('frost')} → ${tp('ember')} 순으로 강하고, ${tp('gale')} ↔ ${tp('shade')}는 서로에게 강해요. 유리하면 피해 ×${AFF_GOOD}, 불리하면 ×${AFF_BAD}. 발밑 그림자 색이 그 유닛의 성격이에요.</p></div>
   <div><h4>성격 시너지</h4><p>같은 성격이 2 · 4 · 6명이면 아군 전원의 체력과 주는 피해가 +20 · 40 · 70%.</p></div>
   <div><h4>성장</h4><p>${STAGES.map((s, i) => `<b>${s.name}</b>${i < 3 ? ` (다음 단계 성장 재화 ${s.cost})` : ''}: ${s.note}`).join('<br>')}</p></div>
+  <div><h4>마지막 구간</h4><p>적의 강함은 구간마다 정해져 있고, 파티에 맞춰 바뀌지 않아요. 마지막 구간에 들어서면 모두 <b>어사이드 2단계</b>가 돼요. 확인 노트는 5구간까지의 전투에서만 채워져요.</p></div>
   <div><h4>성장 재화</h4><p>전투 승리, 보스(별을 높게 고를수록 많이), 이벤트 선물, 확인 노트 달성으로 얻어요. 쓸 곳은 성장뿐이에요.</p></div></div>
   <button class="btn" data-a="close">닫기</button>`, 'wide');
 
