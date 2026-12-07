@@ -475,46 +475,32 @@
       <tr><td>운영</td><td>테마극장 기간에 연다. 업적 보상만 준다</td><td>교환 재화를 주지 않아 숙제가 되지 않게 한다</td></tr>
     </table></div>
     <h3>06.6 프로토타입</h3>
-    <p>아래 프로토타입은 이전 형태로 만든 것이다. 픽업 사도 혼자 시작해 동료를 영입하고 판 안에서 키우는 구조여서, 지금 제안인 파티 단위 체험과는 형태가 다르다. 전투 규칙과 사도 61명의 자료는 그대로 쓸 수 있어 남겨 둔다.</p>
     <div class="proto">
-      <p><b>「별빛 리허설 · 트릭컬 이식판」</b> — 이전 형태의 구조를 브라우저에서 한 판 해 볼 수 있게 만들었다.</p>
-      <a class="btn" href="https://claude.ai/artifact/WVPRyjKfb78dhGjnh7FEPf">프로토타입 해 보기</a>
+      <p><b>「픽업 사도 파티 체험」</b> — 같은 보스를 두 덱으로 차례로 싸워 보고 차이를 비교하는 구조를 브라우저에서 해 볼 수 있게 만들었다.</p>
+      <a class="btn" href="https://claude.ai/artifact/DWkP3CP1mEZXSPW76D1w6o">프로토타입 해 보기</a>
       <ol>
-        <li>픽업 사도(아이리스) 한 명으로 한 판을 시작한다.</li>
-        <li>구간마다 전투 · 상점 · 이벤트 칸 두 개를 골라 지나며 성장 재화를 모은다.</li>
-        <li>보스 앞 휴게실에서 누구를 키울지 정한다. 성장은 3성 → 스킬 레벨 상승 → 5성 → 어사이드 2단계의 네 단계다.</li>
-        <li>보스를 이기면 세 명 중 한 명을 동료로 영입한다. 1~5구간에서 다섯 명이 합류한다.</li>
-        <li>6구간의 마지막 보스를 넘으면, 아이리스가 판 전체에서 낸 피해 비중과 전투별 변화를 결과 화면으로 본다.</li>
+        <li>회차를 고른다. 엔진 회차(에르핀(왕도)), 파츠 회차(아이리스), 저격 회차(리뉴아) 세 가지다.</li>
+        <li>두 덱이 주어진다. 사도는 모두 다 키운 상태이고, 화면 위에 그 육성 상태를 적어 둔다.</li>
+        <li>먼저 한 덱으로, 다음에 다른 덱으로 같은 보스와 60초씩 싸운다. 전투는 자동이다.</li>
+        <li>두 전투가 끝나면 덱 전체 피해와 사도별 피해를 나란히 보여 주고, 달라진 것을 글로 적어 준다.</li>
+        <li>30판씩 돌린 평균, 중앙값, 최고, 최저도 볼 수 있다.</li>
       </ol>
-      <p>전투와 스킬은 모두 자동이다. 유저가 정하는 것은 갈 칸, 영입할 동료, 키울 사도의 세 가지다. 화면 아래에는 "주연 노트"가 있다. "받는 피해 증가가 걸린 대상에게 고학년 스킬 사용", "한 전투에서 저학년 스킬 4회 사용", "어사이드 2단계에서 고학년 스킬 사용"처럼 아이리스를 키우고 조합을 맞춰야 채워지는 확인 항목이다. 아이리스를 키울 이유를 보상이 아니라 "직접 확인해 볼 것"으로 주려는 장치다.</p>
       <div class="shots">
-        <figure><a href="img/sl-map.jpg" target="_blank" rel="noopener"><img src="img/sl-map.jpg" alt="프로토타입 화면: 여섯 구간의 지도와 주연 노트, 파티 구성이 한 화면에 보인다" loading="lazy"></a><figcaption>구간 지도. 아래에 주연 노트와 파티가 보인다</figcaption></figure>
-        <figure><a href="img/sl-battle.jpg" target="_blank" rel="noopener"><img src="img/sl-battle.jpg" alt="프로토타입 화면: 아이리스와 동료 세 명이 자동으로 싸운다" loading="lazy"></a><figcaption>전투는 자동으로 진행된다</figcaption></figure>
-        <figure><a href="img/sl-win.jpg" target="_blank" rel="noopener"><img src="img/sl-win.jpg" alt="프로토타입 화면: 전투가 끝나면 사도별 피해량과 아이리스의 피해 비중이 나온다" loading="lazy"></a><figcaption>전투마다 아이리스의 피해 비중을 보여 준다</figcaption></figure>
-        <figure><a href="img/sl-rest.jpg" target="_blank" rel="noopener"><img src="img/sl-rest.jpg" alt="프로토타입 화면: 휴게실에서 성장 재화로 사도를 한 단계씩 키운다" loading="lazy"></a><figcaption>보스 앞 휴게실에서 누구를 키울지 정한다</figcaption></figure>
-        <figure><a href="img/sl-boss.jpg" target="_blank" rel="noopener"><img src="img/sl-boss.jpg" alt="프로토타입 화면: 보스 칸에서 난이도를 별 하나에서 셋 중에 고른다" loading="lazy"></a><figcaption>보스는 난이도를 골라 도전한다</figcaption></figure>
-        <figure><a href="img/sl-recruit.jpg" target="_blank" rel="noopener"><img src="img/sl-recruit.jpg" alt="프로토타입 화면: 영입할 동료 세 명 중 한 명을 고른다. 아이리스와의 조합 이유가 적혀 있다" loading="lazy"></a><figcaption>보스를 넘으면 동료 한 명을 영입한다</figcaption></figure>
+        <figure><a href="img/pt2-decks.jpg" target="_blank" rel="noopener"><img src="img/pt2-decks.jpg" alt="프로토타입 화면: 뮤트를 넣은 덱과 아이리스를 넣은 덱이 나란히 놓여 있다" loading="lazy"></a><figcaption>한 자리만 바꾼 두 덱</figcaption></figure>
+        <figure><a href="img/pt2-fight.jpg" target="_blank" rel="noopener"><img src="img/pt2-fight.jpg" alt="프로토타입 화면: 보스에게 준 누적 피해와 여섯 사도의 체력, SP, 사용한 스킬이 보인다" loading="lazy"></a><figcaption>전투는 자동으로 진행된다</figcaption></figure>
+        <figure><a href="img/pt2-result.jpg" target="_blank" rel="noopener"><img src="img/pt2-result.jpg" alt="프로토타입 화면: 두 덱의 사도별 피해를 나란히 놓고 달라진 것을 적어 준다" loading="lazy"></a><figcaption>결과 비교와 30판 평균</figcaption></figure>
       </div>
-      <p class="note">화면을 누르면 크게 볼 수 있다. 직접 만든 프로토타입을 캡처한 것이다. 사도 초상화와 전투 배경은 게임 이미지를 내려받아 프로토타입 안에 넣은 것이다.<sup><a href="#n25">25</a></sup></p>
-      <figure class="card" style="margin-top:14px">
-        <div class="bars">
-          <h4>마지막 보스전에서 아이리스가 낸 피해 비중 (자동 플레이 200판, 보스 난이도 ★3)</h4>
-          <div class="row"><div class="lab">한 번도 키우지 않음<span>38%</span></div><div class="track"><div class="fill soft" style="width:38%;opacity:.5"></div></div></div>
-          <div class="row"><div class="lab">동료만 키움 (아이리스는 그대로)<span>29%</span></div><div class="track"><div class="fill" style="width:29%;opacity:.7"></div></div></div>
-          <div class="row"><div class="lab">아이리스부터 키움<span>60%</span></div><div class="track"><div class="fill" style="width:60%"></div></div></div>
-        </div>
-        <figcaption>아이리스를 키우지 않고 동료만 키우면 아이리스의 몫은 오히려 줄어든다.</figcaption>
-      </figure>
+      <p class="note">화면을 누르면 크게 볼 수 있다. 직접 만든 프로토타입을 캡처한 것이다. 사도 초상화는 게임 이미지를 내려받아 프로토타입 안에 넣은 것이다.<sup><a href="#n25">25</a></sup></p>
       <div class="tw"><table class="num">
-        <tr><th>자동 플레이 200판 (★3)</th><th>완주율</th><th>마지막 보스 처치 시간</th><th>아이리스 피해 비중 (마지막 보스)</th><th>주연 노트 (3개 중)</th></tr>
-        <tr><td>한 번도 키우지 않음</td><td>96%</td><td>약 24초</td><td>38%</td><td>평균 1.2개</td></tr>
-        <tr><td>동료만 키움</td><td>97%</td><td>약 24초</td><td>29%</td><td>평균 1.2개</td></tr>
-        <tr><td>아이리스부터 키움</td><td>100%</td><td>약 20초</td><td>60%</td><td>평균 2.0개</td></tr>
+        <tr><th>회차 (30판 평균, 60초 동안 낸 덱 전체 피해)</th><th>먼저 싸운 덱</th><th>다음에 싸운 덱</th><th>차이</th></tr>
+        <tr><td>엔진 · 에르핀(왕도): 맞지 않는 동료와 / 맞는 파츠와</td><td>34,894</td><td>75,811</td><td>+117%</td></tr>
+        <tr><td>파츠 · 아이리스: 뮤트를 넣은 덱 / 아이리스를 넣은 덱</td><td>71,224</td><td>83,294</td><td>+17%</td></tr>
+        <tr><td>저격 · 리뉴아: 란을 넣은 덱 / 리뉴아를 넣은 덱</td><td>36,875</td><td>65,918</td><td>+79%</td></tr>
       </table></div>
-      <p>자동 플레이는 무작위로 칸을 고르고, 휴게실에서 살 수 있는 만큼 키우는 단순한 규칙으로 돌렸다. 세 조건을 가르기 위해 상점과 이벤트의 성장은 쓰지 않았다. 이 프로토타입에서 성장은 완주 여부를 거의 바꾸지 않는다. 키우지 않아도 200판 중 96%가 끝까지 간다. 적의 체력과 공격력이 파티의 평균 능력치에 맞춰 정해지기 때문이다. 파티를 키우면 적도 같이 강해진다. 달라지는 것은 아이리스의 몫이다. 마지막 보스전에서 아이리스가 낸 피해는 키우지 않으면 파티의 38%, 동료만 키우면 29%, 아이리스부터 키우면 60%다. 주연 노트도 평균 1.2개에서 2.0개로 늘어난다.</p>
-      <p>이 결과는 두 가지로 읽힌다. 좋은 쪽은, 져서 막히는 일이 드물어 누구나 다 키운 모습까지 간다는 점이다. 아쉬운 쪽은, 키우지 않아도 깨지므로 "키워야 할 이유"가 승패에서는 나오지 않는다는 점이다. 지금은 그 이유를 피해 비중 표시와 주연 노트가 맡고 있다. 그것으로 충분한지는 사람이 해 봐야 알 수 있다. 자동 규칙의 결과이므로 재미와 체감에 대해서는 아무것도 말해 주지 않는다.</p>
-      <p class="note">아직 넣지 않은 것: 업적 보상, 아이리스의 뿌듯함(강화 저학년)과 공격력 1위 대상 지정. 방어 계산식과 성장 단계별 배율(스킬 피해 +40%, 능력치 1.3배, 어사이드 2단계 스킬 피해 +100%)은 시연용으로 정한 값이며 게임의 실제 수치가 아니다.</p>
+      <p>엔진 회차에서는 같은 에르핀(왕도)가 같은 육성 상태인데도, 동료에 따라 혼자 낸 피해가 한 판에서 약 3만에서 약 5만 9천으로 달라졌다. 파츠 회차에서는 아이리스를 넣자 덱 전체 피해가 올랐는데, 안을 보면 에르핀(왕도)의 피해는 오히려 7 ~ 8% 줄었고, 아이리스가 직접 낸 피해와 나머지 동료의 피해가 그보다 더 늘었다. 한 자리를 바꾸면 그 자리만 달라지는 것이 아니라는 점이 결과 화면에 보인다.</p>
+      <p class="note">이 숫자는 프로토타입의 계산으로 나온 것이고 게임의 실제 결과가 아니다. 전투 계산식, 사도의 수치, 보스는 시연용으로 정했다. 02.3에 적은 유저의 30판 통계에서는 중앙값이 뮤트 쪽이 높았다. 저격 회차의 리뉴아와 보스(주기적으로 받는 피해를 줄이는 강화 효과를 두른다)는 임시로 고른 예시다. 아직 넣지 않은 것: 업적 보상, 전투 연출.</p>
     </div>
+    <p class="note">이전 형태로 만든 프로토타입도 남겨 둔다. 픽업 사도 혼자 시작해 동료를 영입하고 판 안에서 키우는 구조다: <a href="https://claude.ai/artifact/WVPRyjKfb78dhGjnh7FEPf">「별빛 리허설 · 트릭컬 이식판」</a>. 자동 플레이 200판에서 아이리스의 피해 비중은 한 번도 키우지 않으면 38%, 동료만 키우면 29%, 아이리스부터 키우면 60%였다.</p>
   </section>
 
   <section id="c7">
@@ -526,7 +512,7 @@
       <tr><td>모집 전에 판단 근거를 직접 경험한다</td><td>체험한 유저와 하지 않은 유저의 픽업 참여율 차이</td></tr>
       <tr><td>모집이 육성으로 이어진다</td><td>모집한 유저 중 그 사도의 육성을 시작한 비율</td></tr>
       <tr><td>픽업 기간에 콘텐츠를 이용한다</td><td>픽업 기간 중 플레이율</td></tr>
-      <tr><td>한 자리를 바꾼 차이를 느낀다</td><td>두 덱을 차례로 써 본 뒤 "무엇이 달라졌는가" 응답 (5명). 새 형태의 프로토타입이 필요하다</td></tr>
+      <tr><td>한 자리를 바꾼 차이를 느낀다</td><td>프로토타입에서 두 덱을 차례로 써 본 뒤 "무엇이 달라졌는가" 응답 (5명)</td></tr>
     </table></div>
     <p>프로토타입에서 먼저 잴 수 있는 것도 있다. 아이리스의 첫 저학년 발동 시간, 저학년과 강화 저학년의 발동 횟수, 뿌듯함이 유지된 시간, 정령 꼬임 추가 피해량, 아이리스의 총 피해량, 마지막 보스 처치 시간이다. SP를 주는 동료의 기여는 따로 재지 않고, 같은 조건에서 파티만 바꿨을 때 아이리스의 피해량이 얼마나 달라지는지로 읽는다. 아직 재지 않았다.</p>
     <h3>07.2 예상 반론과 한계</h3>
@@ -572,7 +558,7 @@
       <li id="n22"><a href="https://namu.wiki/w/%EB%B8%8C%EB%9D%BC%EC%9A%B4%EB%8D%94%EC%8A%A4%ED%8A%B8%202">나무위키 브라운더스트2</a>. 비교 표는 나무위키와 커뮤니티 공략 기준이며, "확인 전" 표시는 직접 플레이로 확인하기 전인 항목이다.</li>
       <li id="n23">아이리스와 에르핀(왕도)의 스킬 문구는 한국판 3성 사도 스킬을 직접 정리한 자료 기준이다. <a href="https://www.trickcal.com/revive/intro/iris">공식 소개 페이지</a></li>
       <li id="n24">게임 이미지: <a href="https://play.google.com/store/apps/details?id=com.epidgames.trickcalrevive&hl=ko">Google Play 「트릭컬 리바이브」 스토어 페이지</a>에 에피드게임즈가 올린 소개 이미지 (2026-12-03 확인). 저작권은 에피드게임즈에 있다.</li>
-      <li id="n25">프로토타입 안의 사도 초상화 61장은 팬이 만든 스킬 안내 저장소(GitHub, mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8)에서, 전투 배경 6장은 note.com에 올라온 게시물에서 내려받아 크기를 줄여 넣었다 (2026-12-03). 원작 그림의 권리는 에피드게임즈에 있으며, 사용 허락을 받은 것은 아니다.</li>
+      <li id="n25">프로토타입 안의 사도 초상화 61장은 팬이 만든 스킬 안내 저장소(GitHub, mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8)에서, 전투 배경 6장은 note.com에 올라온 게시물에서 내려받아 크기를 줄여 넣었다 (2026-12-03). 새 프로토타입 「픽업 사도 파티 체험」은 그 초상화 가운데 14장만 쓰고 전투 배경은 쓰지 않는다. 원작 그림의 권리는 에피드게임즈에 있으며, 사용 허락을 받은 것은 아니다.</li>
       <li id="n26">편성 비중: <a href="https://trickcalrecord.pages.dev/">트릭컬 레코드</a>의 차원 대충돌 시즌별 집계(2023-12 ~ 2026-10, 43개 시즌)를 반기별로 직접 평균한 값이다. 폴랑은 2025년 상반기 53%, 2026년 하반기 1%. 상위 300명의 편성만 본 것이라 일반 유저의 편성과는 다를 수 있다.</li>
     </ol>
   </footer>

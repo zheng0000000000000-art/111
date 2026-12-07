@@ -1,0 +1,72 @@
+<title>파티 체험 프로토타입</title>
+<style>
+  :root { --bg: #f4f6f3; --surface: #ffffff; --ink: #1b2420; --sub: #5d6a63; --line: #dbe3dc; --accent: #2c7a4d; --accent-soft: #e4f1e8; --pick: #7a2f5c; --pick-soft: #f6e8f0; --hp: #3f9d63; --sp: #3d7fc4; --track: #e8ede9 }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #121815; --surface: #1a221e; --ink: #e8efe9; --sub: #9fb0a6; --line: #2c3a32; --accent: #6cc48e; --accent-soft: #1d3327; --pick: #e19cc4; --pick-soft: #35202c; --hp: #58b97e; --sp: #6aa5e6; --track: #26312b; color-scheme: dark } }
+  :root[data-theme="dark"] { --bg: #121815; --surface: #1a221e; --ink: #e8efe9; --sub: #9fb0a6; --line: #2c3a32; --accent: #6cc48e; --accent-soft: #1d3327; --pick: #e19cc4; --pick-soft: #35202c; --hp: #58b97e; --sp: #6aa5e6; --track: #26312b; color-scheme: dark }
+  * { box-sizing: border-box } html { -webkit-text-size-adjust: 100% }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; font-size: 15px; line-height: 1.6 }
+  main { max-width: 920px; margin: 0 auto; padding: 22px 16px 60px; display: grid; gap: 16px }
+  h1 { font-size: 24px; margin: 0; line-height: 1.3 } h2 { font-size: 18px; margin: 0 0 10px } h3 { font-size: 15px; margin: 0 }
+  p { margin: 0 0 6px } .sub { color: var(--sub); font-size: 13.5px } button { font: inherit; color: inherit; cursor: pointer }
+  .grown { display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700 }
+  #tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
+  .tab { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0 }
+  .tab img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: top; flex: none; background: var(--track) }
+  .tab span { display: grid; min-width: 0 } .tab i { font-style: normal; font-size: 12px; color: var(--sub) } .tab b { font-size: 14.5px; overflow-wrap: anywhere }
+  .tab.on { border: 2px solid var(--pick); background: var(--pick-soft) } .tab.on i { color: var(--pick) }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px }
+  #decks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+  .deck { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px }
+  .dh { display: flex; gap: 8px; align-items: baseline; margin-bottom: 8px } .ord { font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 1px 8px; border-radius: 999px }
+  .faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px }
+  .f { border: 1px solid var(--line); border-radius: 10px; padding: 6px 4px; text-align: center; display: grid; justify-items: center; gap: 1px; min-width: 0 }
+  .f img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; object-position: top; background: var(--track) } .f b { font-size: 12.5px; line-height: 1.3; overflow-wrap: anywhere } .f i { font-style: normal; font-size: 11px; color: var(--sub) }
+  .f.swap { border: 2px dashed var(--pick) } .f.pick { border: 2px solid var(--pick); background: var(--pick-soft) }
+  #action { display: flex; flex-wrap: wrap; gap: 8px }
+  .go { background: var(--accent); color: var(--bg); border: 0; font-weight: 700; padding: 11px 18px; border-radius: 10px } .go.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent) } .go:disabled { opacity: .6 }
+  button:focus-visible { outline: 3px solid var(--pick); outline-offset: 2px }
+  .bh { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 10px }
+  .ctl { display: flex; gap: 4px; align-items: center; font-size: 13px; color: var(--sub) } .ctl button { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 3px 9px; font-size: 13px } .ctl button.on { border-color: var(--accent); color: var(--accent); font-weight: 700 }
+  .boss { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px }
+  .bn { display: flex; gap: 10px; align-items: baseline; min-height: 24px } #bsay { color: var(--sub); font-size: 13px }
+  .tot { display: flex; align-items: baseline; gap: 10px } .tot i { font-style: normal; font-size: 12.5px; color: var(--sub) } .tot b { font-size: 30px; font-variant-numeric: tabular-nums; line-height: 1.2 }
+  .time { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; margin-top: 6px } #tbar { height: 100%; width: 0; background: var(--sub); border-radius: 4px }
+  .tl { display: flex; justify-content: space-between; font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums }
+  .units { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px }
+  .u { border: 1px solid var(--line); border-radius: 10px; padding: 6px 5px; display: grid; justify-items: center; gap: 3px; position: relative; min-width: 0 }
+  .u.pick { border: 2px solid var(--pick); background: var(--pick-soft) } .u.down { opacity: .4 }
+  .u img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; object-position: top; background: var(--track) } .u b { font-size: 12px; line-height: 1.3; text-align: center; overflow-wrap: anywhere }
+  .bar { width: 100%; height: 5px; border-radius: 3px; background: var(--track); overflow: hidden } .bar div { height: 100%; border-radius: 3px } .hp div { background: var(--hp) } .sp div { background: var(--sp) }
+  .u em { font-style: normal; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--sub) }
+  .say { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); max-width: 130%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--ink); color: var(--bg); opacity: 0; transition: opacity .15s; pointer-events: none; z-index: 1 }
+  .say.show { opacity: 1 } .say.ult { background: var(--pick); color: var(--bg); font-weight: 700 }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px } .col { min-width: 0 } .big { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 2px 0 8px }
+  .row { display: grid; grid-template-columns: 5.2em 1fr auto; gap: 8px; align-items: center; padding: 3px 0; font-size: 13px }
+  .row .nm { overflow-wrap: anywhere; line-height: 1.3 } .track { height: 12px; background: var(--track); border-radius: 4px; overflow: hidden } .track div { height: 100%; background: var(--sub); border-radius: 0 4px 4px 0 }
+  .row.pick .track div { background: var(--pick) } .row.pick .nm { font-weight: 700; color: var(--pick) } .row.swap .nm { font-weight: 700 }
+  .row .v { font-variant-numeric: tabular-nums; text-align: right; min-width: 5.6em } .row .v i { font-style: normal; color: var(--sub); margin-left: 5px; font-size: 12px }
+  .notes { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px } .notes ul { margin: 6px 0 8px; padding-left: 1.2em } .notes li { margin: 3px 0 }
+  .tw { overflow-x: auto; margin-top: 8px } table { border-collapse: collapse; width: 100%; font-size: 13.5px } th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap } th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 8em } th { color: var(--sub); font-weight: 700; font-size: 12.5px }
+  footer { color: var(--sub); font-size: 12.5px; border-top: 1px solid var(--line); padding-top: 12px }
+  [hidden] { display: none !important }
+  @media (max-width: 640px) { #decks, .cols { grid-template-columns: 1fr } .units { grid-template-columns: repeat(3, 1fr); row-gap: 14px } #tabs { grid-template-columns: 1fr } .tot b { font-size: 26px } }
+  @media (prefers-reduced-motion: reduce) { .say { transition: none } }
+</style>
+<main>
+  <header>
+    <h1>픽업 사도 파티 체험 · 프로토타입</h1>
+    <p class="sub">픽업 사도를 덱에 넣어, 같은 보스를 두 덱으로 차례로 싸워 보고 차이를 본다. 전투는 자동이다.</p>
+    <span class="grown" id="grown"></span>
+  </header>
+  <div id="tabs" role="tablist" aria-label="회차"></div>
+  <div class="panel" id="intro"></div>
+  <div id="decks"></div>
+  <div id="action"></div>
+  <div class="panel" id="stage" hidden></div>
+  <div class="panel" id="result" hidden></div>
+  <footer>
+    <p>자주색 테두리가 픽업 사도, 점선 테두리가 바꾼 자리다. 막대는 초록이 체력, 파랑이 SP다.</p>
+    <p>전투 계산식, 사도의 수치, 보스는 시연용으로 정한 것이며 게임의 실제 수치가 아니다. 엔진, 파츠, 저격의 구분은 만든 사람의 생각이고 회사의 분류가 아니다. 저격 회차의 사도와 보스는 임시로 골랐다.</p>
+    <p>사도 초상화는 팬이 만든 스킬 안내 저장소(GitHub, mediate1082/Trickal-Revive-Skill-Guide-Beta-0.8)에서 내려받아 줄인 것이다. 트릭컬 리바이브와 사도의 권리는 에피드게임즈에 있다.</p>
+  </footer>
+</main>
