@@ -203,6 +203,19 @@ b { font-weight: 700; } .small { font-size: 13px; color: var(--ink2); } s { text
 
 .node.rest {border-radius:14px;} .node.open.rest {color:#267e65;} .restroom .mlist {width:100%;} .restroom .btn.big {align-self:flex-end;}
 
+/* 타이틀 화면 */
+#top.bare .logo { visibility: hidden; }
+.splash { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center; color: #fff; padding-block: 24px; }
+.splash .eyebrow { color: var(--gold); letter-spacing: .18em; }
+.gamelogo { font-family: var(--disp); font-weight: 400; font-size: clamp(56px, 14vw, 128px); line-height: 1; color: var(--gold); letter-spacing: .02em; text-shadow: 0 5px 0 var(--gold-d), 0 13px 0 rgba(0,0,0,.35); display: flex; align-items: center; gap: .18em; }
+.gamelogo i { width: .5em; height: .5em; background: var(--coral); clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 60%, 80% 100%, 50% 76%, 20% 100%, 30% 60%, 0 38%, 38% 36%); filter: drop-shadow(0 4px 0 rgba(0,0,0,.3)); }
+.slots { display: flex; gap: 10px; align-items: center; }
+.slots img, .slots span { width: clamp(40px, 9vw, 60px); aspect-ratio: 1; border-radius: 16px; }
+.slots img { border: 3px solid var(--gold); background: #fff; object-fit: cover; animation: bob 3s ease-in-out infinite; }
+.slots span { border: 2px dashed rgba(255,255,255,.35); display: grid; place-items: center; font-family: var(--disp); font-size: 20px; color: rgba(255,255,255,.45); }
+.splash .lede { max-width: 30em; }
+.splash .fine { font-size: 12px; opacity: .6; }
+
 </style>
 <div id="app">
   <header id="top"></header>
@@ -7277,6 +7290,7 @@ const ICON = {
 
 /* ── 상단 바 ── */
 function renderTop() {
+  $('#top').classList.remove('bare');
   $('#top').innerHTML = `<button class="logo" data-a="home"><i></i>이세계 파티</button>` + (G && !G.done ? `
     <div class="tinfo"><span class="tact">${ACTS[Math.min(G.act, 5)].name}</span>${shard(G.shards)}<span class="lives" title="남은 재도전">${'<i class="on"></i>'.repeat(G.lives)}${'<i></i>'.repeat(2 - G.lives)}</span></div>` : '<div class="tinfo"></div>') +
     `<div class="tbtn"><button class="mini" data-a="help">도움말</button><button class="mini ${OPT.sound ? 'on' : ''}" data-a="sound">소리</button></div>`;
@@ -7284,7 +7298,22 @@ function renderTop() {
 ACT.sound = () => { OPT.sound = !OPT.sound; saveOpt(); renderTop(); };
 ACT.home = () => { if (CUR && !CUR.dead) return; if (G && !G.done) mapScreen(); else title(); };
 
-/* ── 타이틀: 주연 고르기 ── */
+
+/* ── 타이틀 화면 ── */
+function splash() {
+  CUR = null; renderTop(); $('#top').classList.add('bare'); const saved = store.get(SAVE);
+  $('#screen').innerHTML = `<section class="splash">
+    <p class="eyebrow">픽업 사도 체험</p>
+    <h1 class="gamelogo"><i></i>이세계 파티</h1>
+    <div class="slots" aria-label="픽업 사도 한 명으로 시작해 여섯 명이 된다"><img src="${faceURL(SEL.lead)}" alt="${CHARS[SEL.lead].name}">${'<span>?</span>'.repeat(5)}</div>
+    <p class="lede">픽업 사도 한 명으로 시작해, 다 키운 여섯 명으로 마지막 보스까지.</p>
+    <div class="row center"><button class="btn big" data-a="lobby">시작</button>${saved && !saved.done ? `<button class="btn ghost" data-a="resume">이어하기</button>` : ''}</div>
+    <p class="fine">직접 만든 프로토타입이에요. 수치는 게임의 실제 값이 아니에요.</p>
+  </section>`;
+}
+ACT.lobby = () => title();
+
+/* ── 로비: 픽업 사도 고르기 ── */
 function title() {
   CUR = null; renderTop(); const saved = store.get(SAVE), c = CHARS[SEL.lead], rec = REC[SEL.lead];
   $('#screen').innerHTML = `<section class="title">
@@ -7519,7 +7548,7 @@ ACT.help = () => modal(`<p class="eyebrow">도움말</p><h2>한 판의 규칙</h
   <div><h4>성장 재화</h4><p>전투 승리, 보스(별을 높게 고를수록 많이), 이벤트 선물, 확인 노트 달성으로 얻어요. 쓸 곳은 성장뿐이에요.</p></div></div>
   <button class="btn" data-a="close">닫기</button>`, 'wide');
 
-function boot() { { const saved = store.get(SAVE_O) || {}; OPT = {speed: [1,2,3].includes(saved.speed) ? saved.speed : 1, sound: saved.sound !== false}; } REC = store.get(SAVE_R) || {}; title(); }
+function boot() { { const saved = store.get(SAVE_O) || {}; OPT = {speed: [1,2,3].includes(saved.speed) ? saved.speed : 1, sound: saved.sound !== false}; } REC = store.get(SAVE_R) || {}; splash(); }
 
 document.addEventListener('error',e=>{const el=e.target;if(el.tagName==='IMG'&&!el.dataset.portFallback){const c=Object.values(CHARS).find(x=>x.portrait===el.getAttribute('src'));if(c){el.dataset.portFallback='1';el.src=fallbackFace(c.id);}}},true);
 
