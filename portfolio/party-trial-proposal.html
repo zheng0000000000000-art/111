@@ -121,7 +121,7 @@
   .run .st { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 10px 12px; font-size: 12.5px; line-height: 1.5; color: var(--sub) }
   .run .st b { display: block; color: var(--ink); font-size: 14px } .run .st.last { border-color: var(--turn); background: var(--turn-soft) }
   .run .dots { display: flex; gap: 3px; margin: 6px 0 } .run .dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--accent) } .run .dots i.on { background: var(--accent) } .run .dots i.host { background: var(--turn); border-color: var(--turn) }
-  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: start } .shots figure { margin: 0 } .shots img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 10px; background: #fff7ec }
+  .shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-items: start } .shots figure { margin: 0 } .shots img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 10px; background: #fff7ec }
   @media (max-width: 620px) { .tl { grid-template-columns: 1fr; } .tl li { border-top: 0; border-left: 2px solid var(--line); padding: 0 0 14px 16px } .tl li::before { top: 4px; left: -6px }
     .loop { grid-template-columns: 1fr } .loop .ar { transform: rotate(90deg); justify-self: center } .cards { grid-template-columns: 1fr } .tiles { grid-template-columns: repeat(2, 1fr) } .run { grid-template-columns: repeat(2, 1fr) } .shots { grid-template-columns: 1fr } .mx { font-size: 13px } .mx .cell { padding: 10px } }
   img.game { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line) }
@@ -493,6 +493,7 @@
         <figure><a href="img/pt2-decks.jpg" target="_blank" rel="noopener"><img src="img/pt2-decks.jpg" alt="프로토타입 화면: 뮤트를 넣은 덱과 아이리스를 넣은 덱이 나란히 놓여 있다" loading="lazy"></a><figcaption>한 자리만 바꾼 두 덱</figcaption></figure>
         <figure><a href="img/pt2-fight.jpg" target="_blank" rel="noopener"><img src="img/pt2-fight.jpg" alt="프로토타입 화면: 보스에게 준 누적 피해와 여섯 사도의 체력, SP, 사용한 스킬이 보인다" loading="lazy"></a><figcaption>전투는 자동으로 진행된다</figcaption></figure>
         <figure><a href="img/pt2-result.jpg" target="_blank" rel="noopener"><img src="img/pt2-result.jpg" alt="프로토타입 화면: 두 덱의 사도별 피해를 나란히 놓고 달라진 것을 적어 준다" loading="lazy"></a><figcaption>결과 비교와 30판 평균</figcaption></figure>
+        <figure><a href="img/pt2-snipe.jpg" target="_blank" rel="noopener"><img src="img/pt2-snipe.jpg" alt="프로토타입 화면: 저격 회차에서 모모를 넣은 덱이 싸우는 중이고, 보스 이름 옆에 기 모으기 27 / 38타가 보인다" loading="lazy"></a><figcaption>저격 회차: 보스의 기 모으기를 타수로 끊는다</figcaption></figure>
       </div>
       <p class="note">화면을 누르면 크게 볼 수 있다. 직접 만든 프로토타입을 캡처한 것이다. 사도 초상화는 게임 이미지를 내려받아 프로토타입 안에 넣은 것이다.<sup><a href="#n25">25</a></sup></p>
       <div class="tw"><table class="num">
