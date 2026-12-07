@@ -40,7 +40,7 @@
   tr:last-child td { border-bottom: 0 }
   th { font-weight: 700; color: var(--sub); font-size: 13px; white-space: nowrap; background: var(--accent-soft) }
   td:first-child { font-weight: 500; white-space: nowrap }
-  .tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); margin-left: 4px; white-space: nowrap }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); margin-left: 4px; white-space: nowrap }
   .tag.ok { background: var(--accent-soft); color: var(--accent) }
   .quote { border-left: 3px solid var(--line); padding: 2px 0 2px 14px; color: var(--sub); margin: 0 0 12px }
   .turn { background: var(--turn-soft); border-radius: 18px; padding: 28px 24px }
@@ -56,9 +56,9 @@
   .ev > b { display: block; color: var(--accent); font-size: 13px; letter-spacing: .02em; margin-bottom: 6px }
   .ev p:last-child { margin-bottom: 0 }
   .turn .ev { border-left-color: var(--turn) } .turn .ev > b { color: var(--turn) }
-  sup { font-size: 11.5px; line-height: 0; margin-left: 1px } sup a { text-decoration: none; font-weight: 700 }
+  sup { font-size: 12px; line-height: 0; margin-left: 1px } sup a { text-decoration: none; font-weight: 700 }
   footer ol { padding-left: 1.6em } footer li:target { background: var(--accent-soft) }
-  footer { color: var(--sub); font-size: 13.5px; border-top: 1px solid var(--line); padding-top: 18px }
+  footer { color: var(--sub); font-size: 13px; border-top: 1px solid var(--line); padding-top: 18px }
   footer li { margin-bottom: 4px }
   @media (max-width: 520px) { .summary div { grid-template-columns: 1fr; gap: 0 } td:first-child { white-space: normal } }
   .toc { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px }
@@ -67,7 +67,7 @@
   h3.first { margin-top: 0 } h2 .n { min-width: 1.6em }
   @media (max-width: 520px) { .toc li { grid-template-columns: 1fr; gap: 0 } }
   /* 그림과 도표 */
-  figure { margin: 6px 0 18px } figcaption { color: var(--sub); font-size: 13.5px; margin-top: 8px; line-height: 1.6 }
+  figure { margin: 6px 0 18px } figcaption { color: var(--sub); font-size: 13px; margin-top: 8px; line-height: 1.6 }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px }
   .tl { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 0 }
   .tl li { margin: 0; padding: 14px 8px 0 0; border-top: 2px solid var(--line); position: relative; font-size: 13px; line-height: 1.5 }
@@ -78,63 +78,63 @@
   .loop .box { border: 1.5px solid var(--accent); border-radius: 12px; padding: 12px 14px; background: var(--accent-soft) }
   .loop .box b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 20px } .loop .box span { font-size: 13px; color: var(--sub); line-height: 1.5; display: block }
   .loop .ar { align-self: center; color: var(--accent); font-size: 22px; line-height: 1 }
-  .loop .back { grid-column: 1 / -1; border: 1.5px dashed var(--line); border-radius: 10px; padding: 8px 14px; font-size: 13.5px; color: var(--sub); text-align: center }
+  .loop .back { grid-column: 1 / -1; border: 1.5px dashed var(--line); border-radius: 10px; padding: 8px 14px; font-size: 13px; color: var(--sub); text-align: center }
   .loop .back b { color: var(--turn) }
   .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px }
   .cards .c { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 12px; padding: 14px 16px }
   .cards .c.self { border-top-color: var(--sub) } .cards .c.now { border-top-color: var(--turn) }
-  .cards .c b { font-family: var(--font-display); font-weight: 400; font-size: 20px; display: block } .cards .c i { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--accent); display: block; margin: 2px 0 6px }
-  .cards .c.self i { color: var(--sub) } .cards .c.now i { color: var(--turn) } .cards .c span { font-size: 13.5px; color: var(--sub); line-height: 1.55; display: block }
+  .cards .c b { font-family: var(--font-display); font-weight: 400; font-size: 20px; display: block } .cards .c i { font-style: normal; font-size: 13px; font-weight: 700; color: var(--accent); display: block; margin: 2px 0 6px }
+  .cards .c.self i { color: var(--sub) } .cards .c.now i { color: var(--turn) } .cards .c span { font-size: 13px; color: var(--sub); line-height: 1.55; display: block }
   .ba { display: grid; gap: 14px }
   .ba .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px }
   .ba .row > b { grid-column: 1 / -1; font-size: 13px; color: var(--sub) }
-  .ba .st { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 10px 10px; font-size: 13.5px; line-height: 1.45; position: relative }
+  .ba .st { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 10px 10px; font-size: 13px; line-height: 1.45; position: relative }
   .ba .st i { display: block; font-style: normal; font-size: 12px; color: var(--sub); margin-top: 2px }
   .ba .st.hit { border: 1.5px solid var(--turn); background: var(--turn-soft); font-weight: 700 }
   .ba .st + .st::before { content: "\2192"; position: absolute; left: -7px; top: 50%; transform: translate(-50%, -50%); color: var(--sub); font-size: 12px; font-weight: 400 }
-  .chart svg { display: block; width: 100%; height: auto; max-width: 660px }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible }
   .chart text { font-size: 12px; fill: currentColor } .chart .ax { fill: var(--sub) } .chart .g { stroke: var(--line); stroke-width: 1 }
   .chart .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
   .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px }
   .tiers .c { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px }
-  .tiers .c > b { display: block; font-size: 14.5px } .tiers .c > span { display: block; font-size: 12.5px; color: var(--sub); margin-bottom: 4px }
+  .tiers .c > b { display: block; font-size: 14.5px } .tiers .c > span { display: block; font-size: 13px; color: var(--sub); margin-bottom: 4px }
   .tiers svg { display: block; width: 100%; max-width: 280px; height: auto } .tiers text { font-size: 13px; fill: var(--sub) } .tiers text.v { fill: currentColor; font-weight: 700 }
   .tiers .g { stroke: var(--line); stroke-width: 1 } .tiers .ln { stroke-width: 2; fill: none }
   .stair { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 6px }
   .stair .blk { align-self: end; border: 1px solid var(--accent); border-bottom: 0; border-radius: 10px 10px 0 0; background: var(--accent-soft); color: var(--accent); font-family: var(--font-display); font-size: 22px; padding: 4px 10px }
   .stair .blk.hit { border-color: var(--turn); background: var(--turn-soft); color: var(--turn) }
   .stair .lb { border-top: 2px solid var(--line); padding: 8px 4px 0 2px; font-size: 13px; line-height: 1.45 }
-  .stair .lb b { display: block } .stair .lb span { display: block; color: var(--sub); font-size: 12.5px }
+  .stair .lb b { display: block } .stair .lb span { display: block; color: var(--sub); font-size: 13px }
   .mx { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; font-size: 14px }
   .mx .h { color: var(--sub); font-size: 13px; font-weight: 700; align-self: center; padding: 4px 6px } .mx .h.top { text-align: center }
   .mx .cell { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--surface); min-height: 92px } .mx .cell b { display: block; margin-bottom: 2px } .mx .cell span { color: var(--sub); font-size: 13px; line-height: 1.5; display: block }
   .mx .cell.none { background: transparent; border-style: dashed; color: var(--sub) }
   .mx .cell.gap { border: 2px dashed var(--turn); background: var(--turn-soft) } .mx .cell.gap b { color: var(--turn) }
   .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 14px }
-  .tiles div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px } .tiles b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1.2; font-variant-numeric: tabular-nums } .tiles span { font-size: 12.5px; color: var(--sub); line-height: 1.45; display: block }
+  .tiles div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px } .tiles b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1.2; font-variant-numeric: tabular-nums } .tiles span { font-size: 13px; color: var(--sub); line-height: 1.45; display: block }
   .tiles div.hot b { color: var(--turn) }
-  .bars { display: grid; gap: 14px } .bars .row { display: grid; gap: 5px } .bars .lab { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px } .bars .lab span { color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap }
+  .bars { display: grid; gap: 14px } .bars .row { display: grid; gap: 5px } .bars .lab { display: flex; justify-content: space-between; gap: 10px; font-size: 13px } .bars .lab span { color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap }
   .bars .track { height: 14px; border-radius: 4px; background: var(--line); position: relative; overflow: hidden } .bars .fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 0 4px 4px 0 }
   .bars .fill.soft { background: var(--accent); opacity: .38 } .bars .fill.hot { background: var(--turn) }
   .bars h4 { margin: 0; font-size: 13px; color: var(--sub); font-weight: 700 }
   .run { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px }
-  .run .st { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 10px 12px; font-size: 12.5px; line-height: 1.5; color: var(--sub) }
+  .run .st { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 10px 12px; font-size: 13px; line-height: 1.5; color: var(--sub) }
   .run .st b { display: block; color: var(--ink); font-size: 14px } .run .st.last { border-color: var(--turn); background: var(--turn-soft) }
   .run .dots { display: flex; gap: 3px; margin: 6px 0 } .run .dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--accent) } .run .dots i.on { background: var(--accent) } .run .dots i.host { background: var(--turn); border-color: var(--turn) }
   .shots.two { grid-template-columns: repeat(2, 1fr) } .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: start } .shots figure { margin: 0 } .shots img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 10px; background: #fff7ec }
   @media (max-width: 620px) { .tl { grid-template-columns: 1fr; } .tl li { border-top: 0; border-left: 2px solid var(--line); padding: 0 0 14px 16px } .tl li::before { top: 4px; left: -6px }
     .loop { grid-template-columns: 1fr } .loop .ar { transform: rotate(90deg); justify-self: center } .cards { grid-template-columns: 1fr } .tiles { grid-template-columns: repeat(2, 1fr) } .run { grid-template-columns: repeat(2, 1fr) } .shots, .shots.two { grid-template-columns: 1fr } .mx { font-size: 13px } .mx .cell { padding: 10px } }
   .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
-  .duo .bx { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 12px; padding: 14px 16px; font-size: 13.5px; line-height: 1.55 }
-  .duo .bx > b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 19px; line-height: 1.35 } .duo .bx > i { display: block; font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--accent); margin: 2px 0 6px }
+  .duo .bx { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 12px; padding: 14px 16px; font-size: 13px; line-height: 1.55 }
+  .duo .bx > b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 19px; line-height: 1.35 } .duo .bx > i { display: block; font-style: normal; font-size: 13px; font-weight: 700; color: var(--accent); margin: 2px 0 6px }
   .duo .bx.hit { border-color: var(--turn); background: var(--turn-soft) } .duo .bx.hit > i { color: var(--turn) } .duo .bx.off { border-top-color: var(--sub) } .duo .bx.off > i { color: var(--sub) }
   .duo .bx ul { margin: 0; padding-left: 1.1em; color: var(--sub) } .duo .bx li { margin-bottom: 3px } .duo .bx span { color: var(--sub); display: block }
-  .duo .wide { grid-column: 1 / -1; border: 1.5px dashed var(--line); border-radius: 10px; padding: 9px 14px; font-size: 13.5px; color: var(--sub); line-height: 1.55 } .duo .wide b { color: var(--ink) }
-  .duo .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px } .duo .chips span { display: inline-block; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--ink); border-radius: 999px; padding: 2px 10px; font-size: 12.5px }
+  .duo .wide { grid-column: 1 / -1; border: 1.5px dashed var(--line); border-radius: 10px; padding: 9px 14px; font-size: 13px; color: var(--sub); line-height: 1.55 } .duo .wide b { color: var(--ink) }
+  .duo .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px } .duo .chips span { display: inline-block; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--ink); border-radius: 999px; padding: 2px 10px; font-size: 13px }
   .duo .flow { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; margin-top: 6px; color: var(--sub) } .duo .flow em { font-style: normal; border: 1px solid var(--turn); border-radius: 8px; padding: 2px 8px; color: var(--ink); background: var(--surface) }
   .tyw { overflow-x: auto } .ty { display: grid; grid-template-columns: 3.6em repeat(4, minmax(118px, 1fr)); gap: 6px; font-size: 13px; line-height: 1.5; min-width: 560px }
   .ty .hd { border: 1.5px solid var(--accent); background: var(--accent-soft); border-radius: 10px; padding: 8px 10px; font-weight: 700; position: relative }
-  .ty .hd.var { border-color: var(--turn); background: var(--turn-soft); color: var(--turn) } .ty .hd small { display: block; font-weight: 400; font-size: 11.5px; color: var(--sub) }
+  .ty .hd.var { border-color: var(--turn); background: var(--turn-soft); color: var(--turn) } .ty .hd small { display: block; font-weight: 400; font-size: 12px; color: var(--sub) }
   .ty .hd + .hd::before { content: "\2192"; position: absolute; left: -4px; top: 50%; transform: translate(-50%, -50%); color: var(--sub); font-size: 12px; font-weight: 400 }
   .ty .nm { align-self: center; font-weight: 700 } .ty .cl { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--surface) }
   .ty .cl.same { border-style: dashed; background: transparent; color: var(--sub); text-align: center } .ty .cl.key { border: 1.5px solid var(--turn); background: var(--turn-soft) }
@@ -145,6 +145,29 @@
   img.game { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line) }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 18px } .pair figure { margin: 0 }
   .hero { margin: 0 }
+
+  /* 장 구분, 카드, 화면 사진, 휴대폰 폭 표 */
+  section > h2:first-child { font-size: 28px; border-top: 1px solid var(--line); padding-top: 28px; margin-top: 16px } section > h2:first-child .n { font-size: 30px }
+  .turn-wrap > :last-child { margin-bottom: 0 }
+  .cards.five { grid-template-columns: repeat(6, 1fr) } .cards.five .c { grid-column: span 2 } .cards.five .c:nth-child(n+4) { grid-column: span 3 }
+  .cards .c.snipe { border-top-color: var(--warn) } .cards .c.snipe i { color: var(--warn) }
+  .shots .wide { grid-column: 1 / -1 } .shots { margin-bottom: 16px } .proto .shots { clear: both } p.note.above { margin: 14px 0 10px }
+  .proto .thumb { float: right; width: 240px; margin: 0 0 10px 18px } .proto .thumb img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 10px }
+  .proto th, table.stack th { white-space: normal }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shots img, :root:not([data-theme="light"]) .thumb img { filter: brightness(.88) } }
+  :root[data-theme="dark"] .shots img, :root[data-theme="dark"] .thumb img { filter: brightness(.88) }
+  @media (max-width: 620px) {
+    section > h2:first-child { font-size: 24px } section > h2:first-child .n { font-size: 26px }
+    .cards.five { grid-template-columns: 1fr } .cards.five .c, .cards.five .c:nth-child(n+4) { grid-column: auto }
+    .proto .thumb { float: none; width: auto; margin: 0 0 12px }
+    .tiers { grid-template-columns: 1fr } .chart text { font-size: 22px } .chart .mh { display: none } .chart .lj { transform: translateY(-14px) } .chart svg { margin: 8px 0 }
+    .ty { min-width: 0; grid-template-columns: 3.2em 1fr 1fr } .ty .cl.same, .ty .hd:not(.var) { display: none } .ty .hd + .hd::before { content: none }
+    th { white-space: normal } th, td { padding: 8px 10px } table { font-size: 13.5px }
+    table.stack, table.stack tbody { display: block } table.stack colgroup { display: none } table.stack tr:first-child { display: none } table.stack tr { display: block; padding: 10px 14px; border-bottom: 1px solid var(--line) } table.stack tr:last-child { border-bottom: 0 }
+    table.stack td { display: block; padding: 3px 0; border: 0; white-space: normal } table.stack td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 700; color: var(--sub) }
+    table.stack td:first-child { font-weight: 700; font-size: 15px; padding-bottom: 4px } table.stack td:first-child::before { content: none }
+    table.stack.num td { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: baseline } table.stack.num td::before { font-weight: 400; font-size: 13px } table.stack.num td:first-child { display: block }
+  }
 </style>
 
 <main>
@@ -154,7 +177,7 @@
     <div class="by">최재혁 · 2026-12-07</div>
   </header>
 
-  <figure class="hero"><img class="game" src="img/store-cute.jpg" alt="공식 스토어 이미지: 볼을 맞대고 있는 사도 세 명과 "언제나 쭈욱 늘어나는 볼따구" 문구" loading="lazy"><figcaption>게임이 스스로를 소개하는 이미지.<sup><a href="#n22">22</a></sup></figcaption></figure>
+  <figure class="hero"><img width="1280" height="720" class="game" src="img/store-cute.jpg" alt="공식 스토어 이미지: 볼을 맞대고 있는 사도 세 명과 "언제나 쭈욱 늘어나는 볼따구" 문구"><figcaption>게임이 스스로를 소개하는 이미지<sup><a href="#n22">22</a></sup></figcaption></figure>
 
   <nav class="toc" aria-label="요약과 목차">
     <p class="lead why"><b>의도</b>좋아하는 사도를 쓸 이유를, 픽업 기간 안에 직접 겪게 한다.</p>
@@ -187,7 +210,7 @@
         <li><b>2026.09</b>3주년</li>
         <li class="now"><b>2026.11</b>아이리스 픽업</li>
       </ol>
-      <figcaption>이 문서에 나오는 콘텐츠가 열린 시점.</figcaption>
+      <figcaption>이 문서에 나오는 콘텐츠가 열린 시점</figcaption>
     </figure>
     <h3>01.2 게임 구조: 모으고, 키우고, 진행한다</h3>
     <p>게임은 세 단계가 맞물려 돈다. 사도를 모집한다. 모집한 사도를 레벨, 스킬, 장비, 보드, 승급, 어사이드로 키운다. 키운 사도로 침략(메인 진행), 줘팸터, 차원 대충돌, 프론티어 같은 전투 콘텐츠와 약 2주마다 열리는 테마극장을 진행한다. 콘텐츠에서 얻은 재화가 다시 모집과 육성으로 돌아간다.</p>
@@ -201,14 +224,14 @@
         <div class="box"><b>진행</b><span>침략, 줘팸터, 차원 대충돌, 프론티어, 테마극장</span></div>
         <div class="back">진행에서 얻은 재화가 다시 모집과 육성으로 돌아간다 · <b>모집은 2주 안에 정하고, 육성은 몇 달이 걸린다</b></div>
       </div>
-      <figcaption>게임의 순환.</figcaption>
+      <figcaption>게임의 순환</figcaption>
     </figure>
     <h3>01.3 사도를 모집하는 이유: 좋아할 이유와 쓸 이유</h3>
     <p>유저가 사도를 모집하고 재화를 쓰는 동기는 두 가지다.</p>
     <ol><li>좋아할 이유: 서사, 외형, 대사</li><li>쓸 이유: 성능, 곧 그 사도가 덱에서 맡는 자리</li></ol>
     <div class="pair">
-      <figure><img class="game" src="img/store-story.jpg" alt="공식 스토어 이미지: 풀더빙 스토리 소개" loading="lazy"><figcaption>좋아할 이유: 스토리와 캐릭터<sup><a href="#n22">22</a></sup></figcaption></figure>
-      <figure><img class="game" src="img/store-battle-promo.jpg" alt="공식 스토어 이미지: 다채로운 전투 콘텐츠 소개" loading="lazy"><figcaption>쓸 이유: 전략과 조합<sup><a href="#n22">22</a></sup></figcaption></figure>
+      <figure><img width="1280" height="720" class="game" src="img/store-story.jpg" alt="공식 스토어 이미지: 풀더빙 스토리 소개" loading="lazy"><figcaption>좋아할 이유: 스토리와 캐릭터<sup><a href="#n22">22</a></sup></figcaption></figure>
+      <figure><img width="1280" height="720" class="game" src="img/store-battle-promo.jpg" alt="공식 스토어 이미지: 다채로운 전투 콘텐츠 소개" loading="lazy"><figcaption>쓸 이유: 전략과 조합<sup><a href="#n22">22</a></sup></figcaption></figure>
     </div>
     <p>좋아할 이유 쪽은 유저 반응에서 짐작할 수 있다. 테마극장 28개의 커뮤니티 반응을 모아 보니 27개 극장에서 반응을 찾았고, 그 대부분이 스토리와 캐릭터에 관한 이야기였다. 보상이나 재화를 이야기한 극장은 4개뿐이었다.<sup><a href="#n2">2</a></sup> 유저가 극장을 두고 이야기하는 것은 주로 "이 사도가 어떤 아이인가"이다.</p>
     <p>쓸 이유 쪽은 유저가 만든 자료의 양에서 확인된다. 출시 직후인 2023년 10월부터 사도 등급표가 돌았고, 1주년 무렵의 표는 줘팸터, 차원 대충돌, 프론티어 같은 콘텐츠별로, 그리고 어사이드 유무로 나눠서 사도를 평가했다. 같은 시온이 줘팸터에서 어사이드 적용 시 최상위, 미적용 시 하위로 적혀 있다.<sup><a href="#n3">3</a></sup> 유저는 "누가 좋은가"를 넘어 "어떤 조건에서 좋은가"까지 따진다. 나는 그 조건을 덱에서 맡는 자리로 나눠 생각한다. 사례는 02.3에서 든다.</p>
@@ -219,7 +242,7 @@
     <h2><span class="n">02</span>전투와 성능</h2>
     <h3 class="first">02.1 전투의 구조</h3>
     <p>전투는 6명의 덱으로 치르는 자동 전투다. 사도는 스스로 공격하고, SP가 차면 저학년 스킬을, 대기 시간이 돌면 고학년 스킬을 쓴다. 유저가 정하는 것은 전투 전의 편성과, 침략에서는 웨이브 사이에 코인으로 사는 사도 카드와 아티팩트, 스펠이다.</p>
-    <figure><img class="game" src="img/store-battle.jpg" alt="게임 전투 화면: 왼쪽의 아군 사도들이 오른쪽의 적과 자동으로 싸우고, 아래에 스킬 아이콘이 있다" loading="lazy"><figcaption>실제 전투 화면.<sup><a href="#n22">22</a></sup></figcaption></figure>
+    <figure><img width="1280" height="720" class="game" src="img/store-battle.jpg" alt="게임 전투 화면: 왼쪽의 아군 사도들이 오른쪽의 적과 자동으로 싸우고, 아래에 스킬 아이콘이 있다" loading="lazy"><figcaption>실제 전투 화면<sup><a href="#n22">22</a></sup></figcaption></figure>
     <p>편성에는 두 가지 규칙이 걸린다. 같은 성격의 사도가 2명, 4명, 6명 모이면 덱 전원의 체력과 피해량이 20%, 55%, 100% 오른다. 그리고 성격 사이에는 상성이 있다.<sup><a href="#n1">1</a></sup> 전투 중에 손으로 바꿀 수 있는 것이 적기 때문에, 이 게임에서 실력은 대부분 "누구를 어떻게 키워서 누구와 함께 넣는가"에서 나온다.</p>
     <h3>02.2 성능의 두 구분</h3>
     <p>그래서 사도의 성능은 둘로 나눠 보아야 한다. <b>사도 자체의 성능</b>과 <b>파티 안에서의 성능</b>이다. 여기에 육성 단계가 겹친다.</p>
@@ -229,20 +252,20 @@
         <div class="bx hit"><b>파티 안에서의 성능</b><i>이 문서가 무게를 두는 쪽</i><ul><li>누가 SP를 채워 주는지</li><li>누가 앞에서 버텨 주는지</li><li>같은 성격이 몇 명인지</li></ul></div>
         <div class="wide"><b>육성 단계</b>가 둘 모두에 겹친다. 같은 사도, 같은 파티여도 어디까지 키웠는지에 따라 하는 일이 달라진다.</div>
       </div>
-      <figcaption>성능의 두 구분과 육성 단계.</figcaption>
+      <figcaption>성능의 두 구분과 육성 단계</figcaption>
     </figure>
     <p>이 문서는 파티 안에서의 성능에 무게를 둔다. 유저가 실제로 쓰는 것은 사도 한 명이 아니라 여섯 명 덱이기 때문이다. 파티 안에서의 성능은 그 사도가 덱에서 맡는 자리라고 생각한다. 02.3에서 사례와 함께 적는다.</p>
     <h3>02.3 강한 사도의 조건</h3>
     <p>나는 사도를 덱에서 맡는 자리에 따라 세 가지로 나눠 생각한다. 덱의 중심인 <b>엔진</b>, 엔진에 맞춰 넣는 <b>파츠</b>, 특정 콘텐츠를 겨냥한 <b>저격</b>이다. 엔진과 파츠가 모여 덱이 된다. 이 구분은 내가 사도를 보는 방식이고, 회사의 분류가 아니다.</p>
     <figure>
-      <div class="cards">
+      <div class="cards five">
         <div class="c"><b>에르핀(왕도)</b><i>엔진 · 덱의 중심</i><span>SP를 쓰며 한 발에 760%의 피해를 연달아 넣고, 적을 처치하면 SP를 돌려받아 연사가 이어진다.<sup><a href="#n21">21</a></sup> 한 유저의 등급표에서 두 번 모두 "필수"였고,<sup><a href="#n4">4</a></sup> 2026년 하반기 차원 대충돌 상위 300명 편성의 80%에 들었다.<sup><a href="#n24">24</a></sup> 한 편성 영상에서는 우이, 뮤트, 아일라, 우로스, 네르(빡침)가 이 사도와 함께 섰다.<sup><a href="#n25">25</a></sup></span></div>
-        <div class="c self"><b>뮤트</b><i>파츠 · 에르핀(왕도) 덱에 맞춰 넣는다</i><span>저학년 스킬을 반복해 9중첩까지 쌓는다. SP를 채워 주는 동료가 있으면 빨라진다.<sup><a href="#n6">6</a></sup> 한 차원 대충돌 편성 영상에서 에르핀(왕도) 덱의 한 자리에 섰다.<sup><a href="#n25">25</a></sup></span></div>
+        <div class="c now"><b>뮤트</b><i>파츠 · 에르핀(왕도) 덱에 맞춰 넣는다</i><span>저학년 스킬을 반복해 9중첩까지 쌓는다. SP를 채워 주는 동료가 있으면 빨라진다.<sup><a href="#n6">6</a></sup> 한 차원 대충돌 편성 영상에서 에르핀(왕도) 덱의 한 자리에 섰다.<sup><a href="#n25">25</a></sup></span></div>
         <div class="c now"><b>아이리스</b><i>파츠 · 뮤트의 자리</i><span>에르핀(왕도) 덱에서 뮤트 대신 들어간다. 한 유저가 같은 보스에서 둘을 30판씩 돌렸더니 상위 점수는 아이리스가, 중앙값은 뮤트가 높았다. 같은 시기 게시판에는 "아이리스는 감전접대 아니면 뮤트 이기긴 함?", "아이리스 단기결전은 진짜 별로네" 같은 글이 올라왔다.<sup><a href="#n7">7</a></sup></span></div>
         <div class="c self"><b>에피카</b><i>육성 단계가 조건</i><span>어사이드 2단계를 찍었는지에 따라 평가가 갈렸다. "에피카 A2 유무 차이가 극심함."<sup><a href="#n5">5</a></sup></span></div>
-        <div class="c" style="grid-column: 1 / -1"><b>모모</b><i>저격 · 겨냥한 보스 앞에서 꺼낸다</i><span>엘리아스 프론티어의 보스 크레용사용은 "시간 내 막대한 타수를 요구하기 때문에 모모가 없으면 패턴 파훼가 어렵다". 보스 우로스 앞에서는 분신이 "소환되자마자 삭제"되어 쓰지 못한다.<sup><a href="#n26">26</a></sup></span></div>
+        <div class="c snipe"><b>모모</b><i>저격 · 겨냥한 보스 앞에서 꺼낸다</i><span>엘리아스 프론티어의 보스 크레용사용은 "시간 내 막대한 타수를 요구하기 때문에 모모가 없으면 패턴 파훼가 어렵다". 보스 우로스 앞에서는 분신이 "소환되자마자 삭제"되어 쓰지 못한다.<sup><a href="#n26">26</a></sup></span></div>
       </div>
-      <figcaption>네 사도가 맡는 자리와, 육성 단계에 따라 평가가 갈린 에피카.</figcaption>
+      <figcaption>네 사도가 맡는 자리와, 육성 단계에 따라 평가가 갈린 에피카</figcaption>
     </figure>
     <p>다섯 사례를 나란히 놓으면, 강한 사도의 조건은 사도 안에만 있지 않다. 엔진은 맞는 파츠가 있어야, 파츠는 들어갈 엔진 덱이 있어야, 저격은 겨냥한 보스가 있어야 평가받는 모습이 나온다. 그리고 그 모습은 다 키운 상태에서 나온다.</p>
     <h3>02.4 계산으로 확인해 본 것</h3>
@@ -257,18 +280,18 @@
         <li>두 전투가 끝나면 덱 전체 피해와 사도별 피해를 나란히 보여 주고, 달라진 것을 글로 적어 준다.</li>
         <li>30판씩 돌린 평균, 중앙값, 최고, 최저도 볼 수 있다.</li>
       </ol>
-      <div class="shots two">
-        <figure><a href="img/pt2-decks.jpg" target="_blank" rel="noopener"><img src="img/pt2-decks.jpg" alt="계산기 화면: 뮤트를 넣은 덱과 아이리스를 넣은 덱이 나란히 놓여 있다" loading="lazy"></a><figcaption>한 자리만 바꾼 두 덱</figcaption></figure>
-        <figure><a href="img/pt2-fight.jpg" target="_blank" rel="noopener"><img src="img/pt2-fight.jpg" alt="계산기 화면: 보스에게 준 누적 피해와 여섯 사도의 체력, SP, 사용한 스킬이 보인다" loading="lazy"></a><figcaption>전투는 자동으로 진행된다</figcaption></figure>
-        <figure><a href="img/pt2-result.jpg" target="_blank" rel="noopener"><img src="img/pt2-result.jpg" alt="계산기 화면: 두 덱의 사도별 피해를 나란히 놓고 달라진 것을 적어 준다" loading="lazy"></a><figcaption>결과 비교와 30판 평균</figcaption></figure>
-        <figure><a href="img/pt2-snipe.jpg" target="_blank" rel="noopener"><img src="img/pt2-snipe.jpg" alt="계산기 화면: 저격 회차에서 모모를 넣은 덱이 싸우는 중이고, 보스 이름 옆에 기 모으기 27 / 38타가 보인다" loading="lazy"></a><figcaption>저격 회차: 보스의 기 모으기를 타수로 끊는다</figcaption></figure>
+      <p class="note above">화면을 누르면 크게 볼 수 있다. 직접 만든 계산기의 화면이다. 사도 초상화는 게임 이미지를 내려받아 넣은 것이다.<sup><a href="#n23">23</a></sup></p>
+      <div class="shots">
+        <figure class="wide"><a href="img/pt2-result.jpg" target="_blank" rel="noopener"><img width="1332" height="1019" src="img/pt2-result.jpg" alt="계산기 화면: 두 덱의 사도별 피해를 나란히 놓고 달라진 것을 적어 준다" loading="lazy"></a><figcaption>결과 비교와 30판 평균</figcaption></figure>
+        <figure><a href="img/pt2-decks.jpg" target="_blank" rel="noopener"><img width="1332" height="393" src="img/pt2-decks.jpg" alt="계산기 화면: 뮤트를 넣은 덱과 아이리스를 넣은 덱이 나란히 놓여 있다" loading="lazy"></a><figcaption>한 자리만 바꾼 두 덱</figcaption></figure>
+        <figure><a href="img/pt2-fight.jpg" target="_blank" rel="noopener"><img width="1332" height="483" src="img/pt2-fight.jpg" alt="계산기 화면: 보스에게 준 누적 피해와 여섯 사도의 체력, SP, 사용한 스킬이 보인다" loading="lazy"></a><figcaption>전투는 자동으로 진행된다</figcaption></figure>
+        <figure><a href="img/pt2-snipe.jpg" target="_blank" rel="noopener"><img width="1332" height="483" src="img/pt2-snipe.jpg" alt="계산기 화면: 저격 회차에서 모모를 넣은 덱이 싸우는 중이고, 보스 이름 옆에 기 모으기 27 / 38타가 보인다" loading="lazy"></a><figcaption>저격 회차: 보스의 기 모으기를 타수로 끊는다</figcaption></figure>
       </div>
-      <p class="note">화면을 누르면 크게 볼 수 있다. 직접 만든 계산기의 화면이다. 사도 초상화는 게임 이미지를 내려받아 넣은 것이다.<sup><a href="#n23">23</a></sup></p>
-      <div class="tw"><table class="num">
+      <div class="tw"><table class="stack num">
         <tr><th>회차 (30판 평균, 60초 동안 낸 덱 전체 피해)</th><th>먼저 싸운 덱</th><th>다음에 싸운 덱</th><th>차이</th></tr>
-        <tr><td>엔진 · 에르핀(왕도): 맞지 않는 동료와 / 맞는 파츠와</td><td>34,894</td><td>75,811</td><td>+117%</td></tr>
-        <tr><td>파츠 · 아이리스: 뮤트를 넣은 덱 / 아이리스를 넣은 덱</td><td>71,224</td><td>83,294</td><td>+17%</td></tr>
-        <tr><td>저격 · 모모: 뮤트를 넣은 덱 / 모모를 넣은 덱</td><td>50,988</td><td>68,529</td><td>+34%</td></tr>
+        <tr><td data-label="회차 (30판 평균, 60초 동안 낸 덱 전체 피해)">엔진 · 에르핀(왕도): 맞지 않는 동료와 / 맞는 파츠와</td><td data-label="먼저 싸운 덱">34,894</td><td data-label="다음에 싸운 덱">75,811</td><td data-label="차이">+117%</td></tr>
+        <tr><td data-label="회차 (30판 평균, 60초 동안 낸 덱 전체 피해)">파츠 · 아이리스: 뮤트를 넣은 덱 / 아이리스를 넣은 덱</td><td data-label="먼저 싸운 덱">71,224</td><td data-label="다음에 싸운 덱">83,294</td><td data-label="차이">+17%</td></tr>
+        <tr><td data-label="회차 (30판 평균, 60초 동안 낸 덱 전체 피해)">저격 · 모모: 뮤트를 넣은 덱 / 모모를 넣은 덱</td><td data-label="먼저 싸운 덱">50,988</td><td data-label="다음에 싸운 덱">68,529</td><td data-label="차이">+34%</td></tr>
       </table></div>
       <p>엔진 회차에서는 같은 에르핀(왕도)이 같은 육성 상태인데도, 동료에 따라 혼자 낸 피해가 한 판에서 약 3만에서 약 5만 9천으로 달라졌다. 파츠 회차에서는 아이리스를 넣자 덱 전체 피해가 올랐는데, 안을 보면 에르핀(왕도)의 피해는 오히려 7 ~ 8% 줄었고, 아이리스가 직접 낸 피해와 나머지 동료의 피해가 그보다 더 늘었다. 저격 회차에서는 모모가 직접 낸 피해가 덱 전체의 7%뿐인데도 덱 전체 피해가 올랐다. 한 판에서 보스의 기 모으기를 뮤트를 넣은 덱은 네 번 중 한 번, 모모를 넣은 덱은 네 번 모두 끊었고, 그 덕에 에르핀(왕도)의 피해가 32% 늘었다. 기를 모으지 않는 파츠 회차의 보스 앞에 같은 두 덱을 세우면 결과가 뒤집힌다. 30판 평균이 뮤트를 넣은 덱 71,224, 모모를 넣은 덱 61,716이었다.</p>
       <p class="note">이 숫자는 이 계산기에서 나온 것이고 게임의 실제 결과가 아니다. 전투 계산식, 사도의 수치, 보스는 시연용으로 정했다. 02.3에 적은 유저의 30판 통계에서는 중앙값이 뮤트 쪽이 높았다. 저격 회차의 보스와 모모의 분신은 단순하게 만든 것이다. 보스는 주기적으로 기를 모으고, 5초 안에 38타를 맞히면 끊긴다. 모모는 일반 공격 때 분신 둘이 같이 때리는 것으로만 다뤘고, 분신이 공격을 대신 맞는 일은 넣지 않았다. 사도의 스킬 구성을 옮겨 놓으면 덱과 보스에 따라 결과가 이렇게 갈릴 수 있다는 것을 보여 주는 계산이다.</p>
@@ -280,12 +303,12 @@
     <h3 class="first">03.1 테마극장과 미니게임</h3>
     <p>애정을 만드는 장치는 약 2주마다 돌아온다. 테마극장은 약 2주 주기로 열리고, 그 극장의 주인공이 곧 픽업 사도다. 아이리스도 테마극장과 픽업이 같은 날(2026-11-19) 시작해 12월 3일에 함께 끝났다.<sup><a href="#n8">8</a></sup> 유저는 모집 화면을 열기 전에 이미 그 사도의 이야기를 읽는다.</p>
     <p>테마극장에는 거의 매번 미니게임이 붙는다. 확인한 것만 17종이고, 그중 반응이 좋았던 6종은 오락실로 옮겨져 상시로 남아 있다. 미니게임은 그 극장 사도의 이야기를 조작으로 옮긴다. 죠안의 미니게임은 사도를 포섭하는 것이고, 힐데의 미니게임은 환자를 진단하는 것이다.<sup><a href="#n9">9</a></sup> 이야기를 읽는 것에 더해 그 사도가 하는 일을 손으로 해 보게 한다. 테마극장과 미니게임은 사도에 대한 애정을 만드는 장치다.</p>
-    <figure><img class="game" src="img/store-contents.jpg" alt="공식 스토어 이미지: 여러 미니게임과 콘텐츠 화면" loading="lazy"><figcaption>테마극장에 붙는 미니게임과 콘텐츠들.<sup><a href="#n22">22</a></sup></figcaption></figure>
+    <figure><img width="1280" height="720" class="game" src="img/store-contents.jpg" alt="공식 스토어 이미지: 여러 미니게임과 콘텐츠 화면" loading="lazy"><figcaption>테마극장에 붙는 미니게임과 콘텐츠들<sup><a href="#n22">22</a></sup></figcaption></figure>
     <h3>03.2 캐릭터 체험 콘텐츠: 이세계 픽셀과 드림랜드</h3>
-    <div class="tw"><table>
+    <div class="tw"><table class="stack">
       <tr><th>콘텐츠</th><th>사용하는 사도</th><th>육성 상태</th><th>한계</th></tr>
-      <tr><td>이세계 픽셀</td><td>체험 사도 1명</td><td>레벨과 스킬 1, 어사이드와 보드 미적용</td><td>파티 시너지와 육성 후 성능이 드러나지 않는다</td></tr>
-      <tr><td>드림랜드</td><td>보유 사도로 짠 파티</td><td>보유 상태 그대로</td><td>미보유 사도는 써 볼 수 없다</td></tr>
+      <tr><td data-label="콘텐츠">이세계 픽셀</td><td data-label="사용하는 사도">체험 사도 1명</td><td data-label="육성 상태">레벨과 스킬 1, 어사이드와 보드 미적용</td><td data-label="한계">파티 시너지와 육성 후 성능이 드러나지 않는다</td></tr>
+      <tr><td data-label="콘텐츠">드림랜드</td><td data-label="사용하는 사도">보유 사도로 짠 파티</td><td data-label="육성 상태">보유 상태 그대로</td><td data-label="한계">미보유 사도는 써 볼 수 없다</td></tr>
     </table></div>
     <p>성능을 써 보게 하는 장치는 이세계 픽셀이다. 2025년 5월 마요(멋짐) 극장에서 처음 열렸고, 보통 극장 2주 중 후반 1주에 열린다. 픽업 사도를 모집하지 않아도 지정된 체험 사도 한 명으로 시작한다. 사도와 스킬 레벨은 1이고, 계정의 보드와 어사이드는 적용되지 않는다. 그 판 안에서는 사기 아이템을 골라 강해진다.<sup><a href="#n10">10</a></sup> 첫 회차에는 "뽑지 않아도 같은 캐릭터로 시작하고, 판마다 다르게 키울 수 있다"는 점이 호평으로 기록되었고, 두 달 뒤에는 다시 열어 달라는 글이 올라왔다.<sup><a href="#n11">11</a></sup></p>
     <p>회사도 이 던전을 사도의 특징을 보여 주는 용도로 쓴다. 로니 회차에서는 전투를 1대1 결투로 바꿨고, 두두 회차에서는 적에게 붙은 효과로 두두의 저학년 스킬이 한 번 더 나가게 했다.<sup><a href="#n10">10</a></sup> 회차마다 전투 조건을 하나씩 바꿔 그 사도가 어떻게 싸우는지를 드러낸다. 다만 드러나는 것은 사도 한 명의 기본 상태다. 사기 아이템이 강함의 대부분을 만들기 때문에, 그 판에서 강했던 이유가 사도인지 아이템인지 구분하기 어렵다.</p>
@@ -329,9 +352,10 @@
       <circle cx="560" cy="247.8" r="4" style="fill:var(--turn);stroke:var(--surface);stroke-width:2"><title>폴랑 · 2026 하반기 · 1%</title></circle>
       <text x="152" y="20" text-anchor="middle">키디언 100%</text>
       <text x="570" y="41">벨라 97%</text>
-      <text x="570" y="224">죠안 11%</text>
-      <text x="570" y="246">폴랑 1%</text>
-      <text x="254" y="150" text-anchor="end">폴랑 53%</text>
+      <text class="lj" x="570" y="224">죠안 11%</text>
+      <text class="lp" x="570" y="243">폴랑 1%</text>
+      <text class="mh" x="570" y="259" style="fill:var(--sub)">키디언 0%</text>
+      <text x="244" y="152" text-anchor="end">폴랑 53%</text>
       </svg>
       <figcaption>차원 대충돌 상위 300명의 편성에 그 사도가 들어간 비율(반기 평균). 점선은 죠안이다. 키디언은 2026년 하반기에 0%다. 폴랑, 죠안, 벨라는 2025년 상반기 집계부터 나온다. 2024년 하반기는 집계된 시즌이 하나뿐이다.<sup><a href="#n24">24</a></sup></figcaption>
     </figure>
@@ -346,14 +370,14 @@
         <div class="cell none"><span>해당 콘텐츠 없음</span></div>
         <div class="cell"><b>드림랜드</b><span>내가 키운 6인 덱. 키운 만큼만 반영된다</span></div>
       </div>
-      <figcaption>지금 있는 체험 콘텐츠의 자리.</figcaption>
+      <figcaption>지금 있는 체험 콘텐츠의 자리</figcaption>
     </figure>
-    <div class="tw"><table>
+    <div class="tw"><table class="stack">
       <tr><th></th><th>지금 맡고 있는 콘텐츠</th><th>모집 전에 겪을 수 있는가</th></tr>
-      <tr><td>좋아할 이유 (서사, 외형, 대사)</td><td>테마극장, 미니게임, 일러스트</td><td>겪을 수 있다</td></tr>
-      <tr><td>쓸 이유: 사도 한 명의 성능</td><td>이세계 픽셀</td><td>기본 상태로만 겪을 수 있다</td></tr>
-      <tr><td>쓸 이유: 파티 안에서의 성능</td><td>드림랜드</td><td>보유한 사도, 키운 만큼만 겪을 수 있다</td></tr>
-      <tr><td>쓸 이유: 키운 뒤의 성능</td><td>없음</td><td>겪을 수 없다</td></tr>
+      <tr><td data-label="">좋아할 이유 (서사, 외형, 대사)</td><td data-label="지금 맡고 있는 콘텐츠">테마극장, 미니게임, 일러스트</td><td data-label="모집 전에 겪을 수 있는가">겪을 수 있다</td></tr>
+      <tr><td data-label="">쓸 이유: 사도 한 명의 성능</td><td data-label="지금 맡고 있는 콘텐츠">이세계 픽셀</td><td data-label="모집 전에 겪을 수 있는가">기본 상태로만 겪을 수 있다</td></tr>
+      <tr><td data-label="">쓸 이유: 파티 안에서의 성능</td><td data-label="지금 맡고 있는 콘텐츠">드림랜드</td><td data-label="모집 전에 겪을 수 있는가">보유한 사도, 키운 만큼만 겪을 수 있다</td></tr>
+      <tr><td data-label="">쓸 이유: 키운 뒤의 성능</td><td data-label="지금 맡고 있는 콘텐츠">없음</td><td data-label="모집 전에 겪을 수 있는가">겪을 수 없다</td></tr>
     </table></div>
   </section>
 
@@ -429,7 +453,8 @@
     <p>본 제안의 한계인 숙제 부담도 실제 반응이 있다. 위의 난도 글과 체크리스트가 그것이고, 내가 2025년 10월 티그(영웅) 회차를 직접 했을 때는 쉬웠는데도 같은 회차에 버겁다는 글이 있었다. 재미와 완주 부담은 사람마다 갈린다. 그래서 한 판을 짧게 둔다.</p>
   </section>
 
-  <section class="turn" id="c5t">
+  <section id="c5t">
+    <div class="turn turn-wrap">
     <h3 class="first">05.3 목표를 다시 정한다</h3>
     <p class="thesis">머리로 아는 것과 직접 해 본 것은 다르다.</p>
     <p>03.3에서 본 것처럼 좋아할 이유는 모집 전에 충분히 겪는다. 모자란 것은 쓸 이유다. 지금은 그 이유를 공략으로만 얻고, 직접 겪는 것은 모집하고 다 키운 뒤다. 픽업 기간에 유저는 "좋아하지만 쓸 이유는 모르는" 상태로 모집을 정한다.</p>
@@ -451,10 +476,11 @@
       </div>
       <figcaption>지금의 순서와 제안하는 순서. 육성 기간은 04.1의 계산 기준이다.</figcaption>
     </figure>
+    </div>
     <div class="tw"><table>
       <tr><th>구분</th><th>전투 시뮬레이터</th><th>본 콘텐츠</th></tr>
       <tr><td>들어오는 이유</td><td>성능이 궁금해서</td><td>업적 보상이 있어서 들어오고, 할 만해서 계속한다</td></tr>
-      <tr><td>유저가 하는 일</td><td>설정을 고르고 결과를 본다</td><td>영입할 동료와 키울 사도를 고른다. 잘못 고를 수도 있다</tr>
+      <tr><td>유저가 하는 일</td><td>설정을 고르고 결과를 본다</td><td>영입할 동료와 키울 사도를 고른다. 잘못 고를 수도 있다</td></tr>
       <tr><td>보여 주는 상태</td><td>고른 한 가지 상태</td><td>모집 직후부터 다 키운 상태까지</td></tr>
       <tr><td>보여 주는 자리</td><td>정해진 전투</td><td>내가 꾸린 파티 안</td></tr>
       <tr><td>얻는 것</td><td>성능 정보</td><td>그 사도를 쓸 이유</td></tr>
@@ -487,7 +513,7 @@
         <div class="st"><b>5구간</b><div class="dots"><i class="host"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>성능이 가장 크게 바뀌는 성장</div>
         <div class="st last"><b>6구간</b><div class="dots"><i class="host"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>다 키운 여섯 명으로 마지막 보스</div>
       </div>
-      <figcaption>한 판의 흐름 (프로토타입 기준 여섯 구간).</figcaption>
+      <figcaption>한 판의 흐름 (프로토타입 기준 여섯 구간)</figcaption>
     </figure>
     <h3>06.2 아쉬웠던 점에서 채우는 부분</h3>
     <div class="tw"><table>
@@ -506,14 +532,14 @@
         <div class="bx off"><b>이세계 픽셀</b><i>들어온 뒤에 겪는 것</i><span>사도 한 명을 기본 상태로 써 본다.</span></div>
         <div class="bx hit"><b>본 콘텐츠</b><i>들어온 뒤에 겪는 것</i><div class="flow"><em>파티에 넣고</em>→<em>키워 가며</em>→<em>다 키운 뒤까지</em></div></div>
       </div>
-      <figcaption>이세계 픽셀과 같은 것과 달라지는 것.</figcaption>
+      <figcaption>이세계 픽셀과 같은 것과 달라지는 것</figcaption>
     </figure>
     <p>이 네 가지는 회사가 이미 여러 회차에 걸쳐 쓰고 있어서, 새로 설득해야 할 부분이 적다.<sup><a href="#n10">10</a></sup></p>
       <p>보상 방식은 이렇다. 아이리스 회차 공지 기준으로 이세계 픽셀은 테마극장 교환 재화를 주지 않고 업적 보상만 준다. 드림랜드는 아이리스 회차에는 열리지 않았지만, 열렸던 이드(재활) 회차의 공지 기준으로 보상 방식이 같다.<sup><a href="#n8">8</a></sup> 회사는 도전과 재화 수급을 나눠 둔다. 본 제안도 교환 재화는 주지 않고 업적 보상만 둔다. 05.2에서 한계로 적은 숙제 부담을 늘리지 않기 위해서다.</p>
     <h3>06.4 다른 게임에서 가져온 것과 뺀 것</h3>
-    <div class="tw"><table>
+    <div class="tw"><table class="stack">
       <tr><th>콘텐츠</th><th>사용하는 캐릭터</th><th>육성 상태</th><th>한계</th></tr>
-      <tr><td>구원의 탑<br><span class="note">브라운더스트2</span></td><td>미보유 포함, 무작위 제시</td><td>계정의 돌파와 잠재력 반영</td><td>원하는 캐릭터가 나온다는 보장이 없고, 유물 때문에 선택이 고정된다</td></tr>
+      <tr><td data-label="콘텐츠">구원의 탑<br><span class="note">브라운더스트2</span></td><td data-label="사용하는 캐릭터">미보유 포함, 무작위 제시</td><td data-label="육성 상태">계정의 돌파와 잠재력 반영</td><td data-label="한계">원하는 캐릭터가 나온다는 보장이 없고, 유물 때문에 선택이 고정된다</td></tr>
     </table></div>
     <p>구원의 탑에서는 미보유 캐릭터 영입과 판 안 강화 구조를 가져온다. 무작위 시작과 유물은 가져오지 않는다.<sup><a href="#n27">27</a></sup></p>
     <p>뺀 이유는 두 가지 모두 체험 대상을 흐리기 때문이다. 시작 캐릭터가 무작위면 픽업 사도를 쓰게 된다는 보장이 없고, 유물이 강함을 만들면 이세계 픽셀의 사기 아이템과 같은 문제가 생긴다.</p>
@@ -530,7 +556,7 @@
         <div class="lb"><b>5성 · 어사이드 1단계</b><span>기본 능력치가 오른다</span></div>
         <div class="lb"><b>어사이드 2단계</b><span>스킬 피해가 가장 크게 바뀌는 지점</span></div>
       </div>
-      <figcaption>아이리스의 성장 단계 예시.</figcaption>
+      <figcaption>아이리스의 성장 단계 예시</figcaption>
     </figure>
     <div class="tw"><table>
       <tr><th>단계</th><th>성장</th><th>달라지는 것</th></tr>
@@ -556,13 +582,13 @@
         <div class="nm">파츠</div><div class="cl same">같다</div><div class="cl key">그 덱의 엔진과, 같은 자리를 겨루는 사도를 후보에 넣는다</div><div class="cl same">같다</div><div class="cl">오래 버티는 보스</div>
         <div class="nm">저격</div><div class="cl same">같다</div><div class="cl">평소 덱의 사도들</div><div class="cl same">같다</div><div class="cl key">겨냥하는 콘텐츠의 패턴을 닮은 보스</div>
       </div></div>
-      <figcaption>유형에 따라 바뀌는 두 곳.</figcaption>
+      <figcaption>유형에 따라 바뀌는 두 곳</figcaption>
     </figure>
-    <div class="tw"><table>
+    <div class="tw"><table class="stack"><colgroup><col style="width:8%"><col style="width:24%"><col style="width:14%"><col style="width:22%"><col style="width:16%"><col style="width:16%"></colgroup>
       <tr><th>유형</th><th>영입 후보</th><th>마지막 보스</th><th>유형에 맞춰 보여 주는 것</th><th>유저가 알게 되는 것</th><th>예시</th></tr>
-      <tr><td>엔진</td><td>그 엔진에 맞는 파츠와 맞지 않는 사도를 섞어 낸다</td><td>오래 버티는 보스</td><td>픽업 사도가 낸 피해</td><td>이 엔진은 어떤 파츠와 서야 돌아가는가</td><td>에르핀(왕도)</td></tr>
-      <tr><td>파츠</td><td>그 파츠가 들어가는 덱의 엔진을 초반 후보에 넣는다. 같은 자리를 두고 겨루는 사도도 후보에 넣는다</td><td>오래 버티는 보스</td><td>같은 자리를 겨루는 사도를 그 자리에 세웠을 때와 견준 덱 전체 피해(02.4의 두 덱 비교와 같은 방식)</td><td>이 파츠는 어느 엔진의 덱에, 누구 대신 들어가는가</td><td>아이리스: 초반 후보에 에르핀(왕도), 뒤 후보에 뮤트</td></tr>
-      <tr><td>저격</td><td>평소 덱의 사도들</td><td>겨냥하는 콘텐츠의 패턴을 닮은 보스</td><td>보스의 패턴을 끊은 횟수</td><td>이 사도는 어떤 보스 앞에서 꺼내는가</td><td>모모: 엘리아스 프론티어의 크레용사용처럼 타수를 요구하는 보스</td></tr>
+      <tr><td data-label="유형">엔진</td><td data-label="영입 후보">그 엔진에 맞는 파츠와 맞지 않는 사도를 섞어 낸다</td><td data-label="마지막 보스">오래 버티는 보스</td><td data-label="유형에 맞춰 보여 주는 것">픽업 사도가 낸 피해</td><td data-label="유저가 알게 되는 것">이 엔진은 어떤 파츠와 서야 돌아가는가</td><td data-label="예시">에르핀(왕도)</td></tr>
+      <tr><td data-label="유형">파츠</td><td data-label="영입 후보">그 파츠가 들어가는 덱의 엔진을 초반 후보에 넣는다. 같은 자리를 두고 겨루는 사도도 후보에 넣는다</td><td data-label="마지막 보스">오래 버티는 보스</td><td data-label="유형에 맞춰 보여 주는 것">같은 자리를 겨루는 사도를 그 자리에 세웠을 때와 견준 덱 전체 피해(02.4의 두 덱 비교와 같은 방식)</td><td data-label="유저가 알게 되는 것">이 파츠는 어느 엔진의 덱에, 누구 대신 들어가는가</td><td data-label="예시">아이리스: 초반 후보에 에르핀(왕도), 뒤 후보에 뮤트</td></tr>
+      <tr><td data-label="유형">저격</td><td data-label="영입 후보">평소 덱의 사도들</td><td data-label="마지막 보스">겨냥하는 콘텐츠의 패턴을 닮은 보스</td><td data-label="유형에 맞춰 보여 주는 것">보스의 패턴을 끊은 횟수</td><td data-label="유저가 알게 되는 것">이 사도는 어떤 보스 앞에서 꺼내는가</td><td data-label="예시">모모: 엘리아스 프론티어의 크레용사용처럼 타수를 요구하는 보스</td></tr>
     </table></div>
     <p>사도 한 명만 쓰는 체험에서는 엔진에게 파츠가 없고, 파츠에게 엔진이 없다.</p>
     <p>후보를 정해 주되 고르는 것은 유저다. 파츠 회차에서 엔진을 영입하지 않고 끝까지 갈 수도 있고, 그러면 마지막 보스전의 결과가 달라진다. 02.3에 적은 것처럼 한 유저는 같은 보스에서 뮤트와 아이리스를 30판씩 돌려 결과를 올렸다. 지금 이런 실험을 할 수 있는 것은 그 사도를 모집하고 키운 유저뿐이다. 본 콘텐츠는 같은 실험을 모집 전에, 누구나 하게 한다.</p>
@@ -575,14 +601,15 @@
       <tr><td>판 안 성장</td><td>구간마다 성장 기회를 준다. 전투에서 얻은 성장 재화를 보스 앞 휴게실에서 쓴다. 마지막 구간에 들어서면 모두 마지막 단계가 된다</td><td>모집 직후부터 다 키운 상태까지를 한 판 안에서 차례로 겪게 한다(05.3). 누구를 먼저 키웠든 마지막 보스는 다 키운 여섯 명으로 만난다</td></tr>
       <tr><td>동료</td><td>보유 여부와 관계없이 영입한다. 모두 같은 기본 상태에서 시작하고, 계정의 강화 상태는 반영하지 않는다</td><td>덱이 약한 유저에게도 사도의 성능이 보인다(05.2). 사도 풀이 작은 유저도 조합을 시험할 수 있다</td></tr>
       <tr><td>사기 아이템</td><td>넣지 않는다</td><td>강함이 육성에서 나와야 본편의 성능과 같다</td></tr>
-      <tr><td>적의 강함</td><td>구간마다 정해 둔다. 파티에 맞춰 조정하지 않는다</td><td>적이 같이 강해지면 키운 차이가 전투에서 보이지 않는다. 대신 덜 키운 유저가 중간에 막힐 수 있다. 보스 난이도를 별 하나에서 셋 중에 고르게 하고(06.8), 별 하나는 키우지 않아도 넘고 별 셋은 키워야 넘게 둔다</td></tr>
-      <tr><td>확인 항목</td><td>픽업 사도를 키우고 조합을 맞춰야 채워지는 항목을 세 개 둔다. 항목은 5구간까지의 전투에서만 채워진다. 업적은 이 항목에 건다</td><td>키울 이유를 승패가 아니라 직접 확인해 볼 것으로 준다(06.8의 확인 노트)</td></tr>
+      <tr><td>적의 강함</td><td>구간마다 정해 둔다. 파티에 맞춰 조정하지 않는다</td><td>적이 같이 강해지면 키운 차이가 전투에서 보이지 않는다. 대신 덜 키운 유저가 중간에 막힐 수 있다. 보스 난이도를 별 하나에서 셋 중에 고르게 하고(06.8), 별 하나는 키우지 않아도 넘고 별 셋은 키워야 넘게 둔다. 별 수는 업적과 무관하고, 결과 화면에 넘은 별 수만 기록으로 남긴다. 높은 난이도에 보상을 걸면 숙제가 되기 때문이다(05.2)</td></tr>
+      <tr><td>확인 항목</td><td>픽업 사도를 키우고 조합을 맞춰야 채워지는 항목을 세 개 둔다. 항목은 5구간까지의 전투에서만 채워진다. 업적은 이 항목에 건다</td><td>픽업 사도를 키울 이유를 승패가 아니라 직접 확인해 볼 것으로 준다(06.8의 확인 노트)</td></tr>
       <tr><td>영입 후보와 보스</td><td>픽업 사도의 유형에 따라 정한다(06.6)</td><td>유형마다 성능이 보이는 조건이 다르다</td></tr>
       <tr><td>운영</td><td>이세계 픽셀을 대신해 연다. 이세계 픽셀처럼 후반 1주만 여는 것이 아니라 테마극장 2주 내내 연다. 업적 보상만 준다</td><td>같은 일을 하는 콘텐츠를 두 개 열면 할 일만 늘어난다. 모집을 정하기 전에 써 보게 하려면 픽업 기간 내내 열려 있어야 한다(05.3). 교환 재화를 주지 않아 숙제 부담을 이세계 픽셀보다 늘리지 않는다</td></tr>
       <tr><td>한 판의 길이</td><td>15분 안팎을 목표로 둔다. 업적은 세 판 안에 모두 채워지게 둔다</td><td>이세계 픽셀에도 버겁다는 반응이 있었다(05.2). 여는 기간이 1주에서 2주로 늘어나는 만큼 해야 할 양은 늘리지 않는다</td></tr>
     </table></div>
     <h3>06.8 프로토타입</h3>
     <div class="proto">
+      <figure class="thumb"><a href="img/sl-title.jpg" target="_blank" rel="noopener"><img width="1180" height="760" src="img/sl-title.jpg" alt="프로토타입 화면: 「이세계 파티」 로고와 픽업 사도 한 칸, 빈 칸 다섯, 시작 버튼" loading="lazy"></a><figcaption>타이틀 화면</figcaption></figure>
       <p><b>「이세계 파티」 프로토타입</b> — 위 구조를 브라우저에서 한 판 해 볼 수 있게 만들었다. 아이리스 회차다. 유형에 따라 영입 후보와 보스를 바꾸는 규칙(06.6)은 아직 들어 있지 않다.</p>
       <a class="btn" href="https://claude.ai/artifact/WVPRyjKfb78dhGjnh7FEPf">프로토타입 해 보기</a>
       <ol>
@@ -593,21 +620,17 @@
         <li>6구간에 들어서면 모두 마지막 성장 단계가 된다. 마지막 보스를 넘으면 결과 화면에서 아이리스의 피해 비중, 전투별 변화, 뮤트를 세웠을 때와 견준 덱 전체 피해를 본다.</li>
       </ol>
       <p>전투와 스킬은 모두 자동이다. 유저가 정하는 것은 갈 칸, 영입할 동료, 키울 사도의 세 가지다. 화면 아래에는 "확인 노트"가 있다. "받는 피해 증가가 걸린 대상에게 고학년 스킬 사용", "한 전투에서 저학년 스킬 4회 사용", "어사이드 2단계에서 고학년 스킬 사용"처럼 아이리스를 키우고 조합을 맞춰야 채워지는 확인 항목이다. 아이리스를 키울 이유를 승패가 아니라 "직접 확인해 볼 것"으로 주려는 장치다. 제안에서는 업적을 이 항목에 건다(06.7).</p>
-      <div class="shots" style="grid-template-columns:minmax(0,560px);justify-content:center;margin-bottom:10px">
-        <figure><a href="img/sl-title.jpg" target="_blank" rel="noopener"><img src="img/sl-title.jpg" alt="프로토타입 화면: 「이세계 파티」 로고와 픽업 사도 한 칸, 빈 칸 다섯, 시작 버튼" loading="lazy"></a><figcaption>타이틀 화면</figcaption></figure>
-      </div>
+      <p class="note above">화면을 누르면 크게 볼 수 있다. 직접 만든 프로토타입을 캡처한 것이다. 사도 초상화와 전투 배경은 게임 이미지를 내려받아 프로토타입 안에 넣은 것이다.<sup><a href="#n23">23</a></sup></p>
       <div class="shots">
-        <figure><a href="img/sl-map.jpg" target="_blank" rel="noopener"><img src="img/sl-map.jpg" alt="프로토타입 화면: 여섯 구간의 지도와 확인 노트, 파티 구성이 한 화면에 보인다" loading="lazy"></a><figcaption>구간 지도. 아래에 확인 노트와 파티가 보인다</figcaption></figure>
-        <figure><a href="img/sl-battle.jpg" target="_blank" rel="noopener"><img src="img/sl-battle.jpg" alt="프로토타입 화면: 아이리스와 동료 세 명이 자동으로 싸운다" loading="lazy"></a><figcaption>전투는 자동으로 진행된다</figcaption></figure>
-        <figure><a href="img/sl-win.jpg" target="_blank" rel="noopener"><img src="img/sl-win.jpg" alt="프로토타입 화면: 전투가 끝나면 사도별 피해량과 아이리스의 피해 비중이 나온다" loading="lazy"></a><figcaption>전투마다 아이리스의 피해 비중을 보여 준다</figcaption></figure>
-        <figure><a href="img/sl-rest.jpg" target="_blank" rel="noopener"><img src="img/sl-rest.jpg" alt="프로토타입 화면: 휴게실에서 성장 재화로 사도를 한 단계씩 키운다" loading="lazy"></a><figcaption>보스 앞 휴게실에서 누구를 키울지 정한다</figcaption></figure>
-        <figure><a href="img/sl-boss.jpg" target="_blank" rel="noopener"><img src="img/sl-boss.jpg" alt="프로토타입 화면: 보스 칸에서 난이도를 별 하나에서 셋 중에 고른다" loading="lazy"></a><figcaption>보스는 난이도를 골라 도전한다</figcaption></figure>
-        <figure><a href="img/sl-recruit.jpg" target="_blank" rel="noopener"><img src="img/sl-recruit.jpg" alt="프로토타입 화면: 영입할 동료 세 명 중 한 명을 고른다. 아이리스와의 조합 이유가 적혀 있다" loading="lazy"></a><figcaption>보스를 넘으면 동료 한 명을 영입한다</figcaption></figure>
+        <figure class="wide"><a href="img/sl-compare.jpg" target="_blank" rel="noopener"><img width="1180" height="760" src="img/sl-compare.jpg" alt="프로토타입 결과 화면: 아이리스를 넣은 덱과 뮤트를 넣은 덱의 덱 전체 피해가 막대 두 개로 나란히 나온다" loading="lazy"></a><figcaption>결과 화면의 덱 전체 피해 비교</figcaption></figure>
+        <figure><a href="img/sl-map.jpg" target="_blank" rel="noopener"><img width="1180" height="760" src="img/sl-map.jpg" alt="프로토타입 화면: 여섯 구간의 지도와 확인 노트, 파티 구성이 한 화면에 보인다" loading="lazy"></a><figcaption>구간 지도. 아래에 확인 노트와 파티가 보인다</figcaption></figure>
+        <figure><a href="img/sl-battle.jpg" target="_blank" rel="noopener"><img width="1180" height="760" src="img/sl-battle.jpg" alt="프로토타입 화면: 아이리스와 동료 세 명이 자동으로 싸운다" loading="lazy"></a><figcaption>전투는 자동으로 진행된다</figcaption></figure>
+        <figure><a href="img/sl-win.jpg" target="_blank" rel="noopener"><img width="1180" height="760" src="img/sl-win.jpg" alt="프로토타입 화면: 전투가 끝나면 사도별 피해량과 아이리스의 피해 비중이 나온다" loading="lazy"></a><figcaption>전투마다 아이리스의 피해 비중을 보여 준다</figcaption></figure>
+        <figure><a href="img/sl-rest.jpg" target="_blank" rel="noopener"><img width="1180" height="760" src="img/sl-rest.jpg" alt="프로토타입 화면: 휴게실에서 성장 재화로 사도를 한 단계씩 키운다" loading="lazy"></a><figcaption>보스 앞 휴게실에서 누구를 키울지 정한다</figcaption></figure>
+        <figure><a href="img/sl-boss.jpg" target="_blank" rel="noopener"><img width="1180" height="760" src="img/sl-boss.jpg" alt="프로토타입 화면: 보스 칸에서 난이도를 별 하나에서 셋 중에 고른다" loading="lazy"></a><figcaption>보스는 난이도를 골라 도전한다</figcaption></figure>
+        <figure><a href="img/sl-recruit.jpg" target="_blank" rel="noopener"><img width="1180" height="760" src="img/sl-recruit.jpg" alt="프로토타입 화면: 영입할 동료 세 명 중 한 명을 고른다. 아이리스와의 조합 이유가 적혀 있다" loading="lazy"></a><figcaption>보스를 넘으면 동료 한 명을 영입한다</figcaption></figure>
       </div>
-      <div class="shots" style="grid-template-columns:minmax(0,560px);justify-content:center;margin-top:10px">
-        <figure><a href="img/sl-compare.jpg" target="_blank" rel="noopener"><img src="img/sl-compare.jpg" alt="프로토타입 결과 화면: 아이리스를 넣은 덱과 뮤트를 넣은 덱의 덱 전체 피해가 막대 두 개로 나란히 나온다" loading="lazy"></a><figcaption>결과 화면의 덱 전체 피해 비교</figcaption></figure>
-      </div>
-      <p class="note">화면을 누르면 크게 볼 수 있다. 직접 만든 프로토타입을 캡처한 것이다. 사도 초상화와 전투 배경은 게임 이미지를 내려받아 프로토타입 안에 넣은 것이다.<sup><a href="#n23">23</a></sup></p>
+      
       <figure class="card" style="margin-top:14px">
         <div class="bars">
           <h4>보스 난이도 ★3에서 끝까지 간 판 (자동 플레이 200판)</h4>
@@ -616,20 +639,20 @@
           <div class="row"><div class="lab">아이리스부터 키움<span>190판</span></div><div class="track"><div class="fill" style="width:95%"></div></div></div>
         </div>
       </figure>
-      <div class="tw"><table class="num">
+      <div class="tw"><table class="stack num">
         <tr><th>자동 플레이 200판 (★3)</th><th>완주</th><th>2~5구간 보스 처치 시간</th><th>아이리스 피해 비중 (5구간 보스)</th><th>마지막 보스 처치 시간</th><th>확인 노트 (3개 중)</th></tr>
-        <tr><td>한 번도 키우지 않음</td><td>108판</td><td>약 43초</td><td>30%</td><td>약 22초</td><td>평균 1.4개</td></tr>
-        <tr><td>동료만 키움</td><td>181판</td><td>약 38초</td><td>21%</td><td>약 22초</td><td>평균 1.3개</td></tr>
-        <tr><td>아이리스부터 키움</td><td>190판</td><td>약 31초</td><td>51%</td><td>약 22초</td><td>평균 2.1개</td></tr>
+        <tr><td data-label="자동 플레이 200판 (★3)">한 번도 키우지 않음</td><td data-label="완주">108판</td><td data-label="2~5구간 보스 처치 시간">약 43초</td><td data-label="아이리스 피해 비중 (5구간 보스)">30%</td><td data-label="마지막 보스 처치 시간">약 22초</td><td data-label="확인 노트 (3개 중)">평균 1.4개</td></tr>
+        <tr><td data-label="자동 플레이 200판 (★3)">동료만 키움</td><td data-label="완주">181판</td><td data-label="2~5구간 보스 처치 시간">약 38초</td><td data-label="아이리스 피해 비중 (5구간 보스)">21%</td><td data-label="마지막 보스 처치 시간">약 22초</td><td data-label="확인 노트 (3개 중)">평균 1.3개</td></tr>
+        <tr><td data-label="자동 플레이 200판 (★3)">아이리스부터 키움</td><td data-label="완주">190판</td><td data-label="2~5구간 보스 처치 시간">약 31초</td><td data-label="아이리스 피해 비중 (5구간 보스)">51%</td><td data-label="마지막 보스 처치 시간">약 22초</td><td data-label="확인 노트 (3개 중)">평균 2.1개</td></tr>
       </table></div>
-      <div class="tw"><table class="num">
+      <div class="tw"><table class="stack num">
         <tr><th>완주한 판 (200판 중)</th><th>★1</th><th>★2</th><th>★3</th></tr>
-        <tr><td>한 번도 키우지 않음</td><td>200</td><td>199</td><td>108</td></tr>
-        <tr><td>동료만 키움</td><td>200</td><td>200</td><td>181</td></tr>
-        <tr><td>아이리스부터 키움</td><td>200</td><td>200</td><td>190</td></tr>
+        <tr><td data-label="완주한 판 (200판 중)">한 번도 키우지 않음</td><td data-label="★1">200</td><td data-label="★2">199</td><td data-label="★3">108</td></tr>
+        <tr><td data-label="완주한 판 (200판 중)">동료만 키움</td><td data-label="★1">200</td><td data-label="★2">200</td><td data-label="★3">181</td></tr>
+        <tr><td data-label="완주한 판 (200판 중)">아이리스부터 키움</td><td data-label="★1">200</td><td data-label="★2">200</td><td data-label="★3">190</td></tr>
       </table></div>
       <p>06.6, 06.7의 규칙 가운데 네 가지를 프로토타입에 넣고 다시 잰 값이다. 적의 강함을 구간마다 고정했고, 마지막 구간에 들어서면 모두 마지막 성장 단계가 되며, 확인 노트는 5구간까지의 전투에서만 채워지고, 결과 화면에 뮤트를 세웠을 때와 견준 덱 전체 피해가 나온다. 자동 플레이는 무작위로 칸을 고르고, 휴게실에서 살 수 있는 만큼 키우는 단순한 규칙으로 돌렸다. 세 조건을 가르기 위해 상점과 이벤트의 성장은 쓰지 않았다. 처치 시간, 피해 비중, 확인 노트는 이긴 전투와 완주한 판의 평균이다.</p>
-      <p>보스 난이도는 별 하나, 둘, 셋의 체력과 공격력 배율을 1, 1.8, 2.8로 두었다. ★1과 ★2는 키우지 않아도 거의 다 넘는다. ★3은 키우지 않으면 200판 중 108판만 끝까지 가고, 동료만 키우면 181판, 아이리스부터 키우면 190판이 간다. 키우지 않아도 끝까지 갈 수 있는 길(★1)과, 키워야 넘는 길(★3)이 함께 있다.</p>
+      <p>보스 난이도는 별 하나, 둘, 셋의 체력과 공격력 배율을 1, 1.8, 2.8로 두었다. ★1과 ★2는 키우지 않아도 거의 다 넘는다. ★3은 키우지 않으면 200판 중 108판만 끝까지 가고, 동료만 키우면 181판, 아이리스부터 키우면 190판이 간다. 키우지 않아도 끝까지 갈 수 있는 길(★1)과, 키우지 않으면 절반쯤 막히는 길(★3)이 함께 있다. 다만 동료만 키워도 181판이 넘는다. 완주로 보면 "키울 이유"는 생기지만 "픽업 사도를 키울 이유"는 9판 차이뿐이다. 그 이유는 여전히 피해 비중(21%와 51%)과 확인 노트(평균 1.3개와 2.1개)가 맡는다.</p>
       <p>키운 차이는 처치 시간에도 나온다. ★3에서 2~5구간 보스를 잡는 데 키우지 않으면 약 43초, 아이리스부터 키우면 약 31초가 걸린다. 5구간 보스전에서 아이리스가 낸 피해는 키우지 않으면 파티의 30%, 동료만 키우면 21%, 아이리스부터 키우면 51%다. 마지막 보스전은 세 조건이 비슷하다. 모두 마지막 단계로 싸우기 때문이다. 자동 규칙의 결과이므로 재미와 체감에 대해서는 아무것도 말해 주지 않는다. 사람이 그 차이를 알아보는지는 해 봐야 알 수 있다.</p>
       <p>결과 화면의 비교는 마지막 덱에서 아이리스만 뮤트로 바꿔 마지막 보스에게 60초 동안 준 덱 전체 피해를 30판 평균으로 견준다. 뮤트가 덱에 있으면 보여 주지 않는다. 프로토타입의 뮤트에는 적을 약하게 하고 동료의 SP를 채워 주는 스킬만 넣었고, 저학년 스킬을 쌓아 피해를 올리는 부분은 넣지 않았다. 그래서 아이리스를 넣은 덱이 늘 높게 나온다. 02.3에 적은 유저의 통계와는 다르고, 표시 방식을 보여 주는 용도다. 전투마다 나오는 숫자는 여전히 아이리스의 피해 비중이다.</p>
       <p class="note">아직 넣지 않은 것: 업적 보상, 아이리스의 뿌듯함(강화 저학년)과 공격력 1위 대상 지정. 방어 계산식과 성장 단계별 배율(스킬 피해 +40%, 능력치 1.3배, 어사이드 2단계 스킬 피해 +100%)은 시연용으로 정한 값이며 게임의 실제 수치가 아니다.</p>
@@ -659,7 +682,7 @@
       <li><b>다 키울 무렵에는 성능이 달라져 있다.</b> 육성에는 몇 달이 걸리고(04.1), 그 사이 편성과 평가가 바뀐 사례가 있다(03.3, 04.2). 체험이 보여 주는 것은 지금 환경의 성능이다. 이 점은 공략도 같다.</li>
       <li><b>엔진, 파츠, 저격은 누가 정하는가.</b> 내 구분이고 회사의 분류가 아니다. 회차를 만들 때 영입 후보와 보스를 정하는 것은 회사의 몫이고, 이세계 픽셀에서도 회차마다 사도에 맞춰 조건을 정하고 있다(06.3).</li>
       <li><b>보유 격차가 생긴다.</b> 시작 사도와 동료 모두 보유 여부를 묻지 않고 같은 상태에서 시작한다.</li>
-      <li><b>자동 전투라 차이를 느끼기 어렵다.</b> 전투마다 픽업 사도가 낸 몫을 보여 주고, 결과 화면에서 유형에 맞는 숫자를 보여 준다(06.6). 파츠 회차에서 전투마다 무엇을 보여 줄지는 정하지 않았다. 전투 중의 연출은 정하지 않았다. <span class="tag">연출 미정</span></li>
+      <li><b>자동 전투라 차이를 느끼기 어렵다.</b> 전투마다 픽업 사도가 낸 몫을 보여 주고, 결과 화면에서 유형에 맞는 숫자를 보여 준다(06.6). 파츠 회차에서 전투마다 무엇을 보여 줄지와 전투 중의 연출은 아직 정하지 않았다. <span class="tag">연출 미정</span></li>
     </ul>
     <h3>07.3 근거가 있는 것과 없는 것</h3>
     <figure>
@@ -668,7 +691,7 @@
         <div class="bx hit"><b>근거가 없는 것</b><i>효과 쪽</i><ul><li>체험이 모집 의사를 바꾸는지</li><li>매출로 이어지는지</li><li>모집 뒤 육성으로 이어지는지</li><li>엔진, 파츠, 저격 구분을 다른 유저도 쓰는지</li></ul></div>
         <div class="wide"><b>02.4의 계산</b>은 어느 쪽도 아니다. 내가 정한 수치로 돌린 것이어서, 구분이 말이 된다는 것만 보여 준다.</div>
       </div>
-      <figcaption>이 문서에서 근거가 있는 것과 없는 것.</figcaption>
+      <figcaption>이 문서에서 근거가 있는 것과 없는 것</figcaption>
     </figure>
     <p>근거가 있다고 한 쪽에도 단서가 있다. 대부분 유저가 쓴 공략과 게시글이고 공식 수치가 아니다. 사례와 질문은 몇 건씩이며 다수 의견이라는 보장이 없다. 05.2에 적은 드림랜드의 사정은 유저가 정리한 설명이고 회사가 밝힌 의도가 아니다. 06.5에 적은 아이리스의 어사이드 2단계 변화는 수치를 게임 안에서 확인하지 못했다. 02.4와 06.8의 숫자는 내가 정한 수치로 돌린 계산에서 나온 것이어서, 게임에서 그렇다는 증거가 아니다.</p>
     <p>효과 쪽은 이 문서의 어떤 자료로도 확인되지 않는다. 07.1의 지표는 출시 뒤에야 잴 수 있는 것이 대부분이고, 출시 전에 확인할 수 있는 것은 프로토타입 플레이 응답뿐이다. 이 문서에는 그 응답이 들어 있지 않다.</p>
