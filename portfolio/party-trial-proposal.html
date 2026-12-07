@@ -139,6 +139,9 @@
   .ty .nm { align-self: center; font-weight: 700 } .ty .cl { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--surface) }
   .ty .cl.same { border-style: dashed; background: transparent; color: var(--sub); text-align: center } .ty .cl.key { border: 1.5px solid var(--turn); background: var(--turn-soft) }
   @media (max-width: 620px) { .duo { grid-template-columns: 1fr } }
+  .front { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px }
+  .front .summary, .front .toc { background: transparent; border: 0; border-radius: 0; padding: 0 }
+  .front .toc { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 16px }
   img.game { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line) }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 18px } .pair figure { margin: 0 }
   .hero { margin: 0 }
@@ -153,6 +156,7 @@
 
   <figure class="hero"><img class="game" src="img/store-cute.jpg" alt="공식 스토어 이미지: 볼을 맞대고 있는 사도 세 명과 "언제나 쭈욱 늘어나는 볼따구" 문구" loading="lazy"><figcaption>게임이 스스로를 소개하는 이미지. 캐릭터의 귀여움을 맨 앞에 둔다.<sup><a href="#n22">22</a></sup></figcaption></figure>
 
+  <div class="front">
   <section class="summary" aria-label="요약">
     <div><b>지금</b><span>이세계 픽셀은 픽업 중인 사도를 써 보게 하는 체험 이벤트다. 보유 여부를 묻지 않고, 사도 한 명을 기본 상태로 쓴다.</span></div>
     <div><b>제안</b><span>여러 명으로 하는 이세계 픽셀이다. 픽업 사도 한 명으로 시작해 보스를 넘을 때마다 동료를 영입하고, 판 안에서 사도를 키워, 다 키운 여섯 명으로 마지막 보스와 싸운다. 보유 여부는 묻지 않고, 사기 아이템은 없다.</span></div>
@@ -175,6 +179,7 @@
       <li><a href="#c8">08. 부록</a><span>출처와 계산 · 프로토타입 사도와 규칙</span></li>
     </ol>
   </nav>
+  </div>
 
   <section id="c1">
     <h2><span class="n">01</span>게임 소개</h2>
