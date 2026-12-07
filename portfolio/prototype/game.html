@@ -1,4 +1,4 @@
-<title>별빛 리허설 · 트릭컬 이식판</title>
+<title>이세계 파티</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
 
@@ -7275,7 +7275,7 @@ const ICON = {
 
 /* ── 상단 바 ── */
 function renderTop() {
-  $('#top').innerHTML = `<button class="logo" data-a="home"><i></i>별빛 리허설 · 트릭컬 이식판</button>` + (G && !G.done ? `
+  $('#top').innerHTML = `<button class="logo" data-a="home"><i></i>이세계 파티</button>` + (G && !G.done ? `
     <div class="tinfo"><span class="tact">${ACTS[Math.min(G.act, 5)].name}</span>${shard(G.shards)}<span class="lives" title="남은 재도전">${'<i class="on"></i>'.repeat(G.lives)}${'<i></i>'.repeat(2 - G.lives)}</span></div>` : '<div class="tinfo"></div>') +
     `<div class="tbtn"><button class="mini" data-a="help">도움말</button><button class="mini ${OPT.sound ? 'on' : ''}" data-a="sound">소리</button></div>`;
 }
@@ -7287,7 +7287,7 @@ function title() {
   CUR = null; renderTop(); const saved = store.get(SAVE), c = CHARS[SEL.lead], rec = REC[SEL.lead];
   $('#screen').innerHTML = `<section class="title">
     <div class="hero">
-      <p class="eyebrow">픽업 주연 체험 · 상시 리허설</p>
+      <p class="eyebrow">픽업 주연 체험 · 테마극장 기간</p>
       <h1>뽑기 전에,<br>다 키운 모습까지 직접 써 보세요.</h1>
       <p class="lede">주연 한 명으로 출발해 여섯 막을 지나는 동안 동료를 모으고, 성장 재화으로 키웁니다. 특별한 아이템은 없어요. 강해지는 이유는 성장뿐입니다.</p>
       ${saved && !saved.done ? `<button class="btn ghost" data-a="resume">이어하기 · ${CHARS[saved.lead].name} ${ACTS[Math.min(saved.act, 5)].name}</button>` : ''}
