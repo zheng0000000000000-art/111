@@ -30,6 +30,7 @@
 | --- | --- |
 | [portfolio/](portfolio/) | 포트폴리오별 요약, 링크, 남은 작업 |
 | [projects/](projects/) | 프로젝트별 개인 기여 정리 (팀 저장소에 넣지 않는 내용) |
+| [resume/](resume/) | 이력서 ([resume.md](resume/resume.md)) |
 | [applications/](applications/) | 지원 현황과 회사별 메모, 과제, 면접 기록 |
 | [interview/](interview/) | 예상 질문과 답변 |
 
