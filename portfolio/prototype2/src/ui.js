@@ -7,7 +7,7 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const INFO = {
   engine: { what: '엔진은 덱의 특색을 정하는 사도다.', how: '같은 에르핀(왕도)를 맞지 않는 동료와 세웠을 때와, 맞는 파츠와 세웠을 때를 비교한다.', boss: '제한 시간 60초 동안 낸 피해를 겨룬다.' },
   part: { what: '파츠는 엔진이 있는 덱의 한 자리에 서는 사도다.', how: '아이리스는 에르핀(왕도) 덱에서 뮤트의 자리에 선다. 그 자리만 바꾼 두 덱으로 같은 보스와 싸운다.', boss: '제한 시간 60초 동안 낸 피해를 겨룬다.' },
-  snipe: { what: '저격은 특정 콘텐츠를 겨냥한 사도다.', how: '이 보스는 12초마다 10초 동안 받는 피해를 60% 줄이는 강화 효과를 두른다. 리뉴아의 저학년 스킬은 강화 효과를 해제한다. 한 자리만 바꾼 두 덱으로 싸운다.', boss: '제한 시간 60초 동안 낸 피해를 겨룬다. 예시 사도와 보스는 임시로 고른 것이다.' },
+  snipe: { what: '저격은 특정 콘텐츠나 보스의 패턴 때문에 꺼내는 사도다.', how: '이 보스는 주기적으로 기를 모은다. 5초 안에 38타를 맞히면 끊기고, 보스가 잠시 멈추며 받는 피해가 늘어난다. 끊지 못하면 보스가 전체 공격을 하고 받는 피해를 60% 줄인다. 모모는 분신 둘과 같이 때려 타수가 많다. 에르핀(왕도) 덱의 한 자리에 뮤트를 넣었을 때와 모모를 넣었을 때를 비교한다.', boss: '제한 시간 60초 동안 낸 피해를 겨룬다. 보스와 분신의 규칙은 시연용으로 단순하게 만든 것이다.' },
 };
 const S = { sc: 1, speed: 4, seed: 20261207, res: { a: null, b: null }, avg: null, phase: 'ready', stop: null };
 const SC = () => SCENARIOS[S.sc];
@@ -56,7 +56,7 @@ function fight(which) {
     b.allies.forEach((u, i) => { const el = $('#u' + i); tot += u.st.dmg; el.classList.toggle('down', !u.alive);
       $('.hp div', el).style.width = Math.max(0, 100 * u.hp / u.maxHp) + '%'; $('.sp div', el).style.width = Math.max(0, 100 * u.sp / u.spMax) + '%'; $('em', el).textContent = fmt(u.st.dmg);
       if (say[i] > 0) { say[i] -= dt; if (say[i] <= 0) $('.say', el).className = 'say'; } });
-    if (bossSay > 0) { bossSay -= dt; if (bossSay <= 0) $('#bsay').textContent = ''; }
+    const q = b.enemies[0] && b.enemies[0].chg; if (q && q.on) { $('#bsay').textContent = '기 모으기: ' + q.n + ' / ' + q.need + '타'; bossSay = 0; } else if (bossSay > 0) { bossSay -= dt; if (bossSay <= 0) $('#bsay').textContent = ''; }
     $('#tot').textContent = fmt(tot); $('#tbar').style.width = Math.min(100, 100 * b.t / LIMIT) + '%'; $('#tsec').textContent = Math.floor(b.t) + '초';
   };
   const advance = dt => { while (dt > 0 && !b.over) { const h = Math.min(1 / 30, dt); b.step(h); if (b.cut) b.resolveCut(); dt -= h; } };
@@ -68,7 +68,7 @@ function fight(which) {
     if (t.dataset.skip) { advance(999); end(); } };
   raf = requestAnimationFrame(frame);
 }
-function collect(b) { return { total: b.allies.reduce((s, u) => s + u.st.dmg, 0), units: b.allies.map(u => ({ id: u.id, name: u.name, dmg: u.st.dmg, adlib: u.st.adlib, ult: u.st.ult, alive: u.alive })) }; }
+function collect(b) { const q = b.enemies[0] && b.enemies[0].chg; return { chg: q ? { ok: q.ok, fail: q.fail } : null, total: b.allies.reduce((s, u) => s + u.st.dmg, 0), units: b.allies.map(u => ({ id: u.id, name: u.name, dmg: u.st.dmg, adlib: u.st.adlib, ult: u.st.ult, alive: u.alive })) }; }
 
 /* ── 결과 비교 ── */
 function colHtml(which, max) {
@@ -89,6 +89,7 @@ function notes() {
     const eng = ID('에르핀(왕도)'), ea = get(A, eng), eb = get(B, eng), oldId = sc.a.ids.find(i => !sc.b.ids.includes(i)), oa = get(A, oldId), nb = get(B, pk);
     out.push(`바꾼 자리가 낸 피해: ${esc(oa.name)} ${fmt(oa.dmg)} (${Math.round(100 * oa.dmg / A.total)}%) → ${esc(nb.name)} ${fmt(nb.dmg)} (${Math.round(100 * nb.dmg / B.total)}%).`);
     out.push(`엔진인 에르핀(왕도)가 낸 피해: ${fmt(ea.dmg)} → ${fmt(eb.dmg)} (${pct(ea.dmg, eb.dmg)}).`);
+    if (A.chg && B.chg) out.unshift(`기 모으기를 끊은 횟수: ${A.chg.ok + A.chg.fail}번 중 ${A.chg.ok}번 → ${B.chg.ok + B.chg.fail}번 중 ${B.chg.ok}번.`);
     const ra = A.total - ea.dmg - oa.dmg, rb = B.total - eb.dmg - nb.dmg;
     out.push(`나머지 네 명이 낸 피해: ${fmt(ra)} → ${fmt(rb)} (${pct(ra, rb)}).`);
   }
