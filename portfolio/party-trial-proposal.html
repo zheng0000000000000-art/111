@@ -148,7 +148,7 @@
 
   /* 장 구분, 카드, 화면 사진, 휴대폰 폭 표 */
   section > h2:first-child { font-size: 28px; border-top: 1px solid var(--line); padding-top: 28px; margin-top: 16px } section > h2:first-child .n { font-size: 30px }
-  .turn-wrap > :last-child { margin-bottom: 0 }
+  .turn-wrap > :last-child { margin-bottom: 0 } .turn-wrap { margin-bottom: 20px }
   .cards.five { grid-template-columns: repeat(6, 1fr) } .cards.five .c { grid-column: span 2 } .cards.five .c:nth-child(n+4) { grid-column: span 3 }
   .cards .c.snipe { border-top-color: var(--warn) } .cards .c.snipe i { color: var(--warn) }
   .shots .wide { grid-column: 1 / -1 } .shots { margin-bottom: 16px } .proto .shots { clear: both } p.note.above { margin: 14px 0 10px }
@@ -156,11 +156,14 @@
   .proto th, table.stack th { white-space: normal }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shots img, :root:not([data-theme="light"]) .thumb img { filter: brightness(.88) } }
   :root[data-theme="dark"] .shots img, :root[data-theme="dark"] .thumb img { filter: brightness(.88) }
+  @media (min-width: 621px) { .shots.crop figure:not(.wide) img { aspect-ratio: 16 / 6; object-fit: cover; object-position: top } }
   @media (max-width: 620px) {
     section > h2:first-child { font-size: 24px } section > h2:first-child .n { font-size: 26px }
     .cards.five { grid-template-columns: 1fr } .cards.five .c, .cards.five .c:nth-child(n+4) { grid-column: auto }
     .proto .thumb { float: none; width: auto; margin: 0 0 12px }
-    .tiers { grid-template-columns: 1fr } .chart text { font-size: 22px } .chart .mh { display: none } .chart .lj { transform: translateY(-14px) } .chart svg { margin: 8px 0 }
+    .tiers { grid-template-columns: 1fr } .tiers .c { display: grid; grid-template-columns: 1fr 170px; column-gap: 10px; align-items: center } .tiers .c > b { align-self: end } .tiers .c > span { align-self: start } .tiers .c svg { grid-column: 2; grid-row: 1 / 3 }
+    .chart .ln { stroke-width: 3.5 } .chart circle { r: 6px }
+    .tw[data-title]::before { content: attr(data-title); display: block; padding: 9px 14px; font-size: 13px; font-weight: 700; color: var(--sub); background: var(--accent-soft); border-bottom: 1px solid var(--line) } .chart text { font-size: 22px } .chart .mh { display: none } .chart .lj { transform: translateY(-14px) } .chart svg { margin: 8px 0 }
     .ty { min-width: 0; grid-template-columns: 3.2em 1fr 1fr } .ty .cl.same, .ty .hd:not(.var) { display: none } .ty .hd + .hd::before { content: none }
     th { white-space: normal } th, td { padding: 8px 10px } table { font-size: 13.5px }
     table.stack, table.stack tbody { display: block } table.stack colgroup { display: none } table.stack tr:first-child { display: none } table.stack tr { display: block; padding: 10px 14px; border-bottom: 1px solid var(--line) } table.stack tr:last-child { border-bottom: 0 }
@@ -281,13 +284,13 @@
         <li>30판씩 돌린 평균, 중앙값, 최고, 최저도 볼 수 있다.</li>
       </ol>
       <p class="note above">화면을 누르면 크게 볼 수 있다. 직접 만든 계산기의 화면이다. 사도 초상화는 게임 이미지를 내려받아 넣은 것이다.<sup><a href="#n23">23</a></sup></p>
-      <div class="shots">
+      <div class="shots crop">
         <figure class="wide"><a href="img/pt2-result.jpg" target="_blank" rel="noopener"><img width="1332" height="1019" src="img/pt2-result.jpg" alt="계산기 화면: 두 덱의 사도별 피해를 나란히 놓고 달라진 것을 적어 준다" loading="lazy"></a><figcaption>결과 비교와 30판 평균</figcaption></figure>
         <figure><a href="img/pt2-decks.jpg" target="_blank" rel="noopener"><img width="1332" height="393" src="img/pt2-decks.jpg" alt="계산기 화면: 뮤트를 넣은 덱과 아이리스를 넣은 덱이 나란히 놓여 있다" loading="lazy"></a><figcaption>한 자리만 바꾼 두 덱</figcaption></figure>
         <figure><a href="img/pt2-fight.jpg" target="_blank" rel="noopener"><img width="1332" height="483" src="img/pt2-fight.jpg" alt="계산기 화면: 보스에게 준 누적 피해와 여섯 사도의 체력, SP, 사용한 스킬이 보인다" loading="lazy"></a><figcaption>전투는 자동으로 진행된다</figcaption></figure>
         <figure><a href="img/pt2-snipe.jpg" target="_blank" rel="noopener"><img width="1332" height="483" src="img/pt2-snipe.jpg" alt="계산기 화면: 저격 회차에서 모모를 넣은 덱이 싸우는 중이고, 보스 이름 옆에 기 모으기 27 / 38타가 보인다" loading="lazy"></a><figcaption>저격 회차: 보스의 기 모으기를 타수로 끊는다</figcaption></figure>
       </div>
-      <div class="tw"><table class="stack num">
+      <div class="tw" data-title="회차 (30판 평균, 60초 동안 낸 덱 전체 피해)"><table class="stack num">
         <tr><th>회차 (30판 평균, 60초 동안 낸 덱 전체 피해)</th><th>먼저 싸운 덱</th><th>다음에 싸운 덱</th><th>차이</th></tr>
         <tr><td data-label="회차 (30판 평균, 60초 동안 낸 덱 전체 피해)">엔진 · 에르핀(왕도): 맞지 않는 동료와 / 맞는 파츠와</td><td data-label="먼저 싸운 덱">34,894</td><td data-label="다음에 싸운 덱">75,811</td><td data-label="차이">+117%</td></tr>
         <tr><td data-label="회차 (30판 평균, 60초 동안 낸 덱 전체 피해)">파츠 · 아이리스: 뮤트를 넣은 덱 / 아이리스를 넣은 덱</td><td data-label="먼저 싸운 덱">71,224</td><td data-label="다음에 싸운 덱">83,294</td><td data-label="차이">+17%</td></tr>
@@ -352,9 +355,9 @@
       <circle cx="560" cy="247.8" r="4" style="fill:var(--turn);stroke:var(--surface);stroke-width:2"><title>폴랑 · 2026 하반기 · 1%</title></circle>
       <text x="152" y="20" text-anchor="middle">키디언 100%</text>
       <text x="570" y="41">벨라 97%</text>
-      <text class="lj" x="570" y="224">죠안 11%</text>
-      <text class="lp" x="570" y="243">폴랑 1%</text>
-      <text class="mh" x="570" y="259" style="fill:var(--sub)">키디언 0%</text>
+      <text class="lj" x="570" y="222">죠안 11%</text>
+      <text class="lp" x="570" y="241">폴랑 1%</text>
+      <text class="mh" x="570" y="256" style="fill:var(--sub)">키디언 0%</text>
       <text x="244" y="152" text-anchor="end">폴랑 53%</text>
       </svg>
       <figcaption>차원 대충돌 상위 300명의 편성에 그 사도가 들어간 비율(반기 평균). 점선은 죠안이다. 키디언은 2026년 하반기에 0%다. 폴랑, 죠안, 벨라는 2025년 상반기 집계부터 나온다. 2024년 하반기는 집계된 시즌이 하나뿐이다.<sup><a href="#n24">24</a></sup></figcaption>
@@ -595,17 +598,17 @@
     <p>보여 주는 숫자를 유형마다 다르게 둔 것은 02.4의 계산 때문이다. 파츠와 저격은 직접 낸 피해가 작아도 덱 전체 피해를 올렸다. 픽업 사도의 피해만 보여 주면 이 사도들은 약해 보인다. 파츠 회차의 비교는 마지막 보스전 뒤 결과 화면에서 한 번 보여 준다. 유저의 마지막 덱에서 픽업 사도만 경쟁 사도로 바꿔, 같은 보스와 자동으로 30판을 싸운 평균이다(02.4와 같은 방식). 경쟁 사도가 이미 덱에 있으면 이 비교는 보여 주지 않고 덱 전체 피해만 보여 준다.</p>
     <p>회차마다 새로 만드는 것은 픽업 사도의 성장 단계 3~4개, 영입 후보 목록, 마지막 보스, 확인 항목 세 개다. 지도, 휴게실, 전투 규칙, 동료 사도의 자료는 다시 쓴다. 조건 하나만 바꾸는 이세계 픽셀보다 회차당 작업이 늘어난다. 마지막 보스는 유형마다 몇 종을 만들어 두고 돌려 써서 줄인다.</p>
     <h3>06.7 핵심 규칙</h3>
-    <div class="tw"><table>
+    <div class="tw"><table class="stack">
       <tr><th>항목</th><th>규칙</th><th>이유</th></tr>
-      <tr><td>시작 사도</td><td>픽업 사도로 고정한다</td><td>체험 대상이 빠지면 콘텐츠의 목적이 사라진다</td></tr>
-      <tr><td>판 안 성장</td><td>구간마다 성장 기회를 준다. 전투에서 얻은 성장 재화를 보스 앞 휴게실에서 쓴다. 마지막 구간에 들어서면 모두 마지막 단계가 된다</td><td>모집 직후부터 다 키운 상태까지를 한 판 안에서 차례로 겪게 한다(05.3). 누구를 먼저 키웠든 마지막 보스는 다 키운 여섯 명으로 만난다</td></tr>
-      <tr><td>동료</td><td>보유 여부와 관계없이 영입한다. 모두 같은 기본 상태에서 시작하고, 계정의 강화 상태는 반영하지 않는다</td><td>덱이 약한 유저에게도 사도의 성능이 보인다(05.2). 사도 풀이 작은 유저도 조합을 시험할 수 있다</td></tr>
-      <tr><td>사기 아이템</td><td>넣지 않는다</td><td>강함이 육성에서 나와야 본편의 성능과 같다</td></tr>
-      <tr><td>적의 강함</td><td>구간마다 정해 둔다. 파티에 맞춰 조정하지 않는다</td><td>적이 같이 강해지면 키운 차이가 전투에서 보이지 않는다. 대신 덜 키운 유저가 중간에 막힐 수 있다. 보스 난이도를 별 하나에서 셋 중에 고르게 하고(06.8), 별 하나는 키우지 않아도 넘고 별 셋은 키워야 넘게 둔다. 별 수는 업적과 무관하고, 결과 화면에 넘은 별 수만 기록으로 남긴다. 높은 난이도에 보상을 걸면 숙제가 되기 때문이다(05.2)</td></tr>
-      <tr><td>확인 항목</td><td>픽업 사도를 키우고 조합을 맞춰야 채워지는 항목을 세 개 둔다. 항목은 5구간까지의 전투에서만 채워진다. 업적은 이 항목에 건다</td><td>픽업 사도를 키울 이유를 승패가 아니라 직접 확인해 볼 것으로 준다(06.8의 확인 노트)</td></tr>
-      <tr><td>영입 후보와 보스</td><td>픽업 사도의 유형에 따라 정한다(06.6)</td><td>유형마다 성능이 보이는 조건이 다르다</td></tr>
-      <tr><td>운영</td><td>이세계 픽셀을 대신해 연다. 이세계 픽셀처럼 후반 1주만 여는 것이 아니라 테마극장 2주 내내 연다. 업적 보상만 준다</td><td>같은 일을 하는 콘텐츠를 두 개 열면 할 일만 늘어난다. 모집을 정하기 전에 써 보게 하려면 픽업 기간 내내 열려 있어야 한다(05.3). 교환 재화를 주지 않아 숙제 부담을 이세계 픽셀보다 늘리지 않는다</td></tr>
-      <tr><td>한 판의 길이</td><td>15분 안팎을 목표로 둔다. 업적은 세 판 안에 모두 채워지게 둔다</td><td>이세계 픽셀에도 버겁다는 반응이 있었다(05.2). 여는 기간이 1주에서 2주로 늘어나는 만큼 해야 할 양은 늘리지 않는다</td></tr>
+      <tr><td data-label="항목">시작 사도</td><td data-label="규칙">픽업 사도로 고정한다</td><td data-label="이유">체험 대상이 빠지면 콘텐츠의 목적이 사라진다</td></tr>
+      <tr><td data-label="항목">판 안 성장</td><td data-label="규칙">구간마다 성장 기회를 준다. 전투에서 얻은 성장 재화를 보스 앞 휴게실에서 쓴다. 마지막 구간에 들어서면 모두 마지막 단계가 된다</td><td data-label="이유">모집 직후부터 다 키운 상태까지를 한 판 안에서 차례로 겪게 한다(05.3). 누구를 먼저 키웠든 마지막 보스는 다 키운 여섯 명으로 만난다</td></tr>
+      <tr><td data-label="항목">동료</td><td data-label="규칙">보유 여부와 관계없이 영입한다. 모두 같은 기본 상태에서 시작하고, 계정의 강화 상태는 반영하지 않는다</td><td data-label="이유">덱이 약한 유저에게도 사도의 성능이 보인다(05.2). 사도 풀이 작은 유저도 조합을 시험할 수 있다</td></tr>
+      <tr><td data-label="항목">사기 아이템</td><td data-label="규칙">넣지 않는다</td><td data-label="이유">강함이 육성에서 나와야 본편의 성능과 같다</td></tr>
+      <tr><td data-label="항목">적의 강함</td><td data-label="규칙">구간마다 정해 둔다. 파티에 맞춰 조정하지 않는다</td><td data-label="이유">적이 같이 강해지면 키운 차이가 전투에서 보이지 않는다. 대신 덜 키운 유저가 중간에 막힐 수 있다. 보스 난이도를 별 하나에서 셋 중에 고르게 하고(06.8), 별 하나는 키우지 않아도 넘고 별 셋은 키워야 넘게 둔다. 별 수는 업적과 무관하고, 결과 화면에 넘은 별 수만 기록으로 남긴다. 높은 난이도에 보상을 걸면 숙제가 되기 때문이다(05.2)</td></tr>
+      <tr><td data-label="항목">확인 항목</td><td data-label="규칙">픽업 사도를 키우고 조합을 맞춰야 채워지는 항목을 세 개 둔다. 항목은 5구간까지의 전투에서만 채워진다. 업적은 이 항목에 건다</td><td data-label="이유">픽업 사도를 키울 이유를 승패가 아니라 직접 확인해 볼 것으로 준다(06.8의 확인 노트)</td></tr>
+      <tr><td data-label="항목">영입 후보와 보스</td><td data-label="규칙">픽업 사도의 유형에 따라 정한다(06.6)</td><td data-label="이유">유형마다 성능이 보이는 조건이 다르다</td></tr>
+      <tr><td data-label="항목">운영</td><td data-label="규칙">이세계 픽셀을 대신해 연다. 이세계 픽셀처럼 후반 1주만 여는 것이 아니라 테마극장 2주 내내 연다. 업적 보상만 준다</td><td data-label="이유">같은 일을 하는 콘텐츠를 두 개 열면 할 일만 늘어난다. 모집을 정하기 전에 써 보게 하려면 픽업 기간 내내 열려 있어야 한다(05.3). 교환 재화를 주지 않아 숙제 부담을 이세계 픽셀보다 늘리지 않는다</td></tr>
+      <tr><td data-label="항목">한 판의 길이</td><td data-label="규칙">15분 안팎을 목표로 둔다. 업적은 세 판 안에 모두 채워지게 둔다</td><td data-label="이유">이세계 픽셀에도 버겁다는 반응이 있었다(05.2). 여는 기간이 1주에서 2주로 늘어나는 만큼 해야 할 양은 늘리지 않는다</td></tr>
     </table></div>
     <h3>06.8 프로토타입</h3>
     <div class="proto">
@@ -639,13 +642,13 @@
           <div class="row"><div class="lab">아이리스부터 키움<span>190판</span></div><div class="track"><div class="fill" style="width:95%"></div></div></div>
         </div>
       </figure>
-      <div class="tw"><table class="stack num">
+      <div class="tw" data-title="자동 플레이 200판 (★3)"><table class="stack num">
         <tr><th>자동 플레이 200판 (★3)</th><th>완주</th><th>2~5구간 보스 처치 시간</th><th>아이리스 피해 비중 (5구간 보스)</th><th>마지막 보스 처치 시간</th><th>확인 노트 (3개 중)</th></tr>
         <tr><td data-label="자동 플레이 200판 (★3)">한 번도 키우지 않음</td><td data-label="완주">108판</td><td data-label="2~5구간 보스 처치 시간">약 43초</td><td data-label="아이리스 피해 비중 (5구간 보스)">30%</td><td data-label="마지막 보스 처치 시간">약 22초</td><td data-label="확인 노트 (3개 중)">평균 1.4개</td></tr>
         <tr><td data-label="자동 플레이 200판 (★3)">동료만 키움</td><td data-label="완주">181판</td><td data-label="2~5구간 보스 처치 시간">약 38초</td><td data-label="아이리스 피해 비중 (5구간 보스)">21%</td><td data-label="마지막 보스 처치 시간">약 22초</td><td data-label="확인 노트 (3개 중)">평균 1.3개</td></tr>
         <tr><td data-label="자동 플레이 200판 (★3)">아이리스부터 키움</td><td data-label="완주">190판</td><td data-label="2~5구간 보스 처치 시간">약 31초</td><td data-label="아이리스 피해 비중 (5구간 보스)">51%</td><td data-label="마지막 보스 처치 시간">약 22초</td><td data-label="확인 노트 (3개 중)">평균 2.1개</td></tr>
       </table></div>
-      <div class="tw"><table class="stack num">
+      <div class="tw" data-title="완주한 판 (200판 중)"><table class="stack num">
         <tr><th>완주한 판 (200판 중)</th><th>★1</th><th>★2</th><th>★3</th></tr>
         <tr><td data-label="완주한 판 (200판 중)">한 번도 키우지 않음</td><td data-label="★1">200</td><td data-label="★2">199</td><td data-label="★3">108</td></tr>
         <tr><td data-label="완주한 판 (200판 중)">동료만 키움</td><td data-label="★1">200</td><td data-label="★2">200</td><td data-label="★3">181</td></tr>
