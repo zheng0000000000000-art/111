@@ -379,6 +379,10 @@
   @media (max-width: 600px) {
     .side-links > :only-child { grid-column: 1 / -1; }
     .thumb img[src*="tool-calc"] { object-position: center 55%; }
+    .thumb img[src*="tool-calc"], .thumb img[src*="dashboard"] { filter: brightness(.78) saturate(.9); }
+    .thumb:has(img[src*="dashboard"]) { height: 120px; }
+    .thumb img[src*="dashboard"] { object-position: 70% 20%; }
+    .section-head .count { position: relative; z-index: 1; box-shadow: 0 0 0 4px #0d1117; }
     .thumb:has(img[src*="tool-calc"])::after { background: linear-gradient(0deg, #161f2b, transparent 35%); }
     .motto-sub { display: none; }
     .profile, .side-block { padding-top: 14px; }
