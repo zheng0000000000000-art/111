@@ -132,7 +132,7 @@
   /* ── 메인 그리드 ── */
   .board {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: 1fr 1fr;
     gap: 30px 28px;
     padding: 40px 32px 24px;
@@ -390,6 +390,13 @@
     .card-links.many .card-link:nth-child(odd) { border-right: 1px solid var(--line); }
     .card-links.many .card-link:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
   }
+  /* 가장 낮은 노트북 화면: 글 칸을 넓혀 줄바꿈을 줄임 (위 규칙보다 뒤에 있어야 함) */
+  @media (min-width: 1101px) and (max-height: 740px) {
+    .thumb { width: 32%; }
+    .card-content { max-width: 68%; }
+    .metrics { width: calc(100% / .68 - 44px); }
+    .card-metric { font-size: 11px; padding: 3px 6px; }
+  }
 </style>
 </head>
 <body>
@@ -468,9 +475,9 @@ const SECTIONS = [
         title: "야옹이는 못말려",
         tag: "1인칭 비대칭 멀티플레이",
         desc: "경비 1명과 고양이 도둑 1~3명이 한 건물에서 쫓고 숨는 게임",
-        role: "게임 원안 · 시스템 기획 · 프로그래밍 · 밸런싱",
+        role: "원안 · 프로그래밍 · 밸런싱 · 시스템 기획(중도 인수)",
         period: "2026.09 – 2026.12 · 4인 팀",
-        origin: "반협력 은행 탈출 → 10월 말 비대칭 대결로 피벗",
+        origin: "반협력 은행 탈출 → 10월 비대칭 대결로 피벗",
         metric: ["본인 PR 601개 (팀 801개)", "앉기 회피 도입 후 포획률 89% → 46%"],
         stages: ["원안", "1차 마일스톤", "피벗", "최종 빌드"],
         stage: 3,
@@ -513,6 +520,22 @@ const SECTIONS = [
     character: "assets/char-2.webp",
     cards: [
       {
+        title: "「이세계 파티」",
+        tag: "트릭컬 리바이브 · 분석 · 콘텐츠 제안",
+        desc: "뽑는 이유를 '좋아서'와 '전투에 필요해서'로 나눠 보니 써 보고 뽑게 하는 콘텐츠가 비어 있었다. 미보유 픽업 사도를 키운 상태로 써 보는 2주 이벤트 제안",
+        role: "게임 분석 · 콘텐츠 제안 · 프로토타입 · 측정",
+        period: "2026.11 – 2026.12 · 개인",
+        metric: ["자동 200판 중 ★3 완주 108 → 190판", "픽업 사도 피해 비중 21% → 51%"],
+        stages: ["분석", "제안", "프로토타입", "측정"],
+        stage: 3,
+        thumb: "assets/isekai-title.webp",
+        thumbSlides: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `assets/isekai-flow-${n}.webp`),
+        links: [
+          { label: "제안서 (8장)", type: "PDF", icon: "doc", url: ISEKAI_PDF },
+          { label: "프로토타입", type: "웹", icon: "play", url: ISEKAI_PROTO },
+        ],
+      },
+      {
         title: "분석 · 역기획서",
         tag: "게임 분석 · 역기획",
         desc: "출시된 게임의 시스템을 뜯어보고, 규칙과 수치에서 설계 의도를 거꾸로 정리할 문서",
@@ -533,20 +556,12 @@ const SECTIONS = [
     character: "assets/char-3.webp",
     cards: [
       {
-        title: "「이세계 파티」",
-        tag: "트릭컬 리바이브 · 분석 · 콘텐츠 제안",
-        desc: "뽑는 이유를 '좋아서'와 '전투에 필요해서'로 나눠 보니 써 보고 뽑게 하는 콘텐츠가 비어 있었다. 보유하지 않은 픽업 사도를 키운 상태로 써 보는 2주 이벤트 제안",
-        role: "게임 분석 · 콘텐츠 제안 · 프로토타입 · 측정",
-        period: "2026.11 – 2026.12 · 개인",
-        metric: ["자동 200판 중 ★3 완주 108 → 190판", "픽업 사도 피해 비중 21% → 51%"],
-        stages: ["분석", "제안", "프로토타입", "측정"],
-        stage: 3,
-        thumb: "assets/isekai-title.webp",
-        thumbSlides: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `assets/isekai-flow-${n}.webp`),
-        links: [
-          { label: "제안서 (8장)", type: "PDF", icon: "doc", url: ISEKAI_PDF },
-          { label: "프로토타입", type: "웹", icon: "play", url: ISEKAI_PROTO },
-        ],
+        title: "인력 관리 대시보드",
+        tag: "업무 도구 · 프로토타입",
+        desc: "업무 데이터에서 필요한 정보를 골라 화면을 구성. 피드백을 받아 담당자 없는 업무가 먼저 보이게 바꿈",
+        role: "데이터 선별 · 화면 설계",
+        stages: [],
+        links: [],
       },
     ],
   },
@@ -565,14 +580,6 @@ const SECTIONS = [
         stage: 2,
         thumb: "assets/tool-calc.webp",
         links: [{ label: "계산기", type: "웹", icon: "play", url: ISEKAI_CALC }],
-      },
-      {
-        title: "인력 관리 대시보드",
-        tag: "개인 프로젝트 · 업무 도구",
-        desc: "업무 데이터에서 필요한 정보를 골라 화면을 구성. 피드백을 받아 담당자 없는 업무가 먼저 보이게 바꿈",
-        role: "데이터 선별 · 화면 설계",
-        stages: [],
-        links: [],
       },
     ],
   },
