@@ -187,7 +187,10 @@
     display: grid; place-items: center;
     color: var(--text-3); font-size: 11px; letter-spacing: .1em;
   }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
+  /* 마우스를 올리면 플레이 영상으로 바뀜 */
+  .thumb .thumb-hover { opacity: 0; transition: opacity .25s; }
+  .card:hover .thumb .thumb-hover { opacity: 1; }
   .thumb::after {
     content: ""; position: absolute; inset: 0;
     background: linear-gradient(90deg, var(--panel) 0%, rgba(22,31,43,.75) 30%, rgba(22,31,43,0) 70%);
@@ -256,7 +259,7 @@
 /* ==========================================================
    내용은 여기만 고치면 됩니다.
    - url이 비어 있으면 링크는 회색(준비 중)으로 표시됩니다.
-   - thumb에 이미지 경로를 넣으면 카드 오른쪽 이미지가 바뀝니다.
+   - thumb에 이미지 경로를 넣으면 카드 오른쪽 이미지가 바뀝니다. thumbHover는 마우스를 올렸을 때 보이는 이미지입니다.
    - character에 이미지 경로를 넣으면 섹션 캐릭터 자리가 바뀝니다.
    - stage는 stages 배열의 현재 단계 번호(0부터)입니다.
    - period를 넣으면 기간 줄, origin을 넣으면 원안 줄이 생깁니다.
@@ -309,7 +312,8 @@ const SECTIONS = [
         metric: ["팀 PR 601/801개", "포획 성공률 89% → 46%", "서버 규칙 테스트 788개"],
         stages: ["원안", "1차 마일스톤", "피벗", "최종 빌드"],
         stage: 3,
-        thumb: "assets/thieflings.webp",
+        thumb: "assets/thieflings-title.webp",
+        thumbHover: "assets/thieflings.webp",
         links: [
           { label: "시스템 기획", type: "문서", icon: "doc", url: DOC_SYSTEM },
           { label: "기술", type: "웹", icon: "code", url: DOC_TECH_WEB },
@@ -490,7 +494,7 @@ function renderCard(c) {
   return `
     <article class="card${c.empty ? " empty" : ""}">
       <div class="card-body">
-        <div class="thumb">${c.thumb ? `<img src="${esc(c.thumb)}" alt="">` : "IMAGE"}</div>
+        <div class="thumb">${c.thumb ? `<img src="${esc(c.thumb)}" alt="">` : "IMAGE"}${c.thumbHover ? `<img class="thumb-hover" src="${esc(c.thumbHover)}" alt="" loading="lazy">` : ""}</div>
         <div class="card-content">
           <div class="card-title"><h3>${esc(c.title)}</h3><span class="tag">${esc(c.tag)}</span></div>
           <p class="card-desc">${esc(c.desc)}</p>
