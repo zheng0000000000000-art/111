@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>최재혁 · 게임 시스템 기획 포트폴리오</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-2: #121923;
+    --panel: #161f2b;
+    --panel-2: #1b2635;
+    --line: #263244;
+    --line-2: #33435a;
+    --text: #e8edf4;
+    --text-2: #a7b3c4;
+    --text-3: #6d7b90;
+    --accent: #4fd1b5;
+    --accent-2: #f2b84b;
+    --accent-dim: rgba(79, 209, 181, .14);
+    --radius: 14px;
+    --sidebar: 300px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* ── 전체 틀: 사이드바 + 2×2 그리드, 화면 하나에 고정 ── */
+  .app {
+    display: grid;
+    grid-template-columns: var(--sidebar) 1fr;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── 사이드바 ── */
+  .sidebar {
+    background: var(--bg-2);
+    border-right: 1px solid var(--line);
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    overflow-y: auto;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--accent), #2a8c9e);
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 15px; color: #0d1117;
+  }
+  .brand-text b { display: block; font-size: 15px; letter-spacing: .04em; }
+  .brand-text span { font-size: 10px; letter-spacing: .2em; color: var(--text-3); }
+
+  .profile { padding-top: 20px; border-top: 1px solid var(--line); }
+  .profile h1 { font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
+  .profile .role {
+    margin-top: 4px; font-size: 14px; color: var(--accent);
+    padding-left: 10px; border-left: 2px solid var(--accent);
+  }
+  .motto { font-size: 18px; font-weight: 700; margin-top: 22px; letter-spacing: -.01em; }
+  .motto-sub { font-size: 13px; color: var(--text-2); margin-top: 8px; }
+
+  .side-block { padding-top: 20px; border-top: 1px solid var(--line); }
+  .label {
+    font-size: 10.5px; font-weight: 700; letter-spacing: .2em;
+    color: var(--text-3); text-transform: uppercase;
+  }
+  .career-item { margin-top: 10px; }
+  .career-item b { font-size: 14px; display: block; }
+  .career-item span { font-size: 12.5px; color: var(--text-2); }
+
+  .side-links { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .side-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--line-2); border-radius: 10px;
+    font-size: 13.5px; font-weight: 600;
+    transition: border-color .15s, background .15s;
+  }
+  .side-link:hover { border-color: var(--accent); background: var(--accent-dim); }
+  .side-link .arrow { margin-left: auto; color: var(--text-3); font-size: 12px; }
+  .side-spacer { flex: 1; }
+
+  /* ── 메인 그리드 ── */
+  .board {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 20px 28px;
+    padding: 24px 32px;
+    min-height: 0;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(79, 209, 181, .06), transparent 60%),
+      radial-gradient(900px 500px at 10% 110%, rgba(242, 184, 75, .04), transparent 60%);
+  }
+  .section { display: flex; flex-direction: column; min-height: 0; }
+  .section-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 10px; margin-bottom: 14px;
+    flex-shrink: 0;
+  }
+  .section-head .label { color: var(--accent); }
+  .section-head h2 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin-top: 2px; }
+  .section-head .count { font-size: 12px; color: var(--text-3); margin-left: 8px; font-weight: 500; }
+
+  /* 캐릭터 자리 (나중에 일러스트로 교체) */
+  .char-slot {
+    width: 84px; height: 84px; margin-bottom: -11px;
+    border: 1.5px dashed var(--line-2); border-radius: 18px 18px 0 0; border-bottom: none;
+    display: grid; place-items: center;
+    font-size: 10.5px; color: var(--text-3); letter-spacing: .05em;
+    background: repeating-linear-gradient(45deg, transparent 0 6px, rgba(255,255,255,.015) 6px 12px);
+  }
+  .char-slot img { width: 100%; height: 100%; object-fit: contain; }
+
+  /* 섹션 안에서만 스크롤 */
+  .cards {
+    flex: 1; min-height: 0;
+    overflow-y: auto;
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 0 6px 28px 0;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-2) transparent;
+  }
+  .cards::-webkit-scrollbar { width: 5px; }
+  .cards::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 3px; }
+
+  /* ── 카드 ── */
+  .card {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    flex-shrink: 0;
+    transition: border-color .15s, transform .15s;
+  }
+  .card:hover { border-color: var(--line-2); transform: translateY(-1px); }
+  .card.empty { opacity: .55; }
+
+  .card-body { position: relative; padding: 18px 22px 16px; min-height: 140px; }
+  .thumb {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 46%;
+    background:
+      repeating-linear-gradient(135deg, rgba(255,255,255,.03) 0 10px, transparent 10px 20px),
+      linear-gradient(135deg, #1f3040, #182230);
+    display: grid; place-items: center;
+    color: var(--text-3); font-size: 11px; letter-spacing: .1em;
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, var(--panel) 0%, rgba(22,31,43,.75) 30%, rgba(22,31,43,0) 70%);
+  }
+  .card-content { position: relative; z-index: 1; max-width: 78%; }
+
+  .card-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .card-title h3 { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+  .tag {
+    font-size: 11px; font-weight: 600; color: var(--text-2);
+    border: 1px solid var(--line-2); border-radius: 999px;
+    padding: 2px 9px; background: rgba(13,17,23,.6);
+  }
+  .card-desc { font-size: 13.5px; color: var(--text); margin-top: 8px; }
+  .card-role { font-size: 12.5px; color: var(--text-2); margin-top: 3px; }
+  .card-role b { color: var(--accent); font-weight: 700; margin-right: 6px; }
+  .card-metric {
+    display: inline-flex; gap: 6px; align-items: baseline;
+    margin-top: 8px; padding: 4px 10px; border-radius: 8px;
+    background: rgba(242, 184, 75, .1); color: var(--accent-2);
+    font-size: 12.5px; font-weight: 700;
+  }
+
+  /* 진행 단계 바 */
+  .stages { display: flex; gap: 6px; margin-top: 14px; }
+  .stage { flex: 1; text-align: center; }
+  .stage span { font-size: 10.5px; color: var(--text-3); display: block; margin-bottom: 5px; }
+  .stage i { display: block; height: 3px; border-radius: 2px; background: var(--line-2); }
+  .stage.done i { background: rgba(79, 209, 181, .55); }
+  .stage.now span { color: var(--text); font-weight: 700; }
+  .stage.now i { background: var(--accent); box-shadow: 0 0 8px rgba(79, 209, 181, .6); }
+
+  /* 문서 링크 */
+  .card-links { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 1px solid var(--line); background: var(--panel-2); }
+  .card-link {
+    display: flex; align-items: center; gap: 8px;
+    padding: 11px 18px; font-size: 13px; font-weight: 600; color: var(--accent);
+    transition: background .15s;
+  }
+  .card-link + .card-link { border-left: 1px solid var(--line); }
+  .card-link:hover { background: var(--accent-dim); }
+  .card-link.disabled { color: var(--text-3); pointer-events: none; }
+  .card-link .type { margin-left: auto; font-size: 11px; color: var(--text-3); font-weight: 500; }
+
+  .ico { width: 15px; height: 15px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ── 좁은 화면: 한 줄씩 쌓고 페이지 스크롤 ── */
+  @media (max-width: 1100px) {
+    .app { display: block; height: auto; overflow: visible; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--line); }
+    .side-spacer { display: none; }
+    .board { grid-template-columns: 1fr; grid-template-rows: none; padding: 24px 18px; gap: 36px; }
+    .cards { overflow: visible; -webkit-mask-image: none; mask-image: none; padding-bottom: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="board" id="board"></main>
+</div>
+
+<script>
+/* ==========================================================
+   내용은 여기만 고치면 됩니다.
+   - url이 비어 있으면 링크는 회색(준비 중)으로 표시됩니다.
+   - thumb에 이미지 경로를 넣으면 카드 오른쪽 이미지가 바뀝니다.
+   - character에 이미지 경로를 넣으면 섹션 캐릭터 자리가 바뀝니다.
+   - stage는 stages 배열의 현재 단계 번호(0부터)입니다.
+   ========================================================== */
+const PROFILE = {
+  name: "최재혁",
+  role: "게임 시스템 기획자",
+  motto: "기획하고, 만들고, 데이터로 고친다.",
+  mottoSub: "기획한 시스템을 직접 구현하고, 플레이테스트 데이터로 검증해 고칩니다.",
+  career: [
+    { title: "야옹이는 못말려 · 시스템 기획", period: "2026.09 – 2026.12" },
+  ],
+  links: [
+    { label: "경력기술서 PDF", icon: "doc", url: "" },
+    { label: "기획서 모음", icon: "folder", url: "https://drive.google.com/drive/folders/1xTLejLarBMWL6Gnov5vcPMsq6-fz4qz_?usp=drive_link" },
+  ],
+  bottomLabel: "Contact",
+  bottomLinks: [
+    { label: "이메일", icon: "mail", url: "" },
+  ],
+};
+
+const SECTIONS = [
+  {
+    label: "Projects",
+    title: "프로젝트",
+    character: "",
+    cards: [
+      {
+        title: "야옹이는 못말려",
+        tag: "1인칭 비대칭 멀티플레이",
+        desc: "경비 1명과 고양이 도둑 1~3명이 한 건물에서 쫓고 숨는 게임",
+        role: "게임 원안 · 시스템 기획 · 프로그래밍 · 밸런싱",
+        stages: ["원안", "1차 마일스톤", "피벗", "최종 빌드"],
+        stage: 3,
+        thumb: "",
+        links: [
+          { label: "기획서 모음", type: "Drive", icon: "folder", url: "https://drive.google.com/drive/folders/1xTLejLarBMWL6Gnov5vcPMsq6-fz4qz_?usp=drive_link" },
+          { label: "팀 기간표", type: "PDF", icon: "doc", url: "../../projects/thieflings-team-timeline.pdf" },
+        ],
+      },
+      {
+        title: "다음 프로젝트",
+        tag: "장르 · 엔진",
+        desc: "한 줄 설명",
+        role: "맡은 일",
+        stages: ["기획", "프로토타입", "테스트", "완성"],
+        stage: 0,
+        empty: true,
+        links: [{ label: "기획서", type: "PDF", icon: "doc", url: "" }],
+      },
+    ],
+  },
+  {
+    label: "System Design Docs",
+    title: "기획 문서",
+    character: "",
+    cards: [
+      {
+        title: "역기획서",
+        tag: "목표 회사 게임",
+        desc: "목표 회사 게임 하나를 골라 시스템을 거꾸로 풀어낸 문서",
+        role: "시스템 분석 · 데이터 테이블",
+        stages: ["게임 선정", "분석", "문서화"],
+        stage: 0,
+        empty: true,
+        links: [
+          { label: "역기획서", type: "PDF", icon: "doc", url: "" },
+          { label: "데이터 테이블", type: "Sheet", icon: "table", url: "" },
+        ],
+      },
+      {
+        title: "시스템 기획서",
+        tag: "시스템 · 경제",
+        desc: "한 줄 설명",
+        role: "맡은 일",
+        stages: ["초안", "검토", "완성"],
+        stage: 0,
+        empty: true,
+        links: [{ label: "기획서", type: "PDF", icon: "doc", url: "" }],
+      },
+    ],
+  },
+  {
+    label: "Playtest & Data",
+    title: "검증과 데이터",
+    character: "",
+    cards: [
+      {
+        title: "포획 회피 개선",
+        tag: "야옹이는 못말려 · 밸런싱",
+        desc: "경비의 포획이 너무 쉽던 문제를 예비 동작과 앉기 회피로 조정",
+        role: "플레이테스트 로그 수집 · 원인 분석 · 수치 조정",
+        metric: "포획 성공률 89% → 46%",
+        stages: ["문제 발견", "가설", "적용", "재검증"],
+        stage: 3,
+        thumb: "",
+        links: [
+          { label: "분석 문서", type: "PDF", icon: "doc", url: "" },
+          { label: "플레이 로그", type: "CSV", icon: "table", url: "" },
+        ],
+      },
+      {
+        title: "다음 검증",
+        tag: "주제",
+        desc: "한 줄 설명",
+        role: "맡은 일",
+        stages: ["문제 발견", "가설", "적용", "재검증"],
+        stage: 0,
+        empty: true,
+        links: [{ label: "분석 문서", type: "PDF", icon: "doc", url: "" }],
+      },
+    ],
+  },
+  {
+    label: "Lab",
+    title: "실험실",
+    character: "",
+    cards: [
+      {
+        title: "개인 작업",
+        tag: "프로토타입",
+        desc: "짧게 만들어 본 실험이나 아이디어 스케치",
+        role: "기획 · 구현",
+        stages: ["아이디어", "프로토타입"],
+        stage: 0,
+        empty: true,
+        links: [{ label: "플레이", type: "Link", icon: "play", url: "" }],
+      },
+    ],
+  },
+];
+
+/* ==========================================================
+   아래는 화면을 그리는 코드입니다. 내용만 바꿀 때는 건드리지 않아도 됩니다.
+   ========================================================== */
+const ICONS = {
+  doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+};
+const icon = (name) => `<svg class="ico" viewBox="0 0 24 24">${ICONS[name] || ICONS.doc}</svg>`;
+const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const linkAttrs = (url) => (/^https?:/.test(url) ? ` href="${esc(url)}" target="_blank" rel="noopener"` : ` href="${esc(url)}"`);
+
+function sideLink(l) {
+  return `<a class="side-link"${l.url ? linkAttrs(l.url) : ' href="#" onclick="return false" style="opacity:.5"'}>
+    ${icon(l.icon)}<span>${esc(l.label)}</span><span class="arrow">${l.url ? "↗" : "준비 중"}</span></a>`;
+}
+
+function renderSidebar() {
+  const p = PROFILE;
+  document.getElementById("sidebar").innerHTML = `
+    <div class="brand">
+      <div class="brand-mark">${esc(p.name.slice(0, 1))}</div>
+      <div class="brand-text"><b>PORTFOLIO</b><span>SYSTEM DESIGN</span></div>
+    </div>
+    <div class="profile">
+      <h1>${esc(p.name)}</h1>
+      <div class="role">${esc(p.role)}</div>
+      <p class="motto">${esc(p.motto)}</p>
+      <p class="motto-sub">${esc(p.mottoSub)}</p>
+    </div>
+    <div class="side-block">
+      <div class="label">Career</div>
+      ${p.career.map((c) => `<div class="career-item"><b>${esc(c.title)}</b><span>${esc(c.period)}</span></div>`).join("")}
+      <div class="side-links">${p.links.map(sideLink).join("")}</div>
+    </div>
+    <div class="side-spacer"></div>
+    <div class="side-block">
+      <div class="label">${esc(p.bottomLabel)}</div>
+      <div class="side-links">${p.bottomLinks.map(sideLink).join("")}</div>
+    </div>`;
+}
+
+function renderCard(c) {
+  const stages = c.stages.map((s, i) => {
+    const cls = i < c.stage ? "done" : i === c.stage ? "now" : "";
+    return `<div class="stage ${cls}"><span>${esc(s)}</span><i></i></div>`;
+  }).join("");
+  const links = (c.links || []).map((l) => l.url
+    ? `<a class="card-link"${linkAttrs(l.url)}>${icon(l.icon)}${esc(l.label)}<span class="type">${esc(l.type)} ↗</span></a>`
+    : `<span class="card-link disabled">${icon(l.icon)}${esc(l.label)}<span class="type">준비 중</span></span>`
+  ).join("");
+  return `
+    <article class="card${c.empty ? " empty" : ""}">
+      <div class="card-body">
+        <div class="thumb">${c.thumb ? `<img src="${esc(c.thumb)}" alt="">` : "IMAGE"}</div>
+        <div class="card-content">
+          <div class="card-title"><h3>${esc(c.title)}</h3><span class="tag">${esc(c.tag)}</span></div>
+          <p class="card-desc">${esc(c.desc)}</p>
+          <p class="card-role"><b>담당</b>${esc(c.role)}</p>
+          ${c.metric ? `<div class="card-metric">${esc(c.metric)}</div>` : ""}
+          <div class="stages">${stages}</div>
+        </div>
+      </div>
+      ${links ? `<div class="card-links">${links}</div>` : ""}
+    </article>`;
+}
+
+function renderBoard() {
+  document.getElementById("board").innerHTML = SECTIONS.map((s) => `
+    <section class="section">
+      <header class="section-head">
+        <div>
+          <div class="label">${esc(s.label)}</div>
+          <h2>${esc(s.title)}<span class="count">${s.cards.filter((c) => !c.empty).length}</span></h2>
+        </div>
+        <div class="char-slot">${s.character ? `<img src="${esc(s.character)}" alt="">` : "CHARACTER"}</div>
+      </header>
+      <div class="cards">${s.cards.map(renderCard).join("")}</div>
+    </section>`).join("");
+}
+
+renderSidebar();
+renderBoard();
+</script>
+</body>
+</html>
