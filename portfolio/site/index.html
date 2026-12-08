@@ -237,7 +237,7 @@
    - thumb에 이미지 경로를 넣으면 카드 오른쪽 이미지가 바뀝니다.
    - character에 이미지 경로를 넣으면 섹션 캐릭터 자리가 바뀝니다.
    - stage는 stages 배열의 현재 단계 번호(0부터)입니다.
-   - period를 넣으면 카드에 기간 줄이 생깁니다.
+   - period를 넣으면 기간 줄, origin을 넣으면 원안 줄이 생깁니다.
    ========================================================== */
 /* 배경 0·1 효과. enabled를 false로 하면 꺼집니다.
    direction: "up"(위로) 또는 "down"(아래로)
@@ -281,6 +281,7 @@ const SECTIONS = [
         desc: "경비 1명과 고양이 도둑 1~3명이 한 건물에서 쫓고 숨는 게임",
         role: "게임 원안 · 시스템 기획 · 프로그래밍 · 밸런싱",
         period: "2026.09 – 2026.12 · 4인 팀",
+        origin: "4인 반협력 은행 탈출 → 비대칭 대결로 피벗",
         metric: "팀 PR 801개 중 601개 작성",
         stages: ["원안", "1차 마일스톤", "피벗", "최종 빌드"],
         stage: 3,
@@ -291,16 +292,14 @@ const SECTIONS = [
         ],
       },
       {
-        title: "은행 탈출 원안",
-        tag: "4인 반협력 어드벤처",
-        desc: "AI 수위를 피해 도둑 4명이 협력하고 경쟁하며 탈출하는 게임. 비대칭 대결로 바뀐 뒤에도 손전등 시야, 앉기 은신, 수감실 탈출이 남음",
-        role: "원안 기획 v1 · v2",
-        stages: ["원안", "AI 수위 구현", "피벗"],
-        stage: 2,
-        thumb: "",
-        links: [
-          { label: "원안 v2", type: "Drive", icon: "doc", url: DRIVE },
-        ],
+        title: "다음 프로젝트",
+        tag: "장르 · 엔진",
+        desc: "한 줄 설명",
+        role: "맡은 일",
+        stages: ["기획", "프로토타입", "테스트", "완성"],
+        stage: 0,
+        empty: true,
+        links: [{ label: "기획서", type: "PDF", icon: "doc", url: "" }],
       },
     ],
   },
@@ -500,6 +499,7 @@ function renderCard(c) {
           <p class="card-desc">${esc(c.desc)}</p>
           <p class="card-role"><b>담당</b>${esc(c.role)}</p>
           ${c.period ? `<p class="card-role"><b>기간</b>${esc(c.period)}</p>` : ""}
+          ${c.origin ? `<p class="card-role"><b>원안</b>${esc(c.origin)}</p>` : ""}
           ${c.metric ? `<div class="card-metric">${esc(c.metric)}</div>` : ""}
           ${stages ? `<div class="stages">${stages}</div>` : ""}
         </div>
