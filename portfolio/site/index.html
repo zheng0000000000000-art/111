@@ -101,8 +101,8 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr 1fr;
-    gap: 20px 28px;
-    padding: 24px 32px;
+    gap: 30px 28px;
+    padding: 40px 32px 24px;
     min-height: 0;
     background:
       radial-gradient(1200px 600px at 80% -10%, rgba(79, 209, 181, .06), transparent 60%),
@@ -110,6 +110,7 @@
   }
   .section { display: flex; flex-direction: column; min-height: 0; }
   .section-head {
+    position: relative; min-height: 92px;
     display: flex; align-items: flex-end; justify-content: space-between;
     border-bottom: 1px solid var(--line);
     padding-bottom: 10px; margin-bottom: 14px;
@@ -127,7 +128,13 @@
     font-size: 10.5px; color: var(--text-3); letter-spacing: .05em;
     background: repeating-linear-gradient(45deg, transparent 0 6px, rgba(255,255,255,.015) 6px 12px);
   }
-  .char-slot img { width: 100%; height: 100%; object-fit: contain; }
+  /* 캐릭터: 섹션 제목 줄 위에 서 있도록 */
+  .char {
+    position: absolute; right: 10px; bottom: 0;
+    height: 124px; width: auto;
+    pointer-events: none; user-select: none;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .45));
+  }
 
   /* 섹션 안에서만 스크롤 */
   .cards {
@@ -273,7 +280,7 @@ const SECTIONS = [
   {
     label: "Projects",
     title: "프로젝트",
-    character: "",
+    character: "assets/char-1.webp",
     cards: [
       {
         title: "야옹이는 못말려",
@@ -306,7 +313,7 @@ const SECTIONS = [
   {
     label: "System Design Docs",
     title: "기획 문서",
-    character: "",
+    character: "assets/char-2.webp",
     cards: [
       {
         title: "수위 기본 기획서 v2.1",
@@ -362,7 +369,7 @@ const SECTIONS = [
   {
     label: "Playtest & Data",
     title: "검증과 데이터",
-    character: "",
+    character: "assets/char-3.webp",
     cards: [
       {
         title: "포획 회피 개선",
@@ -399,7 +406,7 @@ const SECTIONS = [
   {
     label: "Build & Lab",
     title: "구현과 실험",
-    character: "",
+    character: "assets/char-4.webp",
     cards: [
       {
         title: "기획을 직접 구현",
@@ -516,7 +523,7 @@ function renderBoard() {
           <div class="label">${esc(s.label)}</div>
           <h2>${esc(s.title)}<span class="count">${s.cards.filter((c) => !c.empty).length}</span></h2>
         </div>
-        <div class="char-slot">${s.character ? `<img src="${esc(s.character)}" alt="">` : "CHARACTER"}</div>
+        ${s.character ? `<img class="char" src="${esc(s.character)}" alt="">` : `<div class="char-slot">CHARACTER</div>`}
       </header>
       <div class="cards">${s.cards.map(renderCard).join("")}</div>
     </section>`).join("");
