@@ -60,14 +60,24 @@
     overflow-y: auto;
   }
   .brand { display: flex; align-items: center; gap: 10px; }
+  /* 게임기 버튼: 누르면 배경 0·1 효과가 꺼지고 켜짐 */
   .brand-mark {
-    width: 34px; height: 34px; border-radius: 9px;
+    width: 36px; height: 36px; border-radius: 10px; border: 1px solid transparent; padding: 0; cursor: pointer;
     background: linear-gradient(135deg, var(--accent), #2a8c9e);
-    display: grid; place-items: center;
-    font-weight: 800; font-size: 15px; color: #0d1117;
+    display: grid; place-items: center; color: #0d1117;
+    transition: background .2s, color .2s, border-color .2s, transform .1s;
   }
+  .brand-mark svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .brand-mark:hover { transform: translateY(-1px); box-shadow: 0 0 14px rgba(79, 209, 181, .35); }
+  .brand-mark:active { transform: translateY(1px) scale(.96); }
+  .brand-mark:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .brand-mark[aria-pressed="false"] { background: var(--panel); border-color: var(--line); color: var(--text-3); }
+  .brand-mark[aria-pressed="false"]:hover { color: var(--accent); border-color: var(--accent); }
+  .rain { transition: opacity .4s; }
+  body.rain-off .rain { opacity: 0; }
   .brand-text b { display: block; font-size: 15px; letter-spacing: .04em; }
   .brand-text span { font-size: 10px; letter-spacing: .2em; color: var(--text-3); }
+  .brand-text .ver { display: inline; font-size: 11px; letter-spacing: .02em; color: var(--accent); margin-left: 6px; font-weight: 600; }
 
   .profile { padding-top: 20px; border-top: 1px solid var(--line); }
   .profile h1 { font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
@@ -333,6 +343,8 @@ const PROFILE = {
   role: "게임 시스템 기획자",
   motto: "기획하고, 만들고, 데이터로 고친다.",
   mottoSub: "기획한 시스템을 직접 구현하고, 플레이테스트 데이터로 검증해 고칩니다.",
+  // 게임 빌드처럼 고칠 때마다 버전과 날짜를 올립니다.
+  build: { version: "v1.0", date: "2026.12.08" },
   linksLabel: "Documents",
   links: [
     { label: "이력서", icon: "doc", url: "https://drive.google.com/file/d/1Ry8c7-tv5HwznbL4m8s5RSChubn1lmxQ/view" },
@@ -503,8 +515,10 @@ function renderSidebar() {
   const p = PROFILE;
   document.getElementById("sidebar").innerHTML = `
     <div class="brand">
-      <div class="brand-mark">${esc(p.name.slice(0, 1))}</div>
-      <div class="brand-text"><b>PORTFOLIO</b><span>SYSTEM DESIGN</span></div>
+      <button class="brand-mark" id="rainToggle" type="button" aria-pressed="true" title="배경 효과 끄기" aria-label="배경 효과 끄기">
+        <svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.6 3a2.6 2.6 0 0 1-4.6 1.1L15 15H9l-1.7 2.1a2.6 2.6 0 0 1-4.6-1.1l-.6-3A5 5 0 0 1 7 7z"/><path d="M7.5 9.8v3M6 11.3h3"/><circle cx="15.5" cy="10.3" r=".6" fill="currentColor"/><circle cx="17.3" cy="12.2" r=".6" fill="currentColor"/></svg>
+      </button>
+      <div class="brand-text"><b>PORTFOLIO<span class="ver">${esc(p.build.version)}</span></b><span>BUILD ${esc(p.build.date)}</span></div>
     </div>
     <div class="profile">
       <h1>${esc(p.name)}</h1>
@@ -645,7 +659,7 @@ function startRain() {
   let last = performance.now(), acc = 0;
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.1); last = now; acc += dt;
-    if (acc >= 1 / 30) { draw(acc); acc = 0; }          // 30fps면 충분
+    if (acc >= 1 / 30) { if (!document.body.classList.contains("rain-off")) draw(acc); acc = 0; }  // 30fps면 충분, 꺼져 있으면 그리지 않음
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
@@ -653,6 +667,24 @@ function startRain() {
 
 renderSidebar();
 renderBoard();
+
+/* 게임기 버튼: 배경 효과 켜고 끄기. 선택은 이 브라우저에 기억됨 */
+(() => {
+  const btn = document.getElementById("rainToggle");
+  const apply = (off) => {
+    document.body.classList.toggle("rain-off", off);
+    btn.setAttribute("aria-pressed", String(!off));
+    const label = off ? "배경 효과 켜기" : "배경 효과 끄기";
+    btn.title = label; btn.setAttribute("aria-label", label);
+  };
+  let off = false;
+  try { off = localStorage.getItem("rainOff") === "1"; } catch (e) {}
+  apply(off);
+  btn.addEventListener("click", () => {
+    off = !off; apply(off);
+    try { localStorage.setItem("rainOff", off ? "1" : "0"); } catch (e) {}
+  });
+})();
 
 /* thumbSlides가 있는 카드: 마우스를 올린 동안 1.6초마다 다음 장면으로 넘김 */
 document.querySelectorAll(".thumb .slides").forEach((box) => {
