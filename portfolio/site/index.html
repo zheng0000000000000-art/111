@@ -77,7 +77,27 @@
   body.rain-off .rain { opacity: 0; }
   .brand-text b { display: block; font-size: 15px; letter-spacing: .04em; }
   .brand-text span { font-size: 10px; letter-spacing: .2em; color: var(--text-3); }
-  .brand-text .ver { display: inline; font-size: 11px; letter-spacing: .02em; color: var(--accent); margin-left: 6px; font-weight: 600; }
+  .brand { position: relative; }
+  .brand-text .ver {
+    display: inline; font: inherit; font-size: 11px; letter-spacing: .02em; color: var(--accent); margin-left: 6px; font-weight: 600;
+    background: none; border: 1px solid transparent; border-radius: 6px; padding: 1px 5px; cursor: pointer;
+  }
+  .brand-text .ver:hover, .brand-text .ver[aria-expanded="true"] { border-color: var(--accent); background: var(--accent-dim); }
+  .brand-text .ver:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .patch {
+    position: absolute; top: calc(100% + 10px); left: 0; right: -8px; z-index: 30;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
+    max-height: 60vh; overflow-y: auto;
+    opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .18s, transform .18s;
+  }
+  .patch.open { opacity: 1; transform: none; pointer-events: auto; }
+  .patch-title { font-size: 10px; letter-spacing: .2em; color: var(--text-3); margin-bottom: 10px; }
+  .patch-ver + .patch-ver { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .patch-ver h4 { font-size: 13px; font-weight: 700; color: var(--accent); display: flex; justify-content: space-between; }
+  .patch-ver h4 span { color: var(--text-3); font-weight: 500; font-size: 11px; }
+  .patch-ver ul { margin-top: 6px; padding-left: 16px; }
+  .patch-ver li { font-size: 12.5px; color: var(--text-2); line-height: 1.6; }
 
   .profile { padding-top: 20px; border-top: 1px solid var(--line); }
   .profile h1 { font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
@@ -344,7 +364,20 @@ const PROFILE = {
   motto: "기획하고, 만들고, 데이터로 고친다.",
   mottoSub: "기획한 시스템을 직접 구현하고, 플레이테스트 데이터로 검증해 고칩니다.",
   // 게임 빌드처럼 고칠 때마다 버전과 날짜를 올립니다.
-  build: { version: "v1.0", date: "2026.12.08" },
+  build: {
+    version: "v1.0", date: "2026.12.08",
+    // 패치 노트: 새 버전은 맨 위에 추가합니다.
+    notes: [
+      { version: "v1.0", date: "2026.12.08", items: [
+        "첫 공개 빌드",
+        "프로젝트 · 기획 문서 · 개인 프로젝트 · 공구함 네 칸 구성",
+        "섹션 제목을 누르면 목차 보기",
+        "「이세계 파티」 카드에 한 판 흐름 슬라이드",
+        "이력서 · 자기소개서, 게임 · 애니메이션 이력 아카이브",
+        "게임기 버튼으로 배경 효과 끄고 켜기",
+      ] },
+    ],
+  },
   linksLabel: "Documents",
   links: [
     { label: "이력서", icon: "doc", url: "https://drive.google.com/file/d/1Ry8c7-tv5HwznbL4m8s5RSChubn1lmxQ/view" },
@@ -518,7 +551,11 @@ function renderSidebar() {
       <button class="brand-mark" id="rainToggle" type="button" aria-pressed="true" title="배경 효과 끄기" aria-label="배경 효과 끄기">
         <svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.6 3a2.6 2.6 0 0 1-4.6 1.1L15 15H9l-1.7 2.1a2.6 2.6 0 0 1-4.6-1.1l-.6-3A5 5 0 0 1 7 7z"/><path d="M7.5 9.8v3M6 11.3h3"/><circle cx="15.5" cy="10.3" r=".6" fill="currentColor"/><circle cx="17.3" cy="12.2" r=".6" fill="currentColor"/></svg>
       </button>
-      <div class="brand-text"><b>PORTFOLIO<span class="ver">${esc(p.build.version)}</span></b><span>BUILD ${esc(p.build.date)}</span></div>
+      <div class="brand-text"><b>PORTFOLIO<button class="ver" id="verToggle" type="button" aria-expanded="false" aria-controls="patchNotes" title="패치 노트">${esc(p.build.version)} ▾</button></b><span>BUILD ${esc(p.build.date)}</span></div>
+      <div class="patch" id="patchNotes" role="region" aria-label="패치 노트">
+        <div class="patch-title">PATCH NOTES</div>
+        ${p.build.notes.map((n) => `<div class="patch-ver"><h4>${esc(n.version)}<span>${esc(n.date)}</span></h4><ul>${n.items.map((it) => `<li>${esc(it)}</li>`).join("")}</ul></div>`).join("")}
+      </div>
     </div>
     <div class="profile">
       <h1>${esc(p.name)}</h1>
@@ -667,6 +704,16 @@ function startRain() {
 
 renderSidebar();
 renderBoard();
+
+/* 버전을 누르면 패치 노트가 펼쳐짐 */
+(() => {
+  const ver = document.getElementById("verToggle");
+  const panel = document.getElementById("patchNotes");
+  const set = (open) => { panel.classList.toggle("open", open); ver.setAttribute("aria-expanded", String(open)); };
+  ver.addEventListener("click", (e) => { e.stopPropagation(); set(!panel.classList.contains("open")); });
+  document.addEventListener("click", (e) => { if (!panel.contains(e.target)) set(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel.classList.contains("open")) { set(false); ver.focus(); } });
+})();
 
 /* 게임기 버튼: 배경 효과 켜고 끄기. 선택은 이 브라우저에 기억됨 */
 (() => {
