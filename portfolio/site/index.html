@@ -246,17 +246,25 @@
    opacity: 진하기(0~1), speed: 움직이는 속도 배율, density: 줄 개수 배율 */
 const RAIN = { enabled: true, direction: "down", opacity: 0.32, speed: 1, density: 1 };
 
+const DRIVE = "https://drive.google.com/drive/folders/1xTLejLarBMWL6Gnov5vcPMsq6-fz4qz_?usp=drive_link";
+const DOC_SYSTEM = "https://claude.ai/artifact/8jVhVYwcnZXmmo6FmnLrde";
+const DOC_TECH_WEB = "https://claude.ai/artifact/SibbJEW9pz9qLNCVjaAbQu";
+const DOC_TECH = "https://claude.ai/artifact/J9JP8c8yEcCSkAQSxvnPcQ";
+const DOC_AI = "https://claude.ai/artifact/YPMHyBStkVz7NsWgzVzn5a";
+
 const PROFILE = {
   name: "최재혁",
   role: "게임 시스템 기획자",
   motto: "기획하고, 만들고, 데이터로 고친다.",
   mottoSub: "기획한 시스템을 직접 구현하고, 플레이테스트 데이터로 검증해 고칩니다.",
   career: [
-    { title: "야옹이는 못말려 · 시스템 기획", period: "2026.09 – 2026.12" },
+    { title: "야옹이는 못말려 · 4인 팀", period: "2026.09 – 2026.12 · 원안 · 기획 · 개발" },
   ],
   links: [
-    { label: "경력기술서 PDF", icon: "doc", url: "" },
-    { label: "기획서 모음", icon: "folder", url: "https://drive.google.com/drive/folders/1xTLejLarBMWL6Gnov5vcPMsq6-fz4qz_?usp=drive_link" },
+    { label: "시스템 기획 포트폴리오", icon: "doc", url: DOC_SYSTEM },
+    { label: "기술 포트폴리오", icon: "code", url: DOC_TECH_WEB },
+    { label: "AI 활용 포트폴리오", icon: "slides", url: DOC_AI },
+    { label: "기획서 모음", icon: "folder", url: DRIVE },
   ],
   bottomLabel: "Contact",
   bottomLinks: [
@@ -275,23 +283,26 @@ const SECTIONS = [
         tag: "1인칭 비대칭 멀티플레이",
         desc: "경비 1명과 고양이 도둑 1~3명이 한 건물에서 쫓고 숨는 게임",
         role: "게임 원안 · 시스템 기획 · 프로그래밍 · 밸런싱",
+        metric: "팀 PR 801개 중 601개 작성",
         stages: ["원안", "1차 마일스톤", "피벗", "최종 빌드"],
         stage: 3,
         thumb: "",
         links: [
-          { label: "기획서 모음", type: "Drive", icon: "folder", url: "https://drive.google.com/drive/folders/1xTLejLarBMWL6Gnov5vcPMsq6-fz4qz_?usp=drive_link" },
-          { label: "팀 기간표", type: "PDF", icon: "doc", url: "../../projects/thieflings-team-timeline.pdf" },
+          { label: "시스템 기획", type: "문서", icon: "doc", url: DOC_SYSTEM },
+          { label: "기획서 모음", type: "Drive", icon: "folder", url: DRIVE },
         ],
       },
       {
-        title: "다음 프로젝트",
-        tag: "장르 · 엔진",
-        desc: "한 줄 설명",
-        role: "맡은 일",
-        stages: ["기획", "프로토타입", "테스트", "완성"],
-        stage: 0,
-        empty: true,
-        links: [{ label: "기획서", type: "PDF", icon: "doc", url: "" }],
+        title: "은행 탈출 원안",
+        tag: "4인 반협력 어드벤처",
+        desc: "AI 수위를 피해 도둑 4명이 협력하고 경쟁하며 탈출하는 게임. 비대칭 대결로 바뀐 뒤에도 손전등 시야, 앉기 은신, 수감실 탈출이 남음",
+        role: "원안 기획 v1 · v2",
+        stages: ["원안", "AI 수위 구현", "피벗"],
+        stage: 2,
+        thumb: "",
+        links: [
+          { label: "원안 v2", type: "Drive", icon: "doc", url: DRIVE },
+        ],
       },
     ],
   },
@@ -300,6 +311,42 @@ const SECTIONS = [
     title: "기획 문서",
     character: "",
     cards: [
+      {
+        title: "수위 기본 기획서 v2.1",
+        tag: "핵심 역할 · 비대칭",
+        desc: "AI 수위를 플레이어가 직접 조작하는 적대 역할로 바꾸고, 압박 3단계와 예외 처리, 조작키를 정리",
+        role: "v2.0을 이어받아 v2.1로 수정",
+        stages: ["원안", "v2.0", "v2.1", "v2.2 구현 기준"],
+        stage: 2,
+        links: [{ label: "기획서", type: "Drive", icon: "doc", url: DRIVE }],
+      },
+      {
+        title: "아이템전 기획서 v5",
+        tag: "모드 · 경제",
+        desc: "점수는 쓰는 화폐, 스타는 잃지 않는 진척으로 나눈 경제 구조",
+        role: "기획서 v5 · 아이템 검토서",
+        stages: ["초안", "검토", "v5"],
+        stage: 2,
+        links: [{ label: "기획서", type: "Drive", icon: "doc", url: DRIVE }],
+      },
+      {
+        title: "술래잡기 모드 기획서",
+        tag: "모드 · 규칙",
+        desc: "술래잡기 모드의 역할 교환 규칙",
+        role: "기획서 작성",
+        stages: ["기획", "구현"],
+        stage: 1,
+        links: [{ label: "기획서", type: "Drive", icon: "doc", url: DRIVE }],
+      },
+      {
+        title: "수위 레이더 · 점수 아이템",
+        tag: "시스템 · 수치",
+        desc: "레이더의 감지 조건과 마커 수명, 점수 아이템 5종의 점수·수량·보충 규칙",
+        role: "기획서 2종 작성",
+        stages: ["기획", "구현"],
+        stage: 1,
+        links: [{ label: "기획서", type: "Drive", icon: "doc", url: DRIVE }],
+      },
       {
         title: "역기획서",
         tag: "목표 회사 게임",
@@ -313,16 +360,6 @@ const SECTIONS = [
           { label: "데이터 테이블", type: "Sheet", icon: "table", url: "" },
         ],
       },
-      {
-        title: "시스템 기획서",
-        tag: "시스템 · 경제",
-        desc: "한 줄 설명",
-        role: "맡은 일",
-        stages: ["초안", "검토", "완성"],
-        stage: 0,
-        empty: true,
-        links: [{ label: "기획서", type: "PDF", icon: "doc", url: "" }],
-      },
     ],
   },
   {
@@ -333,34 +370,61 @@ const SECTIONS = [
       {
         title: "포획 회피 개선",
         tag: "야옹이는 못말려 · 밸런싱",
-        desc: "경비의 포획이 너무 쉽던 문제를 예비 동작과 앉기 회피로 조정",
-        role: "플레이테스트 로그 수집 · 원인 분석 · 수치 조정",
+        desc: "포획 61회 중 54회가 성공해 경비가 너무 유리했음. 0.5초 예비 동작, 앉기 회피, 속도 보상을 넣고 다시 측정",
+        role: "플레이 기록 분석 · 원인 진단 · 수치 조정",
         metric: "포획 성공률 89% → 46%",
         stages: ["문제 발견", "가설", "적용", "재검증"],
         stage: 3,
         thumb: "",
-        links: [
-          { label: "분석 문서", type: "PDF", icon: "doc", url: "" },
-          { label: "플레이 로그", type: "CSV", icon: "table", url: "" },
-        ],
+        links: [{ label: "분석 내용", type: "문서", icon: "doc", url: DOC_SYSTEM }],
       },
       {
-        title: "다음 검증",
-        tag: "주제",
-        desc: "한 줄 설명",
-        role: "맡은 일",
-        stages: ["문제 발견", "가설", "적용", "재검증"],
-        stage: 0,
-        empty: true,
-        links: [{ label: "분석 문서", type: "PDF", icon: "doc", url: "" }],
+        title: "기획 변경 이력",
+        tag: "기획서 값 → 최종 값 → 근거",
+        desc: "플레이테스트를 거치며 바꾼 값을 근거와 함께 기록. 컵 기절 0.5초 → 1초, 시작 잠금 30초 → 15초 등",
+        role: "8차 플레이테스트까지 반영",
+        metric: "목표 1,500점·900초 → 2,000점·600초",
+        stages: ["기획서 값", "플레이테스트", "최종 값"],
+        stage: 2,
+        links: [{ label: "변경 이력표", type: "문서", icon: "table", url: DOC_SYSTEM }],
+      },
+      {
+        title: "플레이 기록 시스템",
+        tag: "데이터 수집 · 구현",
+        desc: "0.5초 단위로 플레이를 기록하고, 플레이 코드로 설문 응답과 연결",
+        role: "설계 · 구현",
+        stages: ["설계", "구현", "플레이테스트 적용"],
+        stage: 2,
+        links: [{ label: "기술 문서", type: "문서", icon: "doc", url: DOC_TECH }],
       },
     ],
   },
   {
-    label: "Lab",
-    title: "실험실",
+    label: "Build & Lab",
+    title: "구현과 실험",
     character: "",
     cards: [
+      {
+        title: "기획을 직접 구현",
+        tag: "C# · 멀티플레이",
+        desc: "서버 권한 판정, 지연 보정 포획 판정, 호스트 마이그레이션, 근접 음성까지 직접 구현",
+        role: "커밋 1,021개 · C# 약 97,000줄",
+        metric: "서버 규칙 테스트 788개 · PR마다 CI",
+        stages: ["구현", "테스트", "최적화"],
+        stage: 2,
+        links: [
+          { label: "기술 포트폴리오", type: "웹", icon: "code", url: DOC_TECH_WEB },
+          { label: "문서", type: "문서", icon: "doc", url: DOC_TECH },
+        ],
+      },
+      {
+        title: "AI 활용 포트폴리오",
+        tag: "AI 활용",
+        desc: "AI와 함께 기획하고 구현한 방식을 정리한 슬라이드 16장",
+        role: "정리 · 발표 자료",
+        stages: [],
+        links: [{ label: "슬라이드", type: "16장", icon: "slides", url: DOC_AI }],
+      },
       {
         title: "개인 작업",
         tag: "프로토타입",
@@ -383,6 +447,8 @@ const ICONS = {
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
   play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>',
+  code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+  slides: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v3M8 20h8"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
 };
 const icon = (name) => `<svg class="ico" viewBox="0 0 24 24">${ICONS[name] || ICONS.doc}</svg>`;
@@ -420,7 +486,7 @@ function renderSidebar() {
 }
 
 function renderCard(c) {
-  const stages = c.stages.map((s, i) => {
+  const stages = (c.stages || []).map((s, i) => {
     const cls = i < c.stage ? "done" : i === c.stage ? "now" : "";
     return `<div class="stage ${cls}"><span>${esc(s)}</span><i></i></div>`;
   }).join("");
@@ -437,7 +503,7 @@ function renderCard(c) {
           <p class="card-desc">${esc(c.desc)}</p>
           <p class="card-role"><b>담당</b>${esc(c.role)}</p>
           ${c.metric ? `<div class="card-metric">${esc(c.metric)}</div>` : ""}
-          <div class="stages">${stages}</div>
+          ${stages ? `<div class="stages">${stages}</div>` : ""}
         </div>
       </div>
       ${links ? `<div class="card-links">${links}</div>` : ""}
