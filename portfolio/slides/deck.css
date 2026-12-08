@@ -33,7 +33,7 @@ section.dark .foot { color: var(--dark-sub); }
 .card.hi { background: var(--turn-soft); border-color: var(--turn); }
 .card.hi .tag { color: var(--turn); }
 .card.ac { background: var(--accent-soft); border-color: var(--accent); }
-.card.dim { background: transparent; border-style: dashed; }
+.card.dim { background: transparent; border-style: dashed; border-color: #9A9284; }
 .card.ink { border-color: var(--ink); }
 .arr { font-size: 44px; line-height: 1; color: var(--accent); align-self: center; justify-self: center; text-align: center; font-weight: 700; }
 .say { color: var(--ink); }
