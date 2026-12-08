@@ -180,7 +180,7 @@
 
   .card-body { position: relative; padding: 18px 22px 16px; min-height: 140px; }
   .thumb {
-    position: absolute; top: 0; right: 0; bottom: 0; width: 46%;
+    position: absolute; top: 0; right: 0; bottom: 0; width: 46%; overflow: hidden;
     background:
       repeating-linear-gradient(135deg, rgba(255,255,255,.03) 0 10px, transparent 10px 20px),
       linear-gradient(135deg, #1f3040, #182230);
@@ -191,6 +191,14 @@
   /* 마우스를 올리면 플레이 영상으로 바뀜 */
   .thumb .thumb-hover { opacity: 0; transition: opacity .25s; }
   .card:hover .thumb .thumb-hover { opacity: 1; }
+  /* 마우스를 올리면 한 판의 흐름이 옆으로 넘어감 */
+  .thumb .slides { position: absolute; inset: 0; display: flex; opacity: 0; transition: opacity .25s; }
+  .thumb .slides img { position: relative; flex: 0 0 100%; object-position: center; transition: transform .6s cubic-bezier(.65,0,.35,1); }
+  .card:hover .thumb .slides { opacity: 1; }
+  .thumb .slide-dots { position: absolute; right: 10px; bottom: 8px; z-index: 2; display: flex; gap: 4px; opacity: 0; transition: opacity .25s; }
+  .thumb .slide-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.35); }
+  .thumb .slide-dots i.on { background: var(--accent); }
+  .card:hover .thumb .slide-dots { opacity: 1; }
   .thumb::after {
     content: ""; position: absolute; inset: 0;
     background: linear-gradient(90deg, var(--panel) 0%, rgba(22,31,43,.75) 30%, rgba(22,31,43,0) 70%);
@@ -262,7 +270,7 @@
 /* ==========================================================
    내용은 여기만 고치면 됩니다.
    - url이 비어 있으면 링크는 회색(준비 중)으로 표시됩니다.
-   - thumb에 이미지 경로를 넣으면 카드 오른쪽 이미지가 바뀝니다. thumbHover는 마우스를 올렸을 때 보이는 이미지입니다.
+   - thumb에 이미지 경로를 넣으면 카드 오른쪽 이미지가 바뀝니다. thumbHover는 마우스를 올렸을 때 보이는 이미지입니다. thumbSlides에 이미지 목록을 넣으면 마우스를 올렸을 때 차례로 넘어갑니다.
    - character에 이미지 경로를 넣으면 섹션 캐릭터 자리가 바뀝니다.
    - stage는 stages 배열의 현재 단계 번호(0부터)입니다.
    - period를 넣으면 기간 줄, origin을 넣으면 원안 줄이 생깁니다.
@@ -390,7 +398,8 @@ const SECTIONS = [
         metric: ["★3 완주 108판 vs 190판", "자동 플레이 200판", "피해 비중 21% / 51%"],
         stages: ["분석", "제안", "프로토타입", "측정"],
         stage: 3,
-        thumb: "assets/tool-autoplay.webp",
+        thumb: "assets/isekai-title.webp",
+        thumbSlides: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `assets/isekai-flow-${n}.webp`),
         links: [
           { label: "제안서", type: "PDF", icon: "doc", url: ISEKAI_PDF },
           { label: "프로토타입", type: "웹", icon: "play", url: ISEKAI_PROTO },
@@ -483,7 +492,7 @@ function renderCard(c) {
   return `
     <article class="card${c.empty ? " empty" : ""}">
       <div class="card-body">
-        <div class="thumb">${c.thumb ? `<img src="${esc(c.thumb)}" alt="">` : "IMAGE"}${c.thumbHover ? `<img class="thumb-hover" src="${esc(c.thumbHover)}" alt="" loading="lazy">` : ""}</div>
+        <div class="thumb">${c.thumb ? `<img src="${esc(c.thumb)}" alt="">` : "IMAGE"}${c.thumbHover ? `<img class="thumb-hover" src="${esc(c.thumbHover)}" alt="" loading="lazy">` : ""}${c.thumbSlides ? `<div class="slides">${c.thumbSlides.map((src) => `<img src="${esc(src)}" alt="" loading="lazy">`).join("")}</div><div class="slide-dots">${c.thumbSlides.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : ""}</div>
         <div class="card-content">
           <div class="card-title"><h3>${esc(c.title)}</h3><span class="tag">${esc(c.tag)}</span></div>
           <p class="card-desc">${esc(c.desc)}</p>
@@ -597,6 +606,24 @@ function startRain() {
 
 renderSidebar();
 renderBoard();
+
+/* thumbSlides가 있는 카드: 마우스를 올린 동안 1.6초마다 다음 장면으로 넘김 */
+document.querySelectorAll(".thumb .slides").forEach((box) => {
+  const card = box.closest(".card");
+  const imgs = [...box.children];
+  const dots = [...card.querySelectorAll(".slide-dots i")];
+  let i = 0, timer = null;
+  const show = (n) => {
+    i = n;
+    imgs.forEach((im) => (im.style.transform = `translateX(${-100 * i}%)`));
+    dots.forEach((d, k) => d.classList.toggle("on", k === i));
+  };
+  card.addEventListener("mouseenter", () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    timer = setInterval(() => show((i + 1) % imgs.length), 1600);
+  });
+  card.addEventListener("mouseleave", () => { clearInterval(timer); show(0); });
+});
 startRain();
 </script>
 </body>
