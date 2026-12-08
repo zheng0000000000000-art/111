@@ -224,6 +224,9 @@
   .stage.now i { background: var(--accent); box-shadow: 0 0 8px rgba(79, 209, 181, .6); }
 
   /* 문서 링크 */
+  /* 링크가 4개 이상이면 오른쪽 종류 표시를 숨겨 한 줄에 맞춤 */
+  .card-links .card-link { white-space: nowrap; }
+  .card-links.many .type { display: none; }
   .card-links { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 1px solid var(--line); background: var(--panel-2); }
   .card-link {
     display: flex; align-items: center; gap: 8px;
@@ -317,6 +320,7 @@ const SECTIONS = [
         links: [
           { label: "시스템 기획", type: "문서", icon: "doc", url: DOC_SYSTEM },
           { label: "기술", type: "웹", icon: "code", url: DOC_TECH_WEB },
+          { label: "AI 활용", type: "슬라이드", icon: "slides", url: DOC_AI },
           { label: "기획서 모음", type: "Drive", icon: "folder", url: DRIVE },
         ],
       },
@@ -406,6 +410,7 @@ const SECTIONS = [
         metric: "30판 평균·중앙값 비교",
         stages: ["공식 설계", "구현", "검증"],
         stage: 2,
+        thumb: "assets/tool-calc.webp",
         links: [{ label: "계산기", type: "웹", icon: "play", url: ISEKAI_CALC }],
       },
       {
@@ -416,15 +421,8 @@ const SECTIONS = [
         metric: "피해 비중 21% / 51%",
         stages: ["측정 설계", "구현", "결과 반영"],
         stage: 2,
+        thumb: "assets/tool-autoplay.webp",
         links: [{ label: "프로토타입", type: "웹", icon: "play", url: ISEKAI_PROTO }],
-      },
-      {
-        title: "AI 활용 포트폴리오",
-        tag: "AI 활용",
-        desc: "AI와 함께 기획하고 구현한 방식을 정리한 슬라이드 16장",
-        role: "정리 · 발표 자료",
-        stages: [],
-        links: [{ label: "슬라이드", type: "16장", icon: "slides", url: DOC_AI }],
       },
       {
         title: "인력 관리 대시보드",
@@ -506,7 +504,7 @@ function renderCard(c) {
           ${stages ? `<div class="stages">${stages}</div>` : ""}
         </div>
       </div>
-      ${links ? `<div class="card-links">${links}</div>` : ""}
+      ${links ? `<div class="card-links${c.links.length > 3 ? " many" : ""}">${links}</div>` : ""}
     </article>`;
 }
 
