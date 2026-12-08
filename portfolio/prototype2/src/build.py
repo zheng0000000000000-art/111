@@ -5,6 +5,7 @@ urls = sorted(set(re.findall(r'https://(?:raw\.githubusercontent\.com|assets\.st
 name = {u: ('bg%d.jpg' if 'st-note' in u else 'p%02d.webp') % i for i, u in enumerate(urls)}
 data = open(src + '/data.js', encoding='utf-8').read()
 for u, n in name.items(): data = data.replace(u, 'img/' + n)
+data = re.sub(r',\s*"url":\s*"img/bg\d+\.jpg"', '', data)   # 전투 배경은 쓰지 않는다
 assert 'githubusercontent' not in data
 sim = open(src + '/sim.js', encoding='utf-8').read()
 scn = open(here + '/scn.js', encoding='utf-8').read()
