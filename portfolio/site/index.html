@@ -301,6 +301,11 @@ const PROFILE = {
     { label: "이력서", icon: "doc", url: "https://drive.google.com/file/d/1Ry8c7-tv5HwznbL4m8s5RSChubn1lmxQ/view" },
     { label: "자기소개서", icon: "doc", url: "https://drive.google.com/file/d/1N0MGuMU1jhSane16JaFMCafAGgntNAps/view" },
   ],
+  archiveLabel: "Archive",
+  archiveLinks: [
+    { label: "게임 이력", icon: "game", url: "" },
+    { label: "애니 이력", icon: "film", url: ANIME_ARCHIVE },
+  ],
   bottomLabel: "Contact",
   bottomLinks: [
     { label: "이메일", icon: "mail", url: "" },
@@ -423,16 +428,6 @@ const SECTIONS = [
         links: [{ label: "계산기", type: "웹", icon: "play", url: ISEKAI_CALC }],
       },
       {
-        title: "Anime Archive",
-        tag: "웹 도구 · 개인",
-        desc: "AniList 작품 정보로 감상 상태와 감상평을 기록하고, 결과 화면에서 수집 진행률과 장르별 현황을 보는 애니메이션 감상 기록장",
-        role: "기획 · 구현",
-        stages: [],
-        thumb: "assets/anime-list.webp",
-        thumbHover: "assets/anime-result.webp",
-        links: [{ label: "아카이브", type: "웹", icon: "play", url: ANIME_ARCHIVE }],
-      },
-      {
         title: "인력 관리 대시보드",
         tag: "업무 도구 · 프로토타입",
         desc: "업무 데이터에서 필요한 정보를 골라 화면을 구성. 피드백을 받아 담당자 없는 업무가 먼저 보이게 바꿈",
@@ -454,6 +449,8 @@ const ICONS = {
   play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>',
   code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
   slides: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v3M8 20h8"/>',
+  game: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r=".8"/><circle cx="17.5" cy="13.5" r=".8"/>',
+  film: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
 };
 const icon = (name) => `<svg class="ico" viewBox="0 0 24 24">${ICONS[name] || ICONS.doc}</svg>`;
@@ -481,6 +478,10 @@ function renderSidebar() {
     <div class="side-block">
       <div class="label">${esc(p.linksLabel)}</div>
       <div class="side-links">${p.links.map(sideLink).join("")}</div>
+    </div>
+    <div class="side-block">
+      <div class="label">${esc(p.archiveLabel)}</div>
+      <div class="side-links">${p.archiveLinks.map(sideLink).join("")}</div>
     </div>
     <div class="side-spacer"></div>
     <div class="side-block">
