@@ -289,6 +289,7 @@ const DOC_AI = "https://claude.ai/artifact/YPMHyBStkVz7NsWgzVzn5a";
 const ISEKAI_PDF = "https://drive.google.com/file/d/1QXEJ8qHum4_6SWN57NiaxQONvpQETCIS/view";
 const ISEKAI_PROTO = "https://claude.ai/artifact/WVPRyjKfb78dhGjnh7FEPf";
 const ISEKAI_CALC = "https://claude.ai/artifact/DWkP3CP1mEZXSPW76D1w6o";
+const ANIME_ARCHIVE = "https://zheng0000000000000-art.github.io/anime-archive/";
 
 const PROFILE = {
   name: "최재혁",
@@ -422,6 +423,16 @@ const SECTIONS = [
         stage: 2,
         thumb: "assets/tool-calc.webp",
         links: [{ label: "계산기", type: "웹", icon: "play", url: ISEKAI_CALC }],
+      },
+      {
+        title: "Anime Archive",
+        tag: "웹 도구 · 개인",
+        desc: "AniList 작품 정보로 감상 상태와 감상평을 기록하고, 결과 화면에서 수집 진행률과 장르별 현황을 보는 애니메이션 감상 기록장",
+        role: "기획 · 구현",
+        stages: [],
+        thumb: "assets/anime-list.webp",
+        thumbHover: "assets/anime-result.webp",
+        links: [{ label: "아카이브", type: "웹", icon: "play", url: ANIME_ARCHIVE }],
       },
       {
         title: "인력 관리 대시보드",
