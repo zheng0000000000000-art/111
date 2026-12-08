@@ -17,7 +17,6 @@
     "cover",
     "intent",
     "toc",
-    "p1",
     "cycle",
     "reasons",
     "p2",
@@ -53,7 +52,7 @@
     },
     "s1": {
       "description": "01 게임 소개: 게임의 순환과 사도를 모집하는 두 이유",
-      "start": "p1"
+      "start": "cycle"
     },
     "s2": {
       "description": "02 전투와 성능: 사도가 덱에서 맡는 자리와 계산기로 확인한 것",
