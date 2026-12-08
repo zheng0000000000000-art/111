@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | 시스템 기획 포트폴리오 | 기획 직무 지원용 (메인) | [문서](https://claude.ai/artifact/8jVhVYwcnZXmmo6FmnLrde) · [요약](portfolio/system-design.md) |
 | AI 활용 포트폴리오 (슬라이드) | AI 활용 역량 중심, 16장 | [슬라이드](https://claude.ai/artifact/YPMHyBStkVz7NsWgzVzn5a) |
-| 한눈에 보는 포트폴리오 (웹) | 화면 하나에 전체 구성을 보여주는 사이트, UI 뼈대 단계 | [portfolio/site/index.html](portfolio/site/index.html) |
+| 한눈에 보는 포트폴리오 (웹) | 화면 하나에 전체 구성을 보여주는 사이트, UI 뼈대 단계 | [웹페이지](https://claude.ai/artifact/DWWzaXn9js6xJfywAxCf3k) · [파일](portfolio/site/index.html) |
 | 기술 포트폴리오 | 구현 역량 증빙, 프로그래머 직무 지원용 | [웹페이지](https://claude.ai/artifact/SibbJEW9pz9qLNCVjaAbQu) · [문서](https://claude.ai/artifact/J9JP8c8yEcCSkAQSxvnPcQ) · [요약](portfolio/tech.md) |
 
 포트폴리오는 모두 비공개 상태입니다. 지원할 때 공유 설정을 바꾸거나 PDF로 내보내야 합니다.
