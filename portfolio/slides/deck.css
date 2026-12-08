@@ -34,16 +34,25 @@ section.dark .foot { color: var(--dark-sub); }
 .card.hi .tag { color: var(--turn); }
 .card.ac { background: var(--accent-soft); border-color: var(--accent); }
 .card.dim { background: transparent; border-style: dashed; }
+.card.ink { border-color: var(--ink); }
+.arr { font-size: 44px; line-height: 1; color: var(--accent); align-self: center; font-weight: 700; }
+.say { color: var(--ink); }
 section.dark .card { background: #1F3328; border-color: #355344; }
 section.dark .card p { color: var(--dark-sub); }
 
-.big { font-family: 'Jua', 'Noto Sans KR', Arial, sans-serif; font-size: 96px; line-height: 1.1; color: var(--accent); }
-.big.pink { color: var(--turn); }
+section .big { font-family: 'Jua', 'Noto Sans KR', Arial, sans-serif; font-size: 96px; line-height: 1.1; color: var(--accent); }
+section .big.pink { color: var(--turn); }
 .quote { font-size: 44px; line-height: 1.45; font-weight: 500; }
 
-table { font-size: 28px; line-height: 1.45; color: var(--ink); width: 100%; }
+table { font-size: 28px; line-height: 1.45; color: var(--ink); width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 24px; font-weight: 700; color: var(--sub); padding: 14px 20px; background: var(--accent-soft); }
+td { padding: 18px 20px; border-bottom: 2px solid var(--line); vertical-align: top; }
+td:first-child { font-weight: 700; }
+table.tight td { padding: 12px 20px; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+section.alt th { background: #D3E4D9; }
 section.dark table { color: var(--dark-ink); }
-tr.hl { background: var(--turn-soft); }
+tr.hl td { background: var(--turn-soft); }
 thead, tr.th { background: var(--accent-soft); }
 
 .shot { width: 100%; height: auto; object-fit: contain; border-radius: 16px; border: 2px solid var(--line); background: var(--surface); }
