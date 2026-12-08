@@ -35,7 +35,7 @@ section.dark .foot { color: var(--dark-sub); }
 .card.ac { background: var(--accent-soft); border-color: var(--accent); }
 .card.dim { background: transparent; border-style: dashed; }
 .card.ink { border-color: var(--ink); }
-.arr { font-size: 44px; line-height: 1; color: var(--accent); align-self: center; font-weight: 700; }
+.arr { font-size: 44px; line-height: 1; color: var(--accent); align-self: center; justify-self: center; text-align: center; font-weight: 700; }
 .say { color: var(--ink); }
 section.dark .card { background: #2D3352; border-color: #566092; }
 section.dark .card p { color: var(--dark-sub); }
