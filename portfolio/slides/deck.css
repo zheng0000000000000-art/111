@@ -75,3 +75,12 @@ thead, tr.th { background: var(--accent-soft); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
 .in { animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 110ms); }
+
+section.part { background: var(--dark); color: var(--dark-ink); justify-content: space-between; }
+section.part::after { color: var(--dark-sub); }
+section.part h1 { font-size: 112px; }
+section.part .lead { color: var(--dark-sub); font-size: 36px; }
+.pnum { font-family: 'Jua', 'Noto Sans KR', Arial, sans-serif; font-size: 300px; line-height: 0.85; color: #A9BCFF; }
+.psteps { display: flex; gap: 12px; margin-top: 40px; }
+.psteps p { flex: 1; font-size: 24px; color: #8C91AB; border-top: 4px solid #3D4466; padding-top: 14px; }
+.psteps p.on { color: var(--dark-ink); font-weight: 700; border-top-color: #A9BCFF; }

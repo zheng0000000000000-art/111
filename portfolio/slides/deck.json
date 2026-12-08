@@ -17,17 +17,23 @@
     "cover",
     "intent",
     "toc",
+    "p1",
     "cycle",
     "reasons",
+    "p2",
     "roles",
     "calc",
+    "p3",
     "chart",
     "gap",
+    "p4",
     "period",
     "guide",
+    "p5",
     "alts",
     "statement",
     "order",
+    "p6",
     "flow",
     "pixel",
     "stages",
@@ -35,6 +41,7 @@
     "rules",
     "proto",
     "measure",
+    "p7",
     "metrics",
     "objections",
     "evidence"
@@ -46,31 +53,31 @@
     },
     "s1": {
       "description": "01 게임 소개: 게임의 순환과 사도를 모집하는 두 이유",
-      "start": "cycle"
+      "start": "p1"
     },
     "s2": {
       "description": "02 전투와 성능: 사도가 덱에서 맡는 자리와 계산기로 확인한 것",
-      "start": "roles"
+      "start": "p2"
     },
     "s3": {
       "description": "03 이벤트와 체험: 지금 있는 체험 콘텐츠의 빈칸",
-      "start": "chart"
+      "start": "p3"
     },
     "s4": {
       "description": "04 아쉬웠던 점: 픽업 기간과 육성 기간의 불일치, 공략에 의존하는 모집",
-      "start": "period"
+      "start": "p4"
     },
     "s5": {
       "description": "05 답을 찾는 과정: 검토한 대안과 다시 정한 목표",
-      "start": "alts"
+      "start": "p5"
     },
     "s6": {
       "description": "06 제안 내용: 이세계 파티의 흐름, 규칙, 프로토타입",
-      "start": "flow"
+      "start": "p6"
     },
     "s7": {
       "description": "07 검증: 지표, 반론, 근거가 있는 것과 없는 것",
-      "start": "metrics"
+      "start": "p7"
     }
   },
   "faces": {
