@@ -189,11 +189,11 @@
   .card-desc { font-size: 13.5px; color: var(--text); margin-top: 8px; }
   .card-role { font-size: 12.5px; color: var(--text-2); margin-top: 3px; }
   .card-role b { color: var(--accent); font-weight: 700; margin-right: 6px; }
-  .metrics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .metrics { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; width: calc(100% + 120px); max-width: calc(100vw - 80px); }
   .card-metric {
-    display: inline-flex; gap: 6px; align-items: baseline; padding: 4px 10px; border-radius: 8px;
+    display: inline-flex; gap: 6px; align-items: baseline; padding: 4px 8px; white-space: nowrap; border-radius: 8px;
     background: rgba(242, 184, 75, .1); color: var(--accent-2);
-    font-size: 12.5px; font-weight: 700;
+    font-size: 12px; font-weight: 700;
   }
 
   /* 진행 단계 바 */
@@ -288,7 +288,7 @@ const SECTIONS = [
         desc: "경비 1명과 고양이 도둑 1~3명이 한 건물에서 쫓고 숨는 게임",
         role: "게임 원안 · 시스템 기획 · 프로그래밍 · 밸런싱",
         period: "2026.09 – 2026.12 · 4인 팀",
-        metric: ["팀 PR 801개 중 601개 작성", "포획 성공률 89% → 46%", "서버 규칙 테스트 788개"],
+        metric: ["팀 PR 601/801개", "포획 성공률 89% → 46%", "서버 규칙 테스트 788개"],
         stages: ["원안", "1차 마일스톤", "피벗", "최종 빌드"],
         stage: 3,
         thumb: "",
