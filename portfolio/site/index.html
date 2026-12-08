@@ -345,7 +345,7 @@
     .side-link { padding: 9px 12px; }
   }
   /* 더 낮은 노트북 화면(1280×720 등) */
-  @media (min-width: 1101px) and (max-height: 760px) {
+  @media (min-width: 1101px) and (max-height: 800px) {
     .board { padding: 12px 24px; gap: 14px 24px; }
     .section-head { min-height: 56px; margin-bottom: 8px; }
     .char { height: 84px; }
@@ -354,6 +354,13 @@
     .card-role { margin-top: 1px; }
     .metrics { margin-top: 6px; }
     .stages { margin-top: 8px; }
+  }
+  @media (min-width: 1101px) and (max-height: 740px) {
+    .board { padding: 8px 24px 10px; }
+    .section-head { min-height: 50px; }
+    .char { height: 78px; }
+    .card-link { padding: 8px 18px; }
+    .stage span { margin-bottom: 3px; }
   }
   /* 넓은 화면: 지표 칩은 카드 폭 거의 전체를 쓰고, 그림 위에서도 읽히게 불투명 배경 */
   @media (min-width: 1101px) {
@@ -364,7 +371,8 @@
   /* 휴대폰 */
   @media (max-width: 600px) {
     .side-links > :only-child { grid-column: 1 / -1; }
-    .thumb img[src*="tool-calc"] { object-position: center 35%; }
+    .thumb img[src*="tool-calc"] { object-position: center 55%; }
+    .thumb:has(img[src*="tool-calc"])::after { background: linear-gradient(0deg, #161f2b, transparent 35%); }
     .motto-sub { display: none; }
     .profile, .side-block { padding-top: 14px; }
     .side-links { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
@@ -417,7 +425,7 @@ const PROFILE = {
   name: "최재혁",
   role: "게임 시스템 기획자",
   motto: "기획하고, 만들고, 데이터로 고친다.",
-  mottoSub: "기획한 시스템을 직접 구현하고, 플레이테스트 데이터로 검증해 고칩니다.",
+  mottoSub: "기획한 시스템을 직접 구현하고, 플레이테스트와 자동 플레이 데이터로 검증해 고칩니다.",
   // 게임 빌드처럼 고칠 때마다 버전과 날짜를 올립니다.
   build: {
     version: "v1.0", date: "2026.12.08",
@@ -457,7 +465,8 @@ const SECTIONS = [
         desc: "경비 1명과 고양이 도둑 1~3명이 한 건물에서 쫓고 숨는 게임",
         role: "게임 원안 · 시스템 기획 · 프로그래밍 · 밸런싱",
         period: "2026.09 – 2026.12 · 4인 팀",
-        metric: ["본인 PR 601개 (팀 801개)", "앉기 회피 도입 → 포획 성공률 89% → 46%", "서버 규칙 테스트 788개"],
+        origin: "반협력 은행 탈출 → 10월 말 비대칭 대결로 피벗",
+        metric: ["본인 PR 601개 (팀 801개)", "앉기 회피 도입 후 포획률 89% → 46%"],
         stages: ["원안", "1차 마일스톤", "피벗", "최종 빌드"],
         stage: 3,
         thumb: "assets/thieflings-title.webp",
@@ -475,7 +484,7 @@ const SECTIONS = [
         tag: "턴제 덱빌딩 로그라이트",
         desc: "리볼버, 저격총, 샷건마다 플레이 방식이 다른 덱빌딩. 전투가 길어질수록 보상이 줄어드는 구조",
         role: "카드 데이터 · 무기별 규칙 설계 · 밸런스 조정",
-        period: "팀 프로젝트",
+        period: "5인 팀 · 초안 단계에서 중단",
         periodLabel: "형태",
         metric: "AI 시뮬레이션으로 클리어·체력·재화 조정",
         stages: [],
@@ -485,7 +494,7 @@ const SECTIONS = [
         title: "NHN 해커톤",
         tag: "AI 활용 경매 게임",
         desc: "AI가 뉴스, 사건, 경매품 이야기를 만드는 경매 게임. 경매가 짧게 끝나는 문제에 일차별 진행 구조를 제안",
-        role: "개발 · AI 기능",
+        role: "개발 총괄 · 초기 기획 · AI 기능",
         period: "3인 팀",
         periodLabel: "형태",
         stages: [],
@@ -499,27 +508,16 @@ const SECTIONS = [
     character: "assets/char-2.webp",
     cards: [
       {
-        title: "「트릭컬」 제안서",
-        tag: "게임 분석 · 이세계 파티 제안",
-        desc: "뽑는 이유를 '좋아서'와 '전투에 필요해서'로 나눠 보니, 써 보고 뽑게 하는 콘텐츠가 비어 있었다. 이를 채울 이벤트의 규칙·운영·검증 지표까지 정리",
-        role: "분석 · 문서화 · 예상 반론 정리",
-        metric: "8장 구성 · 출처 27건",
-        stages: ["분석", "제안", "검증 설계"],
-        stage: 2,
-        thumb: "assets/trickcal.webp",
-        links: [{ label: "제안서", type: "PDF", icon: "doc", url: ISEKAI_PDF }],
-      },
-      {
-        title: "시스템 기획서",
-        tag: "시스템 · 경제",
-        desc: "프로젝트와 별개로 직접 설계한 시스템 기획서",
-        role: "기획 · 수치 설계",
-        stages: ["초안", "검토", "완성"],
+        title: "분석 · 역기획서",
+        tag: "게임 분석 · 역기획",
+        desc: "출시된 게임의 시스템을 뜯어보고, 규칙과 수치에서 설계 의도를 거꾸로 정리할 문서",
+        role: "분석 · 역기획",
+        stages: ["분석", "역기획", "정리"],
         stage: 0,
         empty: true,
         links: [
-          { label: "기획서", type: "PDF", icon: "doc", url: "" },
-          { label: "데이터 테이블", type: "Sheet", icon: "table", url: "" },
+          { label: "역기획서", type: "PDF", icon: "doc", url: "" },
+          { label: "분석 자료", type: "Sheet", icon: "table", url: "" },
         ],
       },
     ],
@@ -531,8 +529,8 @@ const SECTIONS = [
     cards: [
       {
         title: "「이세계 파티」",
-        tag: "트릭컬 리바이브 · 콘텐츠 제안",
-        desc: "보유하지 않은 픽업 사도를 파티에 넣고, 키운 상태까지 써 보게 하는 2주 이벤트 제안",
+        tag: "트릭컬 리바이브 · 분석 · 콘텐츠 제안",
+        desc: "뽑는 이유를 '좋아서'와 '전투에 필요해서'로 나눠 보니 써 보고 뽑게 하는 콘텐츠가 비어 있었다. 보유하지 않은 픽업 사도를 키운 상태로 써 보는 2주 이벤트 제안",
         role: "게임 분석 · 콘텐츠 제안 · 프로토타입 · 측정",
         period: "2026.11 – 2026.12 · 개인",
         metric: ["자동 200판 중 ★3 완주 108 → 190판", "픽업 사도 피해 비중 21% → 51%"],
@@ -541,7 +539,7 @@ const SECTIONS = [
         thumb: "assets/isekai-title.webp",
         thumbSlides: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `assets/isekai-flow-${n}.webp`),
         links: [
-          { label: "제안서", type: "PDF", icon: "doc", url: ISEKAI_PDF },
+          { label: "제안서 (8장)", type: "PDF", icon: "doc", url: ISEKAI_PDF },
           { label: "프로토타입", type: "웹", icon: "play", url: ISEKAI_PROTO },
         ],
       },
@@ -555,7 +553,7 @@ const SECTIONS = [
       {
         title: "두 덱 비교 계산기",
         tag: "밸런싱 도구 · 「이세계 파티」",
-        desc: "사도 한 자리만 바꾼 두 덱을 같은 보스 앞에 60초씩 세워 덱 전체 피해와 사도별 피해를 비교",
+        desc: "「이세계 파티」용. 사도 한 자리만 바꾼 두 덱을 같은 보스 앞에 60초씩 세워 덱 전체 피해와 사도별 피해를 비교",
         role: "전투 계산 설계 · 구현",
         metric: "덱당 30판 평균·중앙값 비교",
         stages: ["공식 설계", "구현", "검증"],
@@ -565,7 +563,7 @@ const SECTIONS = [
       },
       {
         title: "인력 관리 대시보드",
-        tag: "업무 도구 · 프로토타입",
+        tag: "개인 프로젝트 · 업무 도구",
         desc: "업무 데이터에서 필요한 정보를 골라 화면을 구성. 피드백을 받아 담당자 없는 업무가 먼저 보이게 바꿈",
         role: "데이터 선별 · 화면 설계",
         stages: [],
@@ -666,7 +664,7 @@ function renderBoard() {
       <header class="section-head">
         <div>
           <div class="label">${esc(s.label)}</div>
-          <button class="toc-open" type="button" data-section="${si}" aria-label="${esc(s.title)} 목차 보기"><h2>${esc(s.title)}<span class="count">${s.cards.filter((c) => !c.empty).length}</span></h2><span class="chev" aria-hidden="true">›</span></button>
+          <button class="toc-open" type="button" data-section="${si}" aria-label="${esc(s.title)} 목차 보기"><h2>${esc(s.title)}${((n) => (n ? `<span class="count">${n}</span>` : ""))(s.cards.filter((c) => !c.empty).length)}</h2><span class="chev" aria-hidden="true">›</span></button>
         </div>
         ${s.character ? `<img class="char" src="${esc(s.character)}" alt="">` : `<div class="char-slot">CHARACTER</div>`}
       </header>
@@ -825,7 +823,7 @@ function openToc(si) {
   }).join("");
   toc.innerHTML = `<div class="toc-inner">
     <div class="toc-head">
-      <div><div class="label">${esc(s.label)}</div><h2>${esc(s.title)}<span class="count">${s.cards.filter((c) => !c.empty).length}</span></h2></div>
+      <div><div class="label">${esc(s.label)}</div><h2>${esc(s.title)}${((n) => (n ? `<span class="count">${n}</span>` : ""))(s.cards.filter((c) => !c.empty).length)}</h2></div>
       <button class="toc-close" type="button">닫기 ✕</button>
     </div>
     <ol class="toc-list">${items}</ol>
