@@ -34,8 +34,13 @@
   }
   a { color: inherit; text-decoration: none; }
 
+  /* ── 배경: 흘러내리는 0과 1 ── */
+  .rain { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; }
+  .rain.far { filter: blur(1.6px); }
+
   /* ── 전체 틀: 사이드바 + 2×2 그리드, 화면 하나에 고정 ── */
   .app {
+    position: relative; z-index: 1;
     display: grid;
     grid-template-columns: var(--sidebar) 1fr;
     height: 100vh;
@@ -150,7 +155,7 @@
     transition: border-color .15s, transform .15s;
   }
   .card:hover { border-color: var(--line-2); transform: translateY(-1px); }
-  .card.empty { opacity: .55; }
+  .card.empty > * { opacity: .55; }
 
   .card-body { position: relative; padding: 18px 22px 16px; min-height: 140px; }
   .thumb {
@@ -219,6 +224,8 @@
 </style>
 </head>
 <body>
+<canvas class="rain far" id="rainFar"></canvas>
+<canvas class="rain" id="rainNear"></canvas>
 <div class="app">
   <aside class="sidebar" id="sidebar"></aside>
   <main class="board" id="board"></main>
@@ -232,6 +239,11 @@
    - character에 이미지 경로를 넣으면 섹션 캐릭터 자리가 바뀝니다.
    - stage는 stages 배열의 현재 단계 번호(0부터)입니다.
    ========================================================== */
+/* 배경 0·1 효과. enabled를 false로 하면 꺼집니다.
+   direction: "up"(위로) 또는 "down"(아래로)
+   opacity: 진하기(0~1), speed: 움직이는 속도 배율, density: 줄 개수 배율 */
+const RAIN = { enabled: true, direction: "down", opacity: 0.32, speed: 1, density: 1 };
+
 const PROFILE = {
   name: "최재혁",
   role: "게임 시스템 기획자",
@@ -444,8 +456,85 @@ function renderBoard() {
     </section>`).join("");
 }
 
+function startRain() {
+  const layers = [
+    { el: document.getElementById("rainFar"),  size: [11, 15], speed: [18, 34], alpha: 0.55, gap: 22 },
+    { el: document.getElementById("rainNear"), size: [16, 24], speed: [40, 70], alpha: 1.0,  gap: 70 },
+  ];
+  if (!RAIN.enabled) { layers.forEach((l) => l.el.remove()); return; }
+
+  const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#4fd1b5";
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const bit = () => (Math.random() < 0.5 ? "0" : "1");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const dir = RAIN.direction === "down" ? 1 : -1;
+  let W = 0, H = 0;
+
+  function makeColumn(L, x, scatter) {
+    const size = rand(...L.size);
+    const len = Math.floor(rand(8, 26));
+    return {
+      x, size, len,
+      y: scatter ? rand(0, H)
+        : dir > 0 ? rand(-len * size * 2, -len * size) : rand(H + size, H + len * size),
+      v: rand(...L.speed) * (size / L.size[1]) * RAIN.speed,
+      chars: Array.from({ length: len }, bit),
+    };
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    layers.forEach((L) => {
+      L.el.width = W * dpr; L.el.height = H * dpr;
+      L.ctx = L.el.getContext("2d");
+      L.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const gap = L.gap / RAIN.density;
+      L.cols = [];
+      for (let x = rand(0, gap); x < W; x += gap * rand(0.7, 1.3)) L.cols.push(makeColumn(L, x, true));
+    });
+  }
+
+  function draw(dt) {
+    layers.forEach((L) => {
+      const ctx = L.ctx;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = accent;
+      ctx.textAlign = "center";
+      L.cols.forEach((c, ci) => {
+        c.y += dir * c.v * dt;
+        if (Math.random() < 0.02) c.chars[Math.floor(Math.random() * c.len)] = bit();
+        ctx.font = `600 ${c.size}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
+        const step = c.size * 1.05;
+        for (let i = 0; i < c.len; i++) {
+          const y = c.y - dir * i * step;
+          if (y < -step || y > H + step) continue;
+          const t = 1 - i / c.len;                       // 머리 1 → 꼬리 0
+          ctx.globalAlpha = RAIN.opacity * L.alpha * (i === 0 ? 1 : t * t * 0.75);
+          ctx.fillText(c.chars[i], c.x, y);
+        }
+        const gone = dir > 0 ? c.y - c.len * step > H : c.y + c.len * step < 0;
+        if (gone) L.cols[ci] = makeColumn(L, c.x, false);
+      });
+    });
+  }
+
+  resize();
+  window.addEventListener("resize", resize);
+  if (reduce) { draw(0); return; }
+
+  let last = performance.now(), acc = 0;
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.1); last = now; acc += dt;
+    if (acc >= 1 / 30) { draw(acc); acc = 0; }          // 30fps면 충분
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
 renderSidebar();
 renderBoard();
+startRain();
 </script>
 </body>
 </html>
