@@ -132,9 +132,24 @@
   .char {
     position: absolute; right: 10px; bottom: 0;
     height: 124px; width: auto;
-    pointer-events: none; user-select: none;
+    user-select: none; -webkit-user-drag: none;
+    transform-origin: 50% 100%;
     filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .45));
+    transition: filter .2s;
   }
+  /* 마우스를 올리면 살짝 뛰어오르며 흔들림 */
+  .char:hover {
+    animation: char-hop .7s ease-in-out;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .45)) drop-shadow(0 0 10px rgba(79, 209, 181, .35));
+  }
+  @keyframes char-hop {
+    0%   { transform: translateY(0) rotate(0); }
+    25%  { transform: translateY(-8px) rotate(-4deg); }
+    50%  { transform: translateY(0) rotate(0); }
+    70%  { transform: translateY(-3px) rotate(3deg); }
+    100% { transform: translateY(0) rotate(0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .char:hover { animation: none; } }
 
   /* 섹션 안에서만 스크롤 */
   .cards {
