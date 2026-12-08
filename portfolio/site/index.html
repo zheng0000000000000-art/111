@@ -83,9 +83,6 @@
     font-size: 10.5px; font-weight: 700; letter-spacing: .2em;
     color: var(--text-3); text-transform: uppercase;
   }
-  .career-item { margin-top: 10px; }
-  .career-item b { font-size: 14px; display: block; }
-  .career-item span { font-size: 12.5px; color: var(--text-2); }
 
   .side-links { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
   .side-link {
@@ -240,6 +237,7 @@
    - thumb에 이미지 경로를 넣으면 카드 오른쪽 이미지가 바뀝니다.
    - character에 이미지 경로를 넣으면 섹션 캐릭터 자리가 바뀝니다.
    - stage는 stages 배열의 현재 단계 번호(0부터)입니다.
+   - period를 넣으면 카드에 기간 줄이 생깁니다.
    ========================================================== */
 /* 배경 0·1 효과. enabled를 false로 하면 꺼집니다.
    direction: "up"(위로) 또는 "down"(아래로)
@@ -258,9 +256,7 @@ const PROFILE = {
   role: "게임 시스템 기획자",
   motto: "기획하고, 만들고, 데이터로 고친다.",
   mottoSub: "기획한 시스템을 직접 구현하고, 플레이테스트 데이터로 검증해 고칩니다.",
-  career: [
-    { title: "야옹이는 못말려 · 4인 팀", period: "2026.09 – 2026.12 · 원안 · 기획 · 개발" },
-  ],
+  linksLabel: "Documents",
   links: [
     { label: "시스템 기획 포트폴리오", icon: "doc", url: DOC_SYSTEM },
     { label: "기술 포트폴리오", icon: "code", url: DOC_TECH_WEB },
@@ -284,6 +280,7 @@ const SECTIONS = [
         tag: "1인칭 비대칭 멀티플레이",
         desc: "경비 1명과 고양이 도둑 1~3명이 한 건물에서 쫓고 숨는 게임",
         role: "게임 원안 · 시스템 기획 · 프로그래밍 · 밸런싱",
+        period: "2026.09 – 2026.12 · 4인 팀",
         metric: "팀 PR 801개 중 601개 작성",
         stages: ["원안", "1차 마일스톤", "피벗", "최종 빌드"],
         stage: 3,
@@ -475,8 +472,7 @@ function renderSidebar() {
       <p class="motto-sub">${esc(p.mottoSub)}</p>
     </div>
     <div class="side-block">
-      <div class="label">Career</div>
-      ${p.career.map((c) => `<div class="career-item"><b>${esc(c.title)}</b><span>${esc(c.period)}</span></div>`).join("")}
+      <div class="label">${esc(p.linksLabel)}</div>
       <div class="side-links">${p.links.map(sideLink).join("")}</div>
     </div>
     <div class="side-spacer"></div>
@@ -503,6 +499,7 @@ function renderCard(c) {
           <div class="card-title"><h3>${esc(c.title)}</h3><span class="tag">${esc(c.tag)}</span></div>
           <p class="card-desc">${esc(c.desc)}</p>
           <p class="card-role"><b>담당</b>${esc(c.role)}</p>
+          ${c.period ? `<p class="card-role"><b>기간</b>${esc(c.period)}</p>` : ""}
           ${c.metric ? `<div class="card-metric">${esc(c.metric)}</div>` : ""}
           ${stages ? `<div class="stages">${stages}</div>` : ""}
         </div>
