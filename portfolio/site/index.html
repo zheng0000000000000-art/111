@@ -433,6 +433,8 @@ const DOC_AI = "https://claude.ai/artifact/YPMHyBStkVz7NsWgzVzn5a";
 const ISEKAI_PDF = "https://drive.google.com/file/d/1QXEJ8qHum4_6SWN57NiaxQONvpQETCIS/view";
 const ISEKAI_PROTO = "https://claude.ai/artifact/WVPRyjKfb78dhGjnh7FEPf";
 const ISEKAI_CALC = "https://claude.ai/artifact/DWkP3CP1mEZXSPW76D1w6o";
+const HN_INTENT = "https://drive.google.com/file/d/1G9F9_Ltx2IW7anjHeWFUv1Lc-CFxhqDa/view";
+const HN_RULEBOOK = "https://drive.google.com/file/d/1oDVVdC02GYY2kmcN6PDPprul6l5xBwbR/view";
 const ANIME_ARCHIVE = "https://zheng0000000000000-art.github.io/anime-archive/";
 
 const PROFILE = {
@@ -500,17 +502,22 @@ const SECTIONS = [
         role: "카드 데이터 · 무기별 규칙 설계 · 밸런스 조정",
         period: "5인 팀",
         periodLabel: "형태",
-        metric: "시뮬레이션으로 클리어·체력·재화 초기값 설정",
+        metric: ["기본 카드 22장 · 룰북 작성", "ATK 5→7 라이플 보스전 14.2 → 10.5턴"],
         stages: [],
-        links: [],
+        links: [
+          { label: "디자인 의도", type: "PDF", icon: "doc", url: HN_INTENT },
+          { label: "룰북", type: "PDF", icon: "doc", url: HN_RULEBOOK },
+        ],
       },
       {
-        title: "NHN 해커톤",
-        tag: "AI 활용 경매 게임",
+        title: "미지의 경매장",
+        tag: "NHN 해커톤 · AI 활용 경매 게임",
         desc: "AI가 뉴스, 사건, 경매품 이야기를 만드는 경매 게임. 경매가 짧게 끝나는 문제에 일차별 진행 구조를 제안",
         role: "개발 총괄 · 초기 기획 · AI 기능",
         period: "3인 팀",
         periodLabel: "형태",
+        thumb: "assets/nhn-auction.webp",
+        thumbPos: "center",
         stages: [],
         links: [],
       },
@@ -562,6 +569,8 @@ const SECTIONS = [
         tag: "업무 도구 · 프로토타입",
         desc: "업무 데이터에서 필요한 정보를 골라 화면을 구성. 피드백을 받아 담당자 없는 업무가 먼저 보이게 바꿈",
         role: "데이터 선별 · 화면 설계",
+        metric: "근무 기록 15만 행 · 문자 20만 건으로 항목 검증",
+        thumb: "assets/dashboard.webp",
         stages: [],
         links: [],
       },
