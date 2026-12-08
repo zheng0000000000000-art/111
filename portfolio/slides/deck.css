@@ -1,0 +1,67 @@
+:root {
+  --bg: #F4F7F3; --bg2: #E7EFE9; --surface: #FCFDFB; --ink: #1B2420; --sub: #4F5D56; --line: #CCD8CF;
+  --accent: #2C7A4D; --accent-soft: #DDEEE3; --turn: #7A2F5C; --turn-soft: #F4E4EE; --dark: #15241C; --dark-ink: #EEF3EE; --dark-sub: #B9CCBF;
+}
+body { word-break: keep-all; overflow-wrap: break-word; font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', Arial, sans-serif; color: var(--ink); }
+section { counter-increment: page; background: var(--bg); padding: 128px 128px 160px; display: flex; flex-direction: column; gap: 40px; font-size: 30px; line-height: 1.5; }
+section::after { content: counter(page); position: absolute; right: 128px; bottom: 64px; width: 80px; text-align: right; font-size: 24px; color: var(--sub); }
+section.alt { background: var(--bg2); }
+section.dark { background: var(--dark); color: var(--dark-ink); }
+section.dark::after { color: var(--dark-sub); }
+section.turn { background: var(--turn); color: #FBF3F8; }
+section.turn::after { color: #E9CFDF; }
+
+h1 { font-family: 'Jua', 'Noto Sans KR', Arial, sans-serif; font-weight: 400; font-size: 96px; line-height: 1.2; margin: 0; }
+h2 { font-family: 'Jua', 'Noto Sans KR', Arial, sans-serif; font-weight: 400; font-size: 64px; line-height: 1.25; margin: 0; }
+h3 { font-size: 36px; font-weight: 700; line-height: 1.35; margin: 0; }
+p { font-size: 30px; margin: 0; }
+.head { display: flex; flex-direction: column; gap: 12px; }
+.eye { font-size: 26px; font-weight: 700; color: var(--accent); letter-spacing: 0.02em; }
+section.dark .eye { color: #8FD3A9; }
+.lead { font-size: 32px; color: var(--sub); }
+section.dark .lead { color: var(--dark-sub); }
+.small { font-size: 24px; color: var(--sub); }
+section.dark .small { color: var(--dark-sub); }
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1400px; font-size: 24px; color: var(--sub); }
+section.dark .foot { color: var(--dark-sub); }
+
+.row { display: flex; gap: 32px; }
+.grow { flex: 1; }
+.card { background: var(--surface); border: 2px solid var(--line); border-radius: 20px; padding: 32px 36px; display: flex; flex-direction: column; gap: 12px; }
+.card p { font-size: 28px; color: var(--sub); }
+.card .tag { font-size: 24px; font-weight: 700; color: var(--accent); }
+.card.hi { background: var(--turn-soft); border-color: var(--turn); }
+.card.hi .tag { color: var(--turn); }
+.card.ac { background: var(--accent-soft); border-color: var(--accent); }
+.card.dim { background: transparent; border-style: dashed; }
+section.dark .card { background: #1F3328; border-color: #355344; }
+section.dark .card p { color: var(--dark-sub); }
+
+.big { font-family: 'Jua', 'Noto Sans KR', Arial, sans-serif; font-size: 96px; line-height: 1.1; color: var(--accent); }
+.big.pink { color: var(--turn); }
+.quote { font-size: 44px; line-height: 1.45; font-weight: 500; }
+
+table { font-size: 28px; line-height: 1.45; color: var(--ink); width: 100%; }
+section.dark table { color: var(--dark-ink); }
+tr.hl { background: var(--turn-soft); }
+thead, tr.th { background: var(--accent-soft); }
+
+.shot { width: 100%; height: auto; object-fit: contain; border-radius: 16px; border: 2px solid var(--line); background: var(--surface); }
+.cap { font-size: 24px; color: var(--sub); }
+
+.bar { height: 28px; border-radius: 14px; background: var(--line); display: flex; }
+.fill { height: 28px; border-radius: 14px; background: var(--accent); }
+.fill.pink { background: var(--turn); }
+.fill.soft { background: #8DBE9F; }
+
+.pill { font-size: 24px; font-weight: 700; padding: 6px 18px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); align-self: flex-start; }
+.pill.pink { background: var(--turn-soft); color: var(--turn); }
+
+.step { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 2px solid var(--line); border-radius: 20px; padding: 28px 28px; flex: 1; }
+.step .n { font-family: 'Jua', 'Noto Sans KR', Arial, sans-serif; font-size: 44px; color: var(--accent); line-height: 1; }
+.step p { font-size: 26px; color: var(--sub); }
+.step h3 { font-size: 30px; }
+.step.last { background: var(--accent-soft); border-color: var(--accent); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.in { animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 110ms); }
