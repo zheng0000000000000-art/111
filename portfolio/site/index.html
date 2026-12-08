@@ -189,9 +189,9 @@
   .card-desc { font-size: 13.5px; color: var(--text); margin-top: 8px; }
   .card-role { font-size: 12.5px; color: var(--text-2); margin-top: 3px; }
   .card-role b { color: var(--accent); font-weight: 700; margin-right: 6px; }
+  .metrics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .card-metric {
-    display: inline-flex; gap: 6px; align-items: baseline;
-    margin-top: 8px; padding: 4px 10px; border-radius: 8px;
+    display: inline-flex; gap: 6px; align-items: baseline; padding: 4px 10px; border-radius: 8px;
     background: rgba(242, 184, 75, .1); color: var(--accent-2);
     font-size: 12.5px; font-weight: 700;
   }
@@ -289,12 +289,13 @@ const SECTIONS = [
         role: "게임 원안 · 시스템 기획 · 프로그래밍 · 밸런싱",
         period: "2026.09 – 2026.12 · 4인 팀",
         origin: "4인 반협력 은행 탈출 → 비대칭 대결로 피벗",
-        metric: "팀 PR 801개 중 601개 작성",
+        metric: ["팀 PR 801개 중 601개 작성", "포획 성공률 89% → 46%", "서버 규칙 테스트 788개"],
         stages: ["원안", "1차 마일스톤", "피벗", "최종 빌드"],
         stage: 3,
         thumb: "",
         links: [
           { label: "시스템 기획", type: "문서", icon: "doc", url: DOC_SYSTEM },
+          { label: "기술", type: "웹", icon: "code", url: DOC_TECH_WEB },
           { label: "기획서 모음", type: "Drive", icon: "folder", url: DRIVE },
         ],
       },
@@ -349,34 +350,17 @@ const SECTIONS = [
     character: "assets/char-3.webp",
     cards: [
       {
-        title: "포획 회피 개선",
-        tag: "야옹이는 못말려 · 밸런싱",
-        desc: "포획 61회 중 54회가 성공해 경비가 너무 유리했음. 0.5초 예비 동작, 앉기 회피, 속도 보상을 넣고 다시 측정",
-        role: "플레이 기록 분석 · 원인 진단 · 수치 조정",
-        metric: "포획 성공률 89% → 46%",
+        title: "플레이 데이터 분석",
+        tag: "주제",
+        desc: "플레이 기록이나 설문으로 문제를 찾고 고친 과정",
+        role: "데이터 수집 · 분석 · 개선 제안",
         stages: ["문제 발견", "가설", "적용", "재검증"],
-        stage: 3,
-        thumb: "",
-        links: [{ label: "분석 내용", type: "문서", icon: "doc", url: DOC_SYSTEM }],
-      },
-      {
-        title: "기획 변경 이력",
-        tag: "기획서 값 → 최종 값 → 근거",
-        desc: "플레이테스트를 거치며 바꾼 값을 근거와 함께 기록. 컵 기절 0.5초 → 1초, 시작 잠금 30초 → 15초 등",
-        role: "8차 플레이테스트까지 반영",
-        metric: "목표 1,500점·900초 → 2,000점·600초",
-        stages: ["기획서 값", "플레이테스트", "최종 값"],
-        stage: 2,
-        links: [{ label: "변경 이력표", type: "문서", icon: "table", url: DOC_SYSTEM }],
-      },
-      {
-        title: "플레이 기록 시스템",
-        tag: "데이터 수집 · 구현",
-        desc: "0.5초 단위로 플레이를 기록하고, 플레이 코드로 설문 응답과 연결",
-        role: "설계 · 구현",
-        stages: ["설계", "구현", "플레이테스트 적용"],
-        stage: 2,
-        links: [{ label: "기술 문서", type: "문서", icon: "doc", url: DOC_TECH }],
+        stage: 0,
+        empty: true,
+        links: [
+          { label: "분석 문서", type: "PDF", icon: "doc", url: "" },
+          { label: "데이터", type: "Sheet", icon: "table", url: "" },
+        ],
       },
     ],
   },
@@ -385,19 +369,6 @@ const SECTIONS = [
     title: "구현과 실험",
     character: "assets/char-4.webp",
     cards: [
-      {
-        title: "기획을 직접 구현",
-        tag: "C# · 멀티플레이",
-        desc: "서버 권한 판정, 지연 보정 포획 판정, 호스트 마이그레이션, 근접 음성까지 직접 구현",
-        role: "커밋 1,021개 · C# 약 97,000줄",
-        metric: "서버 규칙 테스트 788개 · PR마다 CI",
-        stages: ["구현", "테스트", "최적화"],
-        stage: 2,
-        links: [
-          { label: "기술 포트폴리오", type: "웹", icon: "code", url: DOC_TECH_WEB },
-          { label: "문서", type: "문서", icon: "doc", url: DOC_TECH },
-        ],
-      },
       {
         title: "AI 활용 포트폴리오",
         tag: "AI 활용",
@@ -484,7 +455,7 @@ function renderCard(c) {
           <p class="card-role"><b>담당</b>${esc(c.role)}</p>
           ${c.period ? `<p class="card-role"><b>기간</b>${esc(c.period)}</p>` : ""}
           ${c.origin ? `<p class="card-role"><b>원안</b>${esc(c.origin)}</p>` : ""}
-          ${c.metric ? `<div class="card-metric">${esc(c.metric)}</div>` : ""}
+          ${c.metric ? `<div class="metrics">${[].concat(c.metric).map((m) => `<span class="card-metric">${esc(m)}</span>`).join("")}</div>` : ""}
           ${stages ? `<div class="stages">${stages}</div>` : ""}
         </div>
       </div>
