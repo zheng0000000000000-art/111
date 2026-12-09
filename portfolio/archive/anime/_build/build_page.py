@@ -1,5 +1,9 @@
 import json,collections,html
 g=json.load(open('grouped.json'));s={o['id']:o for o in json.load(open('slim.json'))};sel=json.load(open('sel.json'))
+# 사용자 확인: 바키(2018~) 시리즈는 봤고 그래플러 바키(2001)는 안 봤다. 아카이브는 둘을 한 시리즈로 묶으므로 직접 바로잡는다.
+s[97888]=dict(id=97888,st='completed',ro='Baki',y=2018,f='ONA',ep=26,g=['Action','Sports'],p=0,c=None,u=None)
+for r in g:
+    if r['id']==287: r['st']='completed';r['src']=97888
 d=[r for r in g if r['st']=='completed'];n=len(d)
 W=sum(1 for r in g if r['st']=='watching');D=sum(1 for r in g if r['st']=='dropped')
 raw=[o for o in s.values() if o['st']=='completed'];EP=sum(o['ep'] or 0 for o in raw)
@@ -38,7 +42,7 @@ nums=[(f'{comp}%','완주율',f'끝까지 본 작품 {n}편, 중도 하차 {D}�
 (f'{pct(G[0][1],n)}%','코미디',f'완료작 {n}편 중 {G[0][1]}편이 코미디 장르'),
 (f'{F["MOVIE"]}편','극장판',f'TV 시리즈 {F["TV"]+F["TV_SHORT"]}편과 함께 본 극장판'),
 (f'{pct(dec,n)}%','2010년대 작품',f'2010~2019년 방영작 {dec}편'),
-(f'{peak[0][1]}편','한 해 최다',f'{peak[0][0]}년·{peak[1][0]}년 방영작을 각각 {peak[0][1]}편'),
+(f'{peak[0][1]}편','한 해 최다',(f'{peak[0][0]}년·{peak[1][0]}년 방영작을 각각 {peak[0][1]}편' if peak[0][1]==peak[1][1] else f'{peak[0][0]}년 방영작 {peak[0][1]}편 (다음은 {peak[1][0]}년 {peak[1][1]}편)')),
 (f'{2026-1984}년','감상 범위','1984년 작품부터 2026년 신작까지')]
 numcards=''.join(f'<div class="num"><strong>{a}</strong><span>{b}</span><small>{c}</small></div>' for a,b,c in nums)
 page=f'''<!doctype html>
