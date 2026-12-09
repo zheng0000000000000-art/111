@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HIGH NOON · 마케팅 전략 기획서</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#0d1117;--panel:#161f2b;--panel-2:#1b2635;--line:#263244;--line-2:#33435a;--text:#e8edf4;--text-2:#a7b3c4;--text-3:#6d7b90;--accent:#4fd1b5;--accent-2:#f2b84b;--accent-dim:rgba(79,209,181,.12)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:1180px;margin:0 auto;padding:56px 28px 96px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:56px}
+nav.toc{position:sticky;top:28px;align-self:start;max-height:calc(100vh - 56px);overflow:auto;font-size:13.5px;line-height:1.5;padding-right:8px}
+nav.toc .t{font-size:11.5px;letter-spacing:.14em;color:var(--text-3);font-weight:700;margin-bottom:12px}
+nav.toc a{display:block;color:var(--text-2);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);}
+nav.toc a:hover{color:var(--text);border-left-color:var(--line-2)}
+nav.toc a.on{color:var(--accent);border-left-color:var(--accent)}
+main{max-width:760px;min-width:0}
+header.doc{margin-bottom:44px;padding-bottom:32px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:12.5px;letter-spacing:.16em;color:var(--accent);font-weight:700;margin:0 0 14px}
+h1{font-size:36px;line-height:1.3;margin:0 0 12px;letter-spacing:-.02em}
+.sub{font-size:18px;color:var(--text-2);margin:0 0 18px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.meta li{font-size:13px;color:var(--text-2);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+.scope{margin:22px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14.5px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+.scope dt{color:var(--text-3);font-weight:600}.scope dd{margin:0;color:var(--text-2)}
+h2{font-size:25px;line-height:1.4;margin:64px 0 18px;padding-top:6px;letter-spacing:-.01em}
+h2 .n{color:var(--accent);margin-right:10px;font-variant-numeric:tabular-nums}
+h3{font-size:19px;margin:38px 0 12px;color:var(--text)}
+h4{font-size:16px;margin:26px 0 8px;color:var(--text-2)}
+p{margin:0 0 14px}
+strong{color:#fff;font-weight:700}
+em{font-style:normal;color:var(--accent-2)}
+a{color:var(--accent)}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin:3px 0}
+li::marker{color:var(--text-3)}
+li>p{margin:0}
+ul.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px 18px}
+ul.cols li{margin:2px 0}
+hr{display:none}
+code{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--accent-2)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;overflow:auto;font-size:14px;line-height:1.6}
+pre code{background:none;border:0;padding:0;color:var(--text)}
+blockquote{margin:0 0 18px;padding:14px 20px;border-left:3px solid var(--line-2);background:var(--panel);border-radius:0 10px 10px 0;color:var(--text-2)}
+blockquote p:last-child{margin:0}
+.callout{margin:20px 0 22px;padding:16px 22px;border:1px solid rgba(242,184,75,.35);background:rgba(242,184,75,.07);border-radius:12px;color:var(--text)}
+.callout p{margin:0 0 4px}.callout p:last-child{margin:0}
+.callout em{color:inherit}
+.tbl{overflow-x:auto;margin:16px 0 22px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.55}
+th,td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--panel-2);color:var(--text-2);font-weight:700;font-size:13.5px;white-space:nowrap}
+th strong{color:inherit}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
+td{color:var(--text-2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+figure{margin:22px 0 26px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:13px;color:var(--text-3);margin-top:8px}
+/* diagrams */
+.dg{margin:20px 0 26px;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 6px}
+.s{background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px;padding:8px 14px;font-weight:600;font-size:14.5px;line-height:1.35;text-align:center}
+.s small{display:block;font-weight:400;color:var(--text-3);font-size:12.5px;margin-top:2px}
+.s.hl{border-color:var(--accent);background:var(--accent-dim)}
+.s.bad{border-color:#e5646e;color:#ffb3b8;background:rgba(229,100,110,.1)}
+.s.mut{color:var(--text-3);border-style:dashed}
+.a{color:var(--text-3);font-size:15px}
+.flow.v{flex-direction:column;align-items:stretch;gap:0}
+.flow.v .s{text-align:left}
+.flow.v .a{text-align:center;line-height:1.6}
+.flow-note{font-size:13px;color:var(--text-3);margin-top:14px}
+.br{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.loop{color:var(--accent);font-size:13px;font-weight:600}
+.slot{display:grid;grid-template-columns:repeat(3,56px);gap:8px;justify-content:start}
+.slot div{height:56px;display:grid;place-items:center;background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px;font-weight:700;font-size:18px}
+.slot div.c{border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.orders{display:grid;gap:10px;font-size:14px}
+.orders b{color:var(--text-3);font-weight:600;display:inline-block;width:52px}
+.minis{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 22px}
+.mini{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:150px}
+.mini .nm{font-weight:700;margin-bottom:4px}
+.mini .k{font-size:13px;color:var(--text-3)}
+.tag{display:inline-block;font-size:12.5px;padding:1px 9px;border-radius:999px;background:var(--accent-dim);color:var(--accent);margin:4px 4px 0 0;font-weight:600}
+.formula{margin:14px 0 20px;padding:14px 20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:16px;font-weight:600}
+.formula .l{color:var(--text-3);font-size:13px;font-weight:600;display:block;margin-bottom:2px}
+.formula .op{color:var(--accent);padding:0 4px}
+.vs{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 20px}
+.vs .s{background:var(--panel);border:1px solid var(--line-2);border-radius:10px;padding:8px 16px;font-weight:600}
+.vs i{font-style:normal;color:var(--accent-2);font-weight:700;font-size:13px}
+.sys svg{display:block;width:100%;height:auto;max-width:620px}
+.foot{margin-top:72px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--text-3)}
+@media (max-width:980px){.wrap{grid-template-columns:1fr;gap:0;padding:36px 20px 72px}nav.toc{display:none}}
+@media (max-width:600px){body{font-size:15.5px}h1{font-size:28px}h2{font-size:21px;margin-top:48px}.dg{padding:16px}.wrap{padding:28px 16px 64px}th,td{padding:8px 10px}td:first-child{white-space:normal}ul.cols{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="목차"><div class="t">CONTENTS</div>
+<a href="#s1">01 · Executive Summary</a>
+<a href="#s2">02 · 게임 분석</a>
+<a href="#s3">03 · 시장 및 경쟁 분석</a>
+<a href="#s4">04 · IMC 분석</a>
+<a href="#s5">05 · 4P 분석</a>
+<a href="#s6">06 · SWOT 분석</a>
+<a href="#s7">07 · 포지셔닝 및 타깃 유저 정의</a>
+<a href="#s8">08 · 마케팅 실행안 도출 및 우선순위 선정</a>
+<a href="#s9">09 · 마케팅 일정 및 예산 계획</a>
+<a href="#s10">10 · 출시 판단 기준</a>
+<a href="#s11">11 · BM 및 장기 판매 전략 설계</a>
+<a href="#s12">12 · 최종 결론</a>
+<a href="#s13">13 · 부록</a>
+</nav>
+<main>
+<header class="doc">
+<p class="eyebrow">HIGH NOON · 서부극 턴제 로그라이트 덱빌딩 RPG</p>
+<h1>마케팅 전략 기획서</h1>
+<p class="sub">PC / Steam Early Access 출시 전략 중심</p>
+<ul class="meta"><li>최재혁</li><li>2026-06-05</li><li>V 0.9</li></ul>
+
+</header>
+<h2 id="s1"><span class="n">01</span>Executive Summary</h2>
+<h3>1.1 기획 목적</h3>
+<blockquote>
+<p>본 문서는 HIGH NOON의 PC Steam Early Access 출시를 전제로, 한정된 소규모 예산 안에서 위시리스트와 초기 판매 전환을 높이기 위한 마케팅 전략을 수립하는 것을 목적으로 한다. 게임의 핵심 재미가 플레이 장면과 데모 체험을 통해 전달되는 만큼, 대중 노출형 광고보다 장르 유저에게 직접 도달하는 실행안을 우선한다.</p>
+</blockquote>
+<p>목적: Steam 출시 전 시장 내 위치, 타깃 유저, 가격 정책, 마케팅 채널, 예산 집행 우선순위, 출시 판단 기준을 정리한다.</p>
+<h3>1.2 핵심 전략 요약</h3>
+<blockquote>
+<p>핵심 전략은 Early Access를 단순 조기 판매가 아니라 빠른 빌드 검증과 세부 QA, 카드/적 밸런스 피드백 수집의 수단으로 활용하는 것이다. 마케팅은 Steam 페이지와 데모를 중심으로 위시리스트를 확보하고, Steam 행사와 장르 적합성이 높은 소형/중형 스트리머 다수에게 실제 플레이 장면을 노출하는 방식으로 설계한다. 예산은 소규모 인디 프로젝트에 맞춰 1,500만~2,000만 원 범위로 제한하며, 대형 광고보다 타깃 적합성과 피드백 회수율을 우선한다.</p>
+</blockquote>
+<ul>
+<li><p>핵심 메시지: 적의 다음 수를 전부 보여준다. 그런데도 선택은 어렵다 — '계산의 재미'를 단일 후크로.</p></li>
+<li><p>주력 채널: Steam 상점 페이지, 데모, Steam Next Fest, 소형/중형 장르 스트리머, 키 배포, 장르 커뮤니티.</p></li>
+<li><p>예산 규모는 최소형 1,500만 원, 추천형 2,000만 원으로 제한한다. 가격은 Early Access 기준 19,500~20,000원으로 설정하고, 정식 출시 시 콘텐츠 확장에 따라 22,000~24,000원 수준의 가격 인상을 검토한다. 1차 위시리스트 목표는 Steam 페이지 공개 후 5,000건, 데모 공개 후 10,000건, Next Fest 이후 20,000건 이상으로 두되, 실제 출시 여부는 데모 완료율과 리뷰/커뮤니티 반응까지 함께 판단한다.</p></li>
+</ul>
+<h3>1.3 주요 결론</h3>
+<blockquote>
+<p>출시는 데모 반응과 위시리스트 지표가 기준선을 넘는 경우 Early Access로 진행하는 것을 권고한다. 핵심 리스크는 신규 IP의 낮은 인지도와 카드 로그라이트 시장 내 경쟁 심화이며, 이를 플레이 영상 중심의 메시지와 데모 기반 검증으로 완화한다.</p>
+</blockquote>
+<p>BM 결론: HIGH NOON은 추가 과금보다 본편 판매와 장기 세일, 업데이트 기반 롱테일 판매에 적합한 프로젝트다.</p>
+<h2 id="s2"><span class="n">02</span>게임 분석</h2>
+<h3>2.1 게임 개요</h3>
+<figure><img alt="HIGH NOON 타이틀 화면" loading="lazy" src="img/image1.webp"/></figure>
+<p>HIGH NOON은 서부극 테마의 PC 기반 1대1 턴제 로그라이트 덱빌딩 RPG다. 플레이어는 황야를 떠도는 총잡이가 되어 도굴꾼, 언데드, 갱단, 변이 괴물과 1대1로 결투한다. 주인공 실라스는 총을 버린 떠돌이 장의사였으나, 죽은 자들이 되살아나는 사건을 추적하며 다시 리볼버를 든다.</p>
+<p><em>핵심 한 줄: 오픈 핸드로 공개된 적 행동을 읽고, 공격과 회피가 공유하는 탄약을 배분해 승리를 설계하는 서부 덱빌딩 RPG.</em></p>
+<h3>2.2 핵심 시스템 분석</h3>
+<p>핵심 시스템은 오픈 핸드, 탄환, 회피, 탈진, 12장 덱 순환으로 구성된다. 적 행동 정보는 공개되지만 행동 순서와 플레이어 손패는 매 턴 달라지며, 공격과 회피가 같은 탄환을 공유하기 때문에 단순한 정답보다 상황별 선택이 중요해진다.</p>
+<figure><img alt="HIGH NOON 핵심 전투 루프" loading="lazy" src="img/image2.webp"/></figure>
+<h3>2.3 핵심 재미 요소</h3>
+<ul><li>적의 다음 수를 읽어냈다는 만족감</li><li>탄약 한 발을 남겨 살아남는 긴장감</li><li>공격과 회피 중 무엇을 택할지 고민하는 압박감</li><li>탈진을 터뜨려 적 턴을 끊는 반격의 쾌감</li><li>무기와 장비 조합으로 반복 플레이마다 달라지는 빌드 성장감</li></ul>
+<h3>2.4 차별점 정리</h3>
+<p>덱빌더의 핵심 불확실성(적 의도·드로우 운)을 두 가지 장치로 '계산의 문제'로 바꾼 것이 차별점이다. ① 오픈 핸드로 적 행동을 전부 공개하고, ② 공격과 회피가 같은 탄약을 공유하게 만들어, 운보다 자원 배분의 선택이 승패를 가르게 한다. 검증된 장르 위에 올린 명확한 한 수.</p>
+<figure><img alt="HIGH NOON 핵심 시스템 한눈에 보기" loading="lazy" src="img/image3.webp"/></figure>
+<h2 id="s3"><span class="n">03</span>시장 및 경쟁 분석</h2>
+<h3>3.1 시장 카테고리 정의</h3>
+<blockquote>
+<p>HIGH NOON의 핵심 시장은 전체 인디 게임 시장이 아니라 PC Steam 기반의 싱글플레이 로그라이트 덱빌더 시장이다. 이 게임은 대중적 즉시성보다 규칙 이해, 반복 플레이, 빌드 최적화에 반응하는 유저에게 먼저 설득되어야 한다. 보조적으로 턴제 전략, 카드 배틀, 서부극·다크 판타지 테마 유저를 흡수할 수 있다.</p>
+</blockquote>
+<p>카테고리: PC / Steam / 싱글플레이 / 로그라이트 덱빌더 / 턴제 전략 카드 배틀.</p>
+<h3>3.2 유사 / 경쟁 게임 분석</h3>
+<blockquote>
+<p>비교작은 Slay the Spire, Balatro, Monster Train, Wildfrost, Inscryption을 우선 검토한다. 이들은 덱빌딩, 반복 플레이, 짧은 세션, 강한 리플레이성이라는 공통점을 가지며, HIGH NOON은 여기에 오픈 핸드 정보 공개와 탄환 기반 회피/공격 선택을 차별점으로 둔다. 정확한 판매량과 리뷰 수는 SteamDB, Steam 상점, VG Insights 등으로 최종 확인한다.</p>
+</blockquote>
+<p>경쟁작의 가격, 리뷰 수, 판매량 추정치는 최종 제출 전 Steam 상점, SteamDB, VG Insights 등 최신 자료를 기준으로 재확인한다. 본 초안에서는 추정값을 확정 수치처럼 기재하지 않는다.</p>
+<div class="tbl"><table>
+
+<thead>
+<tr class="header">
+<th><strong>타이틀</strong></th>
+<th><strong>유사점 / 차이점</strong></th>
+<th><strong>가격</strong></th>
+<th><strong>참고 지표</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Slay the Spire</td>
+<td>로그라이트 덱빌더 장르 원형. 적 의도는 부분 공개, HIGH NOON은 적 행동 풀 공개와 탄환 공유가 차별점.</td>
+<td>추후 최신 확인</td>
+<td>Steam 리뷰/판매 추정 확인 필요</td>
+</tr>
+<tr class="even">
+<td>Balatro</td>
+<td>카드 기반 전략 게임의 대중화 사례. 전투 덱빌더는 아니지만 짧은 세션과 강한 리플레이성이 유사.</td>
+<td>추후 최신 확인</td>
+<td>최근 카드 전략 장르 확장 사례</td>
+</tr>
+<tr class="odd">
+<td>Monster Train</td>
+<td>덱빌딩·반복 플레이·전투 최적화가 유사. HIGH NOON은 1대1 결투와 회피 반응을 강조.</td>
+<td>추후 최신 확인</td>
+<td>Steam 상점/리뷰 확인 필요</td>
+</tr>
+<tr class="even">
+<td>Wildfrost</td>
+<td>귀여운 비주얼의 전술 카드 로그라이트. HIGH NOON은 서부극 톤과 공개 정보 기반 계산을 차별점으로 둠.</td>
+<td>추후 최신 확인</td>
+<td>Steam 상점/리뷰 확인 필요</td>
+</tr>
+<tr class="odd">
+<td>Inscryption</td>
+<td>카드 게임에 강한 분위기와 서사를 결합한 사례. HIGH NOON은 서부극 세계관과 전투 시스템 중심.</td>
+<td>추후 최신 확인</td>
+<td>Steam 상점/리뷰 확인 필요</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3.3 시장 트렌드</h3>
+<blockquote>
+<p>시장 트렌드는 세 가지로 정리된다. 첫째, Slay the Spire, Monster Train 등 비교작을 통해 Steam 내 로그라이트 덱빌더 장르의 수요가 확인된다. 둘째, Balatro 사례는 카드 기반 전략 게임이 코어 유저뿐 아니라 미드코어 유저에게도 확장될 수 있음을 보여주는 참고 사례로 볼 수 있다. 셋째, 신작 과포화로 인해 단순한 덱빌더만으로는 부족하며, 플레이 5초 안에 이해되는 강한 후크가 필요하다.</p>
+</blockquote>
+<p>트렌드 요약: 장르 수요는 존재하지만 경쟁도 높다. 따라서 HIGH NOON은 '적의 다음 수를 전부 보여주지만 선택은 어렵다'는 단일 후크로 차별화해야 한다.</p>
+<h3>3.4 경쟁 환경 요약</h3>
+<blockquote>
+<p>경쟁 환경은 기회와 위협이 동시에 존재한다. 로그라이트 덱빌더 장르는 이미 수요가 검증되어 진입 명분이 있지만, 유사 장르 신작이 많아 노출 확보가 어렵다. 따라서 마케팅의 핵심은 '넓은 노출'이 아니라 이 포지션을 좋아할 유저를 정확히 찾는 것이다. 전투 GIF, 데모, 장르 스트리머 플레이를 통해 차별점을 빠르게 전달해야 한다.</p>
+</blockquote>
+<p>요약: HIGH NOON은 Steam 중심의 소형 인디 카드 로그라이트로, Early Access 기준 19,500~20,000원 가격과 1,500만~2,000만 원 규모의 집중 마케팅을 통해 장르 유저의 위시리스트와 데모 전환을 노린다. 전략의 핵심은 게임의 위치를 정확히 인식하고, 이 포지션을 좋아할 유저에게 실제 플레이 장면과 데모를 보여주는 것이다.</p>
+<h2 id="s4"><span class="n">04</span>IMC 분석</h2>
+<h3>4.1 핵심 커뮤니케이션 메시지</h3>
+<p><strong>적의 다음 수를 전부 보여줍니다. 그런데도 선택은 어렵습니다.</strong></p>
+<blockquote>
+<p>모든 채널의 메시지는 '적의 다음 수를 전부 보여준다. 그런데도 선택은 어렵다'로 수렴한다. 보조 메시지는 '탄약 한 발을 공격에 쓸지 회피에 남길지', '탈진을 터뜨려 적 턴을 끊는 쾌감', '서부 결투의 긴장감'으로 확장한다.</p>
+</blockquote>
+<h3>4.2 채널별 메시지 전략</h3>
+<div class="tbl"><table>
+
+<thead>
+<tr class="header">
+<th><strong>채널</strong></th>
+<th><strong>핵심 메시지 각도</strong></th>
+<th><strong>소재 형태</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Steam 페이지</td>
+<td>오픈 핸드 = 계산의 재미를 첫 스크린샷/GIF에서 전달</td>
+<td>캡슐, 스크린샷, 5초 전투 GIF</td>
+</tr>
+<tr class="even">
+<td>트레일러 / 영상</td>
+<td>한 발 남기는 긴장 → 탈진으로 반격하는 흐름</td>
+<td>30~60초 트레일러, 숏폼 클립</td>
+</tr>
+<tr class="odd">
+<td>유튜버 / 스트리머</td>
+<td>직접 플레이하며 선택 압박과 리플레이성을 보여줌</td>
+<td>데모 키, 플레이 요청, 리뷰 빌드</td>
+</tr>
+<tr class="even">
+<td>커뮤니티</td>
+<td>밸런스와 카드 설계 의도를 설명해 코어 유저 신뢰 확보</td>
+<td>개발자 노트, 카드 소개, 피드백 글</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4.3 통합 커뮤니케이션 방향</h3>
+<blockquote>
+<p>통합 커뮤니케이션은 계산, 긴장, 결투의 세 단어를 중심으로 유지한다. Steam 페이지는 규칙의 명확성을, 영상은 순간 선택의 긴장감을, 커뮤니티 글은 개발 의도와 밸런스 철학을 강조한다. 채널이 달라도 '운보다 판단', '한 발의 선택', '공개된 정보의 압박'이라는 메시지는 동일하게 유지한다.</p>
+</blockquote>
+<p>방향: 이미지 광고보다 실제 전투 장면, 데모, 짧은 플레이 클립을 우선한다.</p>
+<h2 id="s5"><span class="n">05</span>4P 분석</h2>
+<h3>5.1 Product: 제품 전략</h3>
+<blockquote>
+<p>상품 전략은 Early Access 기준으로 핵심 전투 루프와 3종 무기 기본덱의 완성도를 우선한다. 모든 콘텐츠를 처음부터 과하게 확장하기보다, 카드/적/장비의 기준 밸런스를 안정적으로 제시하고 이후 업데이트로 카드 풀, 장비, 보스, 이벤트를 확장한다.</p>
+</blockquote>
+<p>제품 전략: 완성도 있는 전투 루프, 명확한 카드 문법, 반복 플레이 가능한 장비/저주/보스 구조를 상품의 핵심 가치로 둔다. Early Access 단계에서는 콘텐츠 양보다 피드백 가능한 전투 구조와 밸런스 안정성을 우선한다.</p>
+<h3>5.2 Price: 가격 전략</h3>
+<blockquote>
+<p>가격 전략은 Early Access 기준 19,500~20,000원을 기본으로 설정한다. 이는 소규모 인디 게임으로서 접근 가능한 가격대를 유지하면서도, 초기 제작비 회수와 손익분기점 리스크를 과도하게 높이지 않기 위한 선택이다. 출시 초기에는 10~15% 할인으로 구매 전환을 유도하고, 정식 출시 시 콘텐츠 볼륨과 완성도가 충분히 확장될 경우 22,000~24,000원 수준의 가격 인상을 검토한다.</p>
+</blockquote>
+<p>가격 전략: Early Access 단계에서는 19,500~20,000원 가격으로 초기 구매 진입 장벽과 손익분기 리스크의 균형을 맞추고, 정식 출시 시 콘텐츠 확장분을 반영해 가격 인상을 검토한다.</p>
+<h3>5.3 Place: 유통 / 플랫폼 전략</h3>
+<blockquote>
+<p>유통은 PC Steam을 1차 플랫폼으로 고정한다. 카드 로그라이트 장르 유저가 밀집되어 있고, 데모·위시리스트·Next Fest·리뷰 시스템을 활용할 수 있기 때문이다. 정식 출시 이후 판매 성과와 조작/UI 적합성을 확인한 뒤 콘솔 이식과 기타 플랫폼 확장을 검토한다.</p>
+</blockquote>
+<p>유통 전략: 초기 플랫폼은 Steam으로 집중하여 데모, 위시리스트, Next Fest, Early Access, 리뷰 시스템을 최대한 활용하고, 정식 출시 이후 판매 성과에 따라 콘솔 및 기타 PC 플랫폼 확장을 검토한다.</p>
+<h3>5.4 Promotion: 홍보 전략</h3>
+<blockquote>
+<p>홍보 전략은 대규모 대중 노출보다 장르 유저 직접 도달을 우선한다. Steam 페이지, 데모, 트레일러, 소형/중형 장르 스트리머 플레이, 키 배포, 커뮤니티 운영을 중심으로 집행한다. 대형 스트리머 1회 노출보다 장르 이해도가 높은 채널 다수의 반복 노출이 더 적합하며, 옥외광고와 대형 오프라인 행사는 우선순위에서 제외한다.</p>
+</blockquote>
+<p>홍보 전략: 대규모 대중 노출보다 Steam 페이지, 데모, 전투 GIF, 소형/중형 장르 스트리머, 키 배포, 장르 커뮤니티를 중심으로 실제 플레이 장면과 핵심 선택 구조를 반복 노출한다.</p>
+<h2 id="s6"><span class="n">06</span>SWOT 분석</h2>
+<blockquote>
+<p>SWOT은 게임의 기획 강점과 소형 인디 프로젝트의 현실적 제약을 함께 반영한다. 강점은 명확한 전투 후크와 장르 적합성이고, 약점은 인지도와 예산이다.</p>
+</blockquote>
+<h3>6.1 Strengths</h3>
+<ul>
+<li><p>검증된 장르(로그라이트 덱빌더) 위에 오픈 핸드·공유 자원이라는 명확한 차별점</p></li>
+<li><p>일관된 서부극 톤과 명확한 시각 콘셉트 방향성</p></li>
+<li><p>운 의존을 낮춘 설계 — '알고도 어려운' 깊이로 코어 유저 소구</p></li>
+</ul>
+<h3>6.2 Weaknesses</h3>
+<ul>
+<li><p>신규 IP·소규모 팀으로 초기 인지도와 마케팅 예산 한계</p></li>
+<li><p>Early Access 초반 콘텐츠 분량과 장기 리플레이성은 실제 데모/EA 데이터로 검증이 필요하다.</p></li>
+</ul>
+<h3>6.3 Opportunities</h3>
+<ul>
+<li><p>덱빌더 장르의 지속적 수요와 대중화(비교작 흥행)</p></li>
+<li><p>서부극 테마와 오픈 핸드 전략 카드 전투의 조합은 장르 내에서 상대적으로 비어 있는 포지션이다.</p></li>
+</ul>
+<h3>6.4 Threats</h3>
+<ul>
+<li><p>장르 경쟁 심화·신작 과포화로 노출 확보 난이도 상승</p></li>
+<li><p>비교작 대비 차별점이 스크린샷만으로 전달되지 않을 경우, '평범한 덱빌더'로 인식될 위험이 있다.</p></li>
+</ul>
+<h3>6.5 SWOT 기반 전략 도출</h3>
+<blockquote>
+<p>S-O 전략: 검증된 덱빌더 수요에 '계산의 재미' 후크를 결합해 위시리스트 캠페인을 집중한다. S-T 전략: 경쟁 심화에 대응하기 위해 첫 영상과 Steam 캡슐에서 오픈 핸드/탄환 선택을 즉시 보여준다. W-O 전략: 낮은 인지도를 데모와 크리에이터 플레이로 보완한다. W-T 전략: 예산을 넓게 분산하지 않고 성과 측정 가능한 채널에만 집행한다.</p>
+</blockquote>
+<p>전략 도출: 소규모 예산을 데모, Steam Next Fest, 소형/중형 장르 스트리머, 키 배포에 집중한다. 채널 선정 기준은 단순 도달 수가 아니라 장르 적합성, 실제 플레이 노출 가능성, 피드백 회수 가능성이다.</p>
+<h2 id="s7"><span class="n">07</span>포지셔닝 및 타깃 유저 정의</h2>
+<h3>7.1 포지셔닝 기준</h3>
+<p>두 축을 제안: (가로) 운 의존 ↔︎ 계산·정보 공개, (세로) 라이트 ↔︎ 하드코어. HIGH NOON은 '계산·정보 공개 / 코어' 쪽에 위치한다.</p>
+<h3>7.2 포지셔닝 맵</h3><p>포지셔닝 맵은 X축을 <code>운 의존 ↔︎ 계산 / 정보 공개</code>, Y축을 <code>라이트 ↔︎ 코어</code>로 설정한다. HIGH NOON은 계산 / 정보 공개 성향이 강하고, 난이도는 코어에 가까운 위치에 배치한다. Balatro는 상대적으로 라이트~미드코어 카드 전략 게임에 가깝고, Slay the Spire는 코어 로그라이트 덱빌더의 기준점에 위치한다. Inscryption은 서사와 분위기 강점이 큰 카드 게임으로, HIGH NOON과는 카드 전투와 어두운 분위기 측면에서 일부 유사성이 있다.</p>
+<figure><img alt="HIGH NOON 시장 포지셔닝 맵" loading="lazy" src="img/image4.webp"/></figure><p>HIGH NOON은 캐주얼 카드게임보다 전략성과 계산 깊이가 높은 위치에 있으며, Slay the Spire류 로그라이트 덱빌더와 Into the Breach류 공개 정보 전술게임 사이의 포지션을 가진다.</p>
+<h3>7.3 시장 내 위치 정의</h3>
+<p>시장 내 위치: 공개된 정보를 바탕으로 탄환을 배분하는 서부극 전략 카드 로그라이트.</p>
+<p>선정 이유: 이 포지션은 대중 액션 게임보다 시장 규모는 작지만, 장르 이해도가 높은 유저의 전환 가능성이 높다. 따라서 마케팅의 목표는 넓은 대중 인지도보다 '이런 게임을 찾던 유저'에게 빠르게 도달하는 것이다.</p>
+<h3>7.4 핵심 타깃</h3>
+<ul>
+<li><p>Slay the Spire·Inscryption류를 깊게 파는 덱빌더 코어 유저 (전략·정보 공개 선호)</p></li>
+</ul>
+<h3>7.5 보조 타깃</h3>
+<ul>
+<li><p>서부극·다크 판타지 테마 애호층 / Balatro로 장르에 유입된 라이트~미드코어</p></li>
+</ul>
+<h3>7.6 타깃별 니즈와 메시지</h3>
+<div class="tbl"><table style="width:100%;">
+
+<thead>
+<tr class="header">
+<th><strong>타깃</strong></th>
+<th><strong>니즈</strong></th>
+<th><strong>전달 메시지</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>코어 덱빌더</td>
+<td>운보다 실력, 깊은 의사결정, 반복 최적화</td>
+<td>적의 수를 다 보여줘도 어렵다</td>
+</tr>
+<tr class="even">
+<td>테마 애호층</td>
+<td>분위기·세계관 몰입, 서부극/다크 판타지 정서</td>
+<td>죽은 자가 돌아온 황야의 결투</td>
+</tr>
+<tr class="odd">
+<td>라이트~미드코어</td>
+<td>짧은 세션, 명확한 선택, 부담 낮은 진입</td>
+<td>한 발을 남길지 쏠지 선택하는 카드 전투</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s8"><span class="n">08</span>마케팅 실행안 도출 및 우선순위 선정</h2>
+<h3>8.1 마케팅 후보 채널</h3>
+<blockquote>
+<p>후보 채널은 Steam 페이지, 데모, Steam Next Fest, 트레일러, 소형/중형 장르 스트리머 협업, 키 배포, Reddit/Discord/X 커뮤니티, 인디게임 웹진/프레스, 소규모 유료 광고로 정리한다. 옥외광고와 대형 행사는 비용 대비 전환 가능성이 낮아 제외한다. 스트리머 협업은 무료 키 배포와 소액 후원형 접촉을 기본으로 하며, 개별 채널 단가는 낮게 잡고 다수 채널을 테스트한다.</p>
+</blockquote>
+<p>후보: Steam, 데모, Next Fest, 크리에이터, 키 배포, 장르 커뮤니티, 프레스, 소규모 리타겟팅 광고.</p>
+<h3>8.2 콘텐츠 / 소재 전략</h3>
+<blockquote>
+<p>소재는 정적인 세계관 설명보다 전투 선택의 흐름을 보여주는 데 집중한다. 5초 클립 안에 '적 행동 공개 → 탄환 선택 → 회피 또는 공격 → 탈진/반격'이 읽히도록 구성한다. Steam 캡슐은 서부극 톤과 총잡이 이미지를, 트레일러는 한 발 선택의 긴장을 강조한다.</p>
+</blockquote>
+<p>소재: 30~60초 트레일러, 5초 전투 GIF, 카드 선택 숏폼, 보스 전조/회피 클립, 개발자 노트형 밸런스 소개 글.</p>
+<h3>8.3 커뮤니티 및 이벤트 전략</h3>
+<p>커뮤니티: Steam 공지와 토론, Discord, Reddit의 덱빌더/인디게임 커뮤니티를 중심으로 데모 피드백을 수집한다. 커뮤니티 운영은 화려한 이벤트보다 카드 밸런스 투표, 보스 공략 공유, 업데이트 로드맵 공개처럼 게임성과 직접 연결되는 방식이 적합하다.</p>
+<h3>8.4 비용 대비 효과 평가</h3>
+<blockquote>
+<p>비용 대비 효과는 Steam 데모/Next Fest와 소형 장르 스트리머 플레이가 가장 높다. 트레일러와 Steam 페이지는 모든 채널의 전환 지점이므로 필수이며, 유료 광고는 소액 테스트 후 성과가 확인될 때만 확대한다. 오프라인 행사와 옥외광고는 예산 대비 직접 구매 전환이 낮아 제외한다.</p>
+</blockquote>
+<div class="tbl"><table>
+
+<thead>
+<tr class="header">
+<th><strong>채널</strong></th>
+<th><strong>예상 효과</strong></th>
+<th><strong>비용</strong></th>
+<th><strong>우선순위</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Steam 페이지 / 데모</td>
+<td>위시리스트와 구매 전환에 직접 연결</td>
+<td>중</td>
+<td>최상</td>
+</tr>
+<tr class="even">
+<td>Steam Next Fest</td>
+<td>장르 유저에게 데모 노출 가능</td>
+<td>중</td>
+<td>최상</td>
+</tr>
+<tr class="odd">
+<td>유튜버 / 스트리머</td>
+<td>플레이 장면 전달과 신뢰 확보</td>
+<td>중</td>
+<td>상</td>
+</tr>
+<tr class="even">
+<td>키 배포 / PR</td>
+<td>저비용 노출 확대</td>
+<td>하</td>
+<td>중</td>
+</tr>
+<tr class="odd">
+<td>커뮤니티</td>
+<td>EA 피드백과 코어 유저 확보</td>
+<td>하</td>
+<td>중</td>
+</tr>
+<tr class="even">
+<td>옥외광고 / 대형 행사</td>
+<td>대중 노출은 가능하나 전환 추적이 낮음</td>
+<td>상</td>
+<td>제외</td>
+</tr>
+</tbody>
+</table></div>
+<h3>8.5 최종 실행 채널 선정</h3>
+<p>최종 선정: 1순위 Steam 페이지/데모/Next Fest, 2순위 소형/중형 장르 스트리머 협업, 3순위 키 배포/커뮤니티, 4순위 소액 유료 광고 테스트. 대형 스트리머와 대형 행사는 현재 예산과 타깃 적합성을 고려해 제외한다.</p>
+<h2 id="s9"><span class="n">09</span>마케팅 일정 및 예산 계획</h2>
+<h3>9.1 개발 단계별 마케팅 계획</h3>
+<blockquote>
+<p>개발 단계별 마케팅은 전투 루프가 보이는 시점부터 시작한다. 프리프로덕션 단계에서는 메시지와 Steam 페이지 초안을 준비하고, 버티컬 슬라이스 이후 트레일러·GIF 소재를 제작한다. 데모 완성 시점에는 크리에이터 키 배포와 Next Fest 참가를 연결한다.</p>
+<p>단, Steam Next Fest 참여는 Early Access 출시 이전 미출시 상태에서 진행하는 것을 전제로 한다.</p>
+</blockquote>
+<figure><img alt="HIGH NOON 마케팅 일정 타임라인" loading="lazy" src="img/image5.webp"/></figure>
+<h3>9.2 얼리 액세스 전후 일정</h3>
+<blockquote>
+<p>D-120에는 Steam Coming Soon 페이지를 공개하고, D-90에는 데모 빌드와 트레일러/GIF 소재를 정리한다. D-60에는 크리에이터 리스트업과 키 배포 준비를 확정하고, D-30에는 Next Fest와 커뮤니티 게시를 집중한다.</p>
+</blockquote>
+<p>일정: D-120 페이지 공개 → D-90 데모 검증 → D-60 크리에이터 접촉 → D-30 Next Fest/집중 홍보 → D-Day EA 출시 → D+30 첫 업데이트.</p>
+<p>QA 연결: EA 기간에는 버그 수정뿐 아니라 카드 문구 이해도, 튜토리얼 이탈 지점, 특정 무기/장비의 과성능, 보스 패턴의 불쾌감을 함께 수집한다.</p>
+<p>Early Access 운영 의도: HIGH NOON의 EA는 판매보다 검증의 의미가 크다. 카드 밸런스, 적 행동 패턴, 회피/탄환 선택의 체감은 내부 테스트만으로 판단하기 어렵기 때문에, 장르 유저의 실제 플레이 데이터를 통해 빠르게 빌드를 개선한다.</p>
+<h3>9.3 항목별 예산</h3>
+<p>마케팅 예산은 소규모 인디 프로젝트 기준으로 최소형 1,500만 원, 추천형 2,000만 원 상한을 둔다. 예산은 Steam 상점 페이지, 트레일러/숏폼, 소형/중형 장르 스트리머 협업, 키 배포, Next Fest 데모 운영에 집중한다. 스트리머 예산은 대형 1회 집행보다 무료 키 배포와 소액 후원형 다수 접촉을 우선한다.</p>
+<p>예산 중복 산정 방지 기준: 본 마케팅 예산은 Steam 페이지 보완, 트레일러/숏폼, 스트리머 협업, 키 배포, 커뮤니티 소재 제작, Next Fest 대응을 포함한 실행 예산이다. 별도 외주비 산출표에 트레일러 제작, 키아트 제작, 스토어 이미지 제작이 이미 포함되어 있을 경우 해당 항목은 마케팅 예산에서 제외하거나 외주비 항목에서 차감해 중복 계상하지 않는다.</p>
+<p>항목별 마케팅 실행 예산은 '트레일러·캡슐·스토어 이미지 제작비 포함 여부는 외주비 산출표와 중복 확인 필요'라는 주석을 달아 관리한다.</p>
+<div class="tbl"><table>
+
+<thead>
+<tr class="header">
+<th><strong>항목</strong></th>
+<th class="num"><strong>최소형 (₩)</strong></th>
+<th class="num"><strong>추천형 (₩)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Steam 페이지 / 캡슐 보완</td>
+<td class="num">2,000,000</td>
+<td class="num">3,000,000</td>
+</tr>
+<tr class="even">
+<td>트레일러 / 숏폼 영상</td>
+<td class="num">3,000,000</td>
+<td class="num">5,000,000</td>
+</tr>
+<tr class="odd">
+<td>유튜버 / 스트리머 협업</td>
+<td class="num">5,000,000</td>
+<td class="num">8,000,000</td>
+</tr>
+<tr class="even">
+<td>키 배포 / PR 메일링</td>
+<td class="num">1,000,000</td>
+<td class="num">1,500,000</td>
+</tr>
+<tr class="odd">
+<td>커뮤니티 / 소재 제작</td>
+<td class="num">1,000,000</td>
+<td class="num">1,500,000</td>
+</tr>
+<tr class="even">
+<td>Steam Next Fest 데모 운영</td>
+<td class="num">2,000,000</td>
+<td class="num">3,000,000</td>
+</tr>
+<tr class="odd">
+<td>예비비</td>
+<td class="num">1,000,000</td>
+<td class="num">1,000,000</td>
+</tr>
+<tr class="even">
+<td>합계</td>
+<td class="num">15,000,000</td>
+<td class="num">20,000,000</td>
+</tr>
+</tbody>
+</table></div>
+<h3>9.4 월별 집행 계획</h3>
+<p>월별 집행: 초반에는 Steam 페이지/캡슐/트레일러 준비비를 집행하고, 데모 공개 전후에는 크리에이터 협업과 키 배포에 집중한다. 출시 직전에는 소액 광고와 커뮤니티 소재 제작비를 보조 집행한다.</p>
+<h3>9.5 최소형 / 추천형 예산안</h3>
+<blockquote>
+<p>최소형은 필수 소재와 저비용 키 배포 중심으로 위시리스트 10,000~15,000건을 목표로 한다. 추천형은 소형/중형 스트리머 협업과 Next Fest 운영 보강을 포함해 위시리스트 20,000건 이상을 목표로 한다. 두 안 모두 옥외광고와 대형 행사는 제외한다.</p>
+</blockquote>
+<figure><img alt="HIGH NOON 마케팅 예산 비교" loading="lazy" src="img/image6.webp"/></figure>
+<p>예산안은 추천형 2,000만 원을 상한으로 두고, Steam 페이지 보완·데모 노출·소형/중형 스트리머 협업에 우선 배분한다. 대형 광고나 오프라인 행사는 제외하고, 실제 플레이 영상과 데모 전환으로 성과를 확인하는 집행 구조로 본다.</p>
+<h2 id="s10"><span class="n">10</span>출시 판단 기준</h2>
+<blockquote>
+<p>출시 판단은 감이 아니라 지표로 결정한다. 위시리스트, 데모 완료율, 리뷰 반응, 커뮤니티 피드백이 기준선을 넘으면 Early Access 출시를 진행하고, 기준 미달 시 출시 연기 또는 콘텐츠 범위 조정을 선택한다. 특히 Early Access는 정식 출시 전 공개 테스트형 QA와 밸런스 검증을 병행하는 단계이므로, 피드백 수집 체계가 준비되지 않은 상태에서는 출시하지 않는다.</p>
+</blockquote>
+<h3>10.1 위시리스트 기준</h3>
+<p>위시리스트는 Early Access 출시 여부를 판단하는 핵심 선행 지표로 사용한다. 단순 누적 수치뿐 아니라 증가 속도, 데모 공개 이후 전환율, Next Fest 참가 후 상승률을 함께 본다.</p>
+<figure><img alt="HIGH NOON 출시 판단 플로우차트" loading="lazy" src="img/image7.webp"/></figure>
+<h3>10.2 데모 반응 기준</h3>
+<p>기준선: 데모 플레이 완료율 35% 이상, 2회 이상 재플레이율 15% 이상, 부정 피드백의 핵심 원인이 UX/튜토리얼 수준에서 해결 가능한 범위일 것.</p>
+<p>데모 반응은 단순 플레이 수보다 이탈 지점과 시스템 이해도를 중심으로 해석한다. 첫 전투에서 오픈 핸드, 탄환, 회피, 탈진의 의미를 이해하지 못했다는 피드백이 많다면 마케팅보다 튜토리얼과 카드 가독성 개선을 우선한다.</p>
+<h3>10.3 초기 판매량 기준</h3>
+<p>초기 판매량은 손익분기점 도달 여부가 아니라 시장 반응 검증 지표로 본다. Early Access 단계에서는 판매량 자체보다 구매 전환율, 리뷰 긍정률, 데모 대비 구매 전환, 커뮤니티 피드백의 질을 함께 판단한다.</p>
+<p>D+7 기준: 1,000~3,000장은 최소 반응 확인선으로 본다.</p>
+<p>D+30 기준 3,000장 미만: 약한 반응. 마케팅 메시지, 스토어 페이지, 데모 완성도 재검토.</p>
+<p>D+30 기준 3,000~5,000장: 최소 검증. 핵심 타깃 일부 반응 확인, 업데이트와 커뮤니티 대응 유지.</p>
+<p>D+30 기준 5,000~10,000장: 양호. Early Access 운영 지속 및 정식 출시 콘텐츠 확장 검토.</p>
+<p>D+30 기준 10,000장 이상: 강한 반응. 마케팅 확대, 정식 출시 콘텐츠 확장, 가격 인상 가능성 검토.</p>
+<h3>10.4 리뷰 / 커뮤니티 반응 기준</h3>
+<p>기준선: Steam 리뷰 긍정 비율 80% 이상을 목표로 하며, 70% 미만이면 출시 후 1개월 업데이트 계획을 즉시 조정한다.</p>
+<h3>10.5 출시 / 연기 / 범위 조정 기준</h3>
+<blockquote>
+<p>출시 직전 위시리스트와 데모 반응이 모두 기준 미달이면 출시를 연기한다. 위시리스트는 낮지만 데모 반응이 좋으면 크리에이터/Next Fest 재집행을 검토한다. 데모 반응이 낮으면 마케팅보다 전투 UX, 튜토리얼, 카드 가독성을 먼저 수정한다.</p>
+</blockquote>
+<p>분기: 지표 충족 = EA 출시, 위시리스트 부족 = 홍보 보강, 데모 반응 부족 = 게임 개선, 리뷰 급락 = 패치 우선순위 재설정.</p>
+<h2 id="s11"><span class="n">11</span>BM 및 장기 판매 전략 설계</h2>
+<h3>11.1 BM 개요</h3>
+<p>기본 모델은 PC 단품 유료 판매(Steam, 프리미엄). 추가 과금 없는 완결형을 기본으로 하되, 장기 전략은 콘텐츠 업데이트와 IP 확장으로 설계한다.</p>
+<h3>11.2 기본 판매 모델</h3>
+<p>모델: Early Access 단품 유료 판매로 시작하고, 정식 출시 시 콘텐츠 확장과 함께 가격 인상 여부를 검토한다. Early Access 기간에는 빌드 업데이트, 밸런스 패치, QA 피드백 반영을 핵심 운영 가치로 둔다. 추가 과금은 기본적으로 배제한다.</p>
+<h3>11.3 가격 정책</h3>
+<blockquote>
+<p>가격 정책은 Early Access 정가 19,500~20,000원을 기본으로 한다. 출시 초기에는 10~15% 할인으로 초기 구매 전환을 유도하되, 초반부터 과도한 할인을 적용하지 않는다. 정식 출시 시 콘텐츠 볼륨, 리뷰 반응, 업데이트 규모가 충분히 확보된 경우 22,000~24,000원 수준의 가격 인상을 검토한다.</p>
+</blockquote>
+<p>가격: EA 정가 19,500~20,000원 / 출시 할인 10~15% / 정식 출시 가격 22,000~24,000원 검토 / 첫 정기 세일 20~25% / 장기 세일 최대 50%.</p>
+<h3>11.4 손익분기점</h3>
+<figure><img alt="HIGH NOON 손익분기 판매량" loading="lazy" src="img/image8.webp"/></figure>
+<p>손익분기점은 총 제작비를 장당 평균 실수령액으로 나누어 계산한다. 현재 견적 기준 총 제작비는 추천형 마케팅 예산 2,000만 원을 포함해 261,046,800원으로 본다. Early Access 정가를 20,000원으로 가정할 경우, 플랫폼 수수료, 할인, 세금, 지역가, 환불 가능성을 고려한 장당 평균 실수령액은 약 12,000~13,000원 수준으로 추정한다.</p>
+<p>이 기준에서 손익분기 판매량은 장당 평균 실수령액 13,000원 기준 약 20,081장, 12,000원 기준 약 21,754장이다. 따라서 출시 1년 1차 목표인 25,000장은 단순 반응 확인선이 아니라 손익분기점 초과와 장기 판매 가능성을 함께 확인하는 목표로 해석한다.</p>
+<h3>11.5 초기 판매 목표</h3><p>초기 판매 목표는 손익분기점 도달 여부가 아니라 시장 반응 검증을 목적으로 설정한다. Early Access 단계에서는 판매량 자체보다 구매 전환율, 리뷰 긍정률, 데모 대비 구매 전환, 커뮤니티 피드백의 질을 함께 판단한다.</p>
+<div class="tbl"><table>
+
+<thead>
+<tr class="header">
+<th>구분</th>
+<th class="num">판매량 기준</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>D+7 최소 반응 확인선</td>
+<td class="num">1000~3000장</td>
+<td>장르 유저에게 초기 노출이 발생했는지 확인</td>
+</tr>
+<tr class="even">
+<td>D+30 최소 검증</td>
+<td class="num">3000~5000장</td>
+<td>핵심 타깃 일부 반응 확인</td>
+</tr>
+<tr class="odd">
+<td>D+30 양호한 반응</td>
+<td class="num">5000~10000장</td>
+<td>Early Access 운영 지속 및 정식 출시 콘텐츠 확장 검토</td>
+</tr>
+<tr class="even">
+<td>D+30 강한 반응</td>
+<td class="num">10000장 이상</td>
+<td>마케팅 확대, 정식 출시 콘텐츠 확장, 가격 인상 가능성 검토</td>
+</tr>
+<tr class="odd">
+<td>출시 1년 1차 목표</td>
+<td class="num">25000장 이상</td>
+<td>손익분기점 초과 및 장기 판매 가능성 확인</td>
+</tr>
+<tr class="even">
+<td>출시 1년 성공 목표</td>
+<td class="num">40000~50000장</td>
+<td>DLC, 플랫폼 확장, 후속작 검토 가능</td>
+</tr>
+</tbody>
+</table></div>
+<p>내부 목표는 D+30 누적 5,000~10,000장, 이상적 목표는 10,000~15,000장으로 설정한다. 출시 1년 누적 목표는 총 제작비 261,046,800원 기준 손익분기점 초과와 장기 판매 가능성을 고려해 25,000장 이상을 1차 목표로 두고, 40,000~50,000장을 성공 목표로 설정한다.</p>
+<h3>11.6 세일 스케줄링</h3>
+<blockquote>
+<p>세일은 출시 직후 과도한 할인보다 장기 판매 곡선을 만드는 방향으로 운영한다. 출시 첫 주 10%, 첫 시즌 세일 20~25%, 6개월 이후 30~40%, 장기적으로 최대 50%까지 검토한다.</p>
+</blockquote>
+<p>스케줄: 출시 1주 10% → 첫 정기 세일 20~25% → 콘텐츠 업데이트 동반 세일 30% → 장기 세일 40~50%.</p>
+<h3>11.7 추가 판매 전략</h3>
+<p>전략: 단기에는 본편 완성도와 업데이트를 우선하고, 성과가 확인되면 사운드트랙, 아트북, 소형 DLC, 번들 판매를 검토한다.</p>
+<h3>11.8 데모 기반 전환 전략</h3>
+<p>전환: 데모 종료 화면에서 위시리스트 버튼, 출시 알림, Discord/Steam 커뮤니티 링크를 제공한다. 데모는 첫 보스 또는 첫 빌드 완성 지점에서 끝나도록 설계해 구매 욕구를 남긴다.</p>
+<h3>11.9 플랫폼 확장 전략</h3>
+<p>확장: Steam 정식 출시 이후 조작 체계와 UI가 안정되면 Nintendo Switch, PlayStation, Xbox 이식을 검토한다. 단, 초기 전략은 PC Steam 집중이다.</p>
+<h3>11.10 후속작 및 IP 확장 전략</h3>
+<p>본편의 누적 판매량, 리뷰 평가, 커뮤니티 활성도, 업데이트 유지율이 일정 기준을 충족할 경우 HIGH NOON은 단일 패키지 게임을 넘어 DLC, Definitive Edition, 후속작, 플랫폼 확장으로 이어지는 IP 확장 전략을 검토할 수 있다.</p>
+<p>무료 업데이트: 신규 카드, 밸런스 패치, 일부 장비 추가. 판단 기준은 Early Access 피드백.</p>
+<p>유료 DLC: 신규 무기, 신규 Act, 보스, 카드/장비 확장. 판단 기준은 정식 출시 후 판매량과 리뷰.</p>
+<p>Definitive Edition: 본편과 DLC 묶음 판매. 판단 기준은 DLC 출시 이후 장기 판매 곡선.</p>
+<p>플랫폼 확장: Switch, PlayStation, Xbox 이식. 판단 기준은 조작/UI 적합성과 PC 판매 성과.</p>
+<p>후속작: HIGH NOON 2 또는 세계관 확장작. 판단 기준은 누적 판매량, 리뷰, 커뮤니티 반응.</p>
+<p>스핀오프: 1대1 심리전 중심 결투 모드. PvP는 본편 BM의 핵심이 아니라 장기 검토 항목으로 둔다. 본편의 핵심 룰을 유지한 1대1 심리전 모드는 짧은 세션과 관전성을 가진 별도 스핀오프 프로젝트로 검토할 수 있다.</p>
+<h3>11.11 BM 결론</h3>
+<p>BM 결론: HIGH NOON은 추가 과금보다 본편 판매와 장기 세일, 업데이트 기반 롱테일 판매에 적합한 프로젝트다.</p>
+<h2 id="s12"><span class="n">12</span>최종 결론</h2>
+<h3>12.1 핵심 전략 요약</h3>
+<p>HIGH NOON은 대중형 카드게임이 아니라 전략형 PC 인디 로그라이트로 포지셔닝한다. Early Access 기준 19,500~20,000원 가격과 1,500만~2,000만 원 규모의 집중 마케팅을 통해 장르 유저의 위시리스트와 데모 전환을 노린다.</p>
+<p>핵심 마케팅 메시지는 '적의 다음 수를 전부 보여준다. 그런데도 선택은 어렵다'이다. 마케팅은 대형 광고보다 Steam 페이지, 데모, Next Fest, 소형/중형 장르 스트리머, 키 배포, 장르 커뮤니티에 예산을 집중한다.</p>
+<p>Early Access는 단순 조기 판매가 아니라 카드 밸런스, 적 행동 패턴, 튜토리얼 이해도, 회피/탄환 선택의 체감 난이도를 검증하는 단계로 사용한다. 지표가 기준선을 충족하면 Early Access 출시를 진행하고, 기준 미달 시 출시를 연기하거나 콘텐츠 범위를 조정한다.</p>
+<h3>12.2 기대 효과</h3>
+<p>기대 효과: 명확한 후크를 가진 Steam 페이지와 데모를 통해 초기 위시리스트를 확보하고, 크리에이터 플레이 노출로 낮은 인지도를 보완한다. Early Access 이후에는 커뮤니티 피드백을 통해 밸런스와 콘텐츠를 개선한다.</p>
+<h3>12.3 리스크 및 대응 방향</h3>
+<blockquote>
+<p>주요 리스크는 신규 IP의 낮은 인지도, 장르 경쟁 심화, 핵심 재미 전달 실패다. 대응은 각각 데모/크리에이터 노출, 명확한 포지셔닝, 5초 전투 클립 중심 소재 제작으로 설정한다.</p>
+</blockquote>
+<p>리스크 대응: 인지도 부족은 키 배포와 Next Fest, 소형 장르 스트리머 다수 접촉으로 대응한다. 경쟁 심화는 오픈 핸드/탄환 선택 후크로, 데모 반응 부족은 튜토리얼과 카드 가독성 개선으로 대응한다. Early Access 중 부정 피드백은 QA와 밸런스 개선 과제로 전환한다.</p>
+<h2 id="s13"><span class="n">13</span>부록</h2>
+<h3>13.1 포지셔닝 그래프</h3>
+<p>포지셔닝 그래프는 X축을 운 의존 ↔︎ 계산/정보 공개, Y축을 라이트 ↔︎ 코어로 설정한다.</p>
+<p>HIGH NOON은 계산/정보 공개 성향이 강하고 코어에 가까운 위치에 배치한다. 비교작은 Balatro, Slay the Spire, Monster Train, Wildfrost, Inscryption을 사용한다.</p>
+<p>그래프 삽입 위치: 7.2 포지셔닝 맵 본문과 부록 13.1 고해상도 버전.</p>
+<p>그래프 설명 문구: HIGH NOON은 캐주얼 카드게임보다 전략성과 계산 깊이가 높은 위치에 있으며, Slay the Spire의 로그라이트 성격과 Into the Breach식 공개 정보 전술의 중간 포지션을 가진다.</p>
+<h3>13.2 예산 산출표</h3><p>예산 산출표는 별첨 스프레드시트를 기준으로 관리한다. 문서 본문은 전략과 판단 근거를 설명하고, 세부 금액 계산과 월별 집행 계획은 스프레드시트에서 확인한다. 별첨 스프레드시트 구성:</p>
+<div class="tbl"><table>
+
+<thead>
+<tr class="header">
+<th>시트명</th>
+<th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>견적_요약</td>
+<td>전체 제작비와 대분류별 합계 확인</td>
+</tr>
+<tr class="even">
+<td>인건비_산출표</td>
+<td>역할별 인건비, 보험, 퇴직급여 산출</td>
+</tr>
+<tr class="odd">
+<td>월별_인건비</td>
+<td>월별 인건비 집행 흐름</td>
+</tr>
+<tr class="even">
+<td>기자재</td>
+<td>개발 장비 및 테스트 장비 산출</td>
+</tr>
+<tr class="odd">
+<td>소프트웨어</td>
+<td>개발/협업/AI/보안/빌드 관련 구독 비용</td>
+</tr>
+<tr class="even">
+<td>에셋</td>
+<td>그래픽, 사운드, UI, VFX, 플러그인 등 에셋 비용</td>
+</tr>
+<tr class="odd">
+<td>외주</td>
+<td>트레일러, 키아트, 번역, 외부 QA 등 외주 비용</td>
+</tr>
+<tr class="even">
+<td>서버인프라</td>
+<td>API, DB, 로그, 분석, 백업 등 인프라 비용</td>
+</tr>
+<tr class="odd">
+<td>마케팅홍보</td>
+<td>Steam 페이지, 트레일러, 스트리머, 키 배포, Next Fest 대응 비용</td>
+</tr>
+<tr class="even">
+<td>출시플랫폼</td>
+<td>Steam 등록, 등급분류, Early Access 세팅, 출시 대응 비용</td>
+</tr>
+<tr class="odd">
+<td>운영행정</td>
+<td>회계, 법무, 노무, 회의실, 행정 예비비</td>
+</tr>
+<tr class="even">
+<td>월별_합계</td>
+<td>전체 비용의 월별 집행 흐름</td>
+</tr>
+</tbody>
+</table></div>
+<p>문서의 마케팅 예산과 BM 손익분기점은 <code>견적_요약</code>, <code>마케팅홍보</code>, <code>월별_합계</code> 시트를 기준으로 최종 확인한다. 현재 본문에서는 추천형 마케팅 예산 2,000만 원 포함 총 제작비 261,046,800원을 손익분기점 산정 기준으로 사용한다. 트레일러, 캡슐, 키아트, 스토어 이미지 제작비가 외주 시트와 마케팅홍보 시트에 동시에 포함될 경우, 중복 산정을 방지하기 위해 한쪽에서 차감한다.</p>
+<h3>13.3 참고 자료</h3>
+<blockquote>
+<p>참고 자료는 Steam 상점 페이지, Steamworks 문서, SteamDB, VG Insights, 경쟁작 공식 페이지를 기준으로 정리한다. 본 초안의 외부 수치는 최종 제출 전 최신 자료로 재확인한다.</p>
+</blockquote>
+<p>출처 후보: Steamworks Steam Direct Fee, Steamworks Early Access 문서, Steam Next Fest 안내, 각 경쟁작 Steam 상점 페이지, SteamDB, VG Insights.</p>
+<h3>13.4 게임 기획서 / 룰북 요약</h3>
+<p>핵심 시스템 요약은 2장 게임 분석 참조. 상세는 별첨 룰북 및 발표용 기획서.</p>
+<h3>13.5 문서 및 파일 구성 이유</h3>
+<p>본 문서는 마케팅 실행 목록을 먼저 정한 뒤 끼워 맞춘 것이 아니라, 게임 분석 → 시장 위치 → 타깃 정의 → 채널 선정 → 예산 편성의 순서로 작성했다. 이는 과제의 핵심이 단순 광고 집행안보다, 게임의 위치에 대한 메타인지와 그 위치를 좋아할 유저를 선정하는 판단에 있다고 보았기 때문이다.</p>
+<p>문서 파일에는 전략의 이유와 판단 흐름을 담고, 스프레드시트에는 비용 산출과 월별 집행 계획을 분리했다. 이렇게 나눈 이유는 설명과 계산을 한 파일에 섞으면 근거가 흐려지기 때문이다. 문서는 '왜 이 전략인가'를 설명하고, 스프레드시트는 '얼마가 드는가'를 검증하는 역할을 맡는다.</p>
+<p>마케팅홍보 시트를 처음부터 채우지 않은 이유도 같다. 해당 시트는 단순 지출 목록이 아니라 시장/타깃/채널 분석 이후 도출되어야 하는 결과값이므로, 본문 분석을 먼저 정리한 뒤 1,500만~2,000만 원 범위의 소규모 집중 집행안으로 채우는 것이 자연스럽다.</p>
+<p>경쟁작의 정확한 판매량, 리뷰 수, 가격 등 외부 최신 수치는 임의로 확정하지 않고 '추후 확인'으로 남겼다. 이는 문서의 신뢰성을 위해 추정과 확정값을 구분하기 위한 처리다.</p>
+
+<div class="foot">원본: HIGH_NOON_마케팅_전략_기획서_초안_v9.docx. 읽기 편하도록 웹 페이지로 옮겼고 내용은 바꾸지 않았다.</div>
+</main>
+</div>
+<script>
+(()=>{const links=[...document.querySelectorAll('nav.toc a')];const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('on'));const a=map.get(e.target.id);if(a){a.classList.add('on');a.scrollIntoView({block:'nearest'});}}})},{rootMargin:'0px 0px -75% 0px'});
+document.querySelectorAll('main h2[id]').forEach(h=>io.observe(h));})();
+</script>
+</body>
+</html>
