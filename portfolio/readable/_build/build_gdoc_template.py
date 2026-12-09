@@ -1,6 +1,6 @@
 import html
-G='color:#6b7280;font-style:italic'
-TH='background-color:#e8f5f1;font-weight:bold;border:1px solid #c7ccd1;padding:5pt'
+G='color:#6b7280;font-size:9pt'
+TH='background-color:#d9efe8;font-weight:bold;border:1px solid #c7ccd1;border-bottom:1.5pt solid #9fb8b0;padding:5pt'
 TD='border:1px solid #c7ccd1;padding:5pt'
 def guide(t): return f'<p style="{G}">{t}</p>'
 def table(head, rows=1, fill=None):
@@ -13,7 +13,7 @@ def table(head, rows=1, fill=None):
 P=[]
 a=P.append
 a('<h1>[시스템 이름] 시스템 기획서</h1>')
-a(guide('이 문서는 시스템 하나를 설명한다. 회색 기울임 글씨는 작성 안내이니 내용을 채운 뒤 지운다. 해당이 없는 장은 지우지 말고 "해당 없음"과 이유를 한 줄 남긴다. 장마다 실제 예시는 웹 가이드 「시스템 기획서 구성 템플릿」에 있다.'))
+a(guide('이 문서는 시스템 하나를 설명한다. 회색 작은 글씨는 작성 안내이니 내용을 채운 뒤 지운다. 해당이 없는 장은 지우지 말고 "해당 없음"과 이유를 한 줄 남긴다. 장마다 실제 예시는 웹 가이드 「시스템 기획서 구성 템플릿」에 있다.'))
 a('<h2>1. 문서 정보</h2>')
 a(table(['항목','내용'], fill=[['문서명','[시스템 이름] 시스템 기획서'],['버전 · 최종 수정일','v0.1 · YYYY-MM-DD'],['작성자','[이름], [맡은 범위]'],['문서 상태','제안 / 검증 중 / 확정 / 중단 / 삭제 중 하나'],['관련 문서','[문서 이름과 링크]']]))
 a('<h3>용어</h3>')
@@ -30,7 +30,7 @@ a('<h3>범위 / 비범위</h3>')
 a(table(['이 문서가 다루는 것','다른 문서로 넘기는 것'], rows=1))
 a('<h2>4. 플레이 흐름</h2>')
 a(guide('도식 하나와 표 하나. 도식은 루프가 한 바퀴 도는 모양이고 상자는 7개 이하로 한다. 도식 아래에 「그림 1. ○○」처럼 제목을 단다.'))
-a('<p>[도식 자리]</p>')
+a('<p style="text-align:center;border:1pt dashed #9ca3af;padding:18pt;color:#6b7280;font-size:9pt">[도식 자리]</p>')
 a(table(['행동','플레이어','게임 반응','막히는 경우'], rows=3))
 a('<h2>5. 규칙</h2>')
 a(guide('개발자가 이 장만 보고 구현할 수 있어야 한다.'))
@@ -65,7 +65,8 @@ a(table(['항목','누가 정하나','걸려 있는 것','언제까지'], rows=2
 a('<h2>13. 변경 이력</h2>')
 a(guide('결정이 바뀔 때마다 한 행을 더하고 1장 버전을 올린다.'))
 a(table(['버전','날짜','바뀐 것','이유'], fill=[['v0.1','YYYY-MM-DD','첫 작성','']]))
-a('<h2>작성 지침 (제출 전 이 장을 지운다)</h2>')
+a('<h2 style="color:#b45309">작성 지침</h2>')
+a('<p style="background-color:#fff7ed;border:1pt solid #fcd9b6;padding:6pt 8pt;color:#9a3412;font-size:9.5pt">제출 전 이 장 전체를 지운다. 쓸 때만 참고하는 안내다.</p>')
 a('<h3>문장 규칙</h3>')
 a(table(['규칙','나쁜 예','좋은 예'], fill=[
  ['형용사 대신 행동과 숫자','긴장감 넘치는 경매','경쟁가가 내 상한을 넘으면 패찰한다'],
@@ -75,7 +76,8 @@ a(table(['규칙','나쁜 예','좋은 예'], fill=[
  ['표로 쓸 수 있으면 표','조건을 문단으로 나열한다','대상 · 조건 · 효과 · 제한 표'],
  ['그림에는 제목','설명 없는 도식','「그림 2. 입찰 판정 순서」']]))
 a('<h3>제출 전 점검표</h3>')
-chk=['2장만 읽어도 무엇을, 왜 만들었고 결과가 어땠는지 알 수 있다','2장의 해결한 문제가 11장 결과에서 풀렸는지 숫자로 확인된다','2장 핵심 결정이 모두 10장에 있다','규칙이 겹치는 곳에 처리 순서를 적었다','수치마다 상태(확정·시험값·미정)와 근거가 있다','7장의 다섯 경우(자원 0, 한도, 중복, 순서, 이탈)를 모두 대입해 봤다','검토한 대안 칸이 비어 있는 결정이 없다','검증에 숫자로 된 성공 기준과 그 이유, 표본 수, 조건이 있다','같은 숫자가 두 곳에 나오면 둘이 같다. 측정 시점이 다르면 그렇다고 적었다','1장 용어 칸에 없는 이름으로 같은 것을 부르지 않는다','예시와 숫자에 출처와 단위가 있다']
+chk=['2장만 읽어도 무엇을, 왜 만들었고 결과가 어땠는지 알 수 있다','2장의 해결한 문제가 11장 결과에서 풀렸는지 숫자로 확인된다','2장 핵심 결정이 모두 10장에 있다','규칙이 겹치는 곳에 처리 순서를 적었다','수치마다 상태(확정·시험값·미정)와 근거가 있다','7장의 다섯 경우(자원 0, 한도, 중복, 순서, 이탈)를 모두 대입해 봤다','검토한 대안 칸이 비어 있는 결정이 없다','검증에 숫자로 된 성공 기준과 그 이유, 표본 수, 조건이 있다','같은 숫자가 두 곳에 나오면 둘이 같다. 측정 시점이 다르면 그렇다고 적었다','1장 용어 칸에 없는 이름으로 같은 것을 부르지 않는다','예시와 숫자에 출처와 단위가 있다','표 머리글이 쪽 끝에 홀로 남지 않았다']
 a('<ul>'+''.join(f'<li>{c}</li>' for c in chk)+'</ul>')
-doc='<html><head><meta charset="utf-8"></head><body style="font-family:Arial">'+''.join(P)+'</body></html>'
+# Google Docs import drops pinned headers, checkbox bullets and column widths; these were applied with update_doc (see README note)
+doc='<html><head><meta charset="utf-8"></head><body style="font-family:\'Noto Sans KR\';font-size:10.5pt">'+''.join(P)+'</body></html>'
 open('template.html','w').write(doc); print(len(doc))
