@@ -465,6 +465,8 @@ const DOC_AI = "https://claude.ai/artifact/YPMHyBStkVz7NsWgzVzn5a";
 const ISEKAI_PDF = "https://drive.google.com/file/d/1QXEJ8qHum4_6SWN57NiaxQONvpQETCIS/view";
 const ISEKAI_PROTO = "https://claude.ai/artifact/WVPRyjKfb78dhGjnh7FEPf";
 const ISEKAI_CALC = "https://claude.ai/artifact/DWkP3CP1mEZXSPW76D1w6o";
+const AUCTION_LAB = "https://claude.ai/artifact/CPaqd5tcYk4uHVjmd7xdJr";
+const AUCTION_GREYBOX = "https://claude.ai/artifact/L4s9AoUddm2eTsGzVNCJ3v";
 const HN_INTENT = "https://drive.google.com/file/d/1G9F9_Ltx2IW7anjHeWFUv1Lc-CFxhqDa/view";
 const HN_RULEBOOK = "https://drive.google.com/file/d/1oDVVdC02GYY2kmcN6PDPprul6l5xBwbR/view";
 const ANIME_ARCHIVE = "https://zheng0000000000000-art.github.io/anime-archive/";
@@ -483,6 +485,7 @@ const PROFILE = {
         "화이트 로그 · 5MD · 트릭컬 리바이브 분석 카드 추가",
         "인력 관리 대시보드 화면 정리",
         "화이트 로그 플레이 영상 · 화면 추가",
+        "미지의 경매장 밸런싱 랩 · 그레이박스 연결",
       ] },
       { version: "v1.1", date: "2026.12.09", items: [
         "카드 재배치 · 지표 문구 정리",
@@ -557,12 +560,15 @@ const SECTIONS = [
         desc: "AI가 뉴스, 사건, 경매품 이야기를 만드는 경매 게임. 경매가 짧게 끝나는 문제를 일차별 진행 구조로 바꿔 해결",
         role: "개발 총괄 · 초기 기획 · AI 기능",
         period: "2026.07 · 3인 팀",
+        metric: ["자동 900판 목표 도달 53.6% (기준 45~60%)"],
         thumb: "assets/auction-title.webp",
         thumbPos: "35% center",
         thumbSlides: [1, 2, 3, 4, 5].map((n) => `assets/auction-flow-${n}.webp`),
         stages: [],
         links: [
-          { label: "1차 프로토타입 기획서", type: "Doc", icon: "doc", url: "https://drive.google.com/file/d/114JKZF8A7tMZ9H5zMblASKc1Y6loqh-7/view" },
+          { label: "1차 기획서", type: "Doc", icon: "doc", url: "https://drive.google.com/file/d/114JKZF8A7tMZ9H5zMblASKc1Y6loqh-7/view" },
+          { label: "밸런싱 랩", type: "Web", icon: "code", url: AUCTION_LAB },
+          { label: "그레이박스", type: "Web", icon: "play", url: AUCTION_GREYBOX },
         ],
       },
       {
