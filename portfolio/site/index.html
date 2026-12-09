@@ -410,7 +410,7 @@
   }
   /* 낮은 화면에서도 타이틀 로고가 잘리지 않게 이 두 카드는 썸네일 폭을 유지 */
   @media (min-width: 1101px) and (max-height: 740px) {
-    .thumb:has(img[src*="auction-title"]), .thumb:has(img[src*="isekai-title"]) { width: 40%; }
+    .thumb:has(img[src*="auction-title"]), .thumb:has(img[src*="isekai-title"]), .thumb:has(img[src*="whitelog-flow-4"]) { width: 40%; }
     .thumb img[src*="auction-title"] { object-position: 0% center !important; }
   }
   /* 8차: 링크 3개 줄이 좁은 화면에서 넘치지 않게 */
@@ -565,9 +565,9 @@ const SECTIONS = [
         desc: "기억을 잃은 환자와 상담사의 이야기. 상담마다 고르는 질문·반응·침묵이 쌓여 엔딩 3종으로 갈리는 20~30분 분량 비주얼 노벨. 렌파이 빌드 완성 · QA까지 마감",
         role: "PM · 스크립트 전담 · 시나리오 각색 · 배경·인물 아트 일부",
         period: "2026.04 · 6인 팀",
-        thumb: "assets/whitelog-flow-1.webp",
-        thumbPos: "52% 20%",
-        thumbSlides: ["title", "flow-2", "flow-3", "flow-4", "flow-5"].map((n) => `assets/whitelog-${n}.webp`),
+        thumb: "assets/whitelog-flow-4.webp",
+        thumbPos: "36% 20%",
+        thumbSlides: ["title", "flow-1", "flow-2", "flow-3", "flow-5"].map((n) => `assets/whitelog-${n}.webp`),
         stages: [],
         links: [
           { label: "플레이 영상", type: "MP4", icon: "play", url: "https://drive.google.com/file/d/10KDwmK2I4h6TEVcggBLtV6z3KO8QMKVq/view" },
