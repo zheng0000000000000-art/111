@@ -51,6 +51,7 @@ page=f'''<!doctype html>
 *{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:#f5f4ff;font:15px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}}
 main{{max-width:980px;margin:auto;padding:40px 18px 56px}}
 .eyebrow{{color:var(--accent);letter-spacing:2px;font-size:12px;font-weight:600}}
+.top-all{{display:inline-block;margin:-4px 0 4px;color:var(--accent);font-size:14px;text-decoration:none}}.top-all:hover{{text-decoration:underline}}
 h1{{font-size:clamp(30px,5.4vw,50px);line-height:1.2;margin:10px 0 12px;letter-spacing:-1.5px;word-break:keep-all}}h1 b{{color:var(--accent)}}
 .lead{{color:var(--muted);margin:0;max-width:640px;word-break:keep-all}}
 h2{{font-size:19px;margin:44px 0 14px}}h2:after{{content:'';display:block;width:32px;height:2px;margin-top:8px;background:var(--accent)}}
@@ -78,6 +79,7 @@ h2{{font-size:19px;margin:44px 0 14px}}h2:after{{content:'';display:block;width:
 figure{{margin:0;background:var(--panel);border-radius:10px;overflow:hidden}}
 figure img{{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;background:#282a3a}}
 figcaption{{padding:7px 8px 9px;font-size:12.5px;line-height:1.35;word-break:keep-all}}figcaption small{{display:block;color:var(--muted);font-size:11px;margin-top:2px}}
+.all{{display:block;margin-top:16px;text-align:center;border:1px solid var(--teal);border-radius:10px;padding:13px;color:var(--accent);font-weight:600;text-decoration:none;background:linear-gradient(125deg,#1b2833,#203a42)}}.all:hover{{border-color:var(--accent)}}
 .note{{color:var(--muted);font-size:12px;margin-top:48px;border-top:1px solid #2c2f42;padding-top:14px;word-break:keep-all}}
 @media(max-width:720px){{.covers{{grid-template-columns:repeat(3,1fr)}}.nums{{grid-template-columns:repeat(2,1fr);gap:8px}}.num{{padding:14px}}.strip{{grid-template-columns:repeat(2,1fr);row-gap:14px}}.strip>div:nth-child(3){{border-left:0}}
 .fmt{{gap:6px}}.fmt div{{padding:10px}}.fmt strong{{font-size:22px}}.fmt small{{font-size:11px}}.hbars{{padding:16px 12px}}.hb{{grid-template-columns:52px 1fr 50px 32px;gap:6px;font-size:13px}}.long .hb{{grid-template-columns:1fr 50px;row-gap:3px}}.long .hl{{grid-column:1/-1}}
@@ -85,6 +87,7 @@ figcaption{{padding:7px 8px 9px;font-size:12.5px;line-height:1.35;word-break:kee
 </style></head><body><main>
 <div class="eyebrow">MY WATCH REPORT</div>
 <h1>애니메이션 감상 결과</h1>
+<a class="top-all" href="list.html">전체 목록 보기 →</a>
 <div class="box strip"><div><small>시청 완료</small><strong>{n}편</strong></div><div><small>본 화수</small><strong>{EP:,}화</strong></div><div><small>시청 시간(추정)</small><strong>약 {hours:,}h</strong></div><div><small>완주율</small><strong>{comp}%</strong></div></div>
 <h2>숫자로 보는 취향</h2>
 <div class="nums">{numcards}</div>
@@ -97,6 +100,7 @@ figcaption{{padding:7px 8px 9px;font-size:12.5px;line-height:1.35;word-break:kee
 <div class="bar" role="img" aria-label="형식별 비율">{fbar}</div>
 <h2>본 작품 중 많이 알려진 작품</h2>
 <div class="covers">{covers}</div>
+<a class="all" href="list.html">본 작품 {n}편 전체 목록 보기 →</a>
 <p class="note">개인 애니메이션 아카이브에서 내보낸 기록(2026년 12월)으로 만든 페이지입니다. 한 시리즈의 여러 시즌은 아카이브 결과 화면과 같은 기준으로 한 편으로 셉니다. 화수는 본 작품마다 방영이 끝난 시즌을 모두 더한 값입니다(유희왕은 ZEXAL까지, 디지몬은 크로스워즈까지, 카드파이트!! 뱅가드는 첫 시리즈만). 시청 시간은 TV·ONA·스페셜 1화 24분, OVA 28분, 극장판 105분, 짧은 편 2~3분으로 잡은 추정치입니다. 완주율은 끝까지 본 작품 ÷ (끝까지 본 작품 + 중도 하차)입니다. 한 작품이 여러 장르에 들어갈 수 있습니다. 「많이 알려진 작품」은 AniList 인기 순이며, 표지 이미지 출처도 AniList입니다.</p>
 </main></body></html>'''
 open('page/index.html','w').write(page)
