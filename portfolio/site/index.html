@@ -404,7 +404,7 @@
   @media (min-width: 1101px) and (max-height: 740px) {
     .thumb { width: 32%; }
     .card-content { max-width: 68%; }
-    .metrics { width: calc(100% / .68 - 44px); }
+    .metrics { width: calc(100% / .68 - 38px); }
     .card-metric { font-size: 11px; padding: 3px 6px; }
   }
   /* 낮은 화면에서도 타이틀 로고가 잘리지 않게 이 두 카드는 썸네일 폭을 유지 */
@@ -448,6 +448,7 @@ const ISEKAI_PROTO = "https://claude.ai/artifact/WVPRyjKfb78dhGjnh7FEPf";
 const ISEKAI_CALC = "https://claude.ai/artifact/DWkP3CP1mEZXSPW76D1w6o";
 const HN_INTENT = "https://drive.google.com/file/d/1G9F9_Ltx2IW7anjHeWFUv1Lc-CFxhqDa/view";
 const HN_RULEBOOK = "https://drive.google.com/file/d/1oDVVdC02GYY2kmcN6PDPprul6l5xBwbR/view";
+const COURSE_ARCHIVE = "https://claude.ai/artifact/1m2HGbXA6YNfM2vZXo3Z8y";
 const ANIME_ARCHIVE = "https://zheng0000000000000-art.github.io/anime-archive/";
 
 const PROFILE = {
@@ -457,9 +458,13 @@ const PROFILE = {
   mottoSub: "기획한 시스템을 직접 구현하고, 플레이테스트와 자동 플레이 데이터로 검증해 고칩니다.",
   // 게임 빌드처럼 고칠 때마다 버전과 날짜를 올립니다.
   build: {
-    version: "v1.1", date: "2026.12.09",
+    version: "v1.2", date: "2026.12.09",
     // 패치 노트: 새 버전은 맨 위에 추가합니다.
     notes: [
+      { version: "v1.2", date: "2026.12.09", items: [
+        "화이트 로그 · 5MD · 트릭컬 BM 제안 · 역기획서 카드 추가",
+        "기획 과정 과제 아카이브(70건) 연결",
+      ] },
       { version: "v1.1", date: "2026.12.09", items: [
         "카드 재배치 · 지표 문구 정리",
         "미지의 경매장 타이틀 · 흐름 화면 추가",
@@ -524,6 +529,8 @@ const SECTIONS = [
         links: [
           { label: "디자인 의도", type: "PDF", icon: "doc", url: HN_INTENT },
           { label: "룰북", type: "PDF", icon: "doc", url: HN_RULEBOOK },
+          { label: "카드 설계 기준", type: "Word", icon: "doc", url: "https://drive.google.com/file/d/11Y3q6ikDenDMIGpNFTLqIs0zzUqkJX_Z/view" },
+          { label: "마케팅 전략", type: "Word", icon: "doc", url: "https://drive.google.com/file/d/1KDu3bBhi6ci_uGVxH3i94xDH_KEmCW0Q/view" },
         ],
       },
       {
@@ -537,7 +544,23 @@ const SECTIONS = [
         thumbPos: "35% center",
         thumbSlides: [1, 2, 3, 4, 5].map((n) => `assets/auction-flow-${n}.webp`),
         stages: [],
-        links: [],
+        links: [
+          { label: "1차 프로토타입 기획서", type: "Word", icon: "doc", url: "https://drive.google.com/file/d/114JKZF8A7tMZ9H5zMblASKc1Y6loqh-7/view" },
+        ],
+      },
+      {
+        title: "화이트 로그",
+        tag: "비주얼 노벨 · 렌파이",
+        desc: "기억을 잃은 환자와 상담사의 이야기. 상담마다 고르는 질문·반응·침묵이 쌓여 엔딩 3종으로 갈리는 20~30분 분량 비주얼 노벨",
+        role: "PM · 시나리오/스크립트 · 아트(배경·인물) · 캐릭터 설정",
+        period: "2026.04 · 6인 팀",
+        stages: [],
+        links: [
+          { label: "제안서", type: "PDF", icon: "doc", url: "https://drive.google.com/file/d/1VApFjke4CH72UakXXyPR6lmkvJzSoF0F/view" },
+          { label: "스크립트 기획서", type: "PDF", icon: "doc", url: "https://drive.google.com/file/d/1bZ2mVW2UCewjHsOxVXqU8PxNQcQrwh-8/view" },
+          { label: "아트 기획서", type: "PDF", icon: "doc", url: "https://drive.google.com/file/d/1OwGyrzCjCaafbHiJT98BRutwaBx5kBRG/view" },
+          { label: "회고록", type: "PDF", icon: "doc", url: "https://drive.google.com/file/d/1oumZsyL2cjQZ6sKKoy379tyDkLZewNPe/view" },
+        ],
       },
     ],
   },
@@ -552,7 +575,7 @@ const SECTIONS = [
         desc: "뽑는 이유를 '좋아서'와 '전투에 필요해서'로 나눠 보니 써 보고 뽑게 하는 콘텐츠가 비어 있었다. 미보유 픽업 사도를 키운 상태로 써 보는 2주 이벤트 제안",
         role: "게임 분석 · 콘텐츠 제안 · 프로토타입 · 측정",
         period: "2026.11 – 2026.12 · 개인",
-        metric: ["자동 플레이 200판 중 ★3 완주 108 → 190판", "픽업 사도 피해 비중 21% → 51%"],
+        metric: ["자동 플레이 200판 ★3 완주 108 → 190판", "픽업 사도 피해 비중 21% → 51%"],
         stages: ["분석", "제안", "프로토타입", "측정"],
         stage: 3,
         thumb: "assets/isekai-title.webp",
@@ -564,16 +587,51 @@ const SECTIONS = [
         ],
       },
       {
-        title: "분석 · 역기획서",
-        tag: "게임 분석 · 역기획",
-        desc: "출시된 게임의 시스템을 뜯어보고, 규칙과 수치에서 설계 의도를 거꾸로 정리할 문서",
-        role: "분석 · 역기획",
-        stages: ["분석", "역기획", "정리"],
-        stage: 0,
-        empty: true,
+        title: "트릭컬 이벤트 · BM 개선 제안",
+        tag: "트릭컬 리바이브 · 지표 개선 제안",
+        desc: "공개 매출 순위 보도로 이벤트 때마다 순위가 오르는 패턴을 확인. 픽업 뒤 성장이 막히는 구간에 14일 체험 가속 이벤트와 28일 성장 지원을 나눠 넣는 4주 실험안",
+        role: "공개 지표 분석 · 이벤트/BM 설계 · 운영 가드레일",
+        period: "2026.06 · 개인",
+        metric: "순위 상승 사례 5건 근거 · 22장",
+        stages: [],
         links: [
-          { label: "역기획서", type: "PDF", icon: "doc", url: "" },
-          { label: "분석 자료", type: "Sheet", icon: "table", url: "" },
+          { label: "제안서 (22장)", type: "PDF", icon: "doc", url: "https://drive.google.com/file/d/1gLTTSkSru5-z6QsACxkmUSrFHBQGg3fz/view" },
+        ],
+      },
+      {
+        title: "에르핀(왕도) 역기획서",
+        tag: "트릭컬 리바이브 · 캐릭터 역기획",
+        desc: "2.5주년 신규 캐릭터를 기획 의도(서사·메타의 빈자리)와 결과(SP 전투 루프·스킬·상태 13개·리소스)로 나눠 거꾸로 정리",
+        role: "캐릭터 · 전투 시스템 역기획",
+        period: "2026.05 · 개인",
+        stages: [],
+        links: [
+          { label: "역기획서", type: "PDF", icon: "doc", url: "https://drive.google.com/file/d/1LHdHhK_LHmvKRsZetUfy5LSJg9Eytlw6/view" },
+          { label: "캐릭터 디자인 분석", type: "PDF", icon: "doc", url: "https://drive.google.com/file/d/1ORtQxhSXqzp54_VheskzlKkNXqYR7pJ5/view" },
+        ],
+      },
+      {
+        title: "봄잭 · 팰월드 보스 역기획",
+        tag: "고전 게임 · 보스 몬스터 역기획",
+        desc: "봄잭(1984)의 스테이지 64개 배치, 적 7종, 점수 규칙과 팰월드 보스 조이 & 일렉판다의 행동 트리, 상태 전이를 문서로 복원",
+        role: "규칙 · 상태 역기획",
+        period: "2026.05 · 개인",
+        stages: [],
+        links: [
+          { label: "봄잭 역기획서", type: "PDF", icon: "doc", url: "https://drive.google.com/file/d/1JrWlrK0tkP_lBHxhk7AH0c-2v6_OrhB9/view" },
+          { label: "보스 역기획서", type: "PDF", icon: "doc", url: "https://drive.google.com/file/d/1rYjBc5zLQENHhFwTdaRW8v9ISPNKt1kz/view" },
+          { label: "보스 디자인 분석", type: "PDF", icon: "doc", url: "https://drive.google.com/file/d/1znfWZ7BLanzJho_vVU7ACDb79QvWxXcN/view" },
+        ],
+      },
+      {
+        title: "기획 과정 과제 아카이브",
+        tag: "게임 기획 교육 과정 · 70건",
+        desc: "제안서, 게임 분석, UI·캐릭터 역기획, 클래스·상태 다이어그램, 데이터 테이블, 퀘스트·레벨 디자인, 마케팅까지 직접 쓴 과제를 주제별로 모음",
+        role: "개인 과제 64건 · 공동 과제 6건",
+        period: "2026.03 – 2026.06",
+        stages: [],
+        links: [
+          { label: "아카이브", type: "웹", icon: "folder", url: COURSE_ARCHIVE },
         ],
       },
     ],
@@ -591,7 +649,26 @@ const SECTIONS = [
         metric: "근무 기록 15만 행 · 문자 20만 건으로 화면 항목 선정",
         thumb: "assets/dashboard.webp",
         stages: [],
-        links: [],
+        links: [
+          { label: "오늘의 일", type: "문서", icon: "doc", url: "https://docs.google.com/document/d/1RFw_Wz6rZqI8TIh9K9ysdrVM91FPK9Zr-pkPTc_2_fg/edit" },
+          { label: "데이터 검증", type: "문서", icon: "doc", url: "https://docs.google.com/document/d/1gQtCYLJREuPzSg8LFCpCLRDAWGHHfk8A6E7AgMMQd74/edit" },
+          { label: "용어 정리", type: "문서", icon: "doc", url: "https://docs.google.com/document/d/1mwZDzA08WFFTDu2rE7_f69v61cQyvu8FVdXcUr0FFz8/edit" },
+          { label: "구현", type: "문서", icon: "doc", url: "https://docs.google.com/document/d/1Q0sPjTAAUSB2DwqBa75bkaR-IB6dhk_50fYD0GPUAzw/edit" },
+        ],
+      },
+      {
+        title: "5MD",
+        tag: "2D 탑다운 서바이버류 · Unity",
+        desc: "적 처치 → 골드 → 거점 강화로 이어지게 묶어, 어느 거점을 먼저 잡느냐가 곧 성장 순서가 되는 구조. 건물을 끼고 적 무리를 모는 공간 전투",
+        role: "기획 · Unity 구현",
+        period: "2026.09 · 수업 과제(게임엔진 응용 프로그래밍)",
+        metric: "거점 4곳 · 미션 4종 · 최종 보스까지 한 판 완결",
+        stages: [],
+        links: [
+          { label: "발표용 기획서", type: "문서", icon: "doc", url: "https://docs.google.com/document/d/1GpAWnWd4JnHqGrvUcOYyBVaeDCvRNUOWYgMXPmgYCJg/edit" },
+          { label: "전체 기획서", type: "문서", icon: "doc", url: "https://docs.google.com/document/d/1troQy1ktfeaiYNEhWNjIlet1D7ns1s7rtMm3MDvFgKk/edit" },
+          { label: "평가 제출용", type: "문서", icon: "doc", url: "https://docs.google.com/document/d/1dE5KnaqGEp3w7kp6xBE-wAsswrwjBE8MaGev5mKFqUA/edit" },
+        ],
       },
     ],
   },

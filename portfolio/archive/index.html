@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>최재혁 · 기획 과정 과제 아카이브</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d1117; --panel: #161f2b; --panel-2: #1b2635; --line: #263244; --line-2: #33435a;
+    --text: #e8edf4; --text-2: #a7b3c4; --text-3: #6d7b90; --accent: #4fd1b5; --accent-2: #f2b84b;
+    --accent-dim: rgba(79, 209, 181, .14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 28px 64px; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; margin-bottom: 28px; }
+  .eyebrow { font-size: 11px; letter-spacing: .2em; color: var(--accent); font-weight: 700; }
+  h1 { font-size: 28px; font-weight: 800; margin-top: 4px; }
+  .sub { font-size: 14px; color: var(--text-2); margin-top: 6px; max-width: 640px; }
+  .stats { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; text-align: center; }
+  .stat b { display: block; font-size: 20px; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 11px; color: var(--text-3); }
+  .filter { position: sticky; top: 0; z-index: 2; background: rgba(13,17,23,.92); backdrop-filter: blur(6px); padding: 10px 0 12px; margin-bottom: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter input { flex: 1 1 240px; background: var(--panel); border: 1px solid var(--line-2); color: var(--text); border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 14px; }
+  .filter input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chip { background: var(--panel); border: 1px solid var(--line-2); color: var(--text-2); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+  .groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+  section.group { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 10px; }
+  .group h2 { font-size: 16px; font-weight: 800; display: flex; align-items: baseline; gap: 8px; }
+  .group h2 small { font-size: 12px; color: var(--text-3); font-weight: 600; margin-left: auto; }
+  .group p.note { font-size: 12.5px; color: var(--text-2); margin: 4px 0 10px; }
+  ul { list-style: none; }
+  li a { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: baseline; padding: 7px 8px; margin: 0 -8px; border-radius: 8px; }
+  li a:hover, li a:focus-visible { background: var(--accent-dim); outline: none; }
+  li .d { font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  li .t { font-size: 13.5px; }
+  li .t em { font-style: normal; color: var(--accent-2); font-size: 11px; margin-left: 6px; border: 1px solid rgba(242,184,75,.4); border-radius: 999px; padding: 0 6px; }
+  li .k { font-size: 11px; color: var(--text-3); }
+  li.hide { display: none; }
+  .empty { color: var(--text-3); font-size: 14px; padding: 24px 0; display: none; }
+  footer { margin-top: 28px; font-size: 12px; color: var(--text-3); }
+  @media (max-width: 600px) { .wrap { padding: 24px 16px 48px; } h1 { font-size: 22px; } .stats { margin-left: 0; } .groups { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">COURSEWORK ARCHIVE</div>
+      <h1>기획 과정 과제 아카이브</h1>
+      <p class="sub">게임 기획 교육 과정(2026.03 – 2026.06)에서 직접 작성한 과제를 주제별로 모았습니다. 날짜는 제출일 기준이며, 공동 과제는 따로 표시했습니다.</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+  <div class="filter">
+    <input id="q" type="search" placeholder="과제 이름으로 찾기 (예: 역기획, 퀘스트, 다이어그램)" aria-label="과제 검색">
+    <button class="chip" type="button" data-team="solo" aria-pressed="false">개인 과제만</button>
+  </div>
+  <div class="groups" id="groups"></div>
+  <p class="empty" id="empty">찾는 과제가 없습니다.</p>
+  <footer>모든 문서는 Google Drive로 열립니다.</footer>
+</div>
+<script>
+const F = (id) => `https://drive.google.com/open?id=${id}`;
+// [날짜, 제목, 종류, 파일 ID, 공동 과제면 "팀"]
+const GROUPS = [
+  {
+    title: "기획 기초 · 제안", note: "게임을 고르고, 재미를 정의하고, 한 문장과 USP로 제안을 좁히는 연습",
+    items: [
+      ["03.26", "베스트 게임 5 선정", "PDF", "1wzfqmpoCxFnSoM6nepMVkI4ZgCnVOx9t"],
+      ["03.27", "인력 구성표 실습", "Sheet", "1_PQFLLi2o1KAWzaz6PgwvLpn1HjM6PJp", "팀"],
+      ["03.30", "게임 분석 · TOREROWA(토레로와)", "PDF", "1K1Jcc6fCjrI1O7RHLtpxufoNj1eBejFX"],
+      ["03.30", "기획 직무 준비", "PDF", "173lDKT0MoDZvRrNrt0eNWpeptkr31JqA"],
+      ["03.31", "장르별 최고의 게임 선정", "PDF", "1P_Ybl_dP0tyv6jx322uJ2ohgVO-ab9mO", "팀"],
+      ["03.31", "테마와 메카닉스 분석", "PDF", "1tcrYmh7CPtqHtWM4gz6k0UGFB7OMdB6U"],
+      ["04.01", "재미있는 놀이", "PDF", "1bCpMCz4dUeN-3Nz2l58pANu7jXbmWY0I", "팀"],
+      ["04.02", "재미의 고찰", "PDF", "16M9UDO-NKhL60-DDysOZtCY9o_49AY3j"],
+      ["04.02", "게이미피케이션 활동", "PDF", "1FWbCBUThHHYRxXEKlNBRK4HU9RrKdN7O"],
+      ["04.03", "제안서", "PDF", "1nlOz3F3HVxHoy6WK95e3wBD3XId7YA-L"],
+      ["04.03", "타겟층 페르소나 작성", "PDF", "11BLiDUGIe2eeGYTNvvXbGwyzs6hdEDxN"],
+      ["04.06", "제안서 작성 2", "PDF", "1ZABQHD8Fa7AKewb06Rqta9rbrpi5PNV8"],
+      ["04.06", "게임을 한 문장으로", "PDF", "1QxKuF1eCMIWGBOZJMqOwt65POwyzg-5e"],
+      ["04.08", "게임 추상화", "PDF", "13wsoo37Krio-5qtj4UngMG7Y2SSSvLp-"],
+      ["04.08", "프로젝트 에테르 · 마인드맵 정리", "PDF", "18l7Y6R1ZBM2n2Tua1rJ1He7Xus3yLbA7"],
+      ["04.09", "프로젝트 에테르 · 노이즈 리스트", "PDF", "17gJIBMZz0Bb27K13En7zrSmjDi9DxIp-"],
+      ["04.09", "호혜성", "PDF", "11oHX1qsgpSJUz7yZ-WRGXKySNs6pheRk"],
+      ["04.09", "USP 도출", "PDF", "1YphSfvAd1l9OEzqRvz6JpMjRsli9lO_x"],
+      ["04.10", "신규 캐릭터 기획", "PDF", "1bh_W6mSlnVa1f9yrSqSf3by-wEH48oh2", "팀"],
+      ["04.12", "제안서 작성 · 단위 평가", "PDF", "18Ss0-tTTfK-LDY9bLfILqDGCt1frrWEy"],
+    ],
+  },
+  {
+    title: "「화이트 로그」 · 비주얼 노벨", note: "6인 팀 프로젝트. PM · 시나리오/스크립트 · 아트 · 캐릭터 설정 담당분",
+    items: [
+      ["04.21", "제안서 초안", "Word", "1qgViQhXIi3BKau7UFSg7CFCCU-PrB8p5"],
+      ["04.21", "이하은 설정서", "PDF", "1N7BT4QRSEbzv7arwn2rBNKQUQWVDkYxC"],
+      ["04.21", "플로우 차트 정리", "PDF", "1W5bOV7Y3BjySApi2Znh1Icu9RWksCh6x"],
+      ["04.22", "윤서진 설정서", "PDF", "1VSNJXVEhPFG9OKupTvXV1NkG2qOWfsIM"],
+      ["04.23", "프롤로그 스크립트", "Sheet", "1enwpK42AZnkKkTEmO3nPJQ02y37ozQxL"],
+      ["04.24", "1주차 스크립트", "Sheet", "1jqpEYALos5tmoYA1w4PXRX53HlYAgSGu"],
+      ["04.24", "2주차 스크립트 v2", "Sheet", "1srBb61NWkW85IzoETcJi_8O5myUsnP-Y"],
+      ["04.24", "배드 엔딩 스크립트", "Sheet", "1dZXDy06Brw8H9eX8iXcGz_3Uxk5gvkwT"],
+      ["04.25", "3주차 스크립트", "Sheet", "1-uYGIQGZj_0hZWQSKaXXWWyHlK-hM_lE"],
+      ["04.25", "데이트 스크립트 v2", "Sheet", "1vD_RzGIziQ4SNkK2-8AxauKa7dgt9bBi"],
+      ["04.26", "시나리오 플로우", "이미지", "1pJ-LJFHLAqMqfgc04Cbal0kDkpsCyRrY"],
+      ["04.26", "스크립트 기획서", "PDF", "1bZ2mVW2UCewjHsOxVXqU8PxNQcQrwh-8"],
+      ["04.26", "아트 기획서", "PDF", "1OwGyrzCjCaafbHiJT98BRutwaBx5kBRG"],
+      ["04.26", "제안서 (최종)", "PDF", "1VApFjke4CH72UakXXyPR6lmkvJzSoF0F"],
+      ["04.26", "회고록", "PDF", "1oumZsyL2cjQZ6sKKoy379tyDkLZewNPe"],
+    ],
+  },
+  {
+    title: "UI · 분석 · 역기획", note: "출시된 게임의 화면과 캐릭터, 보스를 뜯어보고 규칙과 상태를 거꾸로 정리",
+    items: [
+      ["04.28", "디자인 사례", "PDF", "1wIwGU7cinGhaCi1bE3-HLsuduOynDINX"],
+      ["04.28", "구매 결심", "PDF", "1fznkdvLUq_DlQuXImsWPQH03NfW5EfuA"],
+      ["04.30", "UI 프레임 디자인", "PDF", "1IRv5LyaXMuVu6x2Il1sTh3CL-FtjqmhK"],
+      ["05.04", "게임 분석 · 이환", "PDF", "1gHwwTc4oE2OOTKRzBr7A_tj3xbpxyAai"],
+      ["05.06", "게임 UI 역기획서", "PDF", "1ZNLCXWLVOlOHfGM0AoUTXGrTqD83RVg5"],
+      ["05.07", "2D 리소스 구조", "PDF", "1n4j-aKU1pTBneOcyDxR96S35OhvkxUkU"],
+      ["05.11", "고전 게임 역기획서 · 봄잭", "PDF", "1JrWlrK0tkP_lBHxhk7AH0c-2v6_OrhB9"],
+      ["05.12", "고전 게임 기획 · 봄잭 2", "PDF", "1Iw_sCiGfvsg9-u2ULBY5GBYlhTRqk3Eu"],
+      ["05.20", "캐릭터 디자인 분석", "PDF", "1ORtQxhSXqzp54_VheskzlKkNXqYR7pJ5"],
+      ["05.22", "캐릭터 디자인 역기획서 · 에르핀(왕도)", "PDF", "1LHdHhK_LHmvKRsZetUfy5LSJg9Eytlw6"],
+      ["05.22", "보스 몬스터 디자인 분석", "PDF", "1znfWZ7BLanzJho_vVU7ACDb79QvWxXcN"],
+      ["05.26", "보스 몬스터 역기획서 · 팰월드 조이 & 일렉판다", "PDF", "1rYjBc5zLQENHhFwTdaRW8v9ISPNKt1kz"],
+    ],
+  },
+  {
+    title: "시스템 설계 · 데이터", note: "클래스·상태·시퀀스 다이어그램, 데이터 테이블, 퀘스트·대화 구조, 레벨 디자인",
+    items: [
+      ["05.13", "클래스 다이어그램", "PDF", "1gc1ymAnvxMpsT-Fv6lVSyECqLtIWPNUG"],
+      ["05.14", "클래스 다이어그램 2", "PDF", "1XAsttk48AOjbnT2RoiduzQla3fWdvTNM"],
+      ["05.14", "테이블 실습 · 포켓몬스터", "Sheet", "1tY7Ssgr5vQbARpB7cQyWMHDW5ElBxTU7"],
+      ["05.16", "데이터베이스 · 이환", "Sheet", "1pXIB-4P_LEyeY5R71yAGP61uqLxkABaT"],
+      ["05.18", "상태 흐름도", "PDF", "191Pg7Hr_wxS3GZLGjYfDgYnCLv1gwAgn"],
+      ["05.18", "상태 다이어그램", "PDF", "1w2jYsbuT-1MJJmgYVb5kCq1LNMLRiiiB"],
+      ["05.19", "시퀀스 다이어그램", "PDF", "1-E_YkNPFvXnFiMW3tyXZMmNzAXN8uMHh"],
+      ["05.28", "스킬 테이블", "Sheet", "1--pfUIT0xyQw-5cp1OCqlUD6x-N1S-ub"],
+      ["06.12", "퀘스트 작성 연습", "PDF", "1JJAeJHISzfiDfXmqnVpArRvUNpNSWwZU"],
+      ["06.12", "퀘스트 작성 연습 (슬라이드)", "PDF", "1I7ncF8_mcMaFDLFnrAM22W5bhNIjpsQq"],
+      ["06.15", "퀘스트 class 설계", "Sheet", "1w9LMjJzTJjR_k1JhMaepCorHlM6RXYZwvlAh79yrTFQ"],
+      ["06.17", "퀘스트 데이터 작성", "문서", "10-tCT-YQqUq5k6lECDEbHQFiJXK0E_C15NbmCFsmus4"],
+      ["06.18", "대화 class 설계", "문서", "11aqXEjksf_heUukoGOQszAf7Xb35f1XA4N4iZdaqJ_c"],
+      ["06.25", "RPG 레벨 디자인", "PDF", "1DAtLCcSI8q4Kk238qbVIYSr0lv71G-XR"],
+      ["06.25", "RPG 레벨 디자인 (슬라이드)", "PDF", "18p882ghd9PKqeK41ePgEbv8c0dMfHb-z"],
+    ],
+  },
+  {
+    title: "비즈니스 · 마케팅 · 팀 기획", note: "고객과 지표에서 출발한 BM·마케팅 문서, 팀 단위 기획서",
+    items: [
+      ["05.31", "고객 프로필", "PDF", "19f6270vFIXfpe0NMDAoxYADPHIGY8wIF"],
+      ["06.02", "오버워치 SWOT 분석", "슬라이드", "1loBru_KgQd5bk-mt9qNoJVth21PxnlZFLf_ufIwCI6Y", "팀"],
+      ["06.05", "HIGH NOON 카드 설계 기준 기획서", "Word", "11Y3q6ikDenDMIGpNFTLqIs0zzUqkJX_Z"],
+      ["06.05", "HIGH NOON 마케팅 전략 기획서", "Word", "1KDu3bBhi6ci_uGVxH3i94xDH_KEmCW0Q"],
+      ["06.08", "HIGH NOON 발표용 기획서", "PDF", "1at7xxrZNJGxmww-wKD4oKA3Dv0etAvWa", "팀"],
+      ["06.09", "마케팅 계획 수립", "PDF", "1ZFnROEZ-JcV8quZoGCgBQt0bmOhx3fEv"],
+      ["06.09", "마케팅 계획 · 예산 산출표", "Sheet", "1ZxShU20V3CfJstFyepruVwmGH_emXC9b"],
+      ["06.11", "상용 게임 지표 개선 제안서 · 트릭컬 리바이브", "PDF", "1gLTTSkSru5-z6QsACxkmUSrFHBQGg3fz"],
+    ],
+  },
+];
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const all = GROUPS.flatMap((g) => g.items);
+document.getElementById("stats").innerHTML = [
+  [all.length, "전체"],
+  [all.filter((i) => !i[4]).length, "개인"],
+  [GROUPS.length, "주제"],
+].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+document.getElementById("groups").innerHTML = GROUPS.map((g) => `
+  <section class="group">
+    <h2>${esc(g.title)}<small>${g.items.length}건</small></h2>
+    <p class="note">${esc(g.note)}</p>
+    <ul>${g.items.map(([d, t, k, id, team]) => `<li data-solo="${team ? 0 : 1}" data-t="${esc(t.toLowerCase())}"><a href="${F(id)}" target="_blank" rel="noopener noreferrer"><span class="d">${esc(d)}</span><span class="t">${esc(t)}${team ? `<em>${esc(team)}</em>` : ""}</span><span class="k">${esc(k)} ↗</span></a></li>`).join("")}</ul>
+  </section>`).join("");
+
+const q = document.getElementById("q");
+const solo = document.querySelector('[data-team="solo"]');
+function apply() {
+  const term = q.value.trim().toLowerCase();
+  const onlySolo = solo.getAttribute("aria-pressed") === "true";
+  let shown = 0;
+  document.querySelectorAll("section.group").forEach((sec) => {
+    let n = 0;
+    sec.querySelectorAll("li").forEach((li) => {
+      const ok = (!term || li.dataset.t.includes(term)) && (!onlySolo || li.dataset.solo === "1");
+      li.classList.toggle("hide", !ok);
+      if (ok) n++;
+    });
+    sec.style.display = n ? "" : "none";
+    shown += n;
+  });
+  document.getElementById("empty").style.display = shown ? "none" : "block";
+}
+q.addEventListener("input", apply);
+solo.addEventListener("click", () => { solo.setAttribute("aria-pressed", solo.getAttribute("aria-pressed") === "true" ? "false" : "true"); apply(); });
+</script>
+</body>
+</html>
