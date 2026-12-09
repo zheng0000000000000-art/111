@@ -6,7 +6,7 @@
 <title>작전주식회사 · 전체 게임 기획서</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
-:root{--bg:#0d1117;--panel:#161f2b;--panel-2:#1b2635;--line:#263244;--line-2:#33435a;--text:#e8edf4;--text-2:#a7b3c4;--text-3:#6d7b90;--accent:#4fd1b5;--accent-2:#f2b84b;--accent-dim:rgba(79,209,181,.12)}
+:root{--bg:#0b0f1a;--panel:#121a2b;--panel-2:#17213a;--line:#222f4d;--line-2:#30406a;--text:#e6ebf5;--text-2:#a3aec6;--text-3:#8794b0;--accent:#ff5a62;--accent-2:#f2c14e;--accent-dim:color-mix(in srgb,#ff5a62 13%,transparent)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:24px}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
@@ -45,7 +45,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 pre code{background:none;border:0;padding:0;color:var(--text)}
 blockquote{margin:0 0 18px;padding:14px 20px;border-left:3px solid var(--line-2);background:var(--panel);border-radius:0 10px 10px 0;color:var(--text-2)}
 blockquote p:last-child{margin:0}
-.callout{margin:20px 0 22px;padding:16px 22px;border:1px solid rgba(242,184,75,.35);background:rgba(242,184,75,.07);border-radius:12px;color:var(--text)}
+.callout{margin:20px 0 22px;padding:16px 22px;border:1px solid color-mix(in srgb,#f2c14e 45%,transparent);background:color-mix(in srgb,#f2c14e 8%,transparent);border-radius:12px;color:var(--text)}
 .callout p{margin:0 0 4px}.callout p:last-child{margin:0}
 .callout em{color:inherit}
 .tbl{overflow-x:auto;margin:16px 0 22px;border:1px solid var(--line);border-radius:12px}
@@ -97,7 +97,7 @@ figcaption{font-size:13px;color:var(--text-3);margin-top:8px}
 @media (max-width:980px){.wrap{grid-template-columns:1fr;gap:0;padding:36px 20px 72px}nav.toc{display:none}}
 @media (max-width:600px){body{font-size:15.5px}h1{font-size:28px}h2{font-size:21px;margin-top:48px}.dg{padding:16px}.wrap{padding:28px 16px 64px}th,td{padding:8px 10px}td:first-child{white-space:normal}ul.cols{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
 </style>
-</head>
+<style>.s.hl small{color:var(--text-2)}.s.bad{background:#e8474f;border-color:#e8474f;color:#0b0f1a}.s.bad small{color:#1f0508}.tag{background:var(--panel-2)!important;border:1px solid var(--line-2);color:var(--text-2)!important}.loop{color:#f2c14e!important}.s.hl small{color:var(--text-2)}</style></head>
 <body>
 <div class="wrap">
 <nav class="toc" aria-label="목차"><div class="t">CONTENTS</div>
@@ -300,19 +300,19 @@ figcaption{font-size:13px;color:var(--text-3);margin-top:8px}
 <p>조직을 제외한 세 시스템은 기본적으로 자신의 영역을 담당한다.</p>
 <p>조직은 예외적으로 다른 세 시스템의 가치 또는 규칙에 영향을 줄 수 있다.</p>
 <div class="dg sys"><svg aria-label="시장은 포트폴리오에, 포트폴리오는 덱에 영향을 준다. 조직은 포트폴리오와 덱에 영향을 준다." role="img" viewbox="0 0 620 250">
-<defs><marker id="ar" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#6d7b90"></path></marker>
-<marker id="ag" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#4fd1b5"></path></marker></defs>
+<defs><marker id="ar" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#8794b0"></path></marker>
+<marker id="ag" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#ff5a62"></path></marker></defs>
 <g font-family="Pretendard, sans-serif" text-anchor="middle">
-<rect fill="#1b2635" height="58" rx="10" stroke="#33435a" width="150" x="330" y="8"></rect><text fill="#e8edf4" font-size="16" font-weight="700" x="405" y="34">시장</text><text fill="#6d7b90" font-size="12.5" x="405" y="54">외부 변수</text>
-<rect fill="#1b2635" height="58" rx="10" stroke="#33435a" width="150" x="330" y="96"></rect><text fill="#e8edf4" font-size="16" font-weight="700" x="405" y="122">포트폴리오</text><text fill="#6d7b90" font-size="12.5" x="405" y="142">자본 배치</text>
-<rect fill="#1b2635" height="58" rx="10" stroke="#33435a" width="150" x="330" y="184"></rect><text fill="#e8edf4" font-size="16" font-weight="700" x="405" y="210">덱</text><text fill="#6d7b90" font-size="12.5" x="405" y="230">확률 · 연쇄</text>
-<rect fill="rgba(79,209,181,.12)" height="58" rx="10" stroke="#4fd1b5" width="150" x="60" y="96"></rect><text fill="#4fd1b5" font-size="16" font-weight="700" x="135" y="122">조직</text><text fill="#a7b3c4" font-size="12.5" x="135" y="142">증폭 · 변형</text>
-<line marker-end="url(#ar)" stroke="#6d7b90" stroke-width="1.6" x1="405" x2="405" y1="66" y2="94"></line>
-<line marker-end="url(#ar)" stroke="#6d7b90" stroke-width="1.6" x1="405" x2="405" y1="154" y2="182"></line>
-<line marker-end="url(#ag)" stroke="#4fd1b5" stroke-width="1.6" x1="210" x2="328" y1="125" y2="125"></line>
-<path d="M135 154 V213 H328" fill="none" marker-end="url(#ag)" stroke="#4fd1b5" stroke-width="1.6"></path>
-<path d="M135 96 V37 H328" fill="none" marker-end="url(#ag)" stroke="#4fd1b5" stroke-dasharray="4 4" stroke-width="1.6"></path>
-<text fill="#6d7b90" font-size="11.5" x="250" y="29">시장 이벤트 강화</text>
+<rect fill="#17213a" height="58" rx="10" stroke="#30406a" width="150" x="330" y="8"></rect><text fill="#e6ebf5" font-size="16" font-weight="700" x="405" y="34">시장</text><text fill="#a3aec6" font-size="12.5" x="405" y="54">외부 변수</text>
+<rect fill="#17213a" height="58" rx="10" stroke="#30406a" width="150" x="330" y="96"></rect><text fill="#e6ebf5" font-size="16" font-weight="700" x="405" y="122">포트폴리오</text><text fill="#a3aec6" font-size="12.5" x="405" y="142">자본 배치</text>
+<rect fill="#17213a" height="58" rx="10" stroke="#30406a" width="150" x="330" y="184"></rect><text fill="#e6ebf5" font-size="16" font-weight="700" x="405" y="210">덱</text><text fill="#a3aec6" font-size="12.5" x="405" y="230">확률 · 연쇄</text>
+<rect fill="color-mix(in srgb,#ff5a62 13%,transparent)" height="58" rx="10" stroke="#ff5a62" width="150" x="60" y="96"></rect><text fill="#ff5a62" font-size="16" font-weight="700" x="135" y="122">조직</text><text fill="#a3aec6" font-size="12.5" x="135" y="142">증폭 · 변형</text>
+<line marker-end="url(#ar)" stroke="#8794b0" stroke-width="1.6" x1="405" x2="405" y1="66" y2="94"></line>
+<line marker-end="url(#ar)" stroke="#8794b0" stroke-width="1.6" x1="405" x2="405" y1="154" y2="182"></line>
+<line marker-end="url(#ag)" stroke="#ff5a62" stroke-width="1.6" x1="210" x2="328" y1="125" y2="125"></line>
+<path d="M135 154 V213 H328" fill="none" marker-end="url(#ag)" stroke="#ff5a62" stroke-width="1.6"></path>
+<path d="M135 96 V37 H328" fill="none" marker-end="url(#ag)" stroke="#ff5a62" stroke-dasharray="4 4" stroke-width="1.6"></path>
+<text fill="#a3aec6" font-size="11.5" x="250" y="29">시장 이벤트 강화</text>
 </g></svg></div>
 <hr/>
 <h2 id="s5"><span class="n">04</span>시장</h2>

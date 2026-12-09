@@ -2,6 +2,7 @@ import re, subprocess, os, sys, shutil
 sys.path.insert(0, os.path.dirname(__file__))
 from bs4 import BeautifulSoup, NavigableString
 from tpl import page
+from themes import apply_theme
 from PIL import Image
 
 D = os.path.dirname(__file__)
@@ -78,6 +79,7 @@ def build_card():
         foot="원본: 카드_설계_기준_기획서_v1.docx (2026-05-30). 읽기 편하도록 웹 페이지로 옮겼고 내용은 바꾸지 않았다.",
     )
     os.makedirs(f"{D}/out/card", exist_ok=True)
+    out = apply_theme(out, "sunset-duel")
     open(f"{D}/out/card/index.html", "w", encoding="utf-8").write(out)
     print("card ok", len(out))
 
@@ -165,6 +167,7 @@ def build_marketing():
         body_html=body,
         foot="원본: HIGH_NOON_마케팅_전략_기획서_초안_v9.docx. 읽기 편하도록 웹 페이지로 옮겼고 내용은 바꾸지 않았다.",
     )
+    out = apply_theme(out, "sunset-duel")
     open(f"{D}/out/marketing/index.html", "w", encoding="utf-8").write(out)
     print("marketing ok", len(out))
 

@@ -1,6 +1,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from tpl import page
+from themes import apply_theme
 
 D = os.path.dirname(__file__)
 LAB = "https://claude.ai/artifact/CPaqd5tcYk4uHVjmd7xdJr"
@@ -263,5 +264,6 @@ out = page(
 )
 out = out.replace("</head>", CSS_EXTRA + "</head>")
 os.makedirs(f"{D}/out/auction", exist_ok=True)
+out = apply_theme(out, "ink-gold")
 open(f"{D}/out/auction/index.html", "w", encoding="utf-8").write(out)
 print("ok", len(out))

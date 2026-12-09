@@ -1,6 +1,7 @@
 import re, subprocess, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from tpl import page
+from themes import apply_theme
 
 D = os.path.dirname(__file__)
 s = open(f"{D}/src/jakjeon-clean.md", encoding="utf-8").read()
@@ -114,5 +115,6 @@ out = page(
     foot="2026-09-14 기준 정리본. 시험값과 미정 항목은 본문에 표시했다.",
 )
 os.makedirs(f"{D}/out/jakjeon", exist_ok=True)
+out = apply_theme(out, "noir-navy-red")
 open(f"{D}/out/jakjeon/index.html", "w", encoding="utf-8").write(out)
 print("ok", len(out))
