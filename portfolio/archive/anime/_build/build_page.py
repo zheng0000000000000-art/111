@@ -91,8 +91,6 @@ figcaption{{padding:7px 8px 9px;font-size:12.5px;line-height:1.35;word-break:kee
 <h2>형식</h2>
 <div class="fmt">{fmt_big}</div>
 <div class="bar" role="img" aria-label="형식별 비율">{fbar}</div>
-<h2>가장 많이 본 시리즈 (화수)</h2>
-<div class="box hbars long">{long_bars}</div>
 <h2>본 작품 중 많이 알려진 작품</h2>
 <div class="covers">{covers}</div>
 <p class="note">개인 애니메이션 아카이브에서 내보낸 기록(2026년 12월)으로 만든 페이지입니다. 한 시리즈의 여러 시즌은 아카이브 결과 화면과 같은 기준으로 한 편으로 셉니다. 화수는 시즌별 완료 기록 {len(raw)}개의 화수를 더한 값입니다. 시청 시간은 TV·ONA·스페셜 1화 24분, OVA 28분, 극장판 105분, 짧은 편(치이카와 등) 2~3분으로 잡은 추정치입니다. 완주율은 끝까지 본 작품 ÷ (끝까지 본 작품 + 중도 하차)입니다. 한 작품이 여러 장르에 들어갈 수 있습니다. 「많이 알려진 작품」은 AniList 인기 순이며, 표지 이미지 출처도 AniList입니다.</p>
