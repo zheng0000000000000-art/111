@@ -80,8 +80,7 @@ figcaption{{padding:7px 8px 9px;font-size:12.5px;line-height:1.35;word-break:kee
 .years{{gap:4px;padding:26px 8px 12px}}.yr small{{font-size:9.5px}}.yb em{{font-size:10px}}}}
 </style></head><body><main>
 <div class="eyebrow">MY WATCH REPORT</div>
-<h1>애니메이션 <b>{n}편</b>을<br>끝까지 본 사람</h1>
-<p class="lead">1984년 「바람계곡의 나우시카」부터 2026년 신작까지 봤습니다. 다 합치면 {EP:,}화, 하루 2시간씩 보면 약 {hours/2/365:.0f}년 걸리는 분량입니다.</p>
+<h1>애니메이션 감상 결과</h1>
 <div class="box strip"><div><small>시청 완료</small><strong>{n}편</strong></div><div><small>본 화수</small><strong>{EP:,}화</strong></div><div><small>시청 시간(추정)</small><strong>약 {hours:,}h</strong></div><div><small>완주율</small><strong>{comp}%</strong></div></div>
 <h2>숫자로 보는 취향</h2>
 <div class="nums">{numcards}</div>
