@@ -425,6 +425,12 @@
     .card-links:not(.many):has(> :nth-child(3)) { grid-auto-flow: row; grid-template-columns: 1fr; }
     .card-links:not(.many):has(> :nth-child(3)) > .card-link + .card-link { border-left: none; border-top: 1px solid var(--line); }
   }
+  /* 9차 디자인 사소 지적 */
+  @media (min-width: 1101px) and (max-width: 1365px) { .card-links.many .card-link { justify-content: center; } }
+  @media (min-width: 1600px) {
+    .card.no-thumb .card-content { max-width: 640px; }
+  }
+  @media (min-width: 601px) { .card:hover .thumb:has(.slides)::after { background: linear-gradient(90deg, #161f2b 0%, rgba(22,31,43,.7) 25%, rgba(22,31,43,0) 55%); } }
 </style>
 </head>
 <body>
@@ -562,7 +568,7 @@ const SECTIONS = [
       {
         title: "화이트 로그",
         tag: "비주얼 노벨 · 렌파이",
-        desc: "기억을 잃은 환자와 상담사의 이야기. 상담마다 고르는 질문·반응·침묵이 쌓여 엔딩 3종으로 갈리는 20~30분 분량 비주얼 노벨. 렌파이 빌드 완성 · QA까지 마감",
+        desc: "기억을 잃은 환자와 상담사의 이야기. 상담마다 고르는 질문\u2060·\u2060반응\u2060·\u2060침묵이 쌓여 엔딩 3종으로 갈리는 20~30분 분량 비주얼 노벨. 렌파이 빌드 완성 · QA까지 마감",
         role: "PM · 스크립트 전담 · 시나리오 각색 · 배경·인물 아트 일부",
         period: "2026.04 · 6인 팀",
         thumb: "assets/whitelog-key.webp",
@@ -635,7 +641,7 @@ const SECTIONS = [
         tag: "2D 탑다운 서바이버류 · Unity",
         desc: "적 처치 → 골드 → 거점 강화로 이어지게 묶어, 어느 거점을 먼저 잡느냐가 곧 성장 순서가 되는 구조. 건물을 끼고 적 무리를 모는 공간 전투",
         role: "기획 · Unity 구현",
-        period: "2026.09 · 게임엔진 수업 과제",
+        period: "2026.09 · 개인 · 게임엔진 수업 과제",
         metric: "거점 4곳 · 미션 4종 · 최종 보스까지 한 판 완결",
         stages: [],
         links: [
