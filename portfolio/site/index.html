@@ -400,6 +400,8 @@
     .card-links.many { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
     .card-links.many .card-link:nth-child(odd) { border-right: 1px solid var(--line); }
     .card-links.many .card-link:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .card-links.many:has(> :nth-child(5)) .card-link:nth-child(-n+4) { border-bottom: 1px solid var(--line); }
+    .card-links.many .card-link:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: none; }
   }
   /* 가장 낮은 노트북 화면: 글 칸을 넓혀 줄바꿈을 줄임 (위 규칙보다 뒤에 있어야 함) */
   @media (min-width: 1101px) and (max-height: 740px) {
@@ -420,6 +422,11 @@
   }
   @media (min-width: 1101px) and (max-width: 1365px) {
     .card-links.many .card-link .ico { display: none; }
+  }
+  /* 링크 5개 카드: 1366–1439에서도 아이콘을 빼야 한 줄에 들어감 */
+  @media (min-width: 1366px) and (max-width: 1439px) {
+    .card-links.many:has(> :nth-child(5)) .card-link .ico { display: none; }
+    .card-links.many:has(> :nth-child(5)) .card-link { justify-content: center; }
   }
   @media (max-width: 600px) {
     .card-links:not(.many):has(> :nth-child(3)) { grid-auto-flow: row; grid-template-columns: 1fr; }
@@ -467,6 +474,7 @@ const ISEKAI_PROTO = "https://claude.ai/artifact/WVPRyjKfb78dhGjnh7FEPf";
 const ISEKAI_CALC = "https://claude.ai/artifact/DWkP3CP1mEZXSPW76D1w6o";
 const AUCTION_LAB = "https://claude.ai/artifact/CPaqd5tcYk4uHVjmd7xdJr";
 const AUCTION_GREYBOX = "https://claude.ai/artifact/L4s9AoUddm2eTsGzVNCJ3v";
+const TRACE_VIEWER = "https://claude.ai/artifact/X3m69KzwuzR6um4vovm33m";
 const HN_INTENT = "https://drive.google.com/file/d/1G9F9_Ltx2IW7anjHeWFUv1Lc-CFxhqDa/view";
 const HN_RULEBOOK = "https://drive.google.com/file/d/1oDVVdC02GYY2kmcN6PDPprul6l5xBwbR/view";
 const ANIME_ARCHIVE = "https://zheng0000000000000-art.github.io/anime-archive/";
@@ -486,6 +494,7 @@ const PROFILE = {
         "인력 관리 대시보드 화면 정리",
         "화이트 로그 플레이 영상 · 화면 추가",
         "미지의 경매장 밸런싱 랩 · 그레이박스 연결",
+        "작전주식회사 카드 추가 · 야옹이 동선 대시보드 연결",
       ] },
       { version: "v1.1", date: "2026.12.09", items: [
         "카드 재배치 · 지표 문구 정리",
@@ -536,6 +545,7 @@ const SECTIONS = [
           { label: "시스템 기획서", type: "Doc", icon: "doc", url: DOC_SYSTEM },
           { label: "기술 문서", type: "Web", icon: "code", url: DOC_TECH_WEB },
           { label: "AI 활용", type: "Slides", icon: "slides", url: DOC_AI },
+          { label: "동선 대시보드", type: "Web", icon: "play", url: TRACE_VIEWER },
           { label: "기획서 폴더", type: "Drive", icon: "folder", url: DRIVE },
         ],
       },
@@ -632,6 +642,21 @@ const SECTIONS = [
     title: "개인 프로젝트",
     character: "assets/char-3.webp",
     cards: [
+      {
+        title: "작전주식회사",
+        tag: "덱빌딩 주식 로그라이크 · Unity",
+        desc: "LONG/SHORT 포지션을 잡고 3×3 슬롯 덱으로 시장을 움직여 매주 상납금을 버티는 게임. 시장\u2060·\u2060덱\u2060·\u2060조직\u2060·\u2060경제를 문서별로 나눠 설계하고 카드 40종\u2060·\u2060조직원 20종을 만들어 한 주 루프까지 구현",
+        role: "기획 · 데이터 테이블 · Unity 구현",
+        period: "2026.09 · 개인",
+        metric: ["플레이테스트 9판 자동 기록 · 클리어 2판", "설문 5명 전원 '규칙 설명 부족' → 튜토리얼 과제"],
+        thumb: "assets/jakjeon-title.webp",
+        thumbSlides: [1, 2, 3, 4].map((n) => `assets/jakjeon-flow-${n}.webp`),
+        stages: [],
+        links: [
+          { label: "전체 기획서", type: "Doc", icon: "doc", url: "https://drive.google.com/file/d/1OAQBIx2DKSjYxuTbZAiZPtEMZXm5ke2b/view" },
+          { label: "테스트 결과", type: "Sheet", icon: "doc", url: "https://docs.google.com/spreadsheets/d/1Mn88kVfJBaMESX7Kulfwo37he9lWlXkNGubzVsFBPEE/preview" },
+        ],
+      },
       {
         title: "인력 관리 대시보드",
         tag: "업무 도구 · 프로토타입",
