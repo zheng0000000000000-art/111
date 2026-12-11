@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>야옹이는 못말려 · 동선 대시보드</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1d2330; --muted: #6a7282; --line: #e2e5ea; --grid: #eef0f3;
+    --accent: #3b6fd8; --warn: #d9822b; --bad: #d64545; --good: #2e9d6a; --sel: #eef3fd;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14171d; --panel: #1c2028; --ink: #e6e8ee; --muted: #9aa2b1; --line: #2c323d; --grid: #222731; --sel: #232c3d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { font-size: 17px; margin: 0 8px 0 0; }
+  .muted { color: var(--muted); }
+  button, select, input[type=file]::file-selector-button { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled, select:disabled { opacity: .5; cursor: default; }
+  main { padding: 16px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) 400px; max-width: 1560px; margin: 0 auto; }
+  @media (max-width: 1000px) { main { grid-template-columns: minmax(0, 1fr); } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+  .panel h2 { font-size: 13px; margin: 0 0 8px; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+  #drop { border: 2px dashed var(--line); border-radius: 10px; padding: 28px; text-align: center; grid-column: 1 / -1; }
+  #drop.over { border-color: var(--accent); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; grid-column: 1 / -1; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .card .v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .card .k { color: var(--muted); font-size: 12px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
+  .controls label { display: inline-flex; gap: 6px; align-items: center; }
+  .controls .group { display: inline-flex; gap: 8px; align-items: center; padding-right: 12px; border-right: 1px solid var(--line); }
+  .controls .group:last-child { border-right: 0; }
+  #time { flex: 1 1 260px; }
+  #clock { font-variant-numeric: tabular-nums; min-width: 150px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; border-right: 1px solid var(--line); padding: 5px 11px; }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .badge { font-size: 12px; border-radius: 999px; padding: 1px 8px; border: 1px solid var(--line); }
+  .badge.est { color: var(--warn); border-color: var(--warn); }
+  .badge.log { color: var(--good); border-color: var(--good); }
+  #mapWrap { position: relative; }
+  canvas { display: block; width: 100%; border-radius: 8px; background: var(--bg); }
+  #map { aspect-ratio: 16 / 10; cursor: crosshair; }
+  #timeline { height: 64px; margin-top: 10px; cursor: pointer; }
+  #tip { position: absolute; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; font-size: 12px; display: none; width: 270px; box-shadow: 0 4px 14px rgba(0,0,0,.18); pointer-events: none; }
+  #tip.pinned { pointer-events: auto; border-color: var(--accent); }
+  #tip table td { border: 0; padding: 1px 4px 1px 0; }
+  #tip .actions { display: none; gap: 6px; margin-top: 6px; }
+  #tip.pinned .actions { display: flex; }
+  #tip .actions button { font-size: 12px; padding: 2px 8px; }
+  #floorNote { position: absolute; left: 10px; top: 10px; font-size: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; opacity: .92; }
+  #switchNote { position: absolute; right: 10px; top: 10px; font-size: 13px; font-weight: 600; background: var(--accent); color: #fff; border-radius: 6px; padding: 4px 10px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  #switchNote.show { opacity: 1; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 8px; font-size: 12px; align-items: center; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+  .ln { width: 26px; height: 0; border-top: 2px solid var(--ink); display: inline-block; }
+  .ln.stairs { border-top-style: dashed; }
+  .ln.unknown { border-top-style: dotted; opacity: .6; }
+  .ln.warp { border-top: 2px dashed var(--bad); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+  td.nw { white-space: nowrap; }
+  #settings td:first-child { color: var(--muted); white-space: nowrap; }
+  #settings tr.changed td:last-child { font-weight: 650; color: var(--accent); }
+  #players tr[data-player] { cursor: pointer; }
+  #players tr[data-player]:hover td { background: var(--grid); }
+  #players tr.selected td { background: var(--sel); font-weight: 600; }
+  #events { max-height: 420px; overflow: auto; }
+  #events tr { cursor: pointer; }
+  #events tr:hover td { background: var(--grid); }
+  #events tr.future td { opacity: .4; }
+  .side { display: grid; gap: 16px; align-content: start; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips label { border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; font-size: 12px; cursor: pointer; user-select: none; }
+  .chips input { display: none; }
+  .chips label:has(input:not(:checked)) { opacity: .45; }
+  .hidden { display: none !important; }
+  .sample-note { color: var(--warn); font-weight: 600; }
+  kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>야옹이는 못말려 · 동선 대시보드</h1>
+  <input id="files" type="file" accept=".csv" multiple>
+  <label>Map <select id="filterMap"><option value="">All</option><option>main</option><option>m2</option><option>mart</option><option>qa</option><option>unknown</option></select></label>
+  <label>Mode <select id="filterMode"><option value="">All</option><option>normal</option><option>tag</option><option>unknown</option></select></label>
+  <label>Players <select id="filterPlayers"><option value="">All</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+  <input id="filterTag" maxlength="40" placeholder="Tag contains" aria-label="Filter tag">
+  <input id="filterBuild" maxlength="64" placeholder="Build contains" aria-label="Filter build">
+  <select id="session" class="hidden" title="세션 파일"></select>
+  <select id="round" class="hidden" title="라운드"></select>
+  <span id="driveBox" class="hidden">드라이브 <select id="driveList" title="드라이브의 트레이스"></select>
+    <button id="driveLoad">불러오기</button> <button id="driveLatest">최근 5개</button> <button id="driveRefresh" title="목록 새로고침">↻</button></span>
+  <button id="sample">예시 데이터로 보기</button>
+  <span id="status" class="muted">플레이테스트 기록(trace-*.csv)을 끌어다 놓거나 예시 데이터로 보세요.</span>
+</header>
+
+<main>
+  <div id="drop">CSV 파일을 여기에 끌어다 놓거나 위에서 선택하세요. 파일은 이 브라우저 안에서만 읽고 어디에도 보내지 않습니다.</div>
+
+  <div class="cards hidden" id="cards"></div>
+
+  <section class="panel hidden" id="mapPanel">
+    <div class="controls">
+      <button id="play" class="primary" title="재생/일시정지 (Space)">재생</button>
+      <select id="speed" title="재생 속도"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option><option value="10">10×</option><option value="30">30×</option></select>
+      <input id="time" type="range" min="0" max="1" step="0.1" value="0">
+      <span id="clock">0:00</span>
+    </div>
+    <div class="controls">
+      <span class="group">지도 <select id="mapSelect"><option value="auto">자동</option><option value="none">없음</option></select></span>
+      <span class="group">층 <span class="seg" id="floorSeg"></span> <span id="floorSource" class="badge"></span></span>
+      <span class="group">플레이어 <select id="focusPlayer"><option value="">전체</option></select>
+        <select id="focusMode" title="선택한 플레이어 보기"><option value="highlight">강조</option><option value="solo">단독</option></select></span>
+      <span class="group"><label title="선택한 플레이어를 화면 가운데에 유지"><input type="checkbox" id="follow"> 따라가기</label>
+        <select id="zoom" title="따라가기 확대"><option value="1.5">1.5×</option><option value="2.5" selected>2.5×</option><option value="4">4×</option></select>
+        <label title="선택한 플레이어가 층을 옮기면 지도도 그 층으로"><input type="checkbox" id="autoFloor" checked> 층 자동 전환</label></span>
+    </div>
+    <div class="controls">
+      <label><input type="checkbox" id="showPaths" checked> 동선</label>
+      <label><input type="checkbox" id="showTrail"> 최근 20초만</label>
+      <label><input type="checkbox" id="showHeat"> 히트맵</label>
+      <label><input type="checkbox" id="showEvents" checked> 사건</label>
+      <span class="muted" id="playersLegend"></span><span id="mapEvidence" class="muted"></span>
+    </div>
+    <div id="mapWrap"><canvas id="map"></canvas><div id="floorNote"></div><div id="switchNote"></div><div id="tip"></div></div>
+    <canvas id="timeline"></canvas>
+    <div class="legend" id="lineLegend"></div>
+    <div class="legend" id="eventLegend"></div>
+  </section>
+
+  <div class="side hidden" id="side">
+    <section class="panel">
+      <h2>플레이어 (누르면 선택)</h2>
+      <table id="players"></table>
+    </section>
+    <section class="panel">
+      <h2>방 설정 <span class="muted" id="settingsWhen"></span></h2>
+      <table id="settings"></table>
+    </section>
+    <section class="panel">
+      <h2>사건 (클릭하면 그 시점으로)</h2>
+      <div class="chips" id="eventFilter"></div>
+      <div id="events" style="margin-top:8px"><table></table></div>
+    </section>
+  </div>
+</main>
+
+<script src="maps/maps.js"></script>
+<script src="trace-model.js"></script>
+<script>
+"use strict";
+// Floor plans written by Unity (Tools/Thieflings/QA/Capture trace map images): image + world X/Z extent per floor,
+// and the floors' heights (TraceFloorRules.cs), used to estimate floors for traces written before the game logged them.
+const TRACE_MAPS = (Array.isArray(window.TRACE_MAPS) ? window.TRACE_MAPS : [])
+  .map(m => ({ ...m, scenes: m.scenes || [], floors: [...m.floors].sort((a, b) => a.y - b.y) }));
+const FLOOR_BAND = window.TRACE_FLOOR_BAND || { below: 0.5, above: 1.6 };
+const mapImages = new Map();
+function mapImage(src) {
+  if (!src) return null;
+  if (!mapImages.has(src)) {
+    const img = new Image();
+    img.onload = () => { if (state.rows.length) draw(); };
+    img.src = src;
+    mapImages.set(src, img);
+  }
+  return mapImages.get(src);
+}
+// Event groups: label, colour, marker shape. Unlisted events fall into "기타". key: labelled on the map.
+const EVENT_GROUPS = {
+  capture: { label: "검거", color: "#d64545", shape: "x", key: true, events: ["thief-captured", "tag-exchange"] },
+  attempt: { label: "검거 시도", color: "#e98b8b", shape: "ring", events: ["capture-attempt"] },
+  jail:    { label: "수감", color: "#2e9d6a", shape: "diamond", key: true, events: ["prison-warp", "prison-warp-failed", "prison-spawn"] },
+  escape:  { label: "탈출", color: "#0f9fb0", shape: "star", key: true, events: ["thief-escaped"] },
+  loot:    { label: "아이템", color: "#d9a42b", shape: "dot", events: ["loot-collected"] },
+  vision:  { label: "시야 감점", color: "#d9822b", shape: "tri", events: ["vision-penalty"] },
+  door:    { label: "문·조명", color: "#8a93a6", shape: "square", events: ["door-toggled", "light-toggled"] },
+  reject:  { label: "이동 거부", color: "#8b5cf6", shape: "dot-small", events: ["owner-reject"] },
+  round:   { label: "라운드", color: "#3b6fd8", shape: "none", events: ["round-started", "round-finished", "round-paused", "role-selected", "guard-start-zone"] },
+  settings: { label: "방 설정", color: "#6a7282", shape: "none", events: ["room-settings"] },
+  other:   { label: "기타", color: "#9aa2b1", shape: "dot-small", events: [] },
+};
+const GROUP_OF = {};
+for (const [key, group] of Object.entries(EVENT_GROUPS)) for (const name of group.events) GROUP_OF[name] = key;
+const groupOf = name => GROUP_OF[name] || "other";
+const PLAYER_COLORS = ["#3b6fd8", "#d64545", "#2e9d6a", "#d9822b", "#8b5cf6", "#0f9fb0", "#c2458a", "#6b7a2e"];
+const FLOOR_COLORS = { B1: "#7c5cd6", "1F": "#3b8fd8", "2F": "#e0943a" };
+const STAIRS_COLOR = "#9aa2b1";
+const GAP_SECONDS = 2.5; // a longer silence (disconnect, lobby) breaks a route instead of joining it
+
+const state = {
+  sessions: [],      // { name, rows, sample }
+  rows: [],          // rows of the chosen session and round
+  players: new Map(),
+  t: 0, tMin: 0, tMax: 1,
+  playing: false, lastFrame: 0,
+  enabledGroups: new Set(Object.keys(EVENT_GROUPS).filter(key => key !== "reject" && key !== "settings")),
+  view: null,
+  floor: "all",      // "all" or a floor id of the active map
+  map: null,         // the active TRACE_MAPS entry
+  selected: null,    // player id
+  floorSource: "none",
+  hits: [],          // what was drawn, for hover and click: { x, y, row, player, kind }
+  pinned: null,
+};
+const $ = id => document.getElementById(id);
+
+// ---------- CSV ----------
+function parseCsv(text) { return window.TraceModel.parseCsv(text); }
+
+function toRecords(text) {
+  const table = parseCsv(text.replace(/^﻿/, ""));
+  if (!table.length || table[0][0] !== "session_t") throw new Error("트레이스 CSV가 아닙니다 (첫 줄이 session_t,… 이어야 함)");
+  const head = table[0];
+  const idx = Object.fromEntries(head.map((name, i) => [name, i]));
+  const has = name => idx[name] !== undefined;
+  const num = v => (v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
+  return table.slice(1).map(cells => ({
+    t: num(cells[idx.session_t]), rt: num(cells[idx.round_t]), round: cells[idx.round] || "0",
+    phase: cells[idx.phase] || "", kind: cells[idx.kind] || "",
+    player: cells[idx.player] === "" || cells[idx.player] === undefined ? null : cells[idx.player], role: cells[idx.role] || "",
+    x: num(cells[idx.x]), y: num(cells[idx.y]), z: num(cells[idx.z]), yaw: num(cells[idx.yaw]),
+    room: num(cells[idx.room]), crouched: cells[idx.crouched] === "1", boosting: cells[idx.boosting] === "1",
+    custody: cells[idx.custody] === "1", score: num(cells[idx.score]),
+    event: has("event") ? cells[idx.event] || "" : "", detail: has("detail") ? cells[idx.detail] || "" : "",
+    // Logged by newer builds (SessionTraceFormat): map id, floor, floor/stairs/unknown, teleported since last sample.
+    mapLog: has("map") ? cells[idx.map] || "" : "",
+    floorLog: has("floor") ? cells[idx.floor] || "" : "",
+    stateLog: has("floor_state") ? cells[idx.floor_state] || "" : "",
+    warpLog: has("warp") && cells[idx.warp] !== "" && cells[idx.warp] !== undefined ? cells[idx.warp] === "1" : null,
+  })).filter(r => r.t !== null && !Number.isNaN(r.t));
+}
+
+// ---------- floors ----------
+// Same bands as TraceFloorRules.Classify: on a floor within [y - below, y + above], on the stairs between two floors'
+// bands, otherwise (or outside the plan) unclassified.
+function classifyHeight(map, x, y, z) {
+  if (!map || y === null || x === null) return { state: "unknown", floor: "" };
+  const f0 = map.floors[0];
+  if (x < f0.minX || x > f0.maxX || z < f0.minZ || z > f0.maxZ) return { state: "unknown", floor: "" };
+  const floors = map.floors;
+  for (let i = 0; i < floors.length; i++) {
+    if (y >= floors[i].y - FLOOR_BAND.below && y <= floors[i].y + FLOOR_BAND.above) return { state: "floor", floor: floors[i].floor };
+    if (i + 1 < floors.length && y > floors[i].y + FLOOR_BAND.above && y < floors[i + 1].y - FLOOR_BAND.below)
+      return { state: "stairs", floor: `${floors[i].floor}-${floors[i + 1].floor}` };
+  }
+  return { state: "unknown", floor: "" };
+}
+
+// Gives every row its floor (logged, or estimated from height) and every sample whether it was reached by teleport.
+function annotate() {
+  const map = state.map;
+  let logged = 0, estimated = 0;
+  for (const r of state.rows) {
+    if (r.x === null) { r.fstate = "unknown"; r.floorId = ""; r.floors = []; r.est = false; continue; }
+    if (r.stateLog) { r.fstate = r.stateLog; r.floorId = r.floorLog; r.est = false; logged++; }
+    else { const c = classifyHeight(map, r.x, r.y, r.z); r.fstate = c.state; r.floorId = c.floor; r.est = true; estimated++; }
+    r.floors = r.fstate === "floor" ? [r.floorId] : r.fstate === "stairs" ? r.floorId.split("-") : [];
+  }
+  state.floorSource = logged && estimated ? "mixed" : logged ? "logged" : estimated ? "estimated" : "none";
+  for (const p of state.players.values()) {
+    p.length = 0;
+    for (let i = 0; i < p.samples.length; i++) {
+      const s = p.samples[i], prev = p.samples[i - 1];
+      s.warp = false; s.warpEst = false;
+      if (!prev) continue;
+      if (s.warpLog !== null) s.warp = s.warpLog;
+      else {
+        // Older traces: a jump no one can walk in one sample is a teleport (prison, start spot, round reset).
+        s.warp = s.t - prev.t <= GAP_SECONDS && (Math.hypot(s.x - prev.x, s.z - prev.z) > 6 || Math.abs(s.y - prev.y) > 3);
+        s.warpEst = s.warp;
+      }
+      if (!s.warp && s.t - prev.t <= GAP_SECONDS) p.length += Math.hypot(s.x - prev.x, s.z - prev.z);
+    }
+  }
+}
+
+const viewFloors = () => state.map ? state.map.floors.map(f => f.floor) : [];
+const onView = r => state.floor === "all" || r.floors.includes(state.floor);
+const shared = (a, b) => a.floors.filter(f => b.floors.includes(f));
+// A route between two samples is drawn on this view only when both lie on a floor shown here, so routes on different
+// floors are never joined by a straight line. Unclassified samples are joined only to each other, in the "all" view.
+function segmentVisible(a, b) {
+  if (state.floor === "all") return shared(a, b).length > 0 || (!a.floors.length && !b.floors.length);
+  return a.floors.includes(state.floor) && b.floors.includes(state.floor);
+}
+const segmentStyle = (a, b) => a.fstate === "floor" && b.fstate === "floor" ? "floor"
+  : a.fstate === "unknown" || b.fstate === "unknown" ? "unknown" : "stairs";
+function floorText(r) {
+  const base = r.fstate === "floor" ? r.floorId : r.fstate === "stairs" ? `층 이동 중 (${r.floors.join("↔")})` : "미분류";
+  return base + (r.x !== null && r.est ? " · 높이로 추정" : "");
+}
+
+// ---------- loading ----------
+async function loadFiles(fileList) {
+  const texts = [];
+  for (const file of [...fileList].slice(0, 500)) { if (file.size > 20*1024*1024) {setStatus("File exceeds 20 MiB",true);continue;} texts.push({ name: file.name, text: await file.text() }); }
+  addTraces(texts);
+}
+
+function addTraces(texts) {
+  const added = [];
+  for (const { name, text } of texts) {
+    try {
+      const segments=window.TraceModel.segments(text);
+      state.sessions=state.sessions.filter(s=>s.sourceName!==name);
+      for(const [i,segment] of segments.entries()) added.push({name:segments.length>1?name+'#'+i:name,sourceName:name,metadata:segment.metadata,rows:toRecords(segment.text),sample:false});
+    } catch (error) {
+      setStatus(`${name}: ${error.message}`, true);
+    }
+  }
+  if (!added.length) return;
+  state.sessions = state.sessions.filter(s => !s.sample);
+  for (const session of added) {
+    const existing = state.sessions.findIndex(s => s.name === session.name);
+    if (existing >= 0) state.sessions[existing] = session; else state.sessions.push(session);
+  }
+  state.sessions.sort((a, b) => a.name.localeCompare(b.name));
+  refreshSessionPicker(added[added.length - 1].name);
+}
+
+function traceFilters() {
+  return {map_id:document.getElementById('filterMap').value,mode:document.getElementById('filterMode').value,player_count:document.getElementById('filterPlayers').value,test_tag:document.getElementById('filterTag').value.slice(0,40),build_sha:document.getElementById('filterBuild').value.slice(0,64)};
+}
+function refreshSessionPicker(selectName) {
+  const picker = document.getElementById('session');
+  state.groups = window.TraceModel.groups(window.TraceModel.roundTraces(state.sessions).filter(s=>window.TraceModel.matches(s.metadata||{},traceFilters())));
+  picker.replaceChildren();
+  for(const group of state.groups) {
+    const option=document.createElement('option');option.value=group.name;
+    option.textContent=group.name+' | '+window.TraceModel.label(group.metadata||{})+' | '+group.traces.length+' round file(s)';picker.append(option);
+  }
+  picker.value=state.groups.some(s=>s.name===selectName)?selectName:state.groups.at(-1)?.name||'';
+  picker.classList.remove('hidden');
+  if(picker.value) chooseSession(picker.value);
+  else setStatus('No traces match these filters');
+  renderDriveOptions();
+}
+function chooseSession(name) {
+  const session = (state.groups||[]).find(s => s.name === name);
+  if (!session) return;
+  const rounds = [...new Set(session.rows.map(r => r.round))].sort((a,b)=>a.length-b.length||a.localeCompare(b));
+  const picker = document.getElementById('round');picker.replaceChildren();
+  for(const round of rounds) {
+    const option=document.createElement('option');option.value=round;
+    const trace=session.traces.findLast(t=>t.rows.some(r=>r.round===round));
+    option.textContent='Round '+round+' | '+window.TraceModel.label(trace?.metadata||{});picker.append(option);
+  }
+  picker.value=rounds.at(-1)||'';picker.classList.remove('hidden');
+  setStatus(session.name+' loaded');chooseRound(session,picker.value);
+}
+
+function chooseRound(session, round) {
+  state.rows = session.rows.filter(r => round === "all" || r.round === round);
+  state.metadata = session.traces?.findLast(t=>t.rows.some(r=>r.round===round))?.metadata || {};
+  buildPlayers();
+  state.tMin = state.rows.length ? state.rows.reduce((n,r)=>Math.min(n,r.t),Infinity) : 0;
+  state.tMax = state.rows.length ? state.rows.reduce((n,r)=>Math.max(n,r.t),-Infinity) : 1;
+  if (state.tMax <= state.tMin) state.tMax = state.tMin + 1;
+  state.t = state.tMax;
+  const slider = $("time");
+  slider.min = state.tMin; slider.max = state.tMax; slider.value = state.t;
+  if (state.selected !== null && !state.players.has(state.selected)) state.selected = null;
+  state.settingsRow = undefined; delete $("settings").dataset.ready;
+  state.pinned = null; hideTip();
+  applyMap();
+  for (const id of ["cards", "mapPanel", "side"]) $(id).classList.remove("hidden");
+  $("drop").classList.add("hidden");
+  renderCards(); renderPlayers(); renderEventFilter(); renderLegend(); draw();
+}
+
+// Picks the map (chosen, logged by the game, or guessed from where the positions are) and re-derives floors.
+function applyMap() {
+  state.map = activeMap();
+  annotate();
+  const floors = viewFloors();
+  if (state.floor !== "all" && !floors.includes(state.floor)) state.floor = "all";
+  $("floorSeg").innerHTML = ["all", ...floors].map(f =>
+    `<button data-floor="${esc(f)}" class="${f === state.floor ? "on" : ""}">${f === "all" ? "전체" : esc(f)}</button>`).join("");
+  const badge = $("floorSource");
+  const text = { logged: ["게임 기록", "log"], estimated: ["높이로 추정", "est"], mixed: ["일부 추정", "est"], none: ["", ""] }[state.floorSource];
+  badge.textContent = text[0]; badge.className = "badge " + text[1];
+  badge.classList.toggle("hidden", !text[0]);
+  badge.title = state.floorSource === "logged" ? "층·텔레포트는 게임이 기록한 값입니다."
+    : `이 CSV에는 층 기록이 없어 맵별 층 높이(±${FLOOR_BAND.below}/${FLOOR_BAND.above} m)로 추정했습니다. 텔레포트도 순간 이동 거리로 추정합니다.`;
+  renderPlayers();
+}
+
+function buildPlayers() {
+  state.players = new Map();
+  for (const r of state.rows) {
+    if (r.player === null) continue;
+    if (!state.players.has(r.player)) state.players.set(r.player, { id: r.player, samples: [], roles: new Set(), color: null, length: 0 });
+    const p = state.players.get(r.player);
+    if (r.kind === "pos" && r.x !== null) p.samples.push(r);
+    if (r.role && r.role !== "Unselected") p.roles.add(r.role);
+  }
+  [...state.players.values()].sort((a, b) => Number(a.id) - Number(b.id))
+    .forEach((p, i) => { p.color = PLAYER_COLORS[i % PLAYER_COLORS.length]; p.samples.sort((a, b) => a.t - b.t); });
+  $("focusPlayer").innerHTML = `<option value="">전체</option>` + [...state.players.values()]
+    .map(p => `<option value="${esc(p.id)}">P${esc(p.id)} ${esc([...p.roles].map(roleKo).join("/"))}</option>`).join("");
+}
+
+// The plan the trace was played on: the chosen one, the one the game logged, or the map whose extent holds most positions.
+function activeMap() {
+  const choice = $("mapSelect").value;
+  const evidence=$('mapEvidence');
+  if (choice === 'none') {evidence.textContent='Map disabled';return null;}
+  if (choice !== 'auto') {evidence.textContent='Manual map selection';return TRACE_MAPS.find(m=>m.id===choice)||null;}
+  const confirmed=state.metadata?.map_id;
+  if(confirmed && confirmed!=='unknown') {evidence.textContent='Recorded map: '+confirmed;return TRACE_MAPS.find(m=>m.id===confirmed)||null;}
+  evidence.textContent='Map metadata unknown; position estimate';
+  const logged = new Map();
+  for (const r of state.rows) if (r.kind === "pos" && r.mapLog) logged.set(r.mapLog, (logged.get(r.mapLog) || 0) + 1);
+  const top = [...logged].sort((a, b) => b[1] - a[1])[0];
+  if (top) { const found = TRACE_MAPS.find(m => m.id === top[0] || m.scenes.includes(top[0])); if (found) {evidence.textContent='Map metadata unknown; row-recorded display: '+found.id;return found;} }
+  let best = null, bestCount = 0;
+  for (const map of TRACE_MAPS) {
+    const f = map.floors[0];
+    const count = state.rows.filter(r => r.kind === "pos" && r.x !== null &&
+      r.x >= f.minX && r.x <= f.maxX && r.z >= f.minZ && r.z <= f.maxZ).length;
+    if (count > bestCount) { best = map; bestCount = count; }
+  }
+  return best;
+}
+
+// The plan image under the routes: the floor shown, or in "all" the followed player's floor, else the ground floor.
+function activeFloorPlan() {
+  const map = state.map;
+  if (!map) return null;
+  let wanted = state.floor;
+  if (wanted === "all") {
+    const s = selectedSample();
+    wanted = s && s.fstate === "floor" ? s.floorId : (map.floors.find(f => f.floor === "1F") || map.floors[0]).floor;
+  }
+  return map.floors.find(f => f.floor === wanted) || null;
+}
+
+function setFloor(floor, auto = false) {
+  if (floor === state.floor) return;
+  state.floor = floor;
+  for (const b of $("floorSeg").querySelectorAll("button")) b.classList.toggle("on", b.dataset.floor === floor);
+  if (auto) {
+    const note = $("switchNote");
+    note.textContent = `P${state.selected} → ${floor} 지도로 전환`;
+    note.classList.add("show");
+    clearTimeout(note.timer);
+    note.timer = setTimeout(() => note.classList.remove("show"), 1600);
+  }
+}
+
+// ---------- summaries ----------
+function eventRows() { return state.rows.filter(r => r.kind === "event"); }
+function countEvents(names) { return eventRows().filter(r => names.includes(r.event)).length; }
+
+function renderCards() {
+  const duration = state.tMax - state.tMin;
+  const summary = window.TraceModel.summary(state.metadata||{},state.rows);
+  const cards = [
+    ["플레이 시간", fmtTime(duration)],
+    ["플레이어", state.players.size],
+    ["검거", countEvents(["thief-captured"])],
+    ["탈출", countEvents(["thief-escaped"])],
+    ["아이템 획득", countEvents(["loot-collected"])],
+    ["시야 감점", countEvents(["vision-penalty"])],
+    ["문·조명 조작", countEvents(["door-toggled", "light-toggled"])],
+    ["이동 거부", countEvents(["owner-reject"])],
+  ];
+  cards.push(['Result',summary.result],['Tag exchanges',summary.exchanges]);
+  const container=document.getElementById('cards');container.replaceChildren();
+  for(const [key,value] of cards) {const card=document.createElement('div');card.className='card';const v=document.createElement('div'),k=document.createElement('div');v.className='v';k.className='k';v.textContent=String(value);k.textContent=key;card.append(v,k);container.append(card);}
+
+}
+
+function renderPlayers() {
+  const rows = [...state.players.values()].map(p => {
+    const last = p.samples[p.samples.length - 1];
+    const captures = state.metadata?.mode==='tag'
+      ? (window.TraceModel.summary(state.metadata,state.rows).captures[p.id] ?? eventRows().filter(r=>r.event==='tag-exchange' && /(?:^| )owner=(\d+)(?: |$)/.exec(r.detail)?.[1]===p.id).length)
+      : eventRows().filter(r => r.event === 'thief-captured' && r.player === p.id).length;
+    const loot = eventRows().filter(r => r.event === "loot-collected" && r.player === p.id).length;
+    const warps = p.samples.filter(s => s.warp).length;
+    const role = [...p.roles].map(roleKo).join("/") || "-";
+    return `<tr data-player="${esc(p.id)}" class="${p.id === state.selected ? "selected" : ""}">
+      <td class="nw"><span class="sw" style="background:${p.color}"></span> P${esc(p.id)}</td><td>${esc(role)}</td>
+      <td class="nw" data-floor-of="${esc(p.id)}">-</td>
+      <td class="nw">${p.length.toFixed(0)} m</td><td>${last?.score ?? 0}</td>
+      <td class="muted">${loot ? "아이템 " + loot : ""}${captures !== undefined ? " 잡힘 " + captures : ""}${warps ? " 순간이동 " + warps : ""}</td></tr>`;
+  }).join("");
+  $("players").innerHTML = `<tr><th>플레이어</th><th>역할</th><th>현재 층</th><th>이동</th><th>점수</th><th></th></tr>${rows}`;
+  $("playersLegend").innerHTML = [...state.players.values()]
+    .map(p => `<span class="sw" style="background:${p.color}"></span> P${esc(p.id)}`).join("&nbsp;&nbsp;");
+  $("focusPlayer").value = state.selected ?? "";
+}
+
+function renderEventFilter() {
+  const counts = {};
+  for (const r of eventRows()) counts[groupOf(r.event)] = (counts[groupOf(r.event)] || 0) + 1;
+  $("eventFilter").innerHTML = Object.entries(EVENT_GROUPS)
+    .filter(([key]) => counts[key])
+    .map(([key, g]) => `<label><input type="checkbox" data-group="${key}" ${state.enabledGroups.has(key) ? "checked" : ""}>
+      <span class="sw" style="background:${g.color}"></span> ${g.label} ${counts[key]}</label>`).join("");
+  renderEventList();
+}
+
+const soloHides = r => state.selected !== null && $("focusMode").value === "solo" && r.player !== state.selected;
+
+function renderEventList() {
+  const rows = eventRows().filter(r => state.enabledGroups.has(groupOf(r.event)) && !soloHides(r));
+  $("events").querySelector("table").innerHTML = rows.length ? rows.map(r => `
+    <tr data-t="${r.t}" class="${r.t > state.t ? "future" : ""}">
+      <td>${fmtTime(r.t - state.tMin)}</td>
+      <td class="nw"><span class="sw" style="background:${EVENT_GROUPS[groupOf(r.event)].color}"></span> ${esc(r.event)}</td>
+      <td>${r.player !== null ? "P" + esc(r.player) : ""}</td>
+      <td class="nw">${r.x !== null ? esc(r.fstate === "floor" ? r.floorId : r.fstate === "stairs" ? "계단" : "미분류") : ""}</td>
+      <td class="muted">${esc(shortDetail(r.detail))}</td></tr>`).join("")
+    : `<tr><td class="muted">선택한 종류의 사건이 없습니다.</td></tr>`;
+}
+
+function renderLegend() {
+  $("lineLegend").innerHTML = `<span><span class="ln"></span>같은 층 이동</span><span><span class="ln stairs"></span>계단·층 이동 중</span>
+    <span><span class="ln unknown"></span>미분류</span><span><span class="ln warp"></span>◎ 텔레포트(출발·도착)</span>
+    <span class="muted">· 다른 층끼리는 선으로 잇지 않음 · 흐린 원 = 다른 층에 있는 플레이어</span>` +
+    Object.entries(FLOOR_COLORS).filter(([f]) => viewFloors().includes(f))
+      .map(([f, c]) => `<span><span class="sw" style="background:${c};border-radius:2px"></span>${f}</span>`).join("") +
+    (state.map ? `<span><span class="sw" style="background:${STAIRS_COLOR};border-radius:2px"></span>계단</span><span class="muted">(타임라인 아래 띠, 그리고 '전체'에서 선택한 플레이어의 동선 색)</span>` : "");
+  $("eventLegend").innerHTML = Object.values(EVENT_GROUPS).filter(g => g.shape !== "none")
+    .map(g => `<span><span class="sw" style="background:${g.color}"></span>${g.label}</span>`).join("") +
+    `<span class="muted">· 큰 점 = 현재 위치 · 지도의 점을 누르면 상세 · <kbd>Space</kbd> 재생 <kbd>←</kbd><kbd>→</kbd> 5초</span>`;
+}
+
+// ---------- drawing ----------
+const map = $("map");
+const timeline = $("timeline");
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+function fitCanvas(canvas) {
+  const ratio = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
+    canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  return { ctx, w, h };
+}
+
+const selectedPlayer = () => state.selected === null ? null : state.players.get(state.selected) || null;
+const selectedSample = () => { const p = selectedPlayer(); return p ? sampleAt(p, state.t) : null; };
+
+function computeView(w, h) {
+  // The whole plan (all floors share one extent), so switching floors never moves the picture.
+  let minX, maxX, minZ, maxZ;
+  const plan = state.map ? state.map.floors[0] : null;
+  if (plan) ({ minX, maxX, minZ, maxZ } = plan);
+  else {
+    const pts = state.rows.filter(r => r.x !== null);
+    minX = minZ = Infinity; maxX = maxZ = -Infinity;
+    for (const r of pts) { minX = Math.min(minX, r.x); maxX = Math.max(maxX, r.x); minZ = Math.min(minZ, r.z); maxZ = Math.max(maxZ, r.z); }
+    if (!pts.length) { minX = minZ = 0; maxX = maxZ = 10; }
+    minX -= 3; maxX += 3; minZ -= 3; maxZ += 3;
+  }
+  let scale = Math.min(w / Math.max(1, maxX - minX), h / Math.max(1, maxZ - minZ));
+  let cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
+  const followed = $("follow").checked ? selectedSample() : null;
+  if (followed) { scale *= Number($("zoom").value); cx = followed.x; cz = followed.z; }
+  // Top-down: x to the right, z up (Unity's north), so screen y is flipped.
+  const toScreen = (x, z) => [w / 2 + (x - cx) * scale, h / 2 - (z - cz) * scale];
+  const toWorld = (sx, sy) => [cx + (sx - w / 2) / scale, cz - (sy - h / 2) / scale];
+  const [vx0, vz1] = toWorld(0, 0), [vx1, vz0] = toWorld(w, h);
+  return { scale, toScreen, minX: vx0, maxX: vx1, minZ: vz0, maxZ: vz1 };
+}
+
+// Opacity of a player's drawing under the player focus: 1, faded, or 0 (hidden).
+function playerAlpha(id) {
+  if (state.selected === null || id === state.selected) return 1;
+  return $("focusMode").value === "solo" ? 0 : 0.18;
+}
+
+function draw() {
+  // Follow the selected player onto their floor (a staircase keeps the last floor until they arrive).
+  if ($("autoFloor").checked && state.selected !== null && state.map) {
+    const s = selectedSample();
+    if (s && s.fstate === "floor" && s.floorId !== state.floor && viewFloors().includes(s.floorId)) setFloor(s.floorId, true);
+  }
+  const { ctx, w, h } = fitCanvas(map);
+  ctx.clearRect(0, 0, w, h);
+  const view = computeView(w, h);
+  state.view = view;
+  state.hits = [];
+  const plan = activeFloorPlan();
+  const planImage = plan ? mapImage(plan.image) : null;
+  if (planImage && planImage.complete && planImage.naturalWidth) {
+    const [x0, y0] = view.toScreen(plan.minX, plan.maxZ);
+    const [x1, y1] = view.toScreen(plan.maxX, plan.minZ);
+    ctx.globalAlpha = .9;
+    ctx.drawImage(planImage, x0, y0, x1 - x0, y1 - y0);
+    ctx.globalAlpha = 1;
+  } else drawGrid(ctx, view, w, h);
+  $("floorNote").innerHTML = state.map
+    ? `${esc(state.map.label)} · ${state.floor === "all" ? "전체 층 (배경 " + esc(plan?.floor ?? "-") + ")" : esc(state.floor)}` +
+      (plan && !plan.image ? ` · <span class="muted">평면도 없음(좌표 격자)</span>` : "")
+    : "지도 없음 · 층 구분 불가";
+  if ($("showHeat").checked) drawHeat(ctx, view);
+  const trailOnly = $("showTrail").checked;
+  const from = trailOnly ? state.t - 20 : -Infinity;
+  // The selected player is drawn last, on top.
+  const order = [...state.players.values()].sort((a, b) => (a.id === state.selected) - (b.id === state.selected));
+  if ($("showPaths").checked) for (const p of order) drawPath(ctx, view, p, from);
+  if ($("showEvents").checked) drawEvents(ctx, view, from);
+  for (const p of order) drawCurrent(ctx, view, p);
+  drawTimeline();
+  $("clock").textContent = `${fmtTime(state.t - state.tMin)} / ${fmtTime(state.tMax - state.tMin)}` + roundClock();
+  for (const tr of document.querySelectorAll("#events tr[data-t]")) tr.classList.toggle("future", Number(tr.dataset.t) > state.t);
+  for (const p of state.players.values()) {
+    const cell = document.querySelector(`[data-floor-of="${CSS.escape(p.id)}"]`);
+    const s = sampleAt(p, state.t);
+    if (cell) cell.textContent = !s ? "-" : s.fstate === "floor" ? s.floorId : s.fstate === "stairs" ? "계단" : "미분류";
+  }
+  renderSettings();
+  if (state.pinned) placeTip(state.pinned, true);
+}
+
+// ---------- room settings ----------
+// "room-settings" events (SessionTraceFormat.RoomSettings): key=value pairs, then name=<room name> to the end.
+const SETTING_DEFAULTS = { match: "Normal", test: "Normal", round_s: "900", target: "3000", start_wait_s: "15", items: "1.00",
+  refill_s: "60", capture_penalty: "50", protection_s: "3", puzzle: "Mixed", vision_penalty: "1", cooldown: "1.00" };
+const SETTING_ROWS = [
+  ["name", "방 이름", v => v],
+  ["capacity", "정원", v => v + "명"],
+  ["map", "맵", v => ({ Main: "중형 (M1)", M2Map: "소형 (M2)", Mart: "대형 (Mart)" }[v] || v)],
+  ["match", "경기 방식", v => ({ Normal: "일반 경기", Tag: "술래잡기" }[v] || v)],
+  ["test", "테스트 모드", v => ({ Normal: "일반", ThiefOnly: "도둑 단독", GuardOnly: "수위 단독" }[v] || v)],
+  ["round_s", "경기 시간", v => fmtTime(Number(v))],
+  ["target", "개인 목표 점수", v => v],
+  ["start_wait_s", "수위 시작 대기", v => v + "초"],
+  ["items", "아이템 양 배율", v => Number(v) + "×"],
+  ["refill_s", "아이템 보충 주기", v => v + "초"],
+  ["capture_penalty", "검거 시 점수 차감", v => v + "%"],
+  ["protection_s", "탈출 후 보호 시간", v => v + "초"],
+  ["puzzle", "퍼즐 난이도", v => ({ Easy: "쉬움", Mixed: "혼합", Hard: "어려움" }[v] || v)],
+  ["vision_penalty", "시야 감점", v => v === "1" ? "켬" : "끔"],
+  ["cooldown", "수위 능력 쿨타임 배율", v => Number(v) + "×"],
+];
+function parseSettings(detail) {
+  const at = detail.indexOf("name=");
+  const values = { name: at >= 0 ? detail.slice(at + 5) : "" };
+  for (const [, key, value] of (at >= 0 ? detail.slice(0, at) : detail).matchAll(/(\w+)=(\S+)/g)) values[key] = value;
+  return values;
+}
+// The settings in force at the current time: the last ones written before it (or the first, before any were).
+function renderSettings() {
+  const rows = state.rows.filter(r => r.event === "room-settings");
+  let row = rows[0] || null;
+  for (const r of rows) { if (r.t > state.t) break; row = r; }
+  if (row === state.settingsRow && $("settings").dataset.ready) return;
+  state.settingsRow = row; $("settings").dataset.ready = "1";
+  $("settingsWhen").textContent = row ? `(${fmtTime(row.t - state.tMin)} 기록${rows.length > 1 ? ` · ${rows.length}회` : ""})` : "";
+  if (!row) { $("settings").innerHTML = `<tr><td class="muted">이 CSV에는 방 설정 기록이 없습니다(이전 빌드).</td></tr>`; return; }
+  const values = parseSettings(row.detail);
+  $("settings").innerHTML = SETTING_ROWS.filter(([key]) => values[key] !== undefined).map(([key, label, show]) => {
+    const changed = SETTING_DEFAULTS[key] !== undefined && values[key] !== SETTING_DEFAULTS[key];
+    return `<tr class="${changed ? "changed" : ""}" title="${changed ? "기본값과 다름" : ""}"><td>${label}</td><td>${esc(show(values[key]))}</td></tr>`;
+  }).join("");
+}
+
+function drawPath(ctx, view, p, from) {
+  const alpha = playerAlpha(p.id);
+  if (!alpha) return;
+  const strokes = { floor: new Path2D(), stairs: new Path2D(), unknown: new Path2D() };
+  // In the all-floors view the selected player's walking is coloured by floor (as in the timeline strip), so routes on
+  // different floors over the same spot stay apart.
+  const byFloor = state.floor === "all" && p.id === state.selected && state.map ? new Map() : null;
+  const warps = [];
+  const samples = p.samples;
+  for (let i = 0; i < samples.length; i++) {
+    const b = samples[i];
+    if (b.t > state.t) break;
+    if (b.t < from) continue;
+    if (onView(b)) {
+      const [x, y] = view.toScreen(b.x, b.z);
+      state.hits.push({ x, y, row: b, player: p, kind: "sample" });
+    }
+    const a = samples[i - 1];
+    if (!a || a.t < from || b.t - a.t > GAP_SECONDS) continue;
+    if (b.warp) { warps.push([a, b]); continue; }
+    if (!segmentVisible(a, b)) continue;
+    const style = segmentStyle(a, b);
+    let path = strokes[style];
+    if (byFloor && style === "floor") {
+      if (!byFloor.has(a.floorId)) byFloor.set(a.floorId, new Path2D());
+      path = byFloor.get(a.floorId);
+    }
+    const [ax, ay] = view.toScreen(a.x, a.z), [bx, by] = view.toScreen(b.x, b.z);
+    path.moveTo(ax, ay); path.lineTo(bx, by);
+  }
+  ctx.save();
+  ctx.lineCap = "round"; ctx.strokeStyle = p.color;
+  const base = p.id === state.selected ? 3 : 2;
+  ctx.globalAlpha = .8 * alpha; ctx.lineWidth = base; ctx.setLineDash([]); ctx.stroke(strokes.floor);
+  for (const [floor, path] of byFloor || []) { ctx.strokeStyle = FLOOR_COLORS[floor] || p.color; ctx.stroke(path); }
+  ctx.strokeStyle = p.color;
+  ctx.globalAlpha = .85 * alpha; ctx.lineWidth = base; ctx.setLineDash([7, 5]); ctx.stroke(strokes.stairs);
+  ctx.globalAlpha = .5 * alpha; ctx.lineWidth = base - .5; ctx.setLineDash([1.5, 4]); ctx.stroke(strokes.unknown);
+  ctx.restore();
+  for (const [a, b] of warps) drawWarp(ctx, view, p, a, b, alpha);
+}
+
+// A teleport: a thin dashed arrow when both ends are on the floor shown, otherwise only ◎ at whichever end is shown,
+// labelled with the floor at the other end.
+function drawWarp(ctx, view, p, a, b, alpha) {
+  const aOn = onView(a), bOn = onView(b);
+  const [ax, ay] = view.toScreen(a.x, a.z), [bx, by] = view.toScreen(b.x, b.z);
+  const same = state.floor === "all" ? shared(a, b).length > 0 : aOn && bOn;
+  ctx.save();
+  ctx.globalAlpha = alpha; ctx.strokeStyle = p.color; ctx.fillStyle = p.color; ctx.lineWidth = 1.5;
+  if (same) {
+    ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]);
+    const angle = Math.atan2(by - ay, bx - ax);
+    ctx.beginPath(); ctx.moveTo(bx - Math.cos(angle) * 8, by - Math.sin(angle) * 8);
+    ctx.lineTo(bx - Math.cos(angle - .45) * 16, by - Math.sin(angle - .45) * 16);
+    ctx.lineTo(bx - Math.cos(angle + .45) * 16, by - Math.sin(angle + .45) * 16); ctx.closePath(); ctx.fill();
+  }
+  const ring = (x, y, label) => {
+    ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fill();
+    if (label) labelText(ctx, label, x - 9, y + 4, 11, true);
+  };
+  const where = r => r.fstate === "floor" ? r.floorId : r.fstate === "stairs" ? "계단" : "미분류";
+  if (aOn) ring(ax, ay, same ? "" : `⇢ ${where(b)}`);
+  if (bOn) ring(bx, by, same ? "" : `${where(a)} ⇢`);
+  ctx.restore();
+}
+
+function drawEvents(ctx, view, from) {
+  for (const r of eventRows()) {
+    if (r.t > state.t || r.t < from || r.x === null || !onView(r) || !state.enabledGroups.has(groupOf(r.event))) continue;
+    const alpha = r.player === null ? 1 : playerAlpha(r.player);
+    if (!alpha) continue;
+    const g = EVENT_GROUPS[groupOf(r.event)];
+    const [x, y] = view.toScreen(r.x, r.z);
+    ctx.globalAlpha = alpha;
+    marker(ctx, x, y, g);
+    if (g.key) {
+      // Key events carry a label, and pulse for a few seconds after they happen during playback.
+      const age = state.t - r.t;
+      if (age < 3) { ctx.strokeStyle = g.color; ctx.lineWidth = 2; ctx.globalAlpha = alpha * (1 - age / 3); ctx.beginPath(); ctx.arc(x, y, 10 + age * 8, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = alpha; }
+      labelText(ctx, `${g.label}${r.player !== null ? " P" + r.player : ""} ${fmtTime(r.t - state.tMin)}`, x + 9, y + 14, 11);
+    }
+    ctx.globalAlpha = 1;
+    state.hits.push({ x, y, row: r, player: r.player !== null ? state.players.get(r.player) : null, kind: "event", bonus: 3 });
+  }
+}
+
+// Current position with facing. Players on another floor show as a faint ring labelled with their floor.
+function drawCurrent(ctx, view, p) {
+  const s = sampleAt(p, state.t);
+  const alpha = playerAlpha(p.id);
+  if (!s || !alpha) return;
+  const [x, y] = view.toScreen(s.x, s.z);
+  const elsewhere = !onView(s);
+  const where = s.fstate === "floor" ? s.floorId : s.fstate === "stairs" ? "계단" : "미분류";
+  ctx.save();
+  if (elsewhere) {
+    ctx.globalAlpha = .45 * alpha; ctx.strokeStyle = p.color; ctx.lineWidth = 2; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    labelText(ctx, `P${p.id} (${where})`, x + 9, y - 6, 11);
+    ctx.restore();
+    return;
+  }
+  ctx.globalAlpha = alpha;
+  const yaw = (s.yaw ?? 0) * Math.PI / 180;
+  const big = p.id === state.selected;
+  ctx.strokeStyle = p.color; ctx.lineWidth = 2; ctx.beginPath();
+  ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(yaw) * (big ? 18 : 14), y - Math.cos(yaw) * (big ? 18 : 14)); ctx.stroke();
+  ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(x, y, s.custody ? 5 : big ? 9 : 7, 0, Math.PI * 2); ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = css("--panel"); ctx.stroke();
+  if (s.fstate === "stairs") { ctx.strokeStyle = STAIRS_COLOR; ctx.setLineDash([3, 2]); ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+  const label = `P${p.id}${s.role && s.role !== "Unselected" ? " " + roleKo(s.role) : ""}${s.custody ? " (수감)" : ""}${s.boosting ? " 대쉬" : ""}` +
+    (state.floor === "all" || s.fstate !== "floor" ? ` · ${where}` : "");
+  labelText(ctx, label, x + 10, y - 8, 12);
+  ctx.restore();
+  state.hits.push({ x, y, row: s, player: p, kind: "current", bonus: 4 });
+}
+
+// Labels sit right of their point (left when align is "left-of" or the canvas edge is near).
+function labelText(ctx, text, x, y, size, leftOf = false) {
+  ctx.font = `600 ${size}px system-ui, "Malgun Gothic", sans-serif`;
+  const width = ctx.measureText(text).width;
+  if (leftOf || x + width > ctx.canvas.clientWidth - 4) x = Math.max(4, x - width - (leftOf ? 0 : 20));
+  ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.65)"; ctx.setLineDash([]);
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = "#fff"; ctx.fillText(text, x, y);
+}
+
+function drawGrid(ctx, view, w, h) {
+  ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1;
+  const step = view.scale > 12 ? 5 : 10;
+  ctx.fillStyle = css("--muted"); ctx.font = "10px system-ui, sans-serif";
+  for (let x = Math.ceil(view.minX / step) * step; x <= view.maxX; x += step) {
+    const [sx] = view.toScreen(x, 0); ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, h); ctx.stroke();
+    ctx.fillText(x, sx + 2, h - 4);
+  }
+  for (let z = Math.ceil(view.minZ / step) * step; z <= view.maxZ; z += step) {
+    const [, sz] = view.toScreen(0, z); ctx.beginPath(); ctx.moveTo(0, sz); ctx.lineTo(w, sz); ctx.stroke();
+    ctx.fillText(z, 2, sz - 2);
+  }
+}
+
+function drawHeat(ctx, view) {
+  const cell = 1.5, counts = new Map();
+  let max = 0;
+  for (const p of state.players.values()) {
+    if (!playerAlpha(p.id)) continue;
+    for (const s of p.samples) {
+      if (s.t > state.t || !onView(s)) continue;
+      const key = `${Math.floor(s.x / cell)},${Math.floor(s.z / cell)}`;
+      const n = (counts.get(key) || 0) + 1; counts.set(key, n); max = Math.max(max, n);
+    }
+  }
+  for (const [key, n] of counts) {
+    const [cx, cz] = key.split(",").map(Number);
+    const [x0, y0] = view.toScreen(cx * cell, (cz + 1) * cell);
+    const [x1, y1] = view.toScreen((cx + 1) * cell, cz * cell);
+    ctx.fillStyle = `rgba(217, 69, 69, ${0.08 + 0.62 * Math.sqrt(n / max)})`;
+    ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  }
+}
+
+function marker(ctx, x, y, g) {
+  ctx.fillStyle = g.color; ctx.strokeStyle = g.color; ctx.lineWidth = 2.5; ctx.setLineDash([]);
+  ctx.beginPath();
+  switch (g.shape) {
+    case "x": ctx.moveTo(x - 7, y - 7); ctx.lineTo(x + 7, y + 7); ctx.moveTo(x + 7, y - 7); ctx.lineTo(x - 7, y + 7); ctx.stroke(); return;
+    case "ring": ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.stroke(); return;
+    case "diamond": ctx.moveTo(x, y - 8); ctx.lineTo(x + 8, y); ctx.lineTo(x, y + 8); ctx.lineTo(x - 8, y); ctx.closePath(); ctx.fill(); return;
+    case "star":
+      for (let i = 0; i < 10; i++) { const r = i % 2 ? 4 : 9, a = -Math.PI / 2 + i * Math.PI / 5; ctx[i ? "lineTo" : "moveTo"](x + Math.cos(a) * r, y + Math.sin(a) * r); }
+      ctx.closePath(); ctx.fill(); return;
+    case "tri": ctx.moveTo(x, y - 6); ctx.lineTo(x + 6, y + 5); ctx.lineTo(x - 6, y + 5); ctx.closePath(); ctx.fill(); return;
+    case "square": ctx.rect(x - 4, y - 4, 8, 8); ctx.fill(); return;
+    case "dot-small": ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill(); return;
+    case "none": return;
+    default: ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function drawTimeline() {
+  const { ctx, w, h } = fitCanvas(timeline);
+  ctx.clearRect(0, 0, w, h);
+  const span = state.tMax - state.tMin;
+  const xOf = t => 8 + (t - state.tMin) / span * (w - 16);
+  const top = 4, strip = 12, eventsBottom = h - strip - 8;
+  ctx.fillStyle = css("--grid"); ctx.fillRect(8, (top + eventsBottom) / 2 - 2, w - 16, 4);
+  for (const r of eventRows()) {
+    if (!state.enabledGroups.has(groupOf(r.event)) || soloHides(r)) continue;
+    const g = EVENT_GROUPS[groupOf(r.event)];
+    ctx.globalAlpha = r.player === null ? 1 : Math.max(.25, playerAlpha(r.player));
+    ctx.fillStyle = g.color;
+    const tall = g.key || r.event.startsWith("round");
+    const mid = (top + eventsBottom) / 2;
+    ctx.fillRect(xOf(r.t) - (g.key ? 1.5 : 1), tall ? top : mid - 9, g.key ? 3 : 2, tall ? eventsBottom - top : 18);
+  }
+  ctx.globalAlpha = 1;
+  // The selected player's floor over time; teleports as ticks.
+  const p = selectedPlayer();
+  const y0 = h - strip - 2;
+  if (p) {
+    for (let i = 1; i < p.samples.length; i++) {
+      const a = p.samples[i - 1], b = p.samples[i];
+      if (b.t - a.t > GAP_SECONDS) continue;
+      ctx.fillStyle = a.fstate === "floor" ? FLOOR_COLORS[a.floorId] || "#5f6b7d" : a.fstate === "stairs" ? STAIRS_COLOR : css("--grid");
+      ctx.fillRect(xOf(a.t), y0, Math.max(1, xOf(b.t) - xOf(a.t)), strip);
+      if (b.warp) { ctx.fillStyle = css("--ink"); ctx.fillRect(xOf(b.t) - 1, y0 - 3, 2, strip + 6); }
+    }
+    ctx.font = "600 10px system-ui, sans-serif"; ctx.fillStyle = css("--muted");
+    ctx.fillText(`P${p.id} 층`, 10, y0 - 3);
+  } else {
+    ctx.font = "10px system-ui, sans-serif"; ctx.fillStyle = css("--muted");
+    ctx.fillText("플레이어를 고르면 층 이동 띠가 여기에 보입니다", 10, y0 + 9);
+  }
+  ctx.fillStyle = css("--ink"); ctx.fillRect(xOf(state.t) - 1.5, 0, 3, h);
+}
+
+// ---------- interaction ----------
+function sampleAt(p, t) {
+  let lo = 0, hi = p.samples.length - 1, found = null;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (p.samples[mid].t <= t) { found = p.samples[mid]; lo = mid + 1; } else hi = mid - 1; }
+  return found;
+}
+
+function setTime(t) {
+  state.t = Math.min(state.tMax, Math.max(state.tMin, t));
+  $("time").value = state.t;
+  draw();
+}
+
+function tick(now) {
+  if (!state.playing) return;
+  const dt = state.lastFrame ? (now - state.lastFrame) / 1000 : 0;
+  state.lastFrame = now;
+  const next = state.t + dt * Number($("speed").value);
+  if (next >= state.tMax) { setTime(state.tMax); togglePlay(false); return; }
+  setTime(next);
+  requestAnimationFrame(tick);
+}
+
+function togglePlay(on = !state.playing) {
+  state.playing = on;
+  $("play").textContent = on ? "일시정지" : "재생";
+  if (on) { if (state.t >= state.tMax) state.t = state.tMin; state.lastFrame = 0; requestAnimationFrame(tick); }
+}
+
+function selectPlayer(id) {
+  state.selected = id === "" || id === null ? null : id;
+  $("follow").disabled = state.selected === null;
+  renderPlayers(); renderEventList(); draw();
+}
+
+function nearestHit(mx, my) {
+  let best = null, bestD = 10;
+  for (const hit of state.hits) {
+    const d = Math.hypot(hit.x - mx, hit.y - my) - (hit.bonus || 0);
+    if (d < bestD) { bestD = d; best = hit; }
+  }
+  return best;
+}
+
+// Player, time, floor, height and event of a clicked point.
+function describe(hit) {
+  const r = hit.row, p = hit.player;
+  const role = r.role && r.role !== "Unselected" ? " · " + roleKo(r.role) : "";
+  const title = p ? `<span class="sw" style="background:${p.color}"></span> <b>P${esc(p.id)}</b>${esc(role)}` : "<b>(플레이어 없음)</b>";
+  const round = r.phase && r.phase !== "Lobby" && r.phase !== "None" ? ` · 라운드 ${fmtTime(r.rt)}` : "";
+  const ev = r.kind === "event" ? `${esc(r.event)} <span class="muted">${esc(shortDetail(r.detail))}</span>`
+    : nearbyEvent(r, p) || '<span class="muted">-</span>';
+  const move = r.warp ? `<tr><td class="muted">이동</td><td>텔레포트로 도착${r.warpEst ? " (거리로 추정)" : ""}</td></tr>` : "";
+  return `${title}${hit.kind === "current" ? ' <span class="muted">(현재 위치)</span>' : ""}<table>
+    <tr><td class="muted">시간</td><td>${fmtTime(r.t - state.tMin)}${round}</td></tr>
+    <tr><td class="muted">층</td><td>${esc(floorText(r))}</td></tr>
+    <tr><td class="muted">Y</td><td>${r.y !== null ? r.y.toFixed(2) + " m" : "-"} <span class="muted">(x ${r.x?.toFixed(1)}, z ${r.z?.toFixed(1)}, 방 ${r.room ?? "-"})</span></td></tr>
+    <tr><td class="muted">이벤트</td><td>${ev}</td></tr>${move}</table>
+    <div class="actions"><button data-act="seek">이 시점으로</button>${p ? `<button data-act="select">P${esc(p.id)} 따라가기</button>` : ""}<button data-act="close">닫기</button></div>`;
+}
+
+// An event of the same player within a second of a sample, so clicking the route near a capture names it.
+function nearbyEvent(r, p) {
+  if (!p) return "";
+  const found = eventRows().find(e => e.player === p.id && Math.abs(e.t - r.t) <= 1 && e.event);
+  return found ? `${esc(found.event)} <span class="muted">(${(found.t - r.t >= 0 ? "+" : "") + (found.t - r.t).toFixed(1)}초)</span>` : "";
+}
+
+function placeTip(hit, pinned) {
+  const tip = $("tip");
+  const rect = map.getBoundingClientRect();
+  tip.innerHTML = describe(hit);
+  tip.classList.toggle("pinned", pinned);
+  tip.style.display = "block";
+  const [x, y] = pinned && state.view ? state.view.toScreen(hit.row.x, hit.row.z) : [hit.x, hit.y];
+  tip.style.left = Math.max(4, Math.min(x + 12, rect.width - 280)) + "px";
+  tip.style.top = Math.max(4, Math.min(y + 12, rect.height - tip.offsetHeight - 4)) + "px";
+  tip.hit = hit;
+}
+function hideTip() { const tip = $("tip"); tip.style.display = "none"; tip.classList.remove("pinned"); }
+
+map.addEventListener("mousemove", event => {
+  if (!state.view || state.pinned) return;
+  const rect = map.getBoundingClientRect();
+  const hit = nearestHit(event.clientX - rect.left, event.clientY - rect.top);
+  if (!hit || hit.kind === "sample") { hideTip(); return; } // routes on hover would flicker; click them instead
+  placeTip(hit, false);
+});
+map.addEventListener("mouseleave", () => { if (!state.pinned) hideTip(); });
+map.addEventListener("click", event => {
+  const rect = map.getBoundingClientRect();
+  const hit = nearestHit(event.clientX - rect.left, event.clientY - rect.top);
+  state.pinned = hit;
+  if (hit) placeTip(hit, true); else hideTip();
+});
+$("tip").addEventListener("click", event => {
+  const act = event.target.dataset?.act;
+  const hit = $("tip").hit;
+  if (!act || !hit) return;
+  state.pinned = null; hideTip();
+  if (act === "seek") setTime(hit.row.t);
+  if (act === "select" && hit.player) { $("follow").checked = true; selectPlayer(hit.player.id); setTime(hit.row.t); }
+});
+timeline.addEventListener("click", event => {
+  const rect = timeline.getBoundingClientRect();
+  setTime(state.tMin + (event.clientX - rect.left - 8) / (rect.width - 16) * (state.tMax - state.tMin));
+});
+$("time").addEventListener("input", event => setTime(Number(event.target.value)));
+$("play").addEventListener("click", () => togglePlay());
+for (const id of ["showPaths", "showTrail", "showHeat", "showEvents", "follow", "zoom", "autoFloor"]) $(id).addEventListener("change", draw);
+$("floorSeg").addEventListener("click", event => {
+  const floor = event.target.dataset?.floor;
+  if (!floor) return;
+  // Choosing a floor by hand stops the automatic switching, which would otherwise jump straight back.
+  if ($("autoFloor").checked && state.selected !== null) $("autoFloor").checked = false;
+  setFloor(floor); draw();
+});
+$("focusPlayer").addEventListener("change", event => selectPlayer(event.target.value));
+$("focusMode").addEventListener("change", () => { renderEventList(); draw(); });
+$("players").addEventListener("click", event => {
+  const tr = event.target.closest("tr[data-player]");
+  if (tr) selectPlayer(tr.dataset.player === state.selected ? null : tr.dataset.player);
+});
+$("mapSelect").addEventListener("change", () => { applyMap(); renderEventList(); renderLegend(); draw(); });
+$("mapSelect").insertAdjacentHTML("beforeend",
+  TRACE_MAPS.map(m => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join(""));
+$("files").addEventListener("change", event => loadFiles(event.target.files));
+$("session").addEventListener("change", event => chooseSession(event.target.value));
+$("round").addEventListener("change", event => {
+  const session = (state.groups||[]).find(s => s.name === $("session").value);
+  if (session) chooseRound(session, event.target.value);
+});
+$("eventFilter").addEventListener("change", event => {
+  const key = event.target.dataset.group;
+  if (!key) return;
+  if (event.target.checked) state.enabledGroups.add(key); else state.enabledGroups.delete(key);
+  renderEventList(); draw();
+});
+$("events").addEventListener("click", event => {
+  const tr = event.target.closest("tr[data-t]");
+  if (tr) setTime(Number(tr.dataset.t));
+});
+document.addEventListener("keydown", event => {
+  // Form controls keep their own keys (Space on a button clicks it, arrows move the slider).
+  if (!state.rows.length || event.target.closest("input, select, button, textarea") || event.ctrlKey || event.metaKey) return;
+  if (event.key === " ") { event.preventDefault(); togglePlay(); }
+  else if (event.key === "ArrowRight") setTime(state.t + 5);
+  else if (event.key === "ArrowLeft") setTime(state.t - 5);
+  else if (event.key === "Escape") { state.pinned = null; hideTip(); }
+});
+$("follow").disabled = true;
+// ---------- Drive (when served by the Apps Script web app, Tools/TraceUpload) ----------
+const driveAvailable = typeof google === "object" && google.script && google.script.run;
+let driveFiles = [];
+const callDrive = (fn, ...args) => new Promise((resolve, reject) =>
+  google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](...args));
+
+async function refreshDrive(loadNewest) {
+  setStatus("드라이브 목록을 불러오는 중…");
+  try {
+    driveFiles = await callDrive("listTraces", window.TRACE_VIEW_KEY);
+  } catch (error) {
+    setStatus("드라이브 목록을 못 불러왔습니다: " + (error && error.message || error), true);
+    return;
+  }
+  renderDriveOptions();
+  setStatus(`드라이브에 트레이스 ${driveFiles.length}개`);
+  if (loadNewest && document.getElementById("driveList").value) await loadFromDrive([document.getElementById("driveList").value]);
+}
+
+function renderDriveOptions() {
+  const picker=document.getElementById('driveList');picker.replaceChildren();
+  for(const file of driveFiles.filter(f=>window.TraceModel.matches(f.metadata||{},traceFilters()))) {
+    const option=document.createElement('option');option.value=file.id;option.textContent=(file.session_id||file.name)+' / round '+(file.round||'?')+' | '+window.TraceModel.label(file.metadata||{});picker.append(option);
+  }
+}
+for(const id of ['filterMap','filterMode','filterPlayers','filterTag','filterBuild']) document.getElementById(id).addEventListener('input',()=>refreshSessionPicker(document.getElementById('session').value));
+
+async function loadFromDrive(ids) {
+  ids = ids.filter(Boolean);
+  if (!ids.length) return;
+  setStatus(`드라이브에서 ${ids.length}개 불러오는 중…`);
+  try {
+    const texts = [];
+    for (const id of ids) texts.push(await callDrive("readTrace", window.TRACE_VIEW_KEY, id));
+    addTraces(texts);
+  } catch (error) {
+    setStatus("드라이브에서 못 읽었습니다: " + (error && error.message || error), true);
+  }
+}
+
+if (driveAvailable) {
+  document.getElementById("driveBox").classList.remove("hidden");
+  document.getElementById("drop").textContent = "드라이브의 가장 최근 트레이스를 불러오는 중입니다. 위 목록에서 다른 세션을 고를 수도 있습니다.";
+  document.getElementById("driveRefresh").addEventListener("click", () => refreshDrive(false));
+  document.getElementById("driveLoad").addEventListener("click", () => loadFromDrive([document.getElementById("driveList").value]));
+  document.getElementById("driveLatest").addEventListener("click", () => loadFromDrive(driveFiles.filter(f=>window.TraceModel.matches(f.metadata||{},traceFilters())).slice(0, 5).map(f => f.id)));
+  refreshDrive(true);
+} else {
+  // 포트폴리오 공개판: 파일 없이 열어도 바로 볼 수 있게 예시 데이터를 먼저 띄운다.
+  setTimeout(() => $("sample").click(), 0);
+}
+
+$("sample").addEventListener("click", () => {
+  const name = "예시-trace.csv";
+  state.sessions = state.sessions.filter(s => s.name !== name);
+  state.sessions.push({ name, metadata:{mode:"unknown",map_id:"unknown"}, rows: toRecords(sampleCsv()), sample: true });
+  refreshSessionPicker(name);
+});
+const drop = document.body;
+drop.addEventListener("dragover", event => { event.preventDefault(); $("drop").classList.add("over"); });
+drop.addEventListener("dragleave", () => $("drop").classList.remove("over"));
+drop.addEventListener("drop", event => {
+  event.preventDefault(); $("drop").classList.remove("over");
+  loadFiles([...event.dataTransfer.files].filter(f => f.name.toLowerCase().endsWith(".csv")));
+});
+window.addEventListener("resize", () => { if (state.rows.length) draw(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (state.rows.length) draw(); });
+
+// ---------- helpers ----------
+function fmtTime(seconds) {
+  const s = Math.max(0, Math.round(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+function roundClock() {
+  let row = null;
+  for (const r of state.rows) { if (r.t > state.t) break; row = r; }
+  return row && row.phase !== "Lobby" && row.phase !== "None" ? `  ·  라운드 ${fmtTime(row.rt)} (${phaseKo(row.phase)})` : "";
+}
+const roleKo = role => ({ Guard: "수위", Thief: "도둑", Spectator: "관전" }[role] || role);
+const phaseKo = phase => ({ Playing: "진행", Paused: "일시정지", Result: "결과", Lobby: "로비" }[phase] || phase);
+function shortDetail(detail) {
+  return detail.replace(/\b(owner|client|guard)=\d+\s*/g, "").replace(/\bat=[^ ]+\s*/, "").slice(0, 60);
+}
+function esc(value) { return String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function setStatus(html, error = false, raw = false) {
+  const el = $("status");
+  el.innerHTML = raw ? html : esc(html);
+  el.style.color = error ? "var(--bad)" : "";
+}
+
+// Made-up example in the current format: one guard and two thieves on M1 for ninety seconds, using the stairs between
+// B1, 1F and 2F, with one capture (teleport to prison) and escape, so the page can be tried without a file.
+function sampleCsv() {
+  const lines = ["session_t,round_t,round,phase,kind,player,role,x,y,z,yaw,room,crouched,boosting,custody,score,event,detail,map,floor,floor_state,warp"];
+  const m1 = TRACE_MAPS.find(m => m.id === "main");
+  const row = (t, kind, w, ev = "", detail = "", warp = 0) => {
+    const c = classifyHeight(m1, w.x, w.y, w.z);
+    lines.push([t.toFixed(2), t.toFixed(2), 1, t >= 90 ? "Result" : "Playing", kind, w.p, w.role, w.x.toFixed(2), w.y.toFixed(2), w.z.toFixed(2),
+      Math.round(90 - w.heading), 10 + Math.floor(w.x / 15), 0, 0, w.custody ? 1 : 0, w.score, ev, detail,
+      m1 ? "main" : "", c.floor, c.state, kind === "pos" ? warp : ""].join(","));
+  };
+  // Floors by x: B1 in the west, stairs, 1F in the middle, stairs, 2F in the east.
+  const heightAt = x => x < 18 ? -3.9 : x < 24 ? -3.9 + (x - 18) / 6 * 4 : x < 52 ? 0.1 : x < 58 ? 0.1 + (x - 52) / 6 * 4 : 4.1;
+  let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const walkers = [
+    { p: 0, role: "Guard", x: 66, z: 24, heading: 180, score: 0 },
+    { p: 1, role: "Thief", x: 30, z: 20, heading: 0, score: 0 },
+    { p: 2, role: "Thief", x: 12, z: 18, heading: 10, score: 0 },
+  ];
+  lines.push("0.00,0.00,1,Playing,event,,,,,,,,,,,,round-started,,,,,");
+  lines.push("0.00,0.00,1,Playing,event,,,,,,,,,,,,room-settings,map=Main capacity=3 match=Normal test=Normal round_s=90 target=3000 start_wait_s=15 items=1.00 refill_s=60 capture_penalty=50 protection_s=3 puzzle=Mixed vision_penalty=1 cooldown=1.00 name=예시 방,,,,");
+  const prison = { x: 84, z: 6 };
+  let warpNext = new Set();
+  for (let i = 0; i <= 180; i++) {
+    const t = i * 0.5;
+    for (const w of walkers) {
+      if (!w.custody) {
+        w.heading += (rand() - 0.5) * 40;
+        const speed = w.role === "Guard" ? 2.75 : 2.5;
+        w.x = Math.min(86, Math.max(4, w.x + Math.cos(w.heading * Math.PI / 180) * speed * 0.5));
+        w.z = Math.min(34, Math.max(2, w.z + Math.sin(w.heading * Math.PI / 180) * speed * 0.5));
+        if (w.x <= 4 || w.x >= 86) w.heading = 180 - w.heading;
+      }
+      w.y = heightAt(w.x);
+      row(t, "pos", w, "", "", warpNext.has(w.p) ? 1 : 0);
+      warpNext.delete(w.p);
+      if (w.role === "Thief" && !w.custody && rand() < 0.06) { w.score += 100; row(t, "event", w, "loot-collected", "score=" + w.score); }
+      if (w.role === "Thief" && rand() < 0.03) row(t, "event", w, "door-toggled", "door=" + Math.floor(rand() * 20) + " open=True");
+    }
+    const [guard, thief] = walkers;
+    if (t === 41) row(t, "event", guard, "capture-attempt", "attempt=1 guard=0");
+    if (t === 42) {
+      thief.score = Math.floor(thief.score / 2);
+      row(t, "event", thief, "thief-captured", "attempt=1 owner=1");
+      thief.custody = true; thief.x = prison.x; thief.z = prison.z; thief.y = heightAt(prison.x); warpNext.add(1);
+      row(t, "event", thief, "prison-warp", "owner=1");
+    }
+    if (t === 66) { thief.custody = false; thief.x = 60; thief.z = 20; thief.y = heightAt(60); warpNext.add(1); row(t, "event", thief, "thief-escaped", "owner=1"); }
+    if (t > 20 && t < 30 && i % 2 === 0) { const th = walkers[2]; th.score = Math.max(0, th.score - 10); row(t, "event", th, "vision-penalty", "owner=2 guard=0 points=10 score=" + th.score); }
+  }
+  lines.push("90.00,90.00,1,Result,event,,,,,,,,,,,,round-finished,winner=Guard,,,,");
+  return lines.join("\n");
+}
+</script>
+</body>
+</html>

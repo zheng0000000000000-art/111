@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HIGH NOON 전투 프로토타입</title>
+<style>
+:root{
+  --bg:#1c1410; --panel:#2a1f18; --panel2:#33261d; --line:#4a382b;
+  --ink:#f3e6d3; --mute:#b9a48b; --sand:#e2b86b; --red:#d9573b; --blue:#6fa8c7; --green:#8fbf6a;
+  --card:#f1e3c8; --cardink:#2b1d12;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:12px}
+header h1{margin:0;font-size:22px;letter-spacing:.08em;color:var(--sand)}
+header .sub{color:var(--mute);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--mute)}
+.chip b{color:var(--ink);font-weight:700}
+.chip.warn b{color:var(--red)}
+.field{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:720px){.field{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.box h2{margin:0 0 6px;font-size:17px}
+.box .role{font-size:12px;color:var(--mute);margin-bottom:8px}
+.meter{position:relative;height:18px;background:#120c09;border-radius:6px;overflow:hidden;margin:6px 0}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--red);transition:width .25s}
+.meter.fat i{background:var(--blue)}
+.meter span{position:relative;display:block;text-align:center;font-size:12px;line-height:18px;font-weight:700}
+.lbl{font-size:12px;color:var(--mute);display:flex;justify-content:space-between}
+.intent{margin-top:10px;padding:10px;border-radius:8px;background:var(--panel2);border-left:4px solid var(--sand)}
+.intent.atk{border-color:var(--red)} .intent.def{border-color:var(--blue)} .intent.multi{border-color:#e07bd0}
+.intent .t{font-size:12px;color:var(--mute)}
+.intent .n{font-weight:700;font-size:16px;margin:2px 0}
+.intent .d{font-size:13px;color:var(--mute)}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.st{font-size:12px;padding:2px 8px;border-radius:6px;background:#120c09;color:var(--mute)}
+.st.bad{color:#f19a83} .st.good{color:#a9d98a}
+.ammo{display:flex;gap:5px;margin:8px 0;align-items:center}
+.ammo i{width:14px;height:22px;border-radius:7px 7px 3px 3px;background:var(--sand);display:inline-block}
+.ammo i.off{background:#3a2b20}
+.piles{font-size:12px;color:var(--mute);margin-top:6px}
+.handwrap{margin-top:14px}
+.handhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.handhead .hint{font-size:13px;color:var(--mute)}
+.btn{background:var(--sand);color:#24170d;border:0;border-radius:8px;padding:10px 18px;font-weight:800}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.hand{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;min-height:200px}
+.card{flex:0 0 150px;min-height:190px;background:var(--card);color:var(--cardink);border-radius:10px;border:2px solid #c9a978;padding:10px;text-align:left;display:flex;flex-direction:column;gap:4px;position:relative;transition:transform .12s}
+.card:hover:not(:disabled){transform:translateY(-4px)}
+.card:disabled{opacity:.5;cursor:default}
+.card .cost{position:absolute;top:-8px;left:-8px;width:28px;height:28px;border-radius:50%;background:#2b1d12;color:var(--sand);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid var(--sand)}
+.card .nm{font-weight:800;font-size:15px;margin-left:16px}
+.card .tg{font-size:11px;color:#7a5c3e}
+.card .fx{font-size:12px;line-height:1.4;flex:1}
+.card .pv{font-size:12px;font-weight:700;background:#e5d2ad;border-radius:6px;padding:3px 6px}
+.card.dodge{border-color:#6fa8c7;background:#dfe8ea}
+.card.token{border-style:dashed;background:#efe6d6}
+.card.power{border-color:#b98ad1}
+.card .kw{font-size:11px;font-weight:700;color:#8a3b23}
+.log{margin-top:12px;max-height:180px;overflow:auto;font-size:13px;color:var(--mute);background:#120c09;border-radius:8px;padding:8px 12px}
+.log p{margin:2px 0}
+.log p.hit{color:#f19a83} .log p.me{color:var(--ink)} .log p.sys{color:var(--sand)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal .in{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;max-width:720px;width:100%;max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 6px;color:var(--sand)}
+.modal p{color:var(--mute);margin:0 0 12px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:620px){.pick{grid-template-columns:1fr}}
+.wpn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:left;color:var(--ink)}
+.wpn:hover{border-color:var(--sand)}
+.wpn b{font-size:18px;color:var(--sand)} .wpn small{display:block;color:var(--mute);margin-top:6px;line-height:1.5}
+details{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--mute)}
+details summary{cursor:pointer;color:var(--ink);font-weight:700}
+details li{margin:3px 0;line-height:1.5}
+.tmp{color:var(--sand);font-weight:700}
+.route{display:flex;gap:6px;align-items:center}
+.route i{width:10px;height:10px;border-radius:50%;background:#3a2b20;display:inline-block}
+.route i.done{background:var(--green)} .route i.now{background:var(--sand)}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>HIGH NOON</h1>
+  <span class="sub">전투 프로토타입 · 데이터 테이블 수치 그대로 · Act 1 「황량한 변두리」</span>
+</header>
+<div id="app"></div>
+<details>
+  <summary>이 프로토타입의 범위와 임시 규칙</summary>
+  <ul>
+    <li>카드, 덱, 적 능력치, 적 행동, 상태 이상, 레벨, 골드 수치는 데이터 테이블(CardMaster, DeckLists, EnemyMaster, EnemyAction, EnemyActionCandidate, StatusMaster, LevelTable, GoldTable)에서 가져왔다.</li>
+    <li>구조: 일반 적 2번 → 보스 「도굴꾼 대장 엉클」. 일반 적 뒤에는 보상 카드(R1, R2 등급)를 1장 고른다. 장비, 특수 탄환, 주점은 뺐다.</li>
+    <li>손패 5장, 탄환은 첫 턴 5개, 이후 4개. 쓰지 않은 탄환은 적 턴의 회피에 쓸 수 있고, 다음 턴에는 다시 채워진다.</li>
+    <li>골드 구간: 1–6턴 100%, 7–9턴 80%, 10–12턴 60%(압박 피해 1), 13–15턴 40%(2), 16턴부터 20%(3).</li>
+    <li><span class="tmp">임시</span> 구르기는 적의 공격 1회를 막는다. 막는 양은 최대 HP의 50%까지.</li>
+    <li><span class="tmp">임시</span> 압박 피해는 플레이어 턴 시작에 플레이어가 받는다.</li>
+    <li><span class="tmp">임시</span> 적 방어 행동: 「흙 뿌리기」는 다음 공격 1회의 피해를 50% 줄이고, 「엄폐」「재정비」「더러운 거래」는 다음 플레이어 턴 동안 받는 피해를 25% 줄인다.</li>
+    <li><span class="tmp">임시</span> 「공격력 강화 - 단기」는 다음 적 턴 피해 ×1.3, 「무덤 먼지」는 다음 턴 탄환 −1, 「화약선 긋기」 다음 행동은 「묻어둔 화약통」으로 정한다.</li>
+    <li><span class="tmp">임시</span> 적 행동은 후보 중 SelectWeight 비율로 고르고, 같은 행동을 연달아 고르지 않는다. 다단히트는 의도로 미리 보인다(전조).</li>
+    <li><span class="tmp">임시</span> 전투에서 이기면 레벨이 1 오르고 LevelTable의 공격력, 최대 HP를 따른다(늘어난 최대 HP만큼 회복).</li>
+  </ul>
+</details>
+</div>
+
+<script>
+// ===== 데이터 (HighNoon_데이터테이블) =====
+// [CardID, CardName, MainTag, SubTag1, Cost, AttackScale, FixedDamage, FatigueDamage, Draw, Discard, AmmoGain, EffectText]
+const CARD_ROWS = [
+["BASE-COM-001","구르기","Dodge","Null",1,0,0,0,0,0,0,"내 턴 종료 시 손패에 들고 있다가 적 턴 공격에 반응해 피해를 경감한다. 경감 한도는 최대 HP 50%."],
+["BASE-COM-002","상황 판단","Draw","Null",1,0,0,0,2,0,0,"카드 2장을 뽑는다."],
+["BASE-COM-003","패 정리","Draw","Null",1,0,0,0,2,1,0,"카드 2장을 뽑고, 1장을 버린다."],
+["BASE-COM-004","탄환 보급","Ammo","Null",0,0,0,0,0,0,1,"탄환 +1."],
+["BASE-REV-001","빠른 사격","Attack","Null",2,0.5,4,1,0,0,0,"피해를 준다. 탈진 피해 +1."],
+["BASE-REV-002","대비 사격","Attack","Null",2,0.5,3,1,0,0,0,"피해를 준다. 다음 플레이어 턴 시작 시 적 의도가 다단히트라면, 덱에서 회피 카드 1장을 찾아 손패에 넣는다."],
+["BASE-REV-003","속사 준비","Attack","Generation",2,0.5,2,1,0,0,0,"피해를 준다. 짧은 사격을 1장 생성한다."],
+["BASE-REV-004","견제 사격","Attack","Null",2,0.5,2,2,0,0,0,"피해를 준다. 탈진 피해 +2."],
+["BASE-REV-005","결투 자세","Power","Exhaust",3,0,0,0,0,0,0,"이번 전투 동안 리볼버 공격의 고정피해 +1. 이 효과는 전투 중 3회까지만 적용된다."],
+["BASE-RIF-001","견착 사격","Attack","Null",2,1,0,1,0,0,0,"피해를 준다. 탄환을 1개 더 쓸 수 있다. 그렇게 하면 계수 +0.5."],
+["BASE-RIF-002","정밀 사격","Attack","Null",3,2,0,1,0,0,0,"피해를 준다. 탄환을 1개 더 쓸 수 있다. 그렇게 하면 계수 +1.0."],
+["BASE-RIF-003","후퇴 조준","Draw","Generation",2,0,0,0,1,0,0,"카드 1장을 뽑고 엄폐 지점을 1장 생성한다."],
+["BASE-RIF-004","결정탄","Attack","Null",4,3.5,0,1,0,0,0,"피해를 준다. 탄환을 1개 더 쓸 수 있다. 그렇게 하면 계수 +1.0."],
+["BASE-RIF-005","사격 자세","Power","Exhaust",3,0,0,0,0,0,0,"이번 전투 동안 라이플 공격에 추가로 탄환을 쓴 첫 2회는 계수 +0.5."],
+["BASE-SHG-001","산탄 견제","Attack","Null",2,1,1,2,0,0,0,"피해를 준다. 탈진 피해 +2."],
+["BASE-SHG-002","무릎 꺾기","Attack","Null",3,0.5,2,4,1,0,0,"피해를 준다. 이 카드로 적이 탈진하면 카드 1장을 뽑는다."],
+["BASE-SHG-003","압박 사격","Attack","Null",2,0.5,1,2,0,0,0,"피해를 준다. 탈진 피해 +2."],
+["BASE-SHG-004","파열 사격","Attack","Null",3,2,1,1,0,0,0,"피해를 준다. 대상이 탈진 상태라면 이 카드는 한 번 더 발동한다."],
+["BASE-SHG-005","쌍열 장전","Power","Exhaust",3,0,0,0,0,0,0,"이번 전투 동안 샷건 공격으로 적을 탈진시킨 첫 2회는 수확을 1장 생성한다."],
+["R1-COM-02","위협 사격","Attack","Null",2,0.5,1,2,0,0,0,"피해를 준다. 탈진 피해 +2."],
+["R1-COM-03","빈틈 찌르기","Attack","Null",2,1,2,1,0,0,0,"피해를 준다. 지난 턴 회피를 사용했다면 고정피해 +3."],
+["R1-REV-01","손목 사격","Attack","Null",2,0.5,5,0,0,0,0,"피해를 준다."],
+["R1-REV-02","낮은 사격","Attack","Null",2,0.5,2,2,0,0,0,"피해를 준다. 탈진 피해 +2."],
+["R1-RIF-01","조심스러운 한 발","Attack","Null",2,2,0,1,0,0,0,"피해를 준다. 지난 턴 회피 카드를 사용하지 않았다면 계수 +0.5."],
+["R1-RIF-02","긴 호흡","Draw","Null",1,0,0,0,1,0,0,"카드 1장을 뽑는다. 손패의 비용 3 이상 공격 카드 1장의 비용 -1, 계수 +0.5."],
+["R1-SHG-01","거친 산탄","Attack","Null",2,1,0,3,0,0,0,"피해를 준다. 탈진 피해 +3."],
+["R1-SHG-02","다리 걸기","Attack","Null",2,0.5,2,2,0,0,1,"피해를 준다. 이 카드로 적이 탈진이 발동하면 탄환 +1."],
+["R2-COM-01","엄호 사격","Attack","Null",2,1,0,1,1,1,0,"피해를 준다. 카드 1장을 뽑고 1장을 버릴 수 있다."],
+["R2-COM-02","예비 동작","Draw","Generation",1,0,0,0,1,0,0,"카드 1장을 뽑는다. 준비를 1장 생성한다."],
+["R2-COM-03","제압탄","Attack","Null",3,1.5,0,3,0,0,0,"피해를 준다. 탈진 피해 +3."],
+["R2-REV-01","장전 속임수","Ammo","Generation",1,0,0,0,0,0,1,"탄환 +1. 헛방을 1장 생성한다."],
+["R2-REV-02","빠른 손놀림","Attack","Generation",2,0.5,2,1,0,0,0,"피해를 준다. 짧은 사격을 1장 생성한다."],
+["R2-RIF-01","거리 재기","Draw","Generation",1,0,0,0,1,0,0,"카드 1장을 뽑는다. 조준점을 1장 생성한다."],
+["R2-RIF-02","받침 사격","Attack","Null",3,2.5,0,1,0,0,0,"피해를 준다. 패에 회피 카드가 없을 때 비용 -1."],
+["R2-SHG-01","산탄 장전","Ammo","Generation",1,0,0,0,0,0,1,"탄환 +1. 압박을 1장 생성한다."],
+["R2-SHG-02","흔들기","Attack","Null",2,0.5,0,4,0,0,0,"피해를 준다. 탈진 피해 +4."],
+["TOK-COM-001","준비","Token","Ethereal",0,0,0,0,0,0,0,"이번 턴 다음 공격의 고정피해 +2."],
+["TOK-REV-001","짧은 사격","Token","Ethereal",0,0.5,1,0,0,0,0,"피해를 준다."],
+["TOK-REV-002","헛방","Token","Ethereal",0,0,0,0,1,1,0,"카드 1장을 뽑고 1장을 버린다."],
+["TOK-RIF-001","조준점","Token","Retain",0,0,0,0,0,0,0,"다음 라이플 공격의 계수 +0.5."],
+["TOK-RIF-002","엄폐 지점","Token","Retain",0,0,0,0,0,0,0,"다음 플레이어 턴 시작 시 적 의도가 다단히트라면, 덱에서 회피 카드 1장을 찾아 손패에 넣는다."],
+["TOK-SHG-001","수확","Token","Retain",0,0,0,0,0,0,0,"다음 공격의 계수 +1.0."],
+["TOK-SHG-002","압박","Token","Ethereal",0,0,0,1,0,0,0,"이번 턴 다음 샷건 공격의 탈진 피해 +1."],
+];
+const CARDS = {};
+for (const r of CARD_ROWS) CARDS[r[0]] = {id:r[0],name:r[1],tag:r[2],sub:r[3],cost:r[4],scale:r[5],fixed:r[6],fat:r[7],draw:r[8],disc:r[9],ammo:r[10],text:r[11],wpn:r[0].split("-")[1]};
+
+// DeckLists: 공용 6장 + 무기별 6장
+const COMMON6 = ["BASE-COM-001","BASE-COM-001","BASE-COM-001","BASE-COM-002","BASE-COM-003","BASE-COM-004"];
+const DECKS = {
+  REV:["BASE-REV-001","BASE-REV-001","BASE-REV-002","BASE-REV-003","BASE-REV-004","BASE-REV-005"],
+  RIF:["BASE-RIF-001","BASE-RIF-002","BASE-RIF-002","BASE-RIF-003","BASE-RIF-004","BASE-RIF-005"],
+  SHG:["BASE-SHG-001","BASE-SHG-001","BASE-SHG-002","BASE-SHG-003","BASE-SHG-004","BASE-SHG-005"],
+};
+const WEAPONS = {
+  REV:{name:"리볼버",desc:"싸고 빠른 사격. 고정 피해가 높고, 결투 자세로 더 올린다."},
+  RIF:{name:"라이플",desc:"비싸지만 계수가 크다. 탄환을 1개 더 써서 한 방을 키운다."},
+  SHG:{name:"샷건",desc:"탈진 피해가 크다. 적을 탈진시켜 행동을 건너뛰게 만든다."},
+};
+// LevelTable: [ATK, MaxHP]
+const LEVEL = {1:[4,95],2:[5,100],3:[5,105],4:[6,110]};
+// EnemyMaster: [이름, HP, ATK, 탈진 게이지]
+const ENEMIES = {
+  "EN-S1-N01":["어수룩한 레온",45,9,8], "EN-S1-N02":["꼬질꼬질한 마빈",45,10,8], "EN-S1-N03":["겁쟁이 어빈",40,8,8],
+  "EN-S1-N04":["굶주린 알렉스",43,10,8], "EN-S1-N05":["화난 마틴",47,10,8], "EN-S1-N06":["만취한 울프",50,9,8],
+  "EN-S1-B01":["도굴꾼 대장 엉클",95,13,12],
+};
+// EnemyActionCandidate / BossActionCandidate
+const CAND = {
+  "EN-S1-N01":[1000,1002,1034,1035,1036,1006,1001,1033], "EN-S1-N02":[1000,1002,1034,1035,1036,1006,1029,1012],
+  "EN-S1-N03":[1000,1002,1034,1035,1036,1006,1001,1033], "EN-S1-N04":[1000,1002,1034,1035,1037,1038,1006,1029,1012],
+  "EN-S1-N05":[1000,1002,1034,1035,1037,1038,1006,1029,1012], "EN-S1-N06":[1000,1002,1034,1035,1036,1004,1022,1029,1012],
+  "EN-S1-B01":[1000,1002,1034,1035,1036,1004,1022,1001,1042,1043,1044,1045],
+};
+// EnemyAction: [이름, 공개 유형, 타수, 계수, 상태, 스택, 가중치]
+const ACTIONS = {
+  1000:["공구로 내려치기","공격",1,1,null,0,70], 1001:["흙 뿌리기","방어",0,0,null,0,75], 1002:["술병 던지기","특수",1,0.9,null,0,50],
+  1004:["화약병 투척","특수",1,1,"Burn",2,30], 1006:["할퀴기","공격",1,1,null,0,70], 1012:["더블 샷","다단히트",2,0.6,null,0,40],
+  1022:["촉수 후려치기","다단히트",2,0.78,null,0,20], 1029:["공격력 강화 - 단기","특수",0,0,null,0,65], 1033:["엄폐","방어",0,0,null,0,60],
+  1034:["재정비","방어",0,0,null,0,60], 1035:["비열한 견제","특수",1,0.65,null,0,50], 1036:["묵직한 후려치기","공격",1,1.15,null,0,70],
+  1037:["녹슨 칼질","공격",1,1.05,null,0,70], 1038:["칼끝 흔들기","특수",1,0.75,"Wound",1,50], 1042:["무덤 먼지","특수",1,0.65,null,0,30],
+  1043:["화약선 긋기","특수",0,0,"Burn",1,50], 1044:["더러운 거래","방어",0,0,null,0,60], 1045:["묻어둔 화약통","공격",1,1.45,"Burn",1,50],
+};
+const GOLD = {nor:60, boss:160};
+const ROUTE = ["nor","nor","boss"];
+const R1_POOL = ["R1-COM-02","R1-COM-03","R1-REV-01","R1-REV-02","R1-RIF-01","R1-RIF-02","R1-SHG-01","R1-SHG-02"];
+const R2_POOL = ["R2-COM-01","R2-COM-02","R2-COM-03","R2-REV-01","R2-REV-02","R2-RIF-01","R2-RIF-02","R2-SHG-01","R2-SHG-02"];
+
+function band(turn){
+  if (turn<=6) return {pct:100,press:0};
+  if (turn<=9) return {pct:80,press:0};
+  if (turn<=12) return {pct:60,press:1};
+  if (turn<=15) return {pct:40,press:2};
+  return {pct:20,press:3};
+}
+
+// ===== 상태 =====
+let S = null, uid = 0, busy = false;
+const $app = document.getElementById("app");
+const inst = id => ({uid:++uid, c:CARDS[id], costMod:0, scaleMod:0});
+const shuffle = a => { for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const fmt = n => Number.isInteger(n)?n:n.toFixed(1);
+
+function newRun(w){
+  const [atk,hp] = LEVEL[1];
+  S = {weapon:w, deck:[...COMMON6,...DECKS[w]], lv:1, atk, maxHp:hp, hp, gold:0, stage:0, log:[], turnsTotal:0};
+  startCombat();
+}
+
+function startCombat(){
+  const kind = ROUTE[S.stage];
+  let eid;
+  if (kind==="boss") eid = "EN-S1-B01";
+  else { const pool = Object.keys(ENEMIES).filter(k=>k!=="EN-S1-B01" && k!==S.lastEnemy); eid = pool[Math.floor(Math.random()*pool.length)]; }
+  S.lastEnemy = eid;
+  const [name,hp,atk,fatMax] = ENEMIES[eid];
+  S.e = {id:eid, name, hp, maxHp:hp, atk, fat:0, fatMax, fatigued:false, guardNext:0, guardTurn:0, atkBuff:1, buffNext:false, last:null, forced:null, intent:null};
+  S.draw = shuffle(S.deck.map(inst)); S.discard = []; S.exhaust = []; S.hand = [];
+  S.turn = 0; S.ammo = 0; S.burn = 0; S.wound = 0; S.ammoDebuff = 0;
+  S.duel = 0; S.stance = 0; S.harvestPower = 0;
+  S.prep = 0; S.harvest = 0; S.aim = 0; S.press = 0; S.fetch = false;
+  S.dodgedLast = false; S.dodgedNow = false;
+  S.log = [];
+  log(`${S.stage+1}번째 결투: ${name} (HP ${hp}, 공격력 ${atk})`, "sys");
+  pickIntent();
+  startPlayerTurn();
+}
+
+function pickIntent(){
+  const e = S.e;
+  let id;
+  if (e.forced){ id = e.forced; e.forced = null; }
+  else {
+    const c = CAND[e.id].filter(a=>a!==e.last);
+    const tot = c.reduce((s,a)=>s+ACTIONS[a][6],0);
+    let r = Math.random()*tot;
+    for (const a of c){ r -= ACTIONS[a][6]; if (r<=0){ id=a; break; } }
+    id = id||c[0];
+  }
+  e.intent = id; e.last = id;
+}
+
+function intentDmg(id){
+  const a = ACTIONS[id]; if (!a[2]) return 0;
+  return Math.max(1, Math.round(S.e.atk * a[3] * (S.e.buffNext?1.3:1)));
+}
+
+function log(t, cls="me"){ S.log.unshift({t,cls}); if (S.log.length>60) S.log.pop(); }
+
+function drawCards(n){
+  for (let i=0;i<n;i++){
+    if (S.hand.length>=10) break;
+    if (!S.draw.length){ if (!S.discard.length) break; S.draw = shuffle(S.discard); S.discard = []; log("버린 카드를 섞어 뽑을 카드로 만든다.","sys"); }
+    S.hand.push(S.draw.pop());
+  }
+}
+
+async function startPlayerTurn(){
+  S.turn++; S.turnsTotal++;
+  S.dodgedLast = S.dodgedNow; S.dodgedNow = false;
+  const b = band(S.turn);
+  if (b.press){ S.hp -= b.press; log(`압박 피해 ${b.press} (${S.turn}턴, 골드 ${b.pct}%)`, "hit"); }
+  if (S.burn>0){ S.hp -= S.burn; log(`화상 피해 ${S.burn}`, "hit"); }
+  if (S.hp<=0) return lose();
+  S.ammo = Math.max(0, (S.turn===1?5:4) - S.ammoDebuff);
+  if (S.ammoDebuff) log(`무덤 먼지 때문에 탄환 −${S.ammoDebuff}`, "hit");
+  S.ammoDebuff = 0;
+  S.e.guardTurn = S.e.guardTurnNext||0; S.e.guardTurnNext = 0;
+  drawCards(5);
+  // 대비 사격 / 엄폐 지점: 적 의도가 다단히트라면 덱에서 회피 카드 1장
+  const fetchN = (S.fetch?1:0) + S.hand.filter(x=>x.c.id==="TOK-RIF-002").length;
+  if (fetchN && ACTIONS[S.e.intent][1]==="다단히트"){
+    for (let k=0;k<fetchN;k++){
+      const i = S.draw.findIndex(x=>x.c.tag==="Dodge");
+      if (i>=0 && S.hand.length<10){ S.hand.push(S.draw.splice(i,1)[0]); log("다단히트 전조: 덱에서 구르기를 찾아 손패에 넣었다.","sys"); }
+    }
+    // 엄폐 지점 토큰은 발동 후 사라진다
+    S.hand = S.hand.filter(x=>{ if (x.c.id==="TOK-RIF-002"){ S.exhaust.push(x); return false; } return true; });
+  }
+  S.fetch = false;
+  render();
+}
+
+// ===== 카드 사용 =====
+function handHasDodge(except){ return S.hand.some(x=>x!==except && x.c.tag==="Dodge"); }
+function costOf(x){
+  let c = x.c.cost + x.costMod;
+  if (x.c.id==="R2-RIF-02" && !handHasDodge(x)) c -= 1;
+  return Math.max(0,c);
+}
+function playable(x){
+  if (busy) return false;
+  if (x.c.tag==="Dodge" || x.c.id==="TOK-RIF-002") return false;
+  return costOf(x) <= S.ammo;
+}
+function isAttack(c){ return c.tag==="Attack" || (c.tag==="Token" && c.scale>0); }
+
+function preview(x){
+  const c = x.c;
+  if (!isAttack(c)) return null;
+  const p = calcAttack(x, false, true);
+  return `피해 ${p.dmg}${c.fat||p.fat?` · 탈진 +${p.fat}`:""}`;
+}
+
+// peek=true면 효과를 소모하지 않고 계산만
+function calcAttack(x, extra, peek){
+  const c = x.c;
+  let scale = c.scale + x.scaleMod, fixed = c.fixed, fat = c.fat;
+  const used = {};
+  if (extra){ scale += (c.id==="BASE-RIF-001"?0.5:1.0); if (S.stance>0){ scale+=0.5; used.stance=1; } }
+  if (c.wpn==="REV" && S.duel>0){ fixed += 1; used.duel=1; }
+  if (c.wpn==="RIF" && S.aim>0){ scale += 0.5*S.aim; used.aim=1; }
+  if (c.wpn==="SHG" && S.press>0){ fat += S.press; used.press=1; }
+  if (S.prep>0){ fixed += 2*S.prep; used.prep=1; }
+  if (S.harvest>0){ scale += 1.0*S.harvest; used.harvest=1; }
+  if (c.id==="R1-COM-03" && S.dodgedLast) fixed += 3;
+  if (c.id==="R1-RIF-01" && !S.dodgedLast) scale += 0.5;
+  let dmg = scale*S.atk + fixed;
+  if (S.wound>0) dmg *= 0.75;
+  if (S.e.guardTurn) dmg *= (1-S.e.guardTurn);
+  if (S.e.guardNext) dmg *= (1-S.e.guardNext);
+  dmg = Math.max(0, Math.round(dmg));
+  if (!peek){
+    if (used.stance) S.stance--;
+    if (used.duel) S.duel--;
+    if (used.aim) S.aim = 0;
+    if (used.press) S.press = 0;
+    if (used.prep) S.prep = 0;
+    if (used.harvest) S.harvest = 0;
+    if (S.e.guardNext){ S.e.guardNext = 0; log("흙 뿌리기에 막혀 피해가 줄었다.","sys"); }
+  }
+  return {dmg, fat};
+}
+
+function addFatigue(n){
+  if (!n) return false;
+  const e = S.e;
+  e.fat += n;
+  if (e.fat >= e.fatMax){
+    e.fat = 0; e.fatigued = true;
+    log(`${e.name} 탈진! 다음 적 행동을 건너뛴다.`, "sys");
+    return true;
+  }
+  return false;
+}
+
+function hitEnemy(x, extra){
+  const {dmg, fat} = calcAttack(x, extra, false);
+  S.e.hp = Math.max(0, S.e.hp - dmg);
+  const trig = addFatigue(fat);
+  log(`${x.c.name}: ${dmg} 피해${fat?`, 탈진 +${fat}`:""}${extra?" (탄환 1개 더)":""}`);
+  if (trig && x.c.wpn==="SHG" && S.harvestPower>0){ S.harvestPower--; addToken("TOK-SHG-001"); }
+  return trig;
+}
+
+function addToken(id){
+  if (S.hand.length>=10) return;
+  S.hand.push(inst(id)); log(`${CARDS[id].name} 생성`, "sys");
+}
+
+async function play(x){
+  if (!playable(x)) return;
+  busy = true;
+  const c = x.c;
+  let cost = costOf(x);
+  let extra = false;
+  const canExtra = ["BASE-RIF-001","BASE-RIF-002","BASE-RIF-004"].includes(c.id);
+  if (canExtra && S.ammo >= cost+1){
+    const bonus = c.id==="BASE-RIF-001"?"+0.5":"+1.0";
+    extra = await ask(`${c.name}`, `탄환을 1개 더 써서 계수 ${bonus}${S.stance>0?" (사격 자세 +0.5)":""}를 받을까?`,
+      [{t:`더 쓴다 (탄환 ${cost+1})`, v:true},{t:`그냥 쏜다 (탄환 ${cost})`, v:false}]);
+    if (extra) cost += 1;
+  }
+  S.ammo -= cost;
+  S.hand = S.hand.filter(h=>h!==x);
+  // 소멸(파워·결판류)과 토큰은 사용 후 사라진다
+  const gone = c.tag==="Power" || c.tag==="Token" || c.sub==="Exhaust";
+  if (isAttack(c)){
+    const trig = hitEnemy(x, extra);
+    if (c.id==="BASE-SHG-004" && S.e.hp>0 && S.e.fatigued){ log("탈진한 적: 파열 사격이 한 번 더 발동한다.","sys"); hitEnemy(x,false); }
+    if (c.id==="BASE-SHG-002" && trig) drawCards(1);
+    if (c.id==="R1-SHG-02" && trig){ S.ammo += 1; log("다리 걸기: 탄환 +1","sys"); }
+    if (c.id==="BASE-REV-002"){ S.fetch = true; }
+    if (c.id==="BASE-REV-003" || c.id==="R2-REV-02") addToken("TOK-REV-001");
+    if (c.id==="R2-COM-01"){ drawCards(1); await chooseDiscard(1, true); }
+  } else {
+    switch (c.id){
+      case "BASE-COM-002": drawCards(2); break;
+      case "BASE-COM-003": drawCards(2); await chooseDiscard(1,false); break;
+      case "BASE-COM-004": S.ammo += 1; break;
+      case "BASE-REV-005": S.duel += 3; break;
+      case "BASE-RIF-003": drawCards(1); addToken("TOK-RIF-002"); break;
+      case "BASE-RIF-005": S.stance += 2; break;
+      case "BASE-SHG-005": S.harvestPower += 2; break;
+      case "R1-RIF-02": {
+        drawCards(1);
+        const t = S.hand.find(h=>isAttack(h.c) && costOf(h)>=3);
+        if (t){ t.costMod -= 1; t.scaleMod += 0.5; log(`긴 호흡: ${t.c.name} 비용 −1, 계수 +0.5`,"sys"); }
+        break; }
+      case "R2-COM-02": drawCards(1); addToken("TOK-COM-001"); break;
+      case "R2-REV-01": S.ammo += 1; addToken("TOK-REV-002"); break;
+      case "R2-RIF-01": drawCards(1); addToken("TOK-RIF-001"); break;
+      case "R2-SHG-01": S.ammo += 1; addToken("TOK-SHG-002"); break;
+      case "TOK-COM-001": S.prep += 1; break;
+      case "TOK-REV-002": drawCards(1); await chooseDiscard(1,false); break;
+      case "TOK-RIF-001": S.aim += 1; break;
+      case "TOK-SHG-001": S.harvest += 1; break;
+      case "TOK-SHG-002": S.press += 1; break;
+    }
+    log(`${c.name} 사용`);
+  }
+  (gone ? S.exhaust : S.discard).push(x);
+  busy = false;
+  if (S.e.hp<=0) return win();
+  render();
+}
+
+function chooseDiscard(n, optional){
+  return new Promise(res=>{
+    if (!S.hand.length){ res(); return; }
+    const m = modal(`<h3>버릴 카드 ${n}장</h3><p>${optional?"버리지 않아도 된다.":"손패에서 1장을 고른다."}</p><div class="hand" id="dh"></div>${optional?'<div class="row"><button class="btn ghost" id="skip">버리지 않기</button></div>':""}`);
+    const box = m.querySelector("#dh");
+    S.hand.forEach(h=>{
+      const el = cardEl(h, false); el.disabled = false;
+      el.onclick = ()=>{ S.hand = S.hand.filter(z=>z!==h); S.discard.push(h); log(`${h.c.name} 버림`); m.remove(); res(); };
+      box.appendChild(el);
+    });
+    if (optional) m.querySelector("#skip").onclick = ()=>{ m.remove(); res(); };
+  });
+}
+
+// ===== 적 턴 =====
+async function endTurn(){
+  if (busy) return;
+  busy = true;
+  // 휘발: 손에 남은 휘발 카드는 사라진다. 보존·회피 카드는 남긴다.
+  const keep = [];
+  for (const h of S.hand){
+    if (h.c.sub==="Ethereal") S.exhaust.push(h);
+    else if (h.c.sub==="Retain" || h.c.tag==="Dodge") keep.push(h);
+    else S.discard.push(h);
+  }
+  S.hand = keep;
+  S.prep = 0; S.press = 0;
+  S.e.guardTurn = 0;
+  render();
+  await sleep(350);
+  await enemyTurn();
+  if (S.hp<=0){ busy=false; return lose(); }
+  // 적 턴이 끝나면 쓰지 않은 회피 카드도 버린다
+  S.hand = S.hand.filter(h=>{ if (h.c.tag==="Dodge"){ S.discard.push(h); return false; } return true; });
+  pickIntent();
+  busy = false;
+  startPlayerTurn();
+}
+
+async function enemyTurn(){
+  const e = S.e;
+  if (S.burn>0) S.burn--;
+  if (S.wound>0) S.wound--;
+  if (e.fatigued){
+    e.fatigued = false;
+    log(`${e.name}는 탈진해서 「${ACTIONS[e.intent][0]}」을 하지 못했다.`, "sys");
+    e.buffNext = false;
+    return;
+  }
+  const id = e.intent, a = ACTIONS[id];
+  log(`${e.name}: ${a[0]}`, "hit");
+  const buffed = e.buffNext; e.buffNext = false;
+  for (let h=0; h<a[2]; h++){
+    let dmg = Math.max(1, Math.round(e.atk * a[3] * (buffed?1.3:1)));
+    const d = S.hand.find(x=>x.c.tag==="Dodge");
+    if (d && S.ammo>=1){
+      render();
+      const use = await ask(`${a[0]}${a[2]>1?` (${h+1}/${a[2]}타)`:""} — 피해 ${dmg}`,
+        `구르기로 피할까? 탄환 1개를 쓴다. 남은 탄환 ${S.ammo}, 손의 구르기 ${S.hand.filter(x=>x.c.tag==="Dodge").length}장.`,
+        [{t:"구른다", v:true},{t:"맞는다", v:false}]);
+      if (use){
+        const cut = Math.min(dmg, Math.floor(S.maxHp*0.5));
+        dmg -= cut; S.ammo -= 1; S.dodgedNow = true;
+        S.hand = S.hand.filter(x=>x!==d); S.discard.push(d);
+        log(`구르기: 피해 ${cut} 경감`, "me");
+      }
+    }
+    if (dmg>0){ S.hp -= dmg; log(`피해 ${dmg}`, "hit"); shake(); }
+    render();
+    if (S.hp<=0) return;
+    await sleep(300);
+  }
+  if (a[4]==="Burn"){ S.burn += a[5]; log(`화상 ${a[5]} 스택`, "hit"); }
+  if (a[4]==="Wound"){ S.wound += a[5]; log(`상처 ${a[5]} 스택 (주는 피해 ×0.75)`, "hit"); }
+  if (id===1001){ e.guardNext = 0.5; log("다음 공격 1회 피해 −50%", "sys"); }
+  if ([1033,1034,1044].includes(id)){ e.guardTurnNext = 0.25; log("다음 플레이어 턴 동안 받는 피해 −25%", "sys"); }
+  if (id===1029){ e.buffNext = true; log("다음 적 턴 피해 ×1.3", "sys"); }
+  if (id===1042){ S.ammoDebuff = 1; }
+  if (id===1043){ e.forced = 1045; log("화약선이 그어졌다. 다음은 묻어둔 화약통.", "sys"); }
+}
+
+// ===== 결과 =====
+function win(){
+  const b = band(S.turn), kind = ROUTE[S.stage];
+  const g = Math.round(GOLD[kind]*b.pct/100);
+  S.gold += g;
+  log(`승리! ${S.turn}턴 · 골드 ${g} (${b.pct}%)`, "sys");
+  S.stage++;
+  if (S.stage>=ROUTE.length) return finish(true);
+  // 레벨업 (임시)
+  const nl = Math.min(4, S.lv+1), [atk,hp] = LEVEL[nl];
+  const gain = hp - S.maxHp;
+  S.lv = nl; S.atk = atk; S.maxHp = hp; S.hp = Math.min(hp, S.hp+gain);
+  const pool = (S.stage===1?R1_POOL:R2_POOL).filter(id=>{ const w=CARDS[id].wpn; return w==="COM"||w===S.weapon; });
+  const offer = shuffle([...pool]).slice(0,3);
+  const m = modal(`<h3>${S.turn}턴 만에 승리 · 골드 +${g}</h3>
+    <p>골드 구간 ${b.pct}% · 레벨 ${S.lv} (공격력 ${S.atk}, 최대 HP ${S.maxHp}) · 보상 카드를 1장 덱에 넣는다.</p>
+    <div class="hand" id="rw"></div><div class="row"><button class="btn ghost" id="skip">넣지 않기</button></div>`);
+  const box = m.querySelector("#rw");
+  offer.forEach(id=>{
+    const x = inst(id), el = cardEl(x,false); el.disabled = false;
+    el.onclick = ()=>{ S.deck.push(id); m.remove(); startCombat(); };
+    box.appendChild(el);
+  });
+  m.querySelector("#skip").onclick = ()=>{ m.remove(); startCombat(); };
+  render();
+}
+function lose(){ finish(false); }
+function finish(ok){
+  render();
+  const m = modal(`<h3>${ok?"엉클을 쓰러뜨렸다":"쓰러졌다"}</h3>
+    <p>${ok?"Act 1 클리어.":`${S.stage+1}번째 결투, ${S.turn}턴에서 쓰러졌다.`} 획득 골드 ${S.gold} · 총 ${S.turnsTotal}턴 · 덱 ${S.deck.length}장</p>
+    <div class="row"><button class="btn" id="again">다시 하기</button></div>`);
+  m.querySelector("#again").onclick = ()=>{ m.remove(); title(); };
+}
+
+// ===== 화면 =====
+function modal(html){
+  const m = document.createElement("div"); m.className="modal";
+  m.innerHTML = `<div class="in">${html}</div>`;
+  document.body.appendChild(m); return m;
+}
+function ask(title, text, opts){
+  return new Promise(res=>{
+    const m = modal(`<h3>${title}</h3><p>${text}</p><div class="row">${opts.map((o,i)=>`<button class="btn ${i?"ghost":""}" data-i="${i}">${o.t}</button>`).join("")}</div>`);
+    m.querySelectorAll("button").forEach(b=>b.onclick=()=>{ m.remove(); res(opts[+b.dataset.i].v); });
+  });
+}
+function shake(){ const el=document.getElementById("pbox"); if(el){el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");} }
+
+function cardEl(x, live=true){
+  const c = x.c, b = document.createElement("button");
+  const cls = c.tag==="Dodge"?"dodge":c.tag==="Token"?"token":c.tag==="Power"?"power":"";
+  b.className = "card "+cls;
+  const cost = live ? costOf(x) : c.cost + x.costMod;
+  const kw = [c.sub==="Exhaust"||c.tag==="Power"?"소멸":"", c.sub==="Ethereal"?"휘발":"", c.sub==="Retain"?"보존":""].filter(Boolean).join(" · ");
+  const wn = c.wpn==="REV"?"리볼버":c.wpn==="RIF"?"라이플":c.wpn==="SHG"?"샷건":"공용";
+  const tagKo = {Attack:"공격",Dodge:"회피",Draw:"드로우",Ammo:"탄환",Power:"파워",Token:"토큰"}[c.tag];
+  const pv = live && S && S.e ? preview(x) : (isAttack(c)?`계수 ${fmt(c.scale+x.scaleMod)} + 고정 ${c.fixed}${c.fat?` · 탈진 +${c.fat}`:""}`:null);
+  b.innerHTML = `<span class="cost">${cost}</span><span class="nm">${c.name}</span><span class="tg">${wn} · ${tagKo}${x.scaleMod?` · 계수 +${fmt(x.scaleMod)}`:""}</span>
+    ${kw?`<span class="kw">${kw}</span>`:""}<span class="fx">${c.text}</span>${pv?`<span class="pv">${pv}</span>`:""}`;
+  if (live){ b.disabled = !playable(x); b.onclick = ()=>play(x); if (c.tag==="Dodge") b.title="적 턴에 공격을 받을 때 쓴다"; if (c.id==="TOK-RIF-002") b.title="손패에 두면 다음 턴 시작에 발동한다"; }
+  return b;
+}
+
+function title(){
+  S = null;
+  $app.innerHTML = `<div class="box"><h2>무기를 고른다</h2>
+    <div class="role">덱은 DeckLists 그대로 12장: 구르기 3, 상황 판단, 패 정리, 탄환 보급 + 무기 카드 6장. 일반 적 2명을 넘고 보스 엉클을 쓰러뜨리면 클리어.</div>
+    <div class="pick">${Object.entries(WEAPONS).map(([k,w])=>`<button class="wpn" data-w="${k}"><b>${w.name}</b><small>${w.desc}<br>${DECKS[k].map(id=>CARDS[id].name).filter((v,i,a)=>a.indexOf(v)===i).join(", ")}</small></button>`).join("")}</div></div>`;
+  $app.querySelectorAll(".wpn").forEach(b=>b.onclick=()=>newRun(b.dataset.w));
+}
+
+function render(){
+  if (!S || !S.e) return;
+  const e = S.e, a = ACTIONS[e.intent], b = band(S.turn);
+  const type = a[1]==="방어"?"def":a[1]==="다단히트"?"multi":a[2]?"atk":"";
+  const dmg = intentDmg(e.intent);
+  const idesc = a[2] ? `${dmg}${a[2]>1?` × ${a[2]}회`:""} 피해${a[4]?` · ${a[4]==="Burn"?"화상":"상처"} ${a[5]}`:""}${e.buffNext?" (강화됨)":""}` :
+    ({1001:"다음 공격 1회 피해 −50%",1033:"다음 플레이어 턴 받는 피해 −25%",1034:"다음 플레이어 턴 받는 피해 −25%",1044:"다음 플레이어 턴 받는 피해 −25%",1029:"다음 적 턴 피해 ×1.3",1043:`화상 1 · 다음 행동 「묻어둔 화약통」`}[e.intent]||"");
+  const es = [];
+  if (e.fatigued) es.push(`<span class="st good">탈진: 다음 행동 건너뜀</span>`);
+  if (e.guardTurn) es.push(`<span class="st bad">받는 피해 −25% (이번 턴)</span>`);
+  if (e.guardNext) es.push(`<span class="st bad">다음 공격 피해 −50%</span>`);
+  if (e.buffNext) es.push(`<span class="st bad">공격력 강화</span>`);
+  const ps = [];
+  if (S.burn) ps.push(`<span class="st bad">화상 ${S.burn}</span>`);
+  if (S.wound) ps.push(`<span class="st bad">상처 ${S.wound} (주는 피해 ×0.75)</span>`);
+  if (S.duel) ps.push(`<span class="st good">결투 자세 ${S.duel}회</span>`);
+  if (S.stance) ps.push(`<span class="st good">사격 자세 ${S.stance}회</span>`);
+  if (S.harvestPower) ps.push(`<span class="st good">쌍열 장전 ${S.harvestPower}회</span>`);
+  if (S.prep) ps.push(`<span class="st good">준비: 고정 +${2*S.prep}</span>`);
+  if (S.aim) ps.push(`<span class="st good">조준점: 라이플 계수 +${fmt(0.5*S.aim)}</span>`);
+  if (S.harvest) ps.push(`<span class="st good">수확: 계수 +${fmt(S.harvest)}</span>`);
+  if (S.press) ps.push(`<span class="st good">압박: 샷건 탈진 +${S.press}</span>`);
+  if (S.fetch) ps.push(`<span class="st good">대비 사격 대기</span>`);
+  if (S.dodgedLast) ps.push(`<span class="st">지난 턴 회피함</span>`);
+  const maxAmmo = Math.max(S.ammo, S.turn===1?5:4);
+  $app.innerHTML = `
+  <div class="bar">
+    <span class="chip route">결투 ${ROUTE.map((k,i)=>`<i class="${i<S.stage?"done":i===S.stage?"now":""}" title="${k==="boss"?"보스":"일반"}"></i>`).join("")}</span>
+    <span class="chip">턴 <b>${S.turn}</b></span>
+    <span class="chip ${b.pct<100?"warn":""}">골드 구간 <b>${b.pct}%</b>${b.press?` · 압박 피해 <b>${b.press}</b>`:""}</span>
+    <span class="chip">골드 <b>${S.gold}</b></span>
+    <span class="chip">${WEAPONS[S.weapon].name} · Lv <b>${S.lv}</b> · 공격력 <b>${S.atk}</b></span>
+  </div>
+  <div class="field">
+    <div class="box">
+      <h2>${e.name}</h2><div class="role">${e.id==="EN-S1-B01"?"Act 1 보스":"Act 1 일반"} · 공격력 ${e.atk}</div>
+      <div class="lbl"><span>HP</span><span>${e.hp} / ${e.maxHp}</span></div>
+      <div class="meter"><i style="width:${100*e.hp/e.maxHp}%"></i></div>
+      <div class="lbl"><span>탈진 게이지</span><span>${e.fat} / ${e.fatMax}</span></div>
+      <div class="meter fat"><i style="width:${100*e.fat/e.fatMax}%"></i></div>
+      <div class="intent ${type}"><div class="t">다음 행동 · ${a[1]}${a[1]==="다단히트"?" (전조)":""}</div><div class="n">${a[0]}</div><div class="d">${idesc}</div></div>
+      <div class="stats">${es.join("")}</div>
+    </div>
+    <div class="box" id="pbox">
+      <h2>총잡이</h2><div class="role">손패 5장 · 탄환 첫 턴 5, 이후 4</div>
+      <div class="lbl"><span>HP</span><span>${Math.max(0,S.hp)} / ${S.maxHp}</span></div>
+      <div class="meter"><i style="width:${100*Math.max(0,S.hp)/S.maxHp}%;background:var(--green)"></i></div>
+      <div class="lbl"><span>탄환</span><span>${S.ammo}</span></div>
+      <div class="ammo">${Array.from({length:maxAmmo},(_,i)=>`<i class="${i<S.ammo?"":"off"}"></i>`).join("")}</div>
+      <div class="stats">${ps.join("")}</div>
+      <div class="piles">뽑을 카드 ${S.draw.length} · 버린 카드 ${S.discard.length} · 소멸 ${S.exhaust.length}</div>
+    </div>
+  </div>
+  <div class="handwrap">
+    <div class="handhead"><span class="hint">카드를 눌러 쓴다. 구르기는 손에 남겨 두면 적이 공격할 때 탄환 1개로 쓸 수 있다.</span>
+      <button class="btn" id="end" ${busy?"disabled":""}>턴 종료</button></div>
+    <div class="hand" id="hand"></div>
+  </div>
+  <div class="log">${S.log.map(l=>`<p class="${l.cls}">${l.t}</p>`).join("")}</div>`;
+  const hand = document.getElementById("hand");
+  S.hand.forEach(x=>hand.appendChild(cardEl(x)));
+  document.getElementById("end").onclick = endTurn;
+}
+
+title();
+</script>
+</body>
+</html>

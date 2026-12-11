@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>작전주식회사 · 전체 게임 기획서</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#0b0f1a;--panel:#121a2b;--panel-2:#17213a;--line:#222f4d;--line-2:#30406a;--text:#e6ebf5;--text-2:#a3aec6;--text-3:#8794b0;--accent:#ff5a62;--accent-2:#f2c14e;--accent-dim:color-mix(in srgb,#ff5a62 13%,transparent)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:1180px;margin:0 auto;padding:56px 28px 96px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:56px}
+nav.toc{position:sticky;top:28px;align-self:start;max-height:calc(100vh - 56px);overflow:auto;font-size:13.5px;line-height:1.5;padding-right:8px}
+nav.toc .t{font-size:11.5px;letter-spacing:.14em;color:var(--text-3);font-weight:700;margin-bottom:12px}
+nav.toc a{display:block;color:var(--text-2);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);}
+nav.toc a:hover{color:var(--text);border-left-color:var(--line-2)}
+nav.toc a.on{color:var(--accent);border-left-color:var(--accent)}
+main{max-width:760px;min-width:0}
+header.doc{margin-bottom:44px;padding-bottom:32px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:12.5px;letter-spacing:.16em;color:var(--accent);font-weight:700;margin:0 0 14px}
+h1{font-size:36px;line-height:1.3;margin:0 0 12px;letter-spacing:-.02em}
+.sub{font-size:18px;color:var(--text-2);margin:0 0 18px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.meta li{font-size:13px;color:var(--text-2);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+.scope{margin:22px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14.5px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+.scope dt{color:var(--text-3);font-weight:600}.scope dd{margin:0;color:var(--text-2)}
+h2{font-size:25px;line-height:1.4;margin:64px 0 18px;padding-top:6px;letter-spacing:-.01em}
+h2 .n{color:var(--accent);margin-right:10px;font-variant-numeric:tabular-nums}
+h3{font-size:19px;margin:38px 0 12px;color:var(--text)}
+h4{font-size:16px;margin:26px 0 8px;color:var(--text-2)}
+p{margin:0 0 14px}
+strong{color:#fff;font-weight:700}
+em{font-style:normal;color:var(--accent-2)}
+a{color:var(--accent)}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin:3px 0}
+li::marker{color:var(--text-3)}
+li>p{margin:0}
+ul.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px 18px}
+ul.cols li{margin:2px 0}
+hr{display:none}
+code{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--accent-2)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;overflow:auto;font-size:14px;line-height:1.6}
+pre code{background:none;border:0;padding:0;color:var(--text)}
+blockquote{margin:0 0 18px;padding:14px 20px;border-left:3px solid var(--line-2);background:var(--panel);border-radius:0 10px 10px 0;color:var(--text-2)}
+blockquote p:last-child{margin:0}
+.callout{margin:20px 0 22px;padding:16px 22px;border:1px solid color-mix(in srgb,#f2c14e 45%,transparent);background:color-mix(in srgb,#f2c14e 8%,transparent);border-radius:12px;color:var(--text)}
+.callout p{margin:0 0 4px}.callout p:last-child{margin:0}
+.callout em{color:inherit}
+.tbl{overflow-x:auto;margin:16px 0 22px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.55}
+th,td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--panel-2);color:var(--text-2);font-weight:700;font-size:13.5px;white-space:nowrap}
+th strong{color:inherit}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
+td{color:var(--text-2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+figure{margin:22px 0 26px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:13px;color:var(--text-3);margin-top:8px}
+/* diagrams */
+.dg{margin:20px 0 26px;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 6px}
+.s{background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px;padding:8px 14px;font-weight:600;font-size:14.5px;line-height:1.35;text-align:center}
+.s small{display:block;font-weight:400;color:var(--text-3);font-size:12.5px;margin-top:2px}
+.s.hl{border-color:var(--accent);background:var(--accent-dim)}
+.s.bad{border-color:#e5646e;color:#ffb3b8;background:rgba(229,100,110,.1)}
+.s.mut{color:var(--text-3);border-style:dashed}
+.a{color:var(--text-3);font-size:15px}
+.flow.v{flex-direction:column;align-items:stretch;gap:0}
+.flow.v .s{text-align:left}
+.flow.v .a{text-align:center;line-height:1.6}
+.flow-note{font-size:13px;color:var(--text-3);margin-top:14px}
+.br{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.loop{color:var(--accent);font-size:13px;font-weight:600}
+.slot{display:grid;grid-template-columns:repeat(3,56px);gap:8px;justify-content:start}
+.slot div{height:56px;display:grid;place-items:center;background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px;font-weight:700;font-size:18px}
+.slot div.c{border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.orders{display:grid;gap:10px;font-size:14px}
+.orders b{color:var(--text-3);font-weight:600;display:inline-block;width:52px}
+.minis{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 22px}
+.mini{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:150px}
+.mini .nm{font-weight:700;margin-bottom:4px}
+.mini .k{font-size:13px;color:var(--text-3)}
+.tag{display:inline-block;font-size:12.5px;padding:1px 9px;border-radius:999px;background:var(--accent-dim);color:var(--accent);margin:4px 4px 0 0;font-weight:600}
+.formula{margin:14px 0 20px;padding:14px 20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:16px;font-weight:600}
+.formula .l{color:var(--text-3);font-size:13px;font-weight:600;display:block;margin-bottom:2px}
+.formula .op{color:var(--accent);padding:0 4px}
+.vs{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 20px}
+.vs .s{background:var(--panel);border:1px solid var(--line-2);border-radius:10px;padding:8px 16px;font-weight:600}
+.vs i{font-style:normal;color:var(--accent-2);font-weight:700;font-size:13px}
+.sys svg{display:block;width:100%;height:auto;max-width:620px}
+.foot{margin-top:72px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--text-3)}
+@media (max-width:980px){.wrap{grid-template-columns:1fr;gap:0;padding:36px 20px 72px}nav.toc{display:none}}
+@media (max-width:600px){body{font-size:15.5px}h1{font-size:28px}h2{font-size:21px;margin-top:48px}.dg{padding:16px}.wrap{padding:28px 16px 64px}th,td{padding:8px 10px}td:first-child{white-space:normal}ul.cols{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+</style>
+<style>.s.hl small{color:var(--text-2)}.s.bad{background:#e8474f;border-color:#e8474f;color:#0b0f1a}.s.bad small{color:#1f0508}.tag{background:var(--panel-2)!important;border:1px solid var(--line-2);color:var(--text-2)!important}.loop{color:#f2c14e!important}.s.hl small{color:var(--text-2)}</style></head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="목차"><div class="t">CONTENTS</div>
+<a href="#s1">00 · 화면 구성</a>
+<a href="#s2">01 · 게임 한 줄 정의</a>
+<a href="#s3">02 · 코어 루프</a>
+<a href="#s4">03 · 핵심 시스템 4축</a>
+<a href="#s5">04 · 시장</a>
+<a href="#s6">05 · 종목</a>
+<a href="#s7">06 · 포트폴리오</a>
+<a href="#s8">07 · LONG / SHORT</a>
+<a href="#s9">08 · 상장폐지</a>
+<a href="#s10">09 · 덱</a>
+<a href="#s11">10 · 카드 종류</a>
+<a href="#s12">11 · 카드 태그</a>
+<a href="#s13">12 · 카드 대상</a>
+<a href="#s14">13 · 카드 발동 조건</a>
+<a href="#s15">14 · 3×3 슬롯</a>
+<a href="#s16">15 · 슬롯 효과 처리 순서</a>
+<a href="#s17">16 · 특수 효과</a>
+<a href="#s18">17 · 연쇄와 재귀</a>
+<a href="#s19">18 · 조직</a>
+<a href="#s20">19 · 조직 태그</a>
+<a href="#s21">20 · 조직 등급 및 등장 가중치</a>
+<a href="#s22">21 · 성장 페이즈</a>
+<a href="#s23">22 · 재화</a>
+<a href="#s24">23 · 상납</a>
+<a href="#s25">24 · 패배 조건</a>
+<a href="#s26">25 · 승진</a>
+<a href="#s27">26 · 승리 조건</a>
+<a href="#s28">27 · 정적 콘텐츠 데이터</a>
+<a href="#s29">28 · 런 상태 데이터</a>
+<a href="#s30">29 · 현재 미확정 / 프로토타입 검증 항목</a>
+<a href="#s31">30 · 전체 구조 요약</a>
+<a href="#s32">31 · 게임 구조 한 문장</a>
+</nav>
+<main>
+<header class="doc">
+<p class="eyebrow">작전주식회사 · 덱빌딩 주식 로그라이크</p>
+<h1>전체 게임 기획서</h1>
+<p class="sub">시장을 읽고, LONG/SHORT를 잡고, 3×3 슬롯으로 시장을 움직여 상납금을 버틴다.</p>
+<ul class="meta"><li>최재혁</li><li>2026.09</li><li>개인 프로젝트 · Unity</li></ul>
+<dl class="scope"><dt>목적</dt><dd>전체 구조 정리 (팀 내부 공유용)</dd><dt>범위</dt><dd>전체 기획 · 코어 시스템 · 화면 흐름 · 데이터 구조</dd><dt>비범위</dt><dd>카드 개별 수치 · 종목별 밸런스 · 이벤트 세부 수치 · UI 상세 스펙</dd></dl>
+</header>
+<h2 id="s1"><span class="n">00</span>화면 구성</h2>
+<p>게임의 필수 화면은 총 <strong>7종</strong>으로 구성한다.</p>
+<ol type="1">
+<li>타이틀<br/>
+</li>
+<li>설정<br/>
+</li>
+<li>준비 페이즈<br/>
+</li>
+<li>구매 페이즈<br/>
+</li>
+<li>슬롯 페이즈<br/>
+</li>
+<li>정산 페이즈<br/>
+</li>
+<li>성장 페이즈</li>
+</ol>
+<h3>0.1 전체 화면 흐름</h3>
+<div class="dg"><div class="br"><div class="s">타이틀</div><span class="a">→</span><div class="s mut">설정</div></div><div style="height:14px"></div><div class="flow"><div class="s">준비 페이즈</div><span class="a">→</span><div class="s">구매 페이즈</div><span class="a">→</span><div class="s">슬롯 페이즈</div><span class="a">→</span><div class="s">정산 페이즈</div><span class="a">→</span><div class="s">성장 페이즈</div><span class="loop">↺ 다음 주 준비 페이즈로</span></div><div style="height:12px"></div><div class="br"><span class="flow-note" style="margin:0">정산 페이즈에서</span><div class="s">현금 &lt; 0</div><span class="a">→</span><div class="s bad">GAME OVER</div></div><p class="flow-note">타이틀에서 설정으로 갈 수 있고, 새 게임은 준비 페이즈부터 시작한다.</p></div>
+<h3>0.2 각 화면 역할</h3>
+<h4>타이틀</h4>
+<ul class="cols">
+<li>새 게임<br/>
+</li>
+<li>이어하기<br/>
+</li>
+<li>설정<br/>
+</li>
+<li>종료</li>
+</ul>
+<h4>설정</h4>
+<ul class="cols">
+<li>사운드<br/>
+</li>
+<li>그래픽<br/>
+</li>
+<li>조작<br/>
+</li>
+<li>기타 기본 설정</li>
+</ul>
+<h4>준비 페이즈</h4>
+<p>한 주의 시작 화면.</p>
+<ul class="cols">
+<li>이번 주 상납금<br/>
+</li>
+<li>현재 직급<br/>
+</li>
+<li>현재 자산<br/>
+</li>
+<li>시장 이벤트<br/>
+</li>
+<li>종목 현황<br/>
+</li>
+<li>포트폴리오<br/>
+</li>
+<li>덱<br/>
+</li>
+<li>조직</li>
+</ul>
+<h4>구매 페이즈</h4>
+<p>시장 정보를 보고 실제 포지션을 구성한다.</p>
+<ul class="cols">
+<li>종목 매수<br/>
+</li>
+<li>LONG 포지션 설정<br/>
+</li>
+<li>SHORT 포지션 설정<br/>
+</li>
+<li>추가 매수<br/>
+</li>
+<li>기존 포지션 유지<br/>
+</li>
+<li>청산 대상 결정<br/>
+</li>
+<li>덱 상태 확인 및 필요한 조정</li>
+</ul>
+<h4>슬롯 페이즈</h4>
+<p>플레이어의 덱을 3×3 슬롯머신으로 실행하는 메인 액션 화면.</p>
+<ul class="cols">
+<li>3×3 카드 배치<br/>
+</li>
+<li>룰 변경 효과 선처리<br/>
+</li>
+<li>가로 판정<br/>
+</li>
+<li>세로 판정<br/>
+</li>
+<li>대각선 판정<br/>
+</li>
+<li>카드 효과 발동<br/>
+</li>
+<li>태그 시너지<br/>
+</li>
+<li>재발동 / 복사 / 연쇄<br/>
+</li>
+<li>조직 효과 발동<br/>
+</li>
+<li>가격 / 수량 / 수익 변화 연출</li>
+</ul>
+<h4>정산 페이즈</h4>
+<p>이번 주의 결과를 확정한다.</p>
+<ul>
+<li>LONG / SHORT 포지션 손익 계산<br/>
+</li>
+<li>청산<br/>
+</li>
+<li>총 실현수익 계산<br/>
+</li>
+<li>상납금 강제 차감<br/>
+</li>
+<li>플레이어가 시장에 남긴 영향 적용<br/>
+</li>
+<li>종목 상장폐지 여부 확인<br/>
+</li>
+<li>현금 음수 여부 확인</li>
+</ul>
+<p>정산 후 현금이 0 미만이면 패배한다.</p>
+<h4>성장 페이즈</h4>
+<p>이번 주 수익을 장기 성장에 사용할 수 있다.</p>
+<ul class="cols">
+<li>카드 후보 등장<br/>
+</li>
+<li>조직원 후보 등장<br/>
+</li>
+<li>카드 구매<br/>
+</li>
+<li>조직원 영입<br/>
+</li>
+<li>조직 슬롯 관리<br/>
+</li>
+<li>덱 강화<br/>
+</li>
+<li>다음 주 투자금을 남길지 결정</li>
+</ul>
+<p>성장 페이즈 종료 후 다음 주 준비 페이즈로 이동한다.</p>
+<hr/>
+<h2 id="s2"><span class="n">01</span>게임 한 줄 정의</h2>
+<p><strong>랜덤하게 변화하는 시장에서 LONG/SHORT 포지션을 구성하고, 3×3 슬롯 형태의 덱을 돌려 시장을 움직인 뒤 수익을 실현하며 조직을 성장시키는 덱빌딩 주식 로그라이크.</strong></p>
+<hr/>
+<h2 id="s3"><span class="n">02</span>코어 루프</h2>
+<p>한 판은 여러 개의 <strong>주(Week)</strong>로 구성된다.</p>
+<div class="dg"><div class="flow"><div class="s">시장 확인</div><span class="a">→</span><div class="s">포지션 구성</div><span class="a">→</span><div class="s hl">슬롯 실행</div><span class="a">→</span><div class="s">수익 정산</div><span class="a">→</span><div class="s">상납</div><span class="a">→</span><div class="s">덱 · 조직 성장</div><span class="a">→</span><div class="s">다음 주</div></div></div>
+<p>플레이어의 행동은 시장에 흔적을 남기며, 이전 주의 결과가 이후 구매 판단에 영향을 줄 수 있다.</p>
+<hr/>
+<h2 id="s4"><span class="n">03</span>핵심 시스템 4축</h2>
+<p>게임은 다음 네 시스템을 중심으로 구성한다.</p>
+<ol type="1">
+<li><strong>시장</strong><br/>
+</li>
+<li><strong>포트폴리오</strong><br/>
+</li>
+<li><strong>덱</strong><br/>
+</li>
+<li><strong>조직</strong></li>
+</ol>
+<p>조직을 제외한 세 시스템은 기본적으로 자신의 영역을 담당한다.</p>
+<p>조직은 예외적으로 다른 세 시스템의 가치 또는 규칙에 영향을 줄 수 있다.</p>
+<div class="dg sys"><svg aria-label="시장은 포트폴리오에, 포트폴리오는 덱에 영향을 준다. 조직은 포트폴리오와 덱에 영향을 준다." role="img" viewbox="0 0 620 250">
+<defs><marker id="ar" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#8794b0"></path></marker>
+<marker id="ag" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#ff5a62"></path></marker></defs>
+<g font-family="Pretendard, sans-serif" text-anchor="middle">
+<rect fill="#17213a" height="58" rx="10" stroke="#30406a" width="150" x="330" y="8"></rect><text fill="#e6ebf5" font-size="16" font-weight="700" x="405" y="34">시장</text><text fill="#a3aec6" font-size="12.5" x="405" y="54">외부 변수</text>
+<rect fill="#17213a" height="58" rx="10" stroke="#30406a" width="150" x="330" y="96"></rect><text fill="#e6ebf5" font-size="16" font-weight="700" x="405" y="122">포트폴리오</text><text fill="#a3aec6" font-size="12.5" x="405" y="142">자본 배치</text>
+<rect fill="#17213a" height="58" rx="10" stroke="#30406a" width="150" x="330" y="184"></rect><text fill="#e6ebf5" font-size="16" font-weight="700" x="405" y="210">덱</text><text fill="#a3aec6" font-size="12.5" x="405" y="230">확률 · 연쇄</text>
+<rect fill="color-mix(in srgb,#ff5a62 13%,transparent)" height="58" rx="10" stroke="#ff5a62" width="150" x="60" y="96"></rect><text fill="#ff5a62" font-size="16" font-weight="700" x="135" y="122">조직</text><text fill="#a3aec6" font-size="12.5" x="135" y="142">증폭 · 변형</text>
+<line marker-end="url(#ar)" stroke="#8794b0" stroke-width="1.6" x1="405" x2="405" y1="66" y2="94"></line>
+<line marker-end="url(#ar)" stroke="#8794b0" stroke-width="1.6" x1="405" x2="405" y1="154" y2="182"></line>
+<line marker-end="url(#ag)" stroke="#ff5a62" stroke-width="1.6" x1="210" x2="328" y1="125" y2="125"></line>
+<path d="M135 154 V213 H328" fill="none" marker-end="url(#ag)" stroke="#ff5a62" stroke-width="1.6"></path>
+<path d="M135 96 V37 H328" fill="none" marker-end="url(#ag)" stroke="#ff5a62" stroke-dasharray="4 4" stroke-width="1.6"></path>
+<text fill="#a3aec6" font-size="11.5" x="250" y="29">시장 이벤트 강화</text>
+</g></svg></div>
+<hr/>
+<h2 id="s5"><span class="n">04</span>시장</h2>
+<h3>4.1 역할</h3>
+<p>시장은 플레이어가 직접 통제할 수 없는 <strong>외부 랜덤 요소</strong>다.</p>
+<p>매주 새로운 투자 환경을 제공하며, 플레이어에게 정답을 강제하기보다 기회와 위험을 제공한다.</p>
+<h3>4.2 주간 시장 이벤트</h3>
+<p>매주 총 5개의 시장 이벤트가 생성된다.</p>
+<ul class="cols">
+<li>전역 이벤트 ×1<br/>
+</li>
+<li>태그 호재 ×1<br/>
+</li>
+<li>태그 악재 ×1<br/>
+</li>
+<li>종목 호재 ×1<br/>
+</li>
+<li>종목 악재 ×1</li>
+</ul>
+<h4>전역 이벤트</h4>
+<p>시장 전체 종목의 주가에 영향을 준다. 2026-09-15 일반 뉴스는 구매 전 공개·즉시 가격 반영으로 정리했다.</p>
+<p>호재는 <code>0%~+50%</code>, 악재는 <code>-50%~0%</code>다. 크기 15% 부근이 가장 흔하고 50%로 갈수록 드문 분포에서 추첨하며 부호만 반대다. <code>Beta(2.5, 4.5) × 50%</code>는 시험값이다(최빈 크기 15%, 평균 약 17.9%). 뉴스 발생 건당 공개 시 한 번 추첨·저장하여 해당 뉴스 대상에 같은 변화율을 적용한다. 슬롯 레버와 독립적이며 화면 재진입·기록 재생으로 재추첨하거나 재적용하지 않는다. 태그·종목 뉴스도 같은 공통 분포를 사용한다. 상세와 미정 항목은 「시장 시스템」 문서를 따른다. 과거 상승/하락 강화·변동성·계산 방식 보정은 현재 일반 뉴스의 기본 효과로 사용하지 않는다.</p>
+<h4>태그 호재</h4>
+<p>특정 시장 태그를 가진 종목 전체에 긍정적인 영향을 준다.</p>
+<h4>태그 악재</h4>
+<p>특정 시장 태그를 가진 종목 전체에 부정적인 영향을 준다.</p>
+<h4>종목 호재</h4>
+<p>특정 종목 하나에 긍정적인 영향을 준다.</p>
+<h4>종목 악재</h4>
+<p>특정 종목 하나에 부정적인 영향을 준다.</p>
+<hr/>
+<h2 id="s6"><span class="n">05</span>종목</h2>
+<p>시장에는 약 <strong>10개의 종목</strong>이 존재한다.</p>
+<p>각 회사는 약 <strong>2~3개의 시장 태그</strong>를 가진다.</p>
+<p>예:</p>
+<div class="minis"><div class="mini"><div class="nm">A전자</div><div><span class="tag">기술</span><span class="tag">산업재</span></div></div><div class="mini"><div class="nm">B바이오</div><div><span class="tag">헬스케어</span><span class="tag">기술</span></div></div><div class="mini"><div class="nm">C금융</div><div><span class="tag">금융</span><span class="tag">경기소비재</span></div></div></div>
+<p>태그가 겹치는 회사는 여러 시장 이벤트의 영향을 동시에 받을 수 있다.</p>
+<p>이중 또는 삼중 태그가 겹치는 종목은 특정 상황에서 높은 수익 기회를 제공할 수 있다.</p>
+<h3>5.1 시장 태그 예시</h3>
+<p>실제 주식시장 섹터 분류를 참고한다.</p>
+<ul class="cols">
+<li>기술<br/>
+</li>
+<li>금융<br/>
+</li>
+<li>헬스케어<br/>
+</li>
+<li>경기소비재<br/>
+</li>
+<li>필수소비재<br/>
+</li>
+<li>산업재<br/>
+</li>
+<li>에너지<br/>
+</li>
+<li>소재<br/>
+</li>
+<li>커뮤니케이션<br/>
+</li>
+<li>유틸리티</li>
+</ul>
+<p>구체적인 태그 수와 분류는 프로토타입 검증 후 확정한다.</p>
+<hr/>
+<h2 id="s7"><span class="n">06</span>포트폴리오</h2>
+<p>포트폴리오는 두 층으로 나뉜다.</p>
+<h3>6.1 현재 포지션</h3>
+<p>플레이어가 직접 투자한 자산.</p>
+<p>기본 데이터:</p>
+<ul class="cols">
+<li>종목<br/>
+</li>
+<li>현재 가격<br/>
+</li>
+<li>진입 가격<br/>
+</li>
+<li>보유 수량<br/>
+</li>
+<li>LONG / SHORT</li>
+</ul>
+<p>주식 자체에는 기본적으로 고유 패시브 효과를 부여하지 않는다.</p>
+<h3>6.2 시장에 남긴 영향</h3>
+<p>플레이어가 이전 주까지 시장에 만들어 놓은 상태.</p>
+<p>예:</p>
+<ul class="cols">
+<li>상승 또는 하락한 가격<br/>
+</li>
+<li>특정 종목의 과열<br/>
+</li>
+<li>특정 시장 상태<br/>
+</li>
+<li>플레이어 행동으로 생성된 시장 변화</li>
+</ul>
+<p>이 영역의 구체적인 지속 규칙은 추후 확정한다.</p>
+<hr/>
+<h2 id="s8"><span class="n">07</span>LONG / SHORT</h2>
+<p>포트폴리오에는 LONG과 SHORT 두 방향의 포지션을 사용한다.</p>
+<h3>LONG</h3>
+<p>가격이 상승하면 수익을 얻는다.</p>
+<div class="formula"><span class="l">LONG 손익</span>(청산가격 <span class="op">−</span> 진입가격) <span class="op">×</span> 수량</div>
+<h3>SHORT</h3>
+<p>가격이 하락하면 수익을 얻는다.</p>
+<div class="formula"><span class="l">SHORT 손익</span>(진입가격 <span class="op">−</span> 청산가격) <span class="op">×</span> 수량</div>
+<p>위 기본 순손익이 양수일 때만 적용 가능한 조직원 보너스율을 합산해 곱한다. 원금·손실·0에는 보너스를 적용하지 않는다. 이익 100에 +20% 두 개면 140이다. 카드 비율 효과와 반올림은 미정이다.</p>
+<p>포지션 방향과 스핀 레버 방향은 별도다. 양수 카드 효과를 LONG 레버에서는 상승, SHORT 레버에서는 하락으로 적용하고 스핀 전체에 고정한다.</p>
+<p>현실의 복잡한 공매도 규칙은 추상화한다.</p>
+<p>기본적으로 사용하지 않는 요소:</p>
+<ul class="cols">
+<li>증거금<br/>
+</li>
+<li>대차료<br/>
+</li>
+<li>마진콜<br/>
+</li>
+<li>대차 가능 수량<br/>
+</li>
+<li>복잡한 청산 구조</li>
+</ul>
+<p>필요한 금융 메커니즘은 카드 또는 조직 효과로 표현한다.</p>
+<hr/>
+<h2 id="s9"><span class="n">08</span>상장폐지</h2>
+<p>종목 가격이 특정 조건 이하로 내려가는 경우 상장폐지가 발생할 수 있다.</p>
+<p>상장폐지 시:</p>
+<ul>
+<li>해당 종목은 시장에서 제거된다.<br/>
+</li>
+<li>SHORT 포지션은 최대 하락 수익을 얻을 수 있다.<br/>
+</li>
+<li>이후 해당 종목을 투자 대상으로 사용할 수 없다.</li>
+</ul>
+<p>상장폐지는 다음 트레이드오프를 만든다.</p>
+<p><strong>현재 큰 수익 ↔︎ 미래 투자 대상 영구 소실</strong></p>
+<p>과열은 주간 마감 기준의 시장 공통 조정으로 취급하고 구매 제한은 다음 주에 적용한다. 별도 하루 단위는 두지 않는다. 과열선·조정률·해제 시점·정산 전후 조정 순서는 미정이다. 소식은 구매 전에 공개한다.</p>
+<p>상장폐지의 구체적인 가격 조건·LONG/SHORT 청산 가격·시장 제거 순서·대체 종목은 미정이다.</p>
+<hr/>
+<h2 id="s10"><span class="n">09</span>덱</h2>
+<h3>9.1 기본 구조</h3>
+<p>플레이어는 하나의 덱을 가진다.</p>
+<p>슬롯 페이즈에서 덱의 카드들이 <strong>3×3 슬롯</strong>에 배치된다.</p>
+<p>각 카드는 기본적으로 다음 정보를 가진다.</p>
+<ul class="cols">
+<li>카드 종류 1개<br/>
+</li>
+<li>태그 1개 이상<br/>
+</li>
+<li>효과 1개<br/>
+</li>
+<li>발동 조건</li>
+</ul>
+<hr/>
+<h2 id="s11"><span class="n">10</span>카드 종류</h2>
+<p>현재 제작 목표는 40장이며 가격·재사용·선처리 이동 중심으로 구성한다. 아래 네 분류는 과거 확장 구분이며 수량·수익 카드를 이번 구성의 필수로 강제하지 않는다. 개별 수치는 시험값이다.</p>
+<h3>가격</h3>
+<p>대상 시장 태그의 가격 변화에 영향을 준다.</p>
+<h3>수량</h3>
+<p>정산 시 적용되는 유효 수량에 영향을 준다.</p>
+<h3>수익</h3>
+<p>최종 획득 금액에 영향을 준다.</p>
+<h3>특수</h3>
+<p>기본 계산식 외의 행동을 수행한다.</p>
+<p>예:</p>
+<ul class="cols">
+<li>다른 카드 재발동<br/>
+</li>
+<li>효과 복사<br/>
+</li>
+<li>카드 이동<br/>
+</li>
+<li>태그 변환<br/>
+</li>
+<li>룰 변경<br/>
+</li>
+<li>슬롯 조작<br/>
+</li>
+<li>라인 판정 변경</li>
+</ul>
+<hr/>
+<h2 id="s12"><span class="n">11</span>카드 태그</h2>
+<p>카드 종류와 카드 태그는 별개의 축이다.</p>
+<p>예:</p>
+<div class="minis"><div class="mini"><div class="nm">찌라시</div><div class="k">종류: 가격</div><div><span class="tag">언론</span><span class="tag">불법</span></div></div><div class="mini"><div class="nm">차명계좌</div><div class="k">종류: 수량</div><div><span class="tag">금융</span><span class="tag">불법</span></div></div><div class="mini"><div class="nm">자금세탁</div><div class="k">종류: 수익</div><div><span class="tag">회계</span><span class="tag">불법</span></div></div></div>
+<p>카드 종류는 <strong>무엇을 바꾸는가</strong>를 의미한다.</p>
+<p>카드 태그는 <strong>무엇과 시너지를 만드는가</strong>를 의미한다.</p>
+<hr/>
+<h2 id="s13"><span class="n">12</span>카드 대상</h2>
+<p>기본 카드 효과는 <strong>개별 종목이 아니라 시장 태그 단위</strong>로 작동한다.</p>
+<p>예:</p>
+<div class="formula"><span class="tag" style="margin:0 8px 0 0">기술</span>가격 <span class="op">+20</span></div>
+<p>해당 태그를 가진 모든 관련 종목이 영향을 받는다.</p>
+<p>개별 종목 하나에 효과를 집중시키는 능력은 기본 규칙이 아니라 <strong>고등급 조직원의 룰 변경 효과</strong>로 취급한다.</p>
+<hr/>
+<h2 id="s14"><span class="n">13</span>카드 발동 조건</h2>
+<p>강력한 카드의 밸런스는 기본적으로 마이너스 효과보다 <strong>조건 난이도</strong>로 조정한다.</p>
+<p>예:</p>
+<ul>
+<li>왼쪽 카드가 [정보]이면 발동<br/>
+</li>
+<li>같은 라인에 [언론] 카드가 2장 이상이면 발동<br/>
+</li>
+<li>이번 슬롯에 [불법]이 4장 이상이면 발동</li>
+</ul>
+<p>조건을 만족하지 못하면 카드 효과는 발생하지 않는다.</p>
+<p>카드의 주가 효과는 양수만 표시한다. 실제 증감 부호는 스핀 레버로 결정하며 카드 상태의 <code>-</code> 표시는 미발동이다.</p>
+<hr/>
+<h2 id="s15"><span class="n">14</span>3×3 슬롯</h2>
+<p>슬롯은 다음과 같이 구성된다.</p>
+<div class="dg"><div class="row"><div class="slot"><div class="">A</div><div class="">B</div><div class="">C</div><div class="">D</div><div class="c">E</div><div class="">F</div><div class="">G</div><div class="">H</div><div class="">I</div></div></div></div>
+<h3>14.1 슬롯 판정 순서</h3>
+<h4>1. 가로</h4>
+<p>위에서 아래 순서.</p>
+<div class="formula" style="font-weight:500">A → B → C  ·  D → E → F  ·  G → H → I</div>
+<p>각 라인은 왼쪽에서 오른쪽으로 판정한다.</p>
+<h4>2. 세로</h4>
+<p>가로 판정 종료 후 왼쪽에서 오른쪽 순서.</p>
+<div class="formula" style="font-weight:500">A → D → G  ·  B → E → H  ·  C → F → I</div>
+<p>각 라인은 위에서 아래로 판정한다.</p>
+<h4>3. 대각선</h4>
+<p>기본적으로 잠겨 있다.</p>
+<p>조직 능력을 통해 해금할 수 있다.</p>
+<div class="formula" style="font-weight:500">A → E → I  ·  G → E → C</div>
+<p>대각선은 왼쪽에서 오른쪽 방향으로 처리한다.</p>
+<hr/>
+<h2 id="s16"><span class="n">15</span>슬롯 효과 처리 순서</h2>
+<p>전체 처리 순서는 다음과 같다.</p>
+<div class="dg"><div class="flow v"><div class="s hl">룰 변경 효과 선처리</div><span class="a">↓</span><div class="s">슬롯 기본 판정<small>가로 → 세로 → 대각선</small></div><span class="a">↓</span><div class="s">연쇄 / 재발동 처리</div><span class="a">↓</span><div class="s">최종 수치 확정</div><span class="a">↓</span><div class="s">포트폴리오 정산</div></div></div>
+<hr/>
+<h2 id="s17"><span class="n">16</span>특수 효과</h2>
+<p>특수 효과는 크게 두 종류로 본다.</p>
+<h3>16.1 룰 변경형</h3>
+<p>계산이 시작되기 전에 적용한다.</p>
+<p>예:</p>
+<ul class="cols">
+<li>대각선 활성화<br/>
+</li>
+<li>특정 라인 추가<br/>
+</li>
+<li>특정 태그를 다른 태그로 취급<br/>
+</li>
+<li>특정 위치 강화<br/>
+</li>
+<li>판정 방향 변경</li>
+</ul>
+<h3>16.2 실행형</h3>
+<p>슬롯 판정 중 발동 원인이 생기며 호출 처리 세부는 별도 정책을 따른다. 배치 이동·태그 변환·규칙 변경은 선처리로 확정하고 본 판정에서 재호출하지 않는다. 태그 추가와 대체를 구분하며 특정 태그 재사용 대상은 확정 태그를 사용한다.</p>
+<p>예:</p>
+<ul class="cols">
+<li>오른쪽 카드 발동<br/>
+</li>
+<li>왼쪽 카드 재발동<br/>
+</li>
+<li>효과 복사<br/>
+</li>
+<li>효과량 증폭</li>
+</ul>
+<hr/>
+<h2 id="s18"><span class="n">17</span>연쇄와 재귀</h2>
+<p>다른 카드의 발동을 호출하는 효과는 의도적인 빌드 요소로 허용한다.</p>
+<p>예:</p>
+<div class="minis"><div class="mini"><div class="nm">A</div><div class="k">오른쪽 심볼 효과 발동</div><div></div></div><div class="mini"><div class="nm">B</div><div class="k">왼쪽 심볼 효과 발동</div><div></div></div></div>
+<p>이를 통해 반복적인 연쇄가 발생할 수 있다.</p>
+<p>배치된 각 심볼의 효과는 한 스핀에서 최대 5회 발동한다. 기본 라인 발동·재사용·연쇄를 합산하며 같은 카드 종류라도 배치 인스턴스별로 집계한다. 조건 실패는 횟수에 포함하지 않고, 상한에 도달한 심볼의 추가 발동만 막는다.</p>
+<p>과거 연쇄당 5회 제한과 CHAIN 1~5 종료 도식은 위 후속 합의로 대체되었다. 별도 연쇄 깊이 제한을 중복 적용하지 않는다. 2026-09-13 재사용은 기본 판정 후 FIFO·새 호출 후미 추가·대상 조건 재검사를 채택했다. 다중 대상 자동 선택·복사 카운터 귀속은 미정이다. 상한 변경 조직은 미채택 후보이며 현재 규칙의 예외가 아니다.</p>
+<hr/>
+<h2 id="s19"><span class="n">18</span>조직</h2>
+<p>조직은 시장, 포트폴리오, 덱을 증폭하거나 기본 규칙을 바꾸는 장기 패시브 시스템이다.</p>
+<p>각 조직원은 다음 정보를 가진다.</p>
+<ul class="cols">
+<li>대분류<br/>
+</li>
+<li>태그<br/>
+</li>
+<li>능력 1개<br/>
+</li>
+<li>등급<br/>
+</li>
+<li>등장 가중치<br/>
+</li>
+<li>가격</li>
+</ul>
+<h3>18.1 조직 대분류</h3>
+<h4>덱</h4>
+<p>덱과 슬롯에 영향을 준다.</p>
+<p>예:</p>
+<ul class="cols">
+<li>특정 카드 종류 강화<br/>
+</li>
+<li>특정 카드 태그 강화<br/>
+</li>
+<li>재발동<br/>
+</li>
+<li>판정 변경</li>
+</ul>
+<h4>시장</h4>
+<p>시장 이벤트에 영향을 준다.</p>
+<p>예:</p>
+<ul>
+<li>태그 호재 강화<br/>
+</li>
+<li>태그 악재 강화<br/>
+</li>
+<li>특정 시장 이벤트 증폭</li>
+</ul>
+<h4>포트폴리오</h4>
+<p>보유 포지션과 정산에 영향을 준다.</p>
+<p>예:</p>
+<ul class="cols">
+<li>유효 수량 증가<br/>
+</li>
+<li>LONG 보정<br/>
+</li>
+<li>SHORT 보정<br/>
+</li>
+<li>특정 포지션 수익 증폭</li>
+</ul>
+<h4>특수</h4>
+<p>게임 기본 규칙 자체를 변경한다.</p>
+<p>예:</p>
+<ul class="cols">
+<li>대각선 활성화<br/>
+</li>
+<li>재귀 상한 변경<br/>
+</li>
+<li>개별 종목 집중<br/>
+</li>
+<li>라인 추가 판정<br/>
+</li>
+<li>효과 복사</li>
+</ul>
+<hr/>
+<h2 id="s20"><span class="n">19</span>조직 태그</h2>
+<p>조직원 또한 카드와 비슷하게 태그를 가질 수 있다.</p>
+<p>예:</p>
+<ul class="cols">
+<li>언론<br/>
+</li>
+<li>정보<br/>
+</li>
+<li>금융<br/>
+</li>
+<li>거래<br/>
+</li>
+<li>불법<br/>
+</li>
+<li>회계<br/>
+</li>
+<li>인맥</li>
+</ul>
+<p>카드 태그와 조직 태그는 일부 공유할 수 있다.</p>
+<hr/>
+<h2 id="s21"><span class="n">20</span>조직 등급 및 등장 가중치</h2>
+<p>조직원은 효과량과 규칙 변경 수준에 따라 등급을 가진다.</p>
+<p>예:</p>
+<ul class="cols">
+<li>일반<br/>
+</li>
+<li>고급<br/>
+</li>
+<li>희귀<br/>
+</li>
+<li>특급</li>
+</ul>
+<p>높은 등급이 항상 낮은 등급의 완전한 상위호환일 필요는 없다.</p>
+<p>현재 빌드에 따라 낮은 등급 조직원의 가치가 더 높을 수 있다.</p>
+<p>등급별 등장 가중치를 다르게 설정한다.</p>
+<p>예:</p>
+<ul class="cols">
+<li>일반: 높은 가중치<br/>
+</li>
+<li>고급: 중간<br/>
+</li>
+<li>희귀: 낮음<br/>
+</li>
+<li>특급: 매우 낮음</li>
+</ul>
+<p>구체적인 가중치는 프로토타입 및 밸런스 테스트 이후 확정한다.</p>
+<hr/>
+<h2 id="s22"><span class="n">21</span>성장 페이즈</h2>
+<p>정산 이후 카드와 조직원을 구매할 수 있다.</p>
+<p>성장 페이즈에는:</p>
+<ul>
+<li>카드 후보<br/>
+</li>
+<li>조직원 후보</li>
+</ul>
+<p>가 함께 등장한다.</p>
+<p>플레이어는 하나의 재화인 <strong>돈</strong>을 사용한다.</p>
+<div class="vs"><div class="s">다음 주 투자금 확보</div><i>vs</i><div class="s">덱 성장</div><i>vs</i><div class="s">조직 성장</div></div>
+<p>선택 구매한 카드는 덱에 추가한다. 성장 페이즈에서 돈을 지불하고 카드를 제거하며, 제거 후 최소 덱 장수를 유지한다. 상시 무료 교체는 없다. 최소 장수·제거 가격·이용 횟수 제한은 미정이며 12장은 가정이다.</p>
+<p>카드 및 조직원 후보 숫자는 미정이다.</p>
+<hr/>
+<h2 id="s23"><span class="n">22</span>재화</h2>
+<p>핵심 재화는 <strong>돈 하나</strong>를 사용한다.</p>
+<p>돈은 다음 역할을 동시에 가진다.</p>
+<ul class="cols">
+<li>주식 투자금<br/>
+</li>
+<li>LONG / SHORT 포지션 원금<br/>
+</li>
+<li>카드 구매 비용<br/>
+</li>
+<li>조직원 영입 비용<br/>
+</li>
+<li>상납금<br/>
+</li>
+<li>생존 자원</li>
+</ul>
+<p>별도의 마나 또는 행동력 자원은 기본적으로 사용하지 않는다.</p>
+<hr/>
+<h2 id="s24"><span class="n">23</span>상납</h2>
+<p>정산 페이즈에서 상납금은 자동으로 강제 차감된다.</p>
+<div class="formula">보유 현금 <span class="op">+</span> 이번 주 실현수익 <span class="op">−</span> 상납금 <span class="op">=</span> 정산 후 현금</div>
+<p>정산 후 현금이 음수가 되면 패배한다.</p>
+<p>상납금 지불 여부를 선택할 수는 없다.</p>
+<p>구체적인 상납금 성장 곡선은 미정이다.</p>
+<hr/>
+<h2 id="s25"><span class="n">24</span>패배 조건</h2>
+<p>정산 페이즈 종료 시:</p>
+<p><strong>현금 &lt; 0</strong></p>
+<p>이면 즉시 패배한다.</p>
+<hr/>
+<h2 id="s26"><span class="n">25</span>승진</h2>
+<p>상납에 성공하며 진행할수록 플레이어의 직급이 상승한다.</p>
+<p>예시 구조:</p>
+<div class="dg"><div class="flow"><div class="s">사원</div><span class="a">→</span><div class="s">대리</div><span class="a">→</span><div class="s">과장</div><span class="a">→</span><div class="s">차장</div><span class="a">→</span><div class="s">부장</div><span class="a">→</span><div class="s">실장</div></div></div>
+<p>직급명과 단계 수는 미확정이다.</p>
+<h3>25.1 승진 보상</h3>
+<p>승진의 대표적인 보상은 <strong>조직 슬롯 증가</strong>다.</p>
+<p>초기에는 소수의 조직원만 관리할 수 있으며, 직급이 올라가면서 더 많은 조직원을 거느릴 수 있다.</p>
+<p>따라서 직급은 다음을 동시에 표현한다.</p>
+<ul>
+<li>런 진행 단계<br/>
+</li>
+<li>조직 규모<br/>
+</li>
+<li>빌드 파워</li>
+</ul>
+<p>구체적인 직급별 조직 슬롯 숫자는 미정이다.</p>
+<hr/>
+<h2 id="s27"><span class="n">26</span>승리 조건</h2>
+<p>최종 승리 조건은 아직 확정하지 않는다.</p>
+<p>후보:</p>
+<ul class="cols">
+<li>최종 직급 달성<br/>
+</li>
+<li>최종 상납금 지불<br/>
+</li>
+<li>특정 최종 작전 달성<br/>
+</li>
+<li>최종 시장 이벤트 생존</li>
+</ul>
+<p>프로토타입 이후 결정한다.</p>
+<hr/>
+<h2 id="s28"><span class="n">27</span>정적 콘텐츠 데이터</h2>
+<p>게임의 정적 콘텐츠는 크게 다음 데이터베이스로 나눈다.</p>
+<h3>27.1 시장 DB</h3>
+<h4>종목 풀</h4>
+<ul class="cols">
+<li>ID<br/>
+</li>
+<li>이름<br/>
+</li>
+<li>기본 가격<br/>
+</li>
+<li>시장 태그 2~3개</li>
+</ul>
+<h4>시장 태그 풀</h4>
+<ul>
+<li>태그 ID<br/>
+</li>
+<li>이름<br/>
+</li>
+<li>표시 정보</li>
+</ul>
+<h4>이벤트 풀</h4>
+<ul class="cols">
+<li>전역 이벤트<br/>
+</li>
+<li>태그 호재<br/>
+</li>
+<li>태그 악재<br/>
+</li>
+<li>종목 호재<br/>
+</li>
+<li>종목 악재</li>
+</ul>
+<p>일반 뉴스 문안 데이터(2026-09-15):</p>
+<ul>
+<li>ID, 분류, 대상, 호재/악재, 제목, 설명, 아이콘 키, 검토 상태.</li>
+<li>개별 효과량은 적지 않는다. 공통 분포 설정으로 추첨하고 결과는 런 상태·발생 기록에 저장한다.</li>
+<li>등장 가중치는 별도 후속 설정이며 이번 문안 초안에서 확정하지 않는다.</li>
+<li>뉴스 초안 엑셀은 문안 편집용이며 Unity 자동 가져오기에 연결되지 않았다.</li>
+</ul>
+<h3>27.2 카드 DB</h3>
+<p>각 카드 데이터:</p>
+<ul>
+<li>카드 ID<br/>
+</li>
+<li>이름<br/>
+</li>
+<li>카드 종류
+<ul class="cols">
+<li>가격<br/>
+</li>
+<li>수량<br/>
+</li>
+<li>수익<br/>
+</li>
+<li>특수<br/>
+</li>
+</ul></li>
+<li>태그<br/>
+</li>
+<li>대상 시장 태그<br/>
+</li>
+<li>발동 조건<br/>
+</li>
+<li>효과<br/>
+</li>
+<li>효과량<br/>
+</li>
+<li>등급<br/>
+</li>
+<li>등장 가중치<br/>
+</li>
+<li>가격</li>
+</ul>
+<h3>27.3 조직 DB</h3>
+<p>각 조직원 데이터:</p>
+<ul>
+<li>조직원 ID<br/>
+</li>
+<li>이름<br/>
+</li>
+<li>대분류
+<ul class="cols">
+<li>덱<br/>
+</li>
+<li>시장<br/>
+</li>
+<li>포트폴리오<br/>
+</li>
+<li>특수<br/>
+</li>
+</ul></li>
+<li>태그<br/>
+</li>
+<li>능력<br/>
+</li>
+<li>효과량<br/>
+</li>
+<li>등급<br/>
+</li>
+<li>등장 가중치<br/>
+</li>
+<li>영입 가격</li>
+</ul>
+<h3>27.4 공용 태그 DB</h3>
+<p>태그는 시스템 전체에서 사용할 수 있는 공용 데이터 구조로 관리한다.</p>
+<p>단, 태그의 역할은 구분할 수 있다.</p>
+<h4>시장 태그</h4>
+<p>종목과 시장 이벤트가 주로 사용.</p>
+<p>예:</p>
+<ul class="cols">
+<li>기술<br/>
+</li>
+<li>금융<br/>
+</li>
+<li>에너지<br/>
+</li>
+<li>헬스케어</li>
+</ul>
+<h4>시너지 태그</h4>
+<p>카드와 조직이 주로 사용.</p>
+<p>예:</p>
+<ul class="cols">
+<li>언론<br/>
+</li>
+<li>정보<br/>
+</li>
+<li>불법<br/>
+</li>
+<li>거래<br/>
+</li>
+<li>회계</li>
+</ul>
+<p>하나의 태그 시스템 내에서 대상 타입을 구분하는 방식으로 관리할 수 있다.</p>
+<hr/>
+<h2 id="s29"><span class="n">28</span>런 상태 데이터</h2>
+<p>진행 중인 한 판의 동적 상태.</p>
+<p>예:</p>
+<ul class="cols">
+<li>현재 주차<br/>
+</li>
+<li>현재 직급<br/>
+</li>
+<li>현재 현금<br/>
+</li>
+<li>이번 주 상납금<br/>
+</li>
+<li>현재 시장 이벤트<br/>
+</li>
+<li>종목별 현재 가격<br/>
+</li>
+<li>종목별 시장 상태<br/>
+</li>
+<li>LONG / SHORT 포지션<br/>
+</li>
+<li>진입 가격<br/>
+</li>
+<li>보유 수량<br/>
+</li>
+<li>현재 덱<br/>
+</li>
+<li>현재 조직원<br/>
+</li>
+<li>조직 슬롯<br/>
+</li>
+<li>플레이어가 시장에 남긴 영향<br/>
+</li>
+<li>이번 슬롯 결과<br/>
+</li>
+<li>이번 스핀의 룰 변경 상태<br/>
+</li>
+<li>연쇄 횟수<br/>
+</li>
+<li>이번 주 실현수익</li>
+</ul>
+<hr/>
+<h2 id="s30"><span class="n">29</span>현재 미확정 / 프로토타입 검증 항목</h2>
+<p>아래 항목은 현재 의도적으로 확정하지 않는다.</p>
+<ul class="cols">
+<li>한 주에 슬롯을 몇 회 돌리는가<br/>
+</li>
+<li>기본 덱 크기<br/>
+</li>
+<li>덱 최소/최대 크기<br/>
+</li>
+<li>카드 구매 후보 수<br/>
+</li>
+<li>조직원 후보 수<br/>
+</li>
+<li>각 등급 등장 확률<br/>
+</li>
+<li>카드 가격<br/>
+</li>
+<li>조직원 가격<br/>
+</li>
+<li>종목 기본 가격<br/>
+</li>
+<li>상장폐지 가격 조건<br/>
+</li>
+<li>상납금 시작값<br/>
+</li>
+<li>상납금 성장 곡선<br/>
+</li>
+<li>승진까지 필요한 주차<br/>
+</li>
+<li>직급별 조직 슬롯 수<br/>
+</li>
+<li>시장 영향의 정확한 지속 방식<br/>
+</li>
+<li>최종 승리 조건</li>
+</ul>
+<hr/>
+<h2 id="s31"><span class="n">30</span>전체 구조 요약</h2>
+<div class="dg"><div class="flow v"><div class="s">준비 페이즈<small>시장 · 상납 · 상태 확인</small></div><span class="a">↓</span><div class="s">구매 페이즈<small>LONG / SHORT 포지션</small></div><span class="a">↓</span><div class="s hl">슬롯 페이즈<small>룰 확정 → 3×3 판정 → 연쇄 → 시장 영향</small></div><span class="a">↓</span><div class="s">정산 페이즈<small>청산 → 손익 → 상납</small></div></div><div class="flow v"><span class="a">↓</span></div><div class="br" style="align-items:stretch"><div style="flex:1;min-width:180px"><div class="s">성장 페이즈<small>카드 / 조직원 구매</small></div><p class="flow-note" style="margin-top:6px">생존 → 다음 주 준비 페이즈로 ↺</p></div><div><div class="s bad">GAME OVER<small>현금 &lt; 0</small></div></div></div></div>
+<h3>시스템 요약</h3>
+<h4>시장</h4>
+<p>게임이 만들어내는 랜덤한 투자 환경.</p>
+<h4>포트폴리오</h4>
+<p>플레이어가 시장을 보고 선택한 LONG / SHORT 자본 배치와 과거 시장에 남긴 흔적.</p>
+<h4>덱</h4>
+<p>태그 기반 카드들을 3×3 슬롯에서 실행해 가격·수량·수익을 증폭하는 확률/연쇄 엔진.</p>
+<h4>조직</h4>
+<p>시장·포트폴리오·덱의 수치 또는 기본 규칙을 장기적으로 변경하는 성장 시스템.</p>
+<hr/>
+<h2 id="s32"><span class="n">31</span>게임 구조 한 문장</h2>
+<p><strong>시장을 읽고 → LONG/SHORT 포지션을 만들고 → 슬롯으로 시장을 움직이고 → 청산해 상납금을 내고 → 카드와 조직을 강화해 더 큰 작전을 반복한다.</strong></p>
+
+<div class="foot">2026-09-14 기준 정리본. 시험값과 미정 항목은 본문에 표시했다.</div>
+</main>
+</div>
+<script>
+(()=>{const links=[...document.querySelectorAll('nav.toc a')];const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('on'));const a=map.get(e.target.id);if(a){a.classList.add('on');a.scrollIntoView({block:'nearest'});}}})},{rootMargin:'0px 0px -75% 0px'});
+document.querySelectorAll('main h2[id]').forEach(h=>io.observe(h));})();
+</script>
+</body>
+</html>

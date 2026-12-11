@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>최재혁 · 게임 시스템 기획 포트폴리오</title>
+<meta name="claude:search" content="한 화면에 전체 구성이 보이는 게임 시스템 기획자 포트폴리오. 왼쪽 고정 사이드바에 소개와 경력, 오른쪽 2×2 그리드에 프로젝트·기획 문서·검증과 데이터·실험실 카드가 있고 각 섹션 안에서만 스크롤된다. 어두운 배경에 민트색 0과 1이 흘러내리는 디지털 레인 효과가 깔려 있다.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d1117;
+    --bg-2: #121923;
+    --panel: #161f2b;
+    --panel-2: #1b2635;
+    --line: #263244;
+    --line-2: #33435a;
+    --text: #e8edf4;
+    --text-2: #a7b3c4;
+    --text-3: #6d7b90;
+    --accent: #4fd1b5;
+    --accent-2: #f2b84b;
+    --accent-dim: rgba(79, 209, 181, .14);
+    --radius: 14px;
+    --sidebar: 300px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    word-break: keep-all; overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* ── 배경: 흘러내리는 0과 1 ── */
+  .rain { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; }
+  .rain.far { filter: blur(1.6px); }
+
+  /* ── 전체 틀: 사이드바 + 2×2 그리드, 화면 하나에 고정 ── */
+  .app {
+    position: relative; z-index: 1;
+    display: grid;
+    grid-template-columns: var(--sidebar) 1fr;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── 사이드바 ── */
+  .sidebar {
+    background: var(--bg-2);
+    border-right: 1px solid var(--line);
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    overflow-y: auto;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  /* 게임기 버튼: 누르면 배경 0·1 효과가 꺼지고 켜짐 */
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 10px; border: 1px solid transparent; padding: 0; cursor: pointer;
+    background: linear-gradient(135deg, var(--accent), #2a8c9e);
+    display: grid; place-items: center; color: #0d1117;
+    transition: background .2s, color .2s, border-color .2s, transform .1s;
+  }
+  .brand-mark svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .brand-mark:hover { transform: translateY(-1px); box-shadow: 0 0 14px rgba(79, 209, 181, .35); }
+  .brand-mark:active { transform: translateY(1px) scale(.96); }
+  .brand-mark:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .brand-mark[aria-pressed="false"] { background: var(--panel); border-color: var(--line); color: var(--text-3); }
+  .brand-mark[aria-pressed="false"]:hover { color: var(--accent); border-color: var(--accent); }
+  .rain { transition: opacity .4s; }
+  body.rain-off .rain { opacity: 0; }
+  .brand-text b { display: block; font-size: 15px; letter-spacing: .04em; }
+  .brand-text span { font-size: 10px; letter-spacing: .2em; color: var(--text-3); }
+  .brand { position: relative; }
+  .brand-text .ver {
+    display: inline; font: inherit; font-size: 11px; letter-spacing: .02em; color: var(--accent); margin-left: 6px; font-weight: 600;
+    background: none; border: 1px solid transparent; border-radius: 6px; padding: 1px 5px; cursor: pointer;
+  }
+  .brand-text .ver:hover, .brand-text .ver[aria-expanded="true"] { border-color: var(--accent); background: var(--accent-dim); }
+  .brand-text .ver:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .patch {
+    position: absolute; top: calc(100% + 10px); left: 0; right: -8px; z-index: 30;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
+    max-height: 60vh; overflow-y: auto;
+    opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .18s, transform .18s;
+  }
+  .patch.open { opacity: 1; transform: none; pointer-events: auto; }
+  .patch-title { font-size: 10px; letter-spacing: .2em; color: var(--text-3); margin-bottom: 10px; }
+  .patch-ver + .patch-ver { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .patch-ver h4 { font-size: 13px; font-weight: 700; color: var(--accent); display: flex; justify-content: space-between; }
+  .patch-ver h4 span { color: var(--text-3); font-weight: 500; font-size: 11px; }
+  .patch-ver ul { margin-top: 6px; padding-left: 16px; }
+  .patch-ver li { font-size: 12.5px; color: var(--text-2); line-height: 1.6; }
+
+  .profile { padding-top: 20px; border-top: 1px solid var(--line); }
+  .profile h1 { font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
+  .profile .role {
+    margin-top: 4px; font-size: 14px; color: var(--accent);
+    padding-left: 10px; border-left: 2px solid var(--accent);
+  }
+  .motto { font-size: 18px; font-weight: 700; margin-top: 22px; letter-spacing: -.01em; }
+  .motto-sub { font-size: 13px; color: var(--text-2); margin-top: 8px; }
+
+  .side-block { padding-top: 20px; border-top: 1px solid var(--line); }
+  .label {
+    font-size: 10.5px; font-weight: 700; letter-spacing: .2em;
+    color: var(--text-3); text-transform: uppercase;
+  }
+
+  .side-links { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .side-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--line-2); border-radius: 10px;
+    font-size: 13.5px; font-weight: 600;
+    transition: border-color .15s, background .15s;
+  }
+  .side-link:hover { border-color: var(--accent); background: var(--accent-dim); }
+  .side-link .arrow { margin-left: auto; color: var(--text-3); font-size: 12px; }
+  .side-spacer { flex: 0 1 48px; }
+  .side-link.disabled { border-style: dashed; color: var(--text-2); cursor: default; }
+  .side-link.disabled:hover { border-color: var(--line-2); background: none; }
+  .side-link.disabled .arrow { font-size: 10.5px; border: 1px solid var(--line-2); border-radius: 999px; padding: 1px 7px; }
+
+  /* ── 메인 그리드 ── */
+  .board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    gap: 30px 28px;
+    padding: 40px 32px 24px;
+    min-height: 0;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(79, 209, 181, .06), transparent 60%),
+      radial-gradient(900px 500px at 10% 110%, rgba(242, 184, 75, .04), transparent 60%);
+  }
+  .section { display: flex; flex-direction: column; min-height: 0; }
+  .section-head {
+    position: relative; min-height: 92px;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 10px; margin-bottom: 14px;
+    flex-shrink: 0;
+  }
+  .section-head .label { color: var(--accent); }
+  .section-head h2 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin-top: 2px; }
+  .section-head .count { font-size: 12px; color: #a7b3c4; margin-left: 10px; font-weight: 600; background: #1b2635; border: 1px solid #33435a; border-radius: 999px; padding: 1px 8px; vertical-align: 4px; }
+
+  /* 캐릭터 자리 (나중에 일러스트로 교체) */
+  .char-slot {
+    width: 84px; height: 84px; margin-bottom: -11px;
+    border: 1.5px dashed var(--line-2); border-radius: 18px 18px 0 0; border-bottom: none;
+    display: grid; place-items: center;
+    font-size: 10.5px; color: var(--text-3); letter-spacing: .05em;
+    background: repeating-linear-gradient(45deg, transparent 0 6px, rgba(255,255,255,.015) 6px 12px);
+  }
+  /* 캐릭터: 섹션 제목 줄 위에 서 있도록 */
+  .char {
+    position: absolute; right: 10px; bottom: 0;
+    height: 124px; width: auto;
+    user-select: none; -webkit-user-drag: none;
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .45));
+    transition: filter .2s;
+  }
+  /* 마우스를 올리면 살짝 뛰어오르며 흔들림 */
+  .char:hover {
+    animation: char-hop .7s ease-in-out;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .45)) drop-shadow(0 0 10px rgba(79, 209, 181, .35));
+  }
+  @keyframes char-hop {
+    0%   { transform: translateY(0) rotate(0); }
+    25%  { transform: translateY(-8px) rotate(-4deg); }
+    50%  { transform: translateY(0) rotate(0); }
+    70%  { transform: translateY(-3px) rotate(3deg); }
+    100% { transform: translateY(0) rotate(0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .char:hover { animation: none; } }
+
+  /* 섹션 안에서만 스크롤 */
+  .cards {
+    flex: 1; min-height: 0;
+    overflow-y: auto;
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 0 6px 28px 0;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-2) transparent;
+  }
+  .cards:has(> .card:only-child) { -webkit-mask-image: none; mask-image: none; }
+  .cards::-webkit-scrollbar { width: 5px; }
+  .cards::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 3px; }
+
+  /* ── 카드 ── */
+  .card {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    flex-shrink: 0;
+    transition: border-color .15s, transform .15s;
+  }
+  .card:hover { border-color: var(--line-2); transform: translateY(-1px); }
+  .card.empty > * { opacity: .55; }
+
+  .card-body { position: relative; padding: 18px 22px 16px; min-height: 140px; }
+  .thumb {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 40%; overflow: hidden;
+    background:
+      repeating-linear-gradient(135deg, rgba(255,255,255,.03) 0 10px, transparent 10px 20px),
+      linear-gradient(135deg, #1f3040, #182230);
+    display: grid; place-items: center;
+    color: var(--text-3); font-size: 11px; letter-spacing: .1em;
+  }
+  .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
+  /* 마우스를 올리면 플레이 영상으로 바뀜 */
+  .thumb .thumb-hover { opacity: 0; transition: opacity .25s; }
+  .card:hover .thumb .thumb-hover { opacity: 1; }
+  /* 마우스를 올리면 한 판의 흐름이 옆으로 넘어감 */
+  .thumb .slides { position: absolute; inset: 0; display: flex; opacity: 0; transition: opacity .25s; }
+  .thumb .slides img { position: relative; flex: 0 0 100%; object-position: center; transition: transform .6s cubic-bezier(.65,0,.35,1); }
+  .card:hover .thumb .slides { opacity: 1; }
+  .thumb .slide-dots { position: absolute; right: 10px; top: 10px; z-index: 2; display: flex; gap: 4px; opacity: 0; transition: opacity .25s; }
+  .thumb .slide-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.35); }
+  .thumb .slide-dots i.on { background: var(--accent); }
+  .card:hover .thumb .slide-dots { opacity: 1; }
+  .thumb::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, #161f2b 0%, rgba(22,31,43,.92) 25%, rgba(22,31,43,.45) 60%, rgba(22,31,43,0) 100%);
+  }
+  .card-content { position: relative; z-index: 1; max-width: 60%; }
+  .card.no-thumb .card-content { max-width: none; }
+  .card.no-thumb .card-body { min-height: 0; }
+  .card.empty { border-style: dashed; border-color: #33435a; }
+  @media (min-width: 1600px) { .card-content { max-width: min(60%, 620px); } }
+  /* 데스크톱에서 로고가 그라데이션에 묻히지 않게 위치 조정 */
+  @media (min-width: 1101px) and (max-width: 1399px) {
+    .thumb img[src*="auction-title"] { object-position: 18% center !important; }
+  }
+
+  .card-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .card-title h3 { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+  .tag {
+    font-size: 11px; font-weight: 600; color: var(--text-2);
+    border: 1px solid var(--line-2); border-radius: 999px;
+    padding: 2px 9px; background: rgba(13,17,23,.6);
+  }
+  .card-desc { font-size: 13.5px; color: var(--text); margin-top: 8px; }
+  .card-role { font-size: 12.5px; color: var(--text-2); margin-top: 3px; }
+  .card-role b { color: var(--accent); font-weight: 700; margin-right: 6px; }
+  .metrics { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .card-metric {
+    display: inline-flex; gap: 6px; align-items: baseline; padding: 4px 8px; white-space: nowrap; border-radius: 8px;
+    background: rgba(242, 184, 75, .1); color: var(--accent-2);
+    font-size: 12px; font-weight: 700;
+  }
+
+  /* 진행 단계 바 */
+  .stages { display: flex; gap: 6px; margin-top: 14px; }
+  .stage { flex: 1; text-align: center; }
+  .stage span { font-size: 10.5px; color: var(--text-3); display: block; margin-bottom: 5px; }
+  .stage i { display: block; height: 3px; border-radius: 2px; background: var(--line-2); }
+  .stage.done i { background: #2c5d55; }
+  .stage.now span { color: var(--accent); font-weight: 700; }
+  .stage.now i { height: 4px; margin-top: -1px; background: var(--accent); box-shadow: 0 0 8px rgba(79, 209, 181, .6); }
+
+  /* 문서 링크 */
+  /* 링크가 4개 이상이면 오른쪽 종류 표시를 숨겨 한 줄에 맞춤 */
+  .card-links .card-link { white-space: nowrap; }
+  .card-links.many .type { display: none; }
+  .card-links { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 1px solid var(--line); background: var(--panel-2); }
+  .card-link {
+    display: flex; align-items: center; gap: 6px; min-width: 0;
+    padding: 11px 12px; font-size: 13px; font-weight: 600; color: var(--accent);
+    transition: background .15s;
+  }
+  .card-link + .card-link { border-left: 1px solid var(--line); }
+  .card-link:hover { background: var(--accent-dim); }
+  .card-link.disabled { color: var(--text-3); pointer-events: none; }
+  .card-link .type { margin-left: auto; font-size: 11px; color: var(--text-3); font-weight: 500; }
+
+  .ico { width: 15px; height: 15px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+
+  /* ── 섹션 목차 (제목을 누르면 열림) ── */
+  .toc-open { all: unset; cursor: pointer; display: inline-flex; align-items: baseline; border-radius: 6px; }
+  .toc-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .toc-open .chev { font-size: 22px; color: var(--text-3); margin-left: 10px; transition: transform .2s, color .2s; display: inline-block; }
+  .toc-open:hover .chev { color: var(--accent); transform: translateX(4px); }
+  .toc-open:hover h2 { color: var(--accent); }
+  .toc {
+    position: fixed; top: 0; right: 0; bottom: 0; left: var(--sidebar); z-index: 20;
+    background: rgba(13, 17, 23, .9); backdrop-filter: blur(6px);
+    overflow-y: auto; padding: 40px 48px; opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .toc.open { opacity: 1; pointer-events: auto; }
+  .toc-inner { max-width: 980px; margin: 0 auto; }
+  .toc-head { display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 8px; }
+  .toc-head .label { color: var(--accent); }
+  .toc-head h2 { font-size: 32px; font-weight: 800; letter-spacing: -.02em; margin-top: 2px; }
+  .toc-head .count { font-size: 13px; color: var(--text-3); margin-left: 10px; font-weight: 500; }
+  .toc-close { background: var(--panel); border: 1px solid var(--line); color: var(--text-2); border-radius: 10px; padding: 8px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+  .toc-close:hover { border-color: var(--accent); color: var(--accent); }
+  .toc-list { list-style: none; }
+  .toc-item { display: grid; grid-template-columns: 56px 1fr; gap: 6px 14px; padding: 18px 8px; border-bottom: 1px solid var(--line); cursor: pointer; border-radius: 10px; transition: background .15s; }
+  .toc-item:hover { background: rgba(79, 209, 181, .05); }
+  .toc-item.empty { opacity: .5; }
+  .toc-num { font-size: 22px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; padding-top: 2px; }
+  .toc-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .toc-title h3 { font-size: 18px; font-weight: 800; }
+  .toc-period { font-size: 12px; color: var(--text-3); margin-left: auto; }
+  .toc-desc { font-size: 13.5px; color: var(--text-2); margin-top: 6px; line-height: 1.55; }
+  .toc-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+  .toc-link { font-size: 12px; color: var(--accent); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; display: inline-flex; align-items: center; gap: 6px; }
+  .toc-link:hover { border-color: var(--accent); }
+  .toc-link .ico { width: 13px; height: 13px; }
+  .card.flash { box-shadow: 0 0 0 2px var(--accent), 0 0 24px rgba(79, 209, 181, .35); transition: box-shadow .3s; }
+
+  /* ── 좁은 화면: 한 줄씩 쌓고 페이지 스크롤 ── */
+  @media (max-width: 1100px) {
+    .app { display: block; height: auto; overflow: visible; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--line); }
+    .side-spacer { display: none; }
+    .board { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 24px 18px; gap: 36px; }
+    .cards { overflow: visible; -webkit-mask-image: none; mask-image: none; padding-bottom: 0; }
+    .toc { left: 0; padding: 24px 18px; }
+  }
+  /* 노트북 높이(720px 안팎): 한 화면에 들어가도록 줄임 */
+  @media (min-width: 1101px) and (max-height: 820px) {
+    .board { padding: 18px 24px; gap: 18px 24px; }
+    .section-head { min-height: 64px; margin-bottom: 10px; padding-bottom: 8px; }
+    .section-head h2 { font-size: 22px; }
+    .char { height: 92px; }
+    .card-body { padding: 14px 18px 12px; min-height: 0; }
+    .stages { margin-top: 10px; }
+    .card-title .tag { display: none; }
+    .sidebar { padding: 20px 22px; gap: 16px; }
+    .profile, .side-block { padding-top: 14px; }
+    .profile h1 { font-size: 28px; }
+    .motto { margin-top: 14px; }
+    .side-links { gap: 6px; margin-top: 8px; }
+    .side-link { padding: 9px 12px; }
+  }
+  /* 더 낮은 노트북 화면(1280×720 등) */
+  @media (min-width: 1101px) and (max-height: 800px) {
+    .board { padding: 12px 24px; gap: 14px 24px; }
+    .section-head { min-height: 56px; margin-bottom: 8px; }
+    .char { height: 84px; }
+    .card-body { padding: 12px 18px 10px; }
+    .card-desc { font-size: 13px; line-height: 1.5; margin-top: 6px; }
+    .card-role { margin-top: 1px; }
+    .metrics { margin-top: 6px; }
+    .stages { margin-top: 8px; }
+  }
+  @media (min-width: 1101px) and (max-height: 740px) {
+    .board { padding: 14px 24px 10px; }
+    .section-head { min-height: 50px; }
+    .char { height: 72px; }
+    .card-link { padding: 8px 12px; }
+    .stage span { margin-bottom: 3px; }
+  }
+  @media (min-width: 1800px) {
+    .card-desc { font-size: 14.5px; }
+    .stage span { font-size: 11.5px; }
+    .card-metric { font-size: 12.5px; }
+  }
+  /* 넓은 화면: 지표 칩은 카드 폭 거의 전체를 쓰고, 그림 위에서도 읽히게 불투명 배경 */
+  @media (min-width: 1101px) {
+    .metrics { width: calc(100% / .6 - 44px); }
+    .card.no-thumb .metrics { width: auto; }
+    .card-metric { background: #2a2516; font-size: 11.5px; padding: 3px 7px; }
+  }
+  /* 휴대폰 */
+  @media (max-width: 600px) {
+    .side-links > :only-child { grid-column: 1 / -1; }
+    .thumb img[src*="tool-calc"] { object-position: center 55%; }
+    .thumb img[src*="tool-calc"], .thumb img[src*="dashboard"] { filter: brightness(.78) saturate(.9); }
+    .thumb:has(img[src*="dashboard"]) { height: 120px; }
+    .thumb img[src*="dashboard"] { object-position: 70% 20%; }
+    .section-head .count { position: relative; z-index: 1; box-shadow: 0 0 0 4px #0d1117; }
+    .thumb:has(img[src*="tool-calc"])::after { background: linear-gradient(0deg, #161f2b, transparent 35%); }
+    .motto-sub { display: none; }
+    .profile, .side-block { padding-top: 14px; }
+    .side-links { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .side-link { padding: 10px 12px; font-size: 13px; }
+    .thumb { position: relative; width: auto; height: 150px; margin: -14px -18px 12px; }
+    .card-body { padding: 14px 18px 12px; }
+    .thumb::after { background: linear-gradient(0deg, #161f2b 0%, rgba(22,31,43,.4) 45%, rgba(22,31,43,0) 100%); }
+    .card-content { max-width: none; }
+    .card-links.many { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+    .card-links.many .card-link:nth-child(odd) { border-right: 1px solid var(--line); }
+    .card-links.many .card-link:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .card-links.many:has(> :nth-child(5)) .card-link:nth-child(-n+4) { border-bottom: 1px solid var(--line); }
+    .card-links.many .card-link:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: none; }
+  }
+  /* 가장 낮은 노트북 화면: 글 칸을 넓혀 줄바꿈을 줄임 (위 규칙보다 뒤에 있어야 함) */
+  @media (min-width: 1101px) and (max-height: 740px) {
+    .thumb { width: 32%; }
+    .card-content { max-width: 68%; }
+    .metrics { width: calc(100% / .68 - 38px); }
+    .card-metric { font-size: 11px; padding: 3px 6px; }
+  }
+  /* 낮은 화면에서도 타이틀 로고가 잘리지 않게 이 두 카드는 썸네일 폭을 유지 */
+  @media (min-width: 1101px) and (max-height: 740px) {
+    .thumb:has(img[src*="auction-title"]), .thumb:has(img[src*="isekai-title"]), .thumb:has(img[src*="whitelog-key"]) { width: 40%; }
+    .thumb img[src*="auction-title"] { object-position: 0% center !important; }
+  }
+  /* 8차: 링크 3개 줄이 좁은 화면에서 넘치지 않게 */
+  @media (min-width: 1101px) and (max-width: 1399px) {
+    .card-links:not(.many):has(> :nth-child(3)) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+    .card-links:not(.many):has(> :nth-child(3)) > :nth-child(3) { grid-column: 1 / -1; border-left: none; border-top: 1px solid var(--line); }
+  }
+  @media (min-width: 1101px) and (max-width: 1365px) {
+    .card-links.many .card-link .ico { display: none; }
+  }
+  /* 링크 5개 카드: 1366–1439에서도 아이콘을 빼야 한 줄에 들어감 */
+  @media (min-width: 1366px) and (max-width: 1439px) {
+    .card-links.many:has(> :nth-child(5)) .card-link .ico { display: none; }
+    .card-links.many:has(> :nth-child(5)) .card-link { justify-content: center; }
+  }
+  @media (max-width: 600px) {
+    .card-links:not(.many):has(> :nth-child(3)) { grid-auto-flow: row; grid-template-columns: 1fr; }
+    .card-links:not(.many):has(> :nth-child(3)) > .card-link + .card-link { border-left: none; border-top: 1px solid var(--line); }
+  }
+  /* 9차 디자인 사소 지적 */
+  @media (min-width: 1101px) and (max-width: 1365px) { .card-links.many .card-link { justify-content: center; } }
+  @media (min-width: 1600px) {
+    .card.no-thumb .card-content { max-width: 640px; }
+  }
+  @media (min-width: 601px) { .card:hover .thumb:has(.slides)::after { background: linear-gradient(90deg, #161f2b 0%, rgba(22,31,43,.7) 25%, rgba(22,31,43,0) 55%); } }
+</style>
+</head>
+<body>
+<canvas class="rain far" id="rainFar"></canvas>
+<canvas class="rain" id="rainNear"></canvas>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="board" id="board"></main>
+</div>
+<div class="toc" id="toc" role="dialog" aria-modal="true" aria-label="섹션 목차"></div>
+
+<script>
+/* ==========================================================
+   내용은 여기만 고치면 됩니다.
+   - url이 비어 있으면 링크는 회색(준비 중)으로 표시됩니다.
+   - thumb에 이미지 경로를 넣으면 카드 오른쪽 이미지가 바뀝니다. thumbHover는 마우스를 올렸을 때 보이는 이미지입니다. thumbWide는 데스크톱에서만 대신 쓰는 가로로 긴 이미지입니다. thumbSlides에 이미지 목록을 넣으면 마우스를 올렸을 때 차례로 넘어갑니다.
+   - character에 이미지 경로를 넣으면 섹션 캐릭터 자리가 바뀝니다.
+   - stage는 stages 배열의 현재 단계 번호(0부터)입니다.
+   - period를 넣으면 기간 줄, origin을 넣으면 원안 줄이 생깁니다.
+   ========================================================== */
+/* 배경 0·1 효과. enabled를 false로 하면 꺼집니다.
+   direction: "up"(위로) 또는 "down"(아래로)
+   opacity: 진하기(0~1), speed: 움직이는 속도 배율, density: 줄 개수 배율
+   edge: 숫자 테두리 밝기 배율(0이면 테두리 없음), edgeColor: 테두리 색 */
+const RAIN = { enabled: true, direction: "down", opacity: 0.32, speed: 1, density: 1, edge: 2, edgeColor: "#b9f6e7" };
+
+const DRIVE = "https://drive.google.com/drive/folders/1xTLejLarBMWL6Gnov5vcPMsq6-fz4qz_?usp=drive_link";
+const DOC_SYSTEM = "https://claude.ai/artifact/8jVhVYwcnZXmmo6FmnLrde";
+const DOC_TECH_WEB = "https://claude.ai/artifact/SibbJEW9pz9qLNCVjaAbQu";
+const DOC_TECH = "https://claude.ai/artifact/J9JP8c8yEcCSkAQSxvnPcQ";
+const DOC_AI = "https://claude.ai/artifact/YPMHyBStkVz7NsWgzVzn5a";
+const ISEKAI_PDF = "https://drive.google.com/file/d/1AvfdRORSivcfEHi206RZ93bOIrN_nfO_/view";
+const ISEKAI_PROTO = "isekai/";
+const ISEKAI_CALC = "party-calc/";
+const AUCTION_LAB = "lab/";
+const AUCTION_GREYBOX = "greybox/";
+const TRACE_VIEWER = "trace/";
+const HN_INTENT = "https://drive.google.com/file/d/1G9F9_Ltx2IW7anjHeWFUv1Lc-CFxhqDa/view";
+const HN_RULEBOOK = "https://drive.google.com/file/d/1oDVVdC02GYY2kmcN6PDPprul6l5xBwbR/view";
+const HN_PROTO = "highnoon/";
+const ANIME_ARCHIVE = "anime/";
+
+const PROFILE = {
+  name: "최재혁",
+  role: "게임 시스템 기획자",
+  motto: "기획하고, 만들고, 데이터로 고친다.",
+  mottoSub: "기획한 시스템을 직접 구현하고, 플레이테스트와 자동 플레이 데이터로 검증해 고칩니다.",
+  // 게임 빌드처럼 고칠 때마다 버전과 날짜를 올립니다.
+  build: {
+    version: "v1.2", date: "2026.12.09",
+    // 패치 노트: 새 버전은 맨 위에 추가합니다.
+    notes: [
+      { version: "v1.2", date: "2026.12.09", items: [
+        "화이트 로그 · 5MD · 트릭컬 리바이브 분석 카드 추가",
+        "인력 관리 대시보드 화면 정리",
+        "화이트 로그 플레이 영상 · 화면 추가",
+        "미지의 경매장 밸런싱 랩 · 그레이박스 연결",
+        "작전주식회사 카드 추가 · 야옹이 동선 대시보드 연결",
+        "기획서 md · 워드 문서를 웹 문서로 정리",
+        "미지의 경매장 시스템 기획서 연결",
+      ] },
+      { version: "v1.1", date: "2026.12.09", items: [
+        "카드 재배치 · 지표 문구 정리",
+        "미지의 경매장 타이틀 · 흐름 화면 추가",
+      ] },
+      { version: "v1.0", date: "2026.12.08", items: [
+        "첫 공개",
+        "프로젝트 · 문서 · 아카이브 정리",
+      ] },
+    ],
+  },
+  linksLabel: "Documents",
+  links: [
+    { label: "이력서", icon: "doc", url: "https://drive.google.com/file/d/1Ry8c7-tv5HwznbL4m8s5RSChubn1lmxQ/view" },
+    { label: "자기소개서", icon: "doc", url: "https://drive.google.com/file/d/1N0MGuMU1jhSane16JaFMCafAGgntNAps/view" },
+  ],
+  archiveLabel: "Archive",
+  archiveLinks: [
+    { label: "게임 이력", icon: "game", url: "" },
+    { label: "애니메이션 이력", icon: "film", url: ANIME_ARCHIVE },
+  ],
+  bottomLabel: "Contact",
+  bottomLinks: [
+    { label: "이메일", icon: "mail", url: "" },
+  ],
+};
+
+const SECTIONS = [
+  {
+    label: "Projects",
+    title: "프로젝트",
+    character: "assets/char-1.webp",
+    cards: [
+      {
+        title: "야옹이는 못말려",
+        tag: "1인칭 비대칭 멀티플레이",
+        desc: "경비 1명과 고양이 도둑 1~3명이 한 건물에서 쫓고 숨는 게임",
+        role: "원안 · 프로그래밍 · 밸런싱 · 시스템 기획(중도 인수)",
+        period: "2026.09 – 2026.12 · 4인 팀",
+        origin: "반협력 은행 탈출 → 10월 비대칭 대결로 피벗",
+        metric: ["본인 PR 601개 (팀 801개)", "앉기 회피 도입 후 포획률 89% → 46%"],
+        stages: ["원안", "1차 마일스톤", "피벗", "최종 빌드"],
+        stage: 3,
+        thumb: "assets/thieflings-title.webp",
+        thumbPos: "88% center",
+        thumbHover: "assets/thieflings.webp",
+        links: [
+          { label: "시스템 기획서", type: "Doc", icon: "doc", url: DOC_SYSTEM },
+          { label: "기술 문서", type: "Web", icon: "code", url: DOC_TECH_WEB },
+          { label: "AI 활용", type: "Slides", icon: "slides", url: DOC_AI },
+          { label: "동선 대시보드", type: "Web", icon: "play", url: TRACE_VIEWER },
+          { label: "기획서 폴더", type: "Drive", icon: "folder", url: DRIVE },
+        ],
+      },
+      {
+        title: "HIGH NOON",
+        tag: "턴제 덱빌딩 로그라이트",
+        desc: "리볼버, 라이플, 샷건마다 플레이 방식이 다른 덱빌딩. 전투가 길어질수록 보상이 줄어드는 구조 (초안 단계에서 중단)",
+        role: "카드 데이터 · 무기별 규칙 설계 · 밸런스 조정",
+        period: "2026.05 – 2026.06 · 5인 팀",
+        metric: ["기본 카드 22장 · 룰북 작성", "라이플 보스전 14.2 → 10.5턴 (공격력 5·7 시뮬레이션)"],
+        stages: [],
+        links: [
+          { label: "프로토타입", type: "Web", icon: "play", url: HN_PROTO },
+          { label: "디자인 의도", type: "PDF", icon: "doc", url: HN_INTENT },
+          { label: "룰북", type: "PDF", icon: "doc", url: HN_RULEBOOK },
+          { label: "카드 설계 기준", type: "Doc", icon: "doc", url: "card/" },
+          { label: "마케팅 전략", type: "Doc", icon: "doc", url: "marketing/" },
+        ],
+      },
+      {
+        title: "미지의 경매장",
+        tag: "NHN 해커톤 · AI 활용 경매 게임",
+        desc: "AI가 뉴스, 사건, 경매품 이야기를 만드는 경매 게임. 경매가 짧게 끝나는 문제를 일차별 진행 구조로 바꿔 해결",
+        role: "개발 총괄 · 초기 기획 · AI 기능",
+        period: "2026.07 · 3인 팀",
+        metric: ["자동 900판 목표 도달 53.6% (기준 45~60%)"],
+        thumb: "assets/auction-title.webp",
+        thumbPos: "35% center",
+        thumbSlides: [1, 2, 3, 4, 5].map((n) => `assets/auction-flow-${n}.webp`),
+        stages: [],
+        links: [
+          { label: "시스템 기획서", type: "Doc", icon: "doc", url: "auction/" },
+          { label: "밸런싱 랩", type: "Web", icon: "code", url: AUCTION_LAB },
+          { label: "그레이박스", type: "Web", icon: "play", url: AUCTION_GREYBOX },
+        ],
+      },
+      {
+        title: "화이트 로그",
+        tag: "비주얼 노벨 · 렌파이",
+        desc: "기억을 잃은 환자와 상담사의 이야기. 상담마다 고르는 질문\u2060·\u2060반응\u2060·\u2060침묵이 쌓여 엔딩 3종으로 갈리는 20~30분 분량 비주얼 노벨. 렌파이 빌드 완성 · QA까지 마감",
+        role: "PM · 스크립트 전담 · 시나리오 각색 · 배경·인물 아트 일부",
+        period: "2026.04 · 6인 팀",
+        thumb: "assets/whitelog-key.webp",
+        thumbPos: "36% 20%",
+        thumbSlides: ["title", "flow-1", "flow-2", "flow-3", "flow-4", "flow-5"].map((n) => `assets/whitelog-${n}.webp`),
+        stages: [],
+        links: [
+          { label: "플레이 영상", type: "MP4", icon: "play", url: "https://drive.google.com/file/d/10KDwmK2I4h6TEVcggBLtV6z3KO8QMKVq/view" },
+          { label: "제안서", type: "PDF", icon: "doc", url: "https://drive.google.com/file/d/1VApFjke4CH72UakXXyPR6lmkvJzSoF0F/view" },
+          { label: "스크립트 기획서", type: "PDF", icon: "doc", url: "https://drive.google.com/file/d/1bZ2mVW2UCewjHsOxVXqU8PxNQcQrwh-8/view" },
+          { label: "회고록", type: "PDF", icon: "doc", url: "https://drive.google.com/file/d/1oumZsyL2cjQZ6sKKoy379tyDkLZewNPe/view" },
+        ],
+      },
+    ],
+  },
+  {
+    label: "Design Docs",
+    title: "기획 문서",
+    character: "assets/char-2.webp",
+    cards: [
+      {
+        title: "「이세계 파티」",
+        tag: "트릭컬 리바이브 · 분석 · 콘텐츠 제안",
+        desc: "뽑는 이유를 '좋아서'와 '전투에 필요해서'로 나눠 보니 써 보고 뽑게 하는 콘텐츠가 비어 있었다. 미보유 픽업 사도를 키운 상태로 써 보는 2주 이벤트 제안",
+        role: "게임 분석 · 콘텐츠 제안 · 프로토타입 · 측정",
+        period: "2026.11 – 2026.12 · 개인",
+        metric: ["자동 200판 중 ★3 완주 108 → 190판", "픽업 사도 피해 비중 21% → 51%"],
+        stages: ["분석", "제안", "프로토타입", "측정"],
+        stage: 3,
+        thumb: "assets/isekai-title.webp",
+        thumbWide: "assets/isekai-title-wide.webp", // 데스크톱용: 로고가 오른쪽에 온전히 보이게 여백을 둔 판
+        thumbSlides: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `assets/isekai-flow-${n}.webp`),
+        links: [
+          { label: "제안서 (8장)", type: "PDF", icon: "doc", url: ISEKAI_PDF },
+          { label: "프로토타입", type: "Web", icon: "play", url: ISEKAI_PROTO },
+        ],
+      },
+      {
+        title: "트릭컬 리바이브 분석",
+        tag: "BM 개선 제안 · 캐릭터 역기획",
+        desc: "BM 제안: 이벤트 때 순위가 오르는 패턴과 '뽑은 뒤 바로 키우고 싶다'는 수요를 근거로, 픽업 직후 성장을 돕는 4주 실험안. 역기획: 에르핀(왕도)의 성장 서사가 SP 회복 연속 스킬과 메인 딜러 성능으로 옮겨진 방식 정리",
+        role: "공개 지표 분석 · 이벤트/BM 설계 · 캐릭터 역기획",
+        period: "2026.05 – 2026.06 · 개인",
+        metric: ["검증 지표: 주차별 구매율 · 28일 접속률", "에르핀 스킬 · 상태 13개 정리"],
+        stages: [],
+        links: [
+          { label: "BM 제안서 (22장)", type: "PDF", icon: "doc", url: "https://drive.google.com/file/d/1gLTTSkSru5-z6QsACxkmUSrFHBQGg3fz/view" },
+          { label: "에르핀 역기획서", type: "PDF", icon: "doc", url: "https://drive.google.com/file/d/1LHdHhK_LHmvKRsZetUfy5LSJg9Eytlw6/view" },
+        ],
+      },
+    ],
+  },
+  {
+    label: "Personal Projects",
+    title: "개인 프로젝트",
+    character: "assets/char-3.webp",
+    cards: [
+      {
+        title: "작전주식회사",
+        tag: "덱빌딩 주식 로그라이크 · Unity",
+        desc: "LONG/SHORT 포지션을 잡고 3×3 슬롯 덱으로 시장을 움직여 매주 상납금을 버티는 게임. 시장\u2060·\u2060덱\u2060·\u2060조직\u2060·\u2060경제를 문서별로 나눠 설계하고 카드 40종\u2060·\u2060조직원 20종을 만들어 한 주 루프까지 구현",
+        role: "기획 · 데이터 테이블 · Unity 구현",
+        period: "2026.09 · 개인",
+        metric: ["플레이테스트 9판 자동 기록 · 클리어 2판", "설문 5명 전원 '규칙 설명 부족' → 튜토리얼 과제"],
+        thumb: "assets/jakjeon-title.webp",
+        thumbSlides: [1, 2, 3, 4].map((n) => `assets/jakjeon-flow-${n}.webp`),
+        stages: [],
+        links: [
+          { label: "전체 기획서", type: "Doc", icon: "doc", url: "jakjeon/" },
+          { label: "테스트 결과", type: "Sheet", icon: "doc", url: "https://docs.google.com/spreadsheets/d/1Mn88kVfJBaMESX7Kulfwo37he9lWlXkNGubzVsFBPEE/preview" },
+        ],
+      },
+      {
+        title: "인력 관리 대시보드",
+        tag: "업무 도구 · 프로토타입",
+        desc: "지인 식당의 인력 연결 업무용. 실제 데이터에서 필요한 항목만 골라 화면을 구성하고, 피드백을 받아 담당자 없는 업무가 먼저 보이게 바꿈 (데이터 보호로 문서 비공개)",
+        role: "데이터 선별 · 화면 설계",
+        metric: "근무 기록 15만 행 · 문자 20만 건으로 화면 항목 선정",
+        thumb: "assets/dashboard.webp",
+        stages: [],
+        links: [],
+      },
+      {
+        title: "5MD",
+        tag: "2D 탑다운 서바이버류 · Unity",
+        desc: "적 처치 → 골드 → 거점 강화로 이어지게 묶어, 어느 거점을 먼저 잡느냐가 곧 성장 순서가 되는 구조. 건물을 끼고 적 무리를 모는 공간 전투",
+        role: "기획 · Unity 구현",
+        period: "2026.09 · 개인 · 게임엔진 수업 과제",
+        metric: "거점 4곳 · 미션 4종 · 최종 보스까지 한 판 완결",
+        stages: [],
+        links: [
+          { label: "기획서", type: "Doc", icon: "doc", url: "https://docs.google.com/document/d/1troQy1ktfeaiYNEhWNjIlet1D7ns1s7rtMm3MDvFgKk/preview" },
+          { label: "발표 자료", type: "Doc", icon: "doc", url: "https://docs.google.com/document/d/1GpAWnWd4JnHqGrvUcOYyBVaeDCvRNUOWYgMXPmgYCJg/preview" },
+          { label: "플레이 영상", type: "MP4", icon: "play", url: "https://drive.google.com/file/d/1ovahAJxDLW5CDP0zHicKV-GPBcAWU6gj/view" },
+          { label: "테스트 결과 보고서", type: "PDF", icon: "doc", url: "https://drive.google.com/file/d/1uKe-TW51Uet04ab_ViswCthX_RFIMlF6/view" },
+        ],
+      },
+    ],
+  },
+  {
+    label: "Toolbox",
+    title: "공구함",
+    character: "assets/char-4.webp",
+    cards: [
+      {
+        title: "두 덱 비교 계산기",
+        tag: "밸런싱 도구 · 「이세계 파티」",
+        desc: "「이세계 파티」용. 사도 한 자리만 바꾼 두 덱을 같은 보스 앞에 60초씩 세워 덱 전체 피해와 사도별 피해를 비교",
+        role: "전투 계산 설계 · 구현",
+        metric: "덱당 30판 평균·중앙값 비교",
+        stages: ["공식 설계", "구현", "검증"],
+        stage: 2,
+        thumb: "assets/tool-calc.webp",
+        links: [{ label: "계산기", type: "Web", icon: "play", url: ISEKAI_CALC }],
+      },
+    ],
+  },
+];
+
+/* ==========================================================
+   아래는 화면을 그리는 코드입니다. 내용만 바꿀 때는 건드리지 않아도 됩니다.
+   ========================================================== */
+const ICONS = {
+  doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>',
+  code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+  slides: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v3M8 20h8"/>',
+  game: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r=".8"/><circle cx="17.5" cy="13.5" r=".8"/>',
+  film: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+};
+const icon = (name) => `<svg class="ico" viewBox="0 0 24 24">${ICONS[name] || ICONS.doc}</svg>`;
+const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const linkAttrs = (url) => (/^https?:/.test(url) ? ` href="${esc(url)}" target="_blank" rel="noopener"` : ` href="${esc(url)}"`);
+
+function sideLink(l) {
+  if (!l.url) return `<span class="side-link disabled" aria-disabled="true">${icon(l.icon)}<span>${esc(l.label)}</span><span class="arrow">준비 중</span></span>`;
+  return `<a class="side-link"${linkAttrs(l.url)}>
+    ${icon(l.icon)}<span>${esc(l.label)}</span><span class="arrow">↗</span></a>`;
+}
+
+function renderSidebar() {
+  const p = PROFILE;
+  document.getElementById("sidebar").innerHTML = `
+    <div class="brand">
+      <button class="brand-mark" id="rainToggle" type="button" aria-pressed="true" title="배경 효과 끄기" aria-label="배경 효과 끄기">
+        <svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.6 3a2.6 2.6 0 0 1-4.6 1.1L15 15H9l-1.7 2.1a2.6 2.6 0 0 1-4.6-1.1l-.6-3A5 5 0 0 1 7 7z"/><path d="M7.5 9.8v3M6 11.3h3"/><circle cx="15.5" cy="10.3" r=".6" fill="currentColor"/><circle cx="17.3" cy="12.2" r=".6" fill="currentColor"/></svg>
+      </button>
+      <div class="brand-text"><b>PORTFOLIO<button class="ver" id="verToggle" type="button" aria-expanded="false" aria-controls="patchNotes" title="패치 노트">${esc(p.build.version)} ▾</button></b><span>BUILD ${esc(p.build.date)}</span></div>
+      <div class="patch" id="patchNotes" role="region" aria-label="패치 노트">
+        <div class="patch-title">PATCH NOTES</div>
+        ${p.build.notes.map((n) => `<div class="patch-ver"><h4>${esc(n.version)}<span>${esc(n.date)}</span></h4><ul>${n.items.map((it) => `<li>${esc(it)}</li>`).join("")}</ul></div>`).join("")}
+      </div>
+    </div>
+    <div class="profile">
+      <h1>${esc(p.name)}</h1>
+      <div class="role">${esc(p.role)}</div>
+      <p class="motto">${esc(p.motto)}</p>
+      <p class="motto-sub">${esc(p.mottoSub)}</p>
+    </div>
+    <div class="side-block">
+      <div class="label">${esc(p.linksLabel)}</div>
+      <div class="side-links">${p.links.map(sideLink).join("")}</div>
+    </div>
+    <div class="side-block">
+      <div class="label">${esc(p.archiveLabel)}</div>
+      <div class="side-links">${p.archiveLinks.map(sideLink).join("")}</div>
+    </div>
+    <div class="side-spacer"></div>
+    <div class="side-block">
+      <div class="label">${esc(p.bottomLabel)}</div>
+      <div class="side-links">${p.bottomLinks.map(sideLink).join("")}</div>
+    </div>`;
+}
+
+function renderCard(c) {
+  const stages = (c.stages || []).map((s, i) => {
+    const cls = i < c.stage ? "done" : i === c.stage ? "now" : "";
+    return `<div class="stage ${cls}"><span>${esc(s)}</span><i></i></div>`;
+  }).join("");
+  const links = (c.links || []).map((l) => l.url
+    ? `<a class="card-link"${linkAttrs(l.url)}>${icon(l.icon)}${esc(l.label)}<span class="type">${esc(l.type)} ↗</span></a>`
+    : `<span class="card-link disabled">${icon(l.icon)}${esc(l.label)}<span class="type">준비 중</span></span>`
+  ).join("");
+  return `
+    <article class="card${c.empty ? " empty" : ""}${c.thumb ? "" : " no-thumb"}">
+      <div class="card-body">
+        ${c.thumb ? `<div class="thumb">${c.thumbWide ? `<picture><source media="(min-width: 1101px)" srcset="${esc(c.thumbWide)}">` : ""}<img src="${esc(c.thumb)}" alt=""${c.thumbPos ? ` style="object-position:${esc(c.thumbPos)}"` : ""}>${c.thumbWide ? "</picture>" : ""}${c.thumbHover ? `<img class="thumb-hover" src="${esc(c.thumbHover)}" alt="" loading="lazy">` : ""}${c.thumbSlides ? `<div class="slides">${c.thumbSlides.map((src) => `<img src="${esc(src)}" alt="" loading="lazy">`).join("")}</div><div class="slide-dots">${c.thumbSlides.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : ""}</div>` : ""}
+        <div class="card-content">
+          <div class="card-title"><h3>${esc(c.title)}</h3><span class="tag">${esc(c.tag)}</span></div>
+          <p class="card-desc">${esc(c.desc)}</p>
+          <p class="card-role"><b>담당</b>${esc(c.role)}</p>
+          ${c.period ? `<p class="card-role"><b>${esc(c.periodLabel || "기간")}</b>${esc(c.period)}</p>` : ""}
+          ${c.origin ? `<p class="card-role"><b>원안</b>${esc(c.origin)}</p>` : ""}
+          ${c.metric ? `<div class="metrics">${[].concat(c.metric).map((m) => `<span class="card-metric">${esc(m)}</span>`).join("")}</div>` : ""}
+          ${stages ? `<div class="stages">${stages}</div>` : ""}
+        </div>
+      </div>
+      ${links ? `<div class="card-links${c.links.length > 3 ? " many" : ""}">${links}</div>` : ""}
+    </article>`;
+}
+
+function renderBoard() {
+  document.getElementById("board").innerHTML = SECTIONS.map((s, si) => `
+    <section class="section">
+      <header class="section-head">
+        <div>
+          <div class="label">${esc(s.label)}</div>
+          <button class="toc-open" type="button" data-section="${si}" aria-label="${esc(s.title)} 목차 보기"><h2>${esc(s.title)}${((n) => (n ? `<span class="count">${n}</span>` : ""))(s.cards.filter((c) => !c.empty).length)}</h2><span class="chev" aria-hidden="true">›</span></button>
+        </div>
+        ${s.character ? `<img class="char" src="${esc(s.character)}" alt="">` : `<div class="char-slot">CHARACTER</div>`}
+      </header>
+      <div class="cards">${s.cards.map((c, ci) => renderCard(c).replace('<article class="card', `<article data-id="${si}-${ci}" class="card`)).join("")}</div>
+    </section>`).join("");
+}
+
+function startRain() {
+  const layers = [
+    { el: document.getElementById("rainFar"),  size: [11, 15], speed: [18, 34], alpha: 0.55, gap: 22 },
+    { el: document.getElementById("rainNear"), size: [16, 24], speed: [40, 70], alpha: 1.0,  gap: 70 },
+  ];
+  if (!RAIN.enabled) { layers.forEach((l) => l.el.remove()); return; }
+
+  const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#4fd1b5";
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const bit = () => (Math.random() < 0.5 ? "0" : "1");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const dir = RAIN.direction === "down" ? 1 : -1;
+  let W = 0, H = 0;
+
+  function makeColumn(L, x, scatter) {
+    const size = rand(...L.size);
+    const len = Math.floor(rand(8, 26));
+    return {
+      x, size, len,
+      y: scatter ? rand(0, H)
+        : dir > 0 ? rand(-len * size * 2, -len * size) : rand(H + size, H + len * size),
+      v: rand(...L.speed) * (size / L.size[1]) * RAIN.speed,
+      chars: Array.from({ length: len }, bit),
+    };
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    layers.forEach((L) => {
+      L.el.width = W * dpr; L.el.height = H * dpr;
+      L.ctx = L.el.getContext("2d");
+      L.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const gap = L.gap / RAIN.density;
+      L.cols = [];
+      for (let x = rand(0, gap); x < W; x += gap * rand(0.7, 1.3)) L.cols.push(makeColumn(L, x, true));
+    });
+  }
+
+  function draw(dt) {
+    layers.forEach((L) => {
+      const ctx = L.ctx;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = accent;
+      ctx.strokeStyle = RAIN.edgeColor;
+      ctx.lineWidth = 0.9;
+      ctx.textAlign = "center";
+      L.cols.forEach((c, ci) => {
+        c.y += dir * c.v * dt;
+        if (Math.random() < 0.02) c.chars[Math.floor(Math.random() * c.len)] = bit();
+        ctx.font = `600 ${c.size}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
+        const step = c.size * 1.05;
+        for (let i = 0; i < c.len; i++) {
+          const y = c.y - dir * i * step;
+          if (y < -step || y > H + step) continue;
+          const t = 1 - i / c.len;                       // 머리 1 → 꼬리 0
+          const a = RAIN.opacity * L.alpha * (i === 0 ? 1 : t * t * 0.75);
+          ctx.globalAlpha = a;
+          ctx.fillText(c.chars[i], c.x, y);
+          if (RAIN.edge > 0) {
+            ctx.globalAlpha = Math.min(1, a * RAIN.edge);
+            ctx.strokeText(c.chars[i], c.x, y);
+          }
+        }
+        const gone = dir > 0 ? c.y - c.len * step > H : c.y + c.len * step < 0;
+        if (gone) L.cols[ci] = makeColumn(L, c.x, false);
+      });
+    });
+  }
+
+  resize();
+  window.addEventListener("resize", resize);
+  if (reduce) { draw(0); return; }
+
+  let last = performance.now(), acc = 0;
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.1); last = now; acc += dt;
+    if (acc >= 1 / 30) { if (!document.body.classList.contains("rain-off")) draw(acc); acc = 0; }  // 30fps면 충분, 꺼져 있으면 그리지 않음
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+renderSidebar();
+renderBoard();
+
+/* 버전을 누르면 패치 노트가 펼쳐짐 */
+(() => {
+  const ver = document.getElementById("verToggle");
+  const panel = document.getElementById("patchNotes");
+  const set = (open) => { panel.classList.toggle("open", open); ver.setAttribute("aria-expanded", String(open)); };
+  ver.addEventListener("click", (e) => { e.stopPropagation(); set(!panel.classList.contains("open")); });
+  document.addEventListener("click", (e) => { if (!panel.contains(e.target)) set(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel.classList.contains("open")) { set(false); ver.focus(); } });
+})();
+
+/* 게임기 버튼: 배경 효과 켜고 끄기. 선택은 이 브라우저에 기억됨 */
+(() => {
+  const btn = document.getElementById("rainToggle");
+  const apply = (off) => {
+    document.body.classList.toggle("rain-off", off);
+    btn.setAttribute("aria-pressed", String(!off));
+    const label = off ? "배경 효과 켜기" : "배경 효과 끄기";
+    btn.title = label; btn.setAttribute("aria-label", label);
+  };
+  let off = false;
+  try { off = localStorage.getItem("rainOff") === "1"; } catch (e) {}
+  apply(off);
+  btn.addEventListener("click", () => {
+    off = !off; apply(off);
+    try { localStorage.setItem("rainOff", off ? "1" : "0"); } catch (e) {}
+  });
+})();
+
+/* thumbSlides가 있는 카드: 마우스를 올린 동안 1.6초마다 다음 장면으로 넘김 */
+document.querySelectorAll(".thumb .slides").forEach((box) => {
+  const card = box.closest(".card");
+  const imgs = [...box.children];
+  const dots = [...card.querySelectorAll(".slide-dots i")];
+  let i = 0, timer = null;
+  const show = (n) => {
+    i = n;
+    imgs.forEach((im) => (im.style.transform = `translateX(${-100 * i}%)`));
+    dots.forEach((d, k) => d.classList.toggle("on", k === i));
+  };
+  card.addEventListener("mouseenter", () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    timer = setInterval(() => show((i + 1) % imgs.length), 1600);
+  });
+  card.addEventListener("mouseleave", () => { clearInterval(timer); show(0); });
+});
+
+/* 섹션 제목을 누르면 그 섹션의 목차를 보여줌. 항목을 누르면 해당 카드로 이동 */
+const toc = document.getElementById("toc");
+let tocReturn = null;
+function openToc(si) {
+  const s = SECTIONS[si];
+  const items = s.cards.map((c, ci) => {
+    const meta = [].concat(c.metric || []).map((m) => `<span class="card-metric">${esc(m)}</span>`).join("");
+    const links = (c.links || []).filter((l) => l.url).map((l) => `<a class="toc-link"${linkAttrs(l.url)}>${icon(l.icon)}${esc(l.label)} ↗</a>`).join("");
+    return `<li class="toc-item${c.empty ? " empty" : ""}" data-target="${si}-${ci}" tabindex="0">
+      <div class="toc-num">${String(ci + 1).padStart(2, "0")}</div>
+      <div>
+        <div class="toc-title"><h3>${esc(c.title)}</h3><span class="tag">${esc(c.tag)}</span>${c.empty ? `<span class="tag">준비 중</span>` : ""}${c.period ? `<span class="toc-period">${esc(c.period)}</span>` : ""}</div>
+        <p class="toc-desc">${esc(c.desc)}</p>
+        ${meta || links ? `<div class="toc-meta">${meta}${links}</div>` : ""}
+      </div>
+    </li>`;
+  }).join("");
+  toc.innerHTML = `<div class="toc-inner">
+    <div class="toc-head">
+      <div><div class="label">${esc(s.label)}</div><h2>${esc(s.title)}${((n) => (n ? `<span class="count">${n}</span>` : ""))(s.cards.filter((c) => !c.empty).length)}</h2></div>
+      <button class="toc-close" type="button">닫기 ✕</button>
+    </div>
+    <ol class="toc-list">${items}</ol>
+  </div>`;
+  tocReturn = document.activeElement;
+  toc.classList.add("open");
+  toc.querySelector(".toc-close").focus();
+}
+function closeToc(byMouse) {
+  toc.classList.remove("open");
+  if (tocReturn) tocReturn.focus(byMouse ? { focusVisible: false } : undefined);
+}
+function goCard(id) {
+  closeToc();
+  const card = document.querySelector(`.card[data-id="${id}"]`);
+  if (!card) return;
+  card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  card.classList.add("flash");
+  setTimeout(() => card.classList.remove("flash"), 1400);
+}
+document.getElementById("board").addEventListener("click", (e) => {
+  const b = e.target.closest(".toc-open");
+  if (b) openToc(+b.dataset.section);
+});
+toc.addEventListener("click", (e) => {
+  if (e.target.closest(".toc-close") || e.target === toc) return closeToc(e.detail > 0);
+  if (e.target.closest("a")) return;
+  const item = e.target.closest(".toc-item");
+  if (item) goCard(item.dataset.target);
+});
+toc.addEventListener("keydown", (e) => {
+  const item = e.target.closest(".toc-item");
+  if (item && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); goCard(item.dataset.target); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && toc.classList.contains("open")) closeToc(); });
+startRain();
+</script>
+</body>
+</html>
