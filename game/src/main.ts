@@ -1,4 +1,10 @@
+import { drawBooth } from './art/booth.ts';
+import { drawEnding, ENDING_SIZE } from './art/endings.ts';
+import { drawHall } from './art/hall.ts';
+import { fit } from './art/pixel.ts';
+import { createSfx } from './audio/sfx.ts';
 import { advance, buy, newGame, nextElection, sortBallot, tick } from './core/engine.ts';
+import { endingOf } from './core/election.ts';
 import { answer } from './core/events.ts';
 import { applyOffline } from './core/offline.ts';
 import { decodeSave, encodeSave, type SaveFile, type Settings } from './core/save.ts';
@@ -6,6 +12,7 @@ import { browserStore, loadGame, OWNER_KEY, saveGame, write } from './storage.ts
 import * as ko from './text/ko.ts';
 import { createDialog } from './ui/dialogs.ts';
 import { button, el } from './ui/dom.ts';
+import { visitorOf } from './ui/info.ts';
 import { mountUi } from './ui/index.ts';
 import './ui/style.css';
 
@@ -16,6 +23,7 @@ const AWAY_SECONDS = 1;
 
 const rng = Math.random;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const sfx = createSfx();
 const store = browserStore();
 const loaded = loadGame(store);
 let state = loaded.file?.state ?? newGame(rng);
@@ -41,15 +49,23 @@ const file = (): SaveFile => ({ state, savedAt: doneUntil, settings });
 
 function applySettings(): void {
   document.documentElement.classList.toggle('still', still());
+  sfx.setEnabled(settings.sound);
 }
 reduced.addEventListener('change', applySettings);
 
 const ui = mountUi(document.querySelector<HTMLElement>('#app')!, {
-  sort: (slot) => { if (!paused) act(() => ui.onSort(sortBallot(state, slot, rng), slot)); },
-  buy: (id) => act(() => buy(state, id)),
+  sort(slot) {
+    if (paused) return;
+    act(() => {
+      const result = sortBallot(state, slot, rng);
+      ui.onSort(result, slot);
+      if (result.kind === 'correct') sfx.play('paper');
+    });
+  },
+  buy(id) { if (act(() => buy(state, id))) sfx.play('hire'); },
   advance: () => { act(() => advance(state, rng)); save(); },
   nextElection: () => { act(() => nextElection(state, rng)); save(); },
-  answer: (id, choice) => act(() => answer(state, id, choice)),
+  answer(id, choice) { if (act(() => answer(state, id, choice))) sfx.play('stamp'); },
 }, {
   state: () => state,
   still,
@@ -123,6 +139,43 @@ function away(seconds: number): void {
   if (report.report) ui.dialogs.showAway(report);
 }
 
+/** 그림의 시간. 열기가 오르면 전경이 빨라진다. */
+let boothTime = 0;
+let hallTime = 0;
+let visitor = '';
+let arrivedAt = 0;
+let phase = state.phase;
+let drawnEnding = '';
+function paint(): void {
+  if (phase !== state.phase) {
+    phase = state.phase;
+    if (phase !== 'counting') sfx.play('stage');
+  }
+  const who = visitorOf(state);
+  if (who !== visitor) {
+    visitor = who;
+    arrivedAt = boothTime;
+  }
+  const shared = { stage: state.stage, heat: state.heat, still: still() };
+  const { hallCanvas, boothCanvas } = ui;
+  const hall = fit(hallCanvas, hallCanvas.clientHeight < 170 ? 2 : 3);
+  drawHall(hall, {
+    ...shared, w: hallCanvas.width, h: hallCanvas.height, time: hallTime,
+    staff: state.staff, faith: state.faith, fraud: state.fraud,
+  });
+  const scale = Math.max(2, Math.floor(Math.min(boothCanvas.clientWidth / 62, boothCanvas.clientHeight / 72)));
+  const booth = fit(boothCanvas, scale);
+  drawBooth(booth, { ...shared, w: boothCanvas.width, h: boothCanvas.height, time: boothTime, arrivedAt, visitor: who });
+
+  const ending = state.phase === 'ended' ? endingOf(state.rawTotals, state.faith, state.fraud) : '';
+  if (ending && ending !== drawnEnding) {
+    const canvas = ui.dialogs.endingCanvas;
+    Object.assign(canvas, { width: ENDING_SIZE.w, height: ENDING_SIZE.h });
+    drawEnding(canvas.getContext('2d')!, ending);
+  }
+  drawnEnding = ending;
+}
+
 let last = performance.now();
 let sinceRender = 0;
 function frame(now: number): void {
@@ -139,14 +192,18 @@ function frame(now: number): void {
     ui.stamped(state.stamps.slice(before));
   }
   sinceRender += dt;
+  boothTime += Math.min(dt, 0.1);
+  hallTime += Math.min(dt, 0.1) * (1 + (2 * state.heat) / 100);
   if (sinceRender >= RENDER_EVERY) {
     sinceRender = 0;
     ui.render(state);
+    paint();
   }
   requestAnimationFrame(frame);
 }
 
 applySettings();
 ui.render(state);
+paint();
 if (loaded.notice !== 'none') ui.toast(ko.notices[loaded.notice]);
 requestAnimationFrame((now) => { last = now; frame(now); });

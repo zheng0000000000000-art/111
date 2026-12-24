@@ -1,12 +1,20 @@
 // 빌드한 게임을 실제 브라우저로 확인한다. 먼저 `npm run build`.
 // 사용: node e2e/play.mjs [이름 일부]
-import { mkdirSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const SHOTS = new URL('./shots/', import.meta.url).pathname;
 mkdirSync(SHOTS, { recursive: true });
+
+// itch.io처럼 하위 폴더에서 여는 경우를 함께 본다
+const DIST = new URL('../dist/', import.meta.url).pathname;
+const SUB = `${DIST}sub`;
+rmSync(SUB, { recursive: true, force: true });
+cpSync(DIST, `${SHOTS}../.sub`, { recursive: true });
+cpSync(`${SHOTS}../.sub`, SUB, { recursive: true });
+rmSync(`${SHOTS}../.sub`, { recursive: true });
 
 const server = await preview({ preview: { port: 4179, strictPort: false }, logLevel: 'error' });
 const URL_ = server.resolvedUrls.local[0];
@@ -226,6 +234,147 @@ check('저장이 막힌 브라우저', DESKTOP, async (page) => {
   equal(await total(page), 1, '게임은 됨');
 });
 
+for (const size of [[360, 740], DESKTOP]) {
+  check(`전경 그림 ${size[0]}`, size, async (page) => {
+    await key(page);
+    const none = { goblin: 0, golem: 0, circle: 0, office: 0 };
+    const many = { goblin: 30, golem: 12, circle: 9, office: 9 };
+    const done = [0, 5000, 305000];
+    for (const stage of [0, 1, 2]) {
+      for (const [name, staff] of [['빈', none], ['가득', many]]) {
+        await reopen(page, (f) => {
+          Object.assign(f.state, { stage, staff, phase: 'counting', raw: [1, 0, 0, 0], rawTotals: [done[stage], 0, 0, 0], letters: [], arrived: [] });
+          Object.assign(f.state, name === '가득' ? { faith: 2, fraud: 2 } : { faith: 0, fraud: 0 });
+        });
+        if (name === '가득') for (let i = 0; i < 13; i++) await key(page);
+        await page.waitForTimeout(700);
+        await page.locator('.hall').screenshot({ path: `${SHOTS}hall${size[0]}-${stage}-${name}.png` });
+      }
+    }
+  });
+}
+
+check('창구 손님', DESKTOP, async (page) => {
+  await key(page);
+  const guests = { human: [], orc: [], slime: [], elf: [], ghost: [], dragon: [], imp: ['demon1'], nun: ['church1'], demonKing: ['demon4'], pope: ['church4'] };
+  for (const [name, letters] of Object.entries(guests)) {
+    await reopen(page, (f) => Object.assign(f.state, { letters, arrived: letters, race: letters.length ? 'human' : name }));
+    await page.waitForTimeout(900);
+    await page.locator('.view').screenshot({ path: `${SHOTS}guest-${name}.png` });
+  }
+});
+
+const NEAR = [[0, 5000, 0], [1, 300000, 5000], [2, 16000000, 305000]];
+/** 단계가 끝나기 직전으로 간다. 표는 처음 지지율대로 채운다. */
+const nearEnd = (page, stage, extra = {}) => reopen(page, (f) => {
+  const [, votes, done] = NEAR[stage];
+  const split = (n) => { const v = [n * 0.44, n * 0.26, n * 0.22].map(Math.floor); return [...v, n - v[0] - v[1] - v[2]]; };
+  Object.assign(f.state, { stage, phase: 'counting', raw: split(votes - 1), rawTotals: split(done), letters: [], ...extra });
+});
+
+check('처음부터 다음 선거까지', DESKTOP, async (page) => {
+  await key(page);
+  const events = ['demon1', 'church1', 'demon2', 'church2', 'demon3', 'church3', 'demon4', 'church4'];
+  await nearEnd(page, 0, { arrived: events.slice(0, 1) });
+  await key(page);
+  await page.waitForSelector('dialog.result[open]');
+  assert((await page.textContent('dialog.result')).includes('편지가 1통'), '답하지 않은 편지를 알려줌');
+  await page.keyboard.press('Escape');
+  assert(await page.isVisible('dialog.result'), 'Esc로 닫히지 않음');
+  await shot(page, 'result');
+  await page.dblclick('dialog.result .primary');
+  assert((await page.textContent('h1')).includes('영주의 성'), '한 단계만 넘어감');
+  await nearEnd(page, 1, { arrived: events });
+  await key(page);
+  await page.click('dialog.result .primary');
+  assert((await page.textContent('h1')).includes('왕궁'), '왕국');
+  await nearEnd(page, 2, { arrived: events });
+  await key(page);
+  await page.click('dialog.result .primary');
+  await page.waitForSelector('dialog.ending[open]');
+  equal(await page.textContent('dialog.ending h2'), '용사 당선', '엔딩');
+  await page.reload();
+  await page.waitForSelector('dialog.ending[open]');
+  await page.click('dialog.ending .primary');
+  assert((await page.textContent('h1')).includes('마을'), '다음 선거');
+  equal(await gold(page), 0, '금화는 처음부터');
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  const { state } = await read(page);
+  equal(state.endings.join(), 'hero', '엔딩 기록');
+  assert(state.stamps.includes('fief') && state.stamps.length >= 2, '도장 유지');
+  const rate = parseFloat((await page.textContent('[data-upgrade="goblin"] .effect')).match(/[\d.]+/)[0]);
+  equal(rate, Math.floor(0.5 * 2 * (1 + 0.04 * state.stamps.length) * 10) / 10, '생산 2배');
+});
+
+// 왕국의 마지막 사건까지, 저장이 아니라 편지의 선택으로 엔딩을 가른다
+const ROUTES = {
+  용사: { accept: [], ending: '용사 당선' },
+  마왕: { accept: ['demon'], ending: '마왕 당선' },
+  교황: { accept: ['church'], ending: '교황 당선' },
+  무효: { accept: ['demon', 'church'], ending: '선거 무효' },
+};
+for (const [name, route] of Object.entries(ROUTES)) {
+  check(`엔딩 ${name}`, DESKTOP, async (page) => {
+    await key(page);
+    // 직원만으로 몇 초 안에 끝나게 한다
+    const boost = (stage) => reopen(page, (f) => {
+      f.state.staff = stage === 2 ? { goblin: 0, golem: 0, circle: 0, office: 850 } : stage ? { goblin: 0, golem: 60, circle: 0, office: 5 } : { goblin: 0, golem: 10, circle: 0, office: 0 };
+    });
+    for (const stage of [0, 1, 2]) {
+      await boost(stage);
+      for (;;) {
+        await page.waitForSelector('.letter:visible, dialog.result[open]', { timeout: 25000 });
+        const done = await page.isVisible('dialog.result');
+        const letter = done ? page.locator('dialog.result .secondary') : page.locator('.letter');
+        if (!(await letter.isVisible())) { if (done) break; continue; }
+        // 결과 창이 뜨는 순간과 겹치면 다시 본다
+        if (!(await letter.click({ timeout: 1000 }).then(() => true, () => false))) continue;
+        const accept = page.locator('dialog.event [data-choice="accept"]');
+        if (await accept.count()) {
+          const church = (await page.textContent('dialog.event')).includes('교황 +5%p');
+          const yes = route.accept.includes(church ? 'church' : 'demon');
+          await page.click(`dialog.event [data-choice="${yes ? 'accept' : 'refuse'}"]`);
+        } else await page.click('dialog.event [data-choice="ignore"]');
+      }
+      await page.click('dialog.result .primary');
+    }
+    await page.waitForSelector('dialog.ending[open]');
+    equal(await page.textContent('dialog.ending h2'), route.ending, '엔딩');
+    await page.waitForTimeout(200);
+    await shot(page, `ending-${name}`);
+  });
+}
+
+check('키보드만으로', DESKTOP, async (page) => {
+  const press = async (selector, k = 'Enter') => { await tabTo(page, selector); await page.keyboard.press(k); };
+  await press(`.tray[data-slot="${await answerOf(page)}"]`);
+  equal(await total(page), 1, '분류');
+  await nearEnd(page, 0, { gold: 50, arrived: ['demon1', 'church1'] });
+  await press('[data-upgrade="goblin"]');
+  await press('.open-settings');
+  assert(await page.isVisible('dialog.settings'), '설정 열기');
+  await page.keyboard.press('Escape');
+  assert(!(await page.isVisible('dialog.settings')), '설정 닫기');
+  await page.waitForSelector('dialog.result[open]');
+  await press('dialog.result .primary');
+  assert((await page.textContent('h1')).includes('영주의 성'), '다음 단계');
+});
+async function tabTo(page, selector) {
+  for (let i = 0; i < 40; i++) {
+    if (await page.evaluate((s) => document.activeElement?.matches(s), selector)) return;
+    await page.keyboard.press('Tab');
+  }
+  throw new Error(`Tab으로 닿지 않음: ${selector}`);
+}
+
+check('하위 폴더', DESKTOP, async (page) => {
+  await page.goto(`${URL_}sub/index.html`);
+  await page.waitForSelector('.ballot');
+  assert(await page.evaluate(() => document.fonts.load('14px Galmuri14').then((f) => f.length > 0)), '글꼴');
+  await key(page);
+  equal(await total(page), 1, '분류');
+});
+
 const filter = process.argv[2] ?? '';
 let failed = 0;
 async function runCheck({ name, size, run }) {
@@ -253,5 +402,6 @@ const queue = checks.filter((c) => c.name.includes(filter));
 await Promise.all(Array.from({ length: 3 }, async () => { while (queue.length) await runCheck(queue.shift()); }));
 await browser.close();
 await server.close();
+rmSync(SUB, { recursive: true, force: true });
 console.log(failed ? `${failed}개 실패` : '모두 통과');
 process.exit(failed ? 1 : 0);

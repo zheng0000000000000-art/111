@@ -8,6 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "e2e": "node e2e/play.mjs",
+    "package": "npm run build && rm -f isekai-vote-count.zip && cd dist && zip -qr ../isekai-vote-count.zip .",
     "sim": "node --experimental-strip-types sim/run.ts"
   },
   "dependencies": {
