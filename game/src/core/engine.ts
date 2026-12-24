@@ -1,6 +1,7 @@
 import { awardStamps } from './achievements.ts';
 import { BALANCE } from './balance.ts';
 import { applyFraud, endingOf, nextRace, rollBallot, supportFor } from './election.ts';
+import { arriveEvents, coolRate } from './events.ts';
 import { baseRate, bundleSize, heatMultiplier } from './rates.ts';
 import type { Four, GameState, Rng, Slot, SpecialId, StaffId, StageId } from './types.ts';
 
@@ -68,6 +69,7 @@ function roundVotes(raw: Four, target: number): Four {
 
 /** 표가 늘거나 무언가를 산 뒤에 해야 할 일 */
 function settle(s: GameState): void {
+  arriveEvents(s);
   if (stageVotes(s) - counted(s) < EPSILON) {
     s.raw = roundVotes(s.raw, stageVotes(s));
     s.phase = 'stageDone';
@@ -118,7 +120,7 @@ function step(s: GameState, dt: number): void {
   s.lock = s.lock - dt < EPSILON ? 0 : s.lock - dt;
   const from = Math.max(BALANCE.heat.delay, s.sinceCorrect);
   s.sinceCorrect += dt;
-  s.heat = Math.max(0, s.heat - BALANCE.heat.cool * Math.max(0, s.sinceCorrect - from));
+  s.heat = Math.max(0, s.heat - coolRate(s) * Math.max(0, s.sinceCorrect - from));
   s.stats.heatFull = s.heat >= 100 ? s.stats.heatFull + dt : 0;
   settle(s);
 }
