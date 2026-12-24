@@ -2,7 +2,7 @@ import { drawBooth } from './art/booth.ts';
 import { drawEnding, ENDING_SIZE } from './art/endings.ts';
 import { drawHall } from './art/hall.ts';
 import { fit } from './art/pixel.ts';
-import { skyAt } from './art/sky.ts';
+import { advanceSky, skyAt } from './art/sky.ts';
 import { createSfx } from './audio/sfx.ts';
 import { advance, buy, newGame, nextElection, sortBallot, tick } from './core/engine.ts';
 import { todayShare } from './core/days.ts';
@@ -152,6 +152,8 @@ let boothTime = 0;
 /** 보이는 상자의 비율. 새 날의 상자는 조금씩 쌓아 올린다. */
 let boxes = 1 - todayShare(state);
 let boxesAt = 0;
+/** 보이는 하늘의 시각. 새 날에는 해가 다시 떠오른다. */
+let clock = todayShare(state);
 const STACK_SECONDS = 0.7;
 let hallTime = 0;
 let visitor = '';
@@ -172,8 +174,9 @@ function paint(): void {
   const left = 1 - share;
   if (left > boxes && boxes < 0.02) sfx.play('boxes');
   boxes = still() ? left : Math.min(left, boxes + (boothTime - boxesAt) / STACK_SECONDS);
+  clock = still() ? share : advanceSky(clock, share, boothTime - boxesAt);
   boxesAt = boothTime;
-  const shared = { stage: state.stage, sky: skyAt(share), still: still() };
+  const shared = { stage: state.stage, sky: skyAt(clock), still: still() };
   const { hallCanvas, boothCanvas } = ui;
   const hall = fit(hallCanvas, hallCanvas.clientHeight < 170 ? 2 : 3);
   drawHall(hall, {
@@ -183,7 +186,7 @@ function paint(): void {
   });
   const scale = Math.max(2, Math.floor(Math.min(boothCanvas.clientWidth / 62, boothCanvas.clientHeight / 72)));
   const booth = fit(boothCanvas, scale);
-  drawBooth(booth, { ...shared, w: boothCanvas.width, h: boothCanvas.height, time: boothTime, arrivedAt, visitor: who });
+  drawBooth(booth, { ...shared, w: boothCanvas.width, h: boothCanvas.height, time: boothTime, clock, arrivedAt, visitor: who });
 
   const ending = state.phase === 'ended' ? endingOf(state.rawTotals, state.faith, state.fraud) : '';
   if (ending && ending !== drawnEnding) {

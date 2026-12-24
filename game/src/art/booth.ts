@@ -1,4 +1,4 @@
-import type { Sky } from './sky.ts';
+import { moonAt, sunAt, type Orb, type Sky } from './sky.ts';
 import type { StageId } from '../core/types.ts';
 import { drawBust, type PersonId } from './people.ts';
 import { ballotBox, oval, rect, snowflake, type Ctx } from './pixel.ts';
@@ -7,7 +7,16 @@ const SLIDE_SECONDS = 0.45;
 
 export interface BoothView {
   w: number; h: number; time: number; arrivedAt: number;
-  visitor: PersonId; stage: StageId; sky: Sky; still: boolean;
+  visitor: PersonId; stage: StageId; sky: Sky; clock: number; still: boolean;
+}
+
+function crescent(c: Ctx, x: number, y: number): void {
+  for (let j = -7; j < 7; j++) {
+    const outer = Math.round(Math.sqrt(49 - (j + 0.5) ** 2));
+    const inner = 36 - (j + 1.5) ** 2;
+    const from = inner > 0 ? Math.max(-outer, Math.round(Math.sqrt(inner)) - 3) : -outer;
+    if (from < outer) rect(c, x + from, y + j, outer - from, 1, '#eef0dc');
+  }
 }
 
 export function drawBooth(c: Ctx, v: BoothView): void {
@@ -19,14 +28,23 @@ export function drawBooth(c: Ctx, v: BoothView): void {
   rect(c, 0, 0, w, h, sky.top);
   rect(c, 0, h * 0.42, w, h, sky.mid);
   if (sky.night > 0.7) for (let i = 0; i < 9; i++) rect(c, 6 + ((i * 29) % (w - 12)), (h * 0.2) + ((i * 13) % (h * 0.3)), 1, 1, '#cfd3ea');
-  oval(c, w * 0.8, h * 0.4, 7, 7, sky.orb);
-  if (sky.night > 0.7) oval(c, w * 0.8 - 3, h * 0.4 - 1, 6, 6, sky.top);
-  const roofs = [[-2, 16, 11], [8, 24, 9], [w - 24, 21, 10], [w - 13, 15, 14]] as const;
+  const place = (o: Orb): [number, number] => {
+    const horizon = shelf - 12;
+    return [Math.round(o.x * w), Math.round(horizon - o.height * (horizon - shelf * 0.36))];
+  };
+  const [sun, moon] = [sunAt(v.clock), moonAt(v.clock)];
+  if (sun) {
+    const [x, y] = place(sun);
+    oval(c, x, y, 11, 11, 'rgb(255 236 170 / .3)');
+    oval(c, x, y, 7, 7, sky.orb);
+  }
+  if (moon) crescent(c, ...place(moon));
+  const roofs = [[-2, 5, 11], [8, 9, 9], [w - 24, 8, 10], [w - 13, 4, 14]] as const;
   for (const [x, rh, rw] of roofs) {
-    const y = shelf - rh - v.stage * 4;
+    const y = shelf - rh - v.stage * 3;
     rect(c, x, y, rw, h, sky.roof);
     for (let i = 0; i < rw / 2; i++) rect(c, x + i, y - 1 - i, rw - i * 2, 1, sky.roofShade);
-    rect(c, x + rw / 2 - 1, y + 5, 2, 3, sky.night > 0.2 ? '#ffd27a' : sky.roofShade);
+    rect(c, x + rw / 2 - 1, y + 3, 2, 3, sky.night > 0.2 ? '#ffd27a' : sky.roofShade);
   }
 
   // 손님
