@@ -1,6 +1,6 @@
 # 이세계 개표소 설계서
 
-- 상태: 의뢰인 승인 대기
+- 상태: 승인됨
 - 가제: 이세계 개표소
 - 화면 시안: https://claude.ai/artifact/L9EUPK1yjQD9wS6NXYZyxy (비공개) · 캡처: [초반](isekai-vote-count/early.png), [후반](isekai-vote-count/pane.png), [휴대폰](isekai-vote-count/phone.png)
 
