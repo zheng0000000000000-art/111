@@ -1,4 +1,5 @@
 import { baseRate, heatMultiplier, progress, shownTotals } from '../core/engine.ts';
+import { DAYS, todayLeft } from '../core/days.ts';
 import { isDemon } from '../core/events.ts';
 import type { EventId, GameState, RaceId } from '../core/types.ts';
 import { formatNumber, formatRate } from '../text/format.ts';
@@ -31,7 +32,9 @@ function bar(label: string, cls: string) {
 
 export function createInfo(ui: Layout, openLetter: () => void): { render(s: GameState): void } {
   const gold = el('strong');
-  const done = bar(ko.info.progress, 'progress');
+  const day = el('span');
+  const done = el('span', { class: 'progress' });
+  const left = el('span');
   const heat = bar(ko.info.heat, 'heat');
   const lanes = ([0, 1, 2] as const).map((c) => {
     const fill = el('i');
@@ -40,7 +43,8 @@ export function createInfo(ui: Layout, openLetter: () => void): { render(s: Game
   });
   const standings = el('ul', { class: 'standings' }, lanes.map((l) => l.node));
   standings.setAttribute('aria-label', ko.info.standings);
-  ui.stats.append(el('p', { class: 'gold' }, [el('span', { text: ko.info.gold }), gold]), done.node, heat.node, standings);
+  ui.stats.append(el('p', { class: 'gold' }, [el('span', { text: ko.info.gold }), gold]), 
+    el('p', { class: 'day' }, [day, done]), el('p', { class: 'left' }, [el('span', { text: ko.day.leftLabel }), left]), heat.node, standings);
 
   const letter = button('', openLetter, 'letter');
   letter.hidden = true;
@@ -56,7 +60,11 @@ export function createInfo(ui: Layout, openLetter: () => void): { render(s: Game
       setText(ui.rate, ko.info.rate(formatRate(baseRate(s) * heatMultiplier(s))));
       setText(gold, formatNumber(s.gold));
       const p = Math.floor(progress(s) * 1000) / 10;
-      done.set(progress(s), `${p.toFixed(1)}%`);
+      setText(day, ko.day.count(s.days.today.day, DAYS));
+      setText(done, ko.day.stage(stage.short, p.toFixed(1)));
+      const leftVotes = todayLeft(s).toLocaleString('ko-KR');
+      setText(left, leftVotes);
+      setText(ui.today, ko.day.left(leftVotes));
       heat.set(s.heat / 100, ko.info.multiplier(heatMultiplier(s).toFixed(1)));
       heat.node.classList.toggle('full', s.heat >= 100);
 

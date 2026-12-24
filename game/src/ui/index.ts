@@ -6,6 +6,7 @@ import { createDesk } from './desk.ts';
 import { createDialogs } from './dialogs.ts';
 import { button, el } from './dom.ts';
 import { createInfo } from './info.ts';
+import { createNews } from './news.ts';
 import { createLayout } from './layout.ts';
 import { createSettings, type SettingsActions } from './settings.ts';
 import { createShop } from './shop.ts';
@@ -27,6 +28,7 @@ export function mountUi(root: HTMLElement, actions: Actions, options: { state():
   const desk = createDesk(layout, actions.sort, options.still);
   const shop = createShop(layout, actions.buy);
   const info = createInfo(layout, () => dialogs.openLetter(options.state()));
+  const news = createNews(layout, options.state);
   const settings = createSettings(options.settings);
   layout.footer.append(
     button(ko.stampBoard.title, () => dialogs.openBoard(options.state()), 'open-board'),
@@ -56,6 +58,7 @@ export function mountUi(root: HTMLElement, actions: Actions, options: { state():
       desk.render(s);
       shop.render(s);
       info.render(s);
+      news.render(s);
       dialogs.render(s);
     },
     onSort(r: SortResult, slot: Slot): void { desk.onSort(r, slot); },

@@ -7,6 +7,7 @@ export interface Layout {
   boothCanvas: HTMLCanvasElement;
   stageName: HTMLElement;
   rate: HTMLElement;
+  today: HTMLElement;
   say: HTMLElement;
   stats: HTMLElement;
   letter: HTMLElement;
@@ -28,6 +29,7 @@ export function createLayout(root: HTMLElement): Layout {
   const boothCanvas = canvas();
   const stageName = el('h1');
   const rate = el('p', { class: 'rate' });
+  const today = el('p', { class: 'today' });
   const say = el('p', { class: 'say' });
   const stats = el('div', { class: 'stats' });
   const letter = el('div', { class: 'letter-spot' });
@@ -39,12 +41,12 @@ export function createLayout(root: HTMLElement): Layout {
   toasts.setAttribute('role', 'status');
 
   const main = el('main', { class: 'game' }, [
-    el('header', { class: 'hall' }, [hallCanvas, stageName, rate]),
+    el('header', { class: 'hall' }, [hallCanvas, stageName, today, rate]),
     el('section', { class: 'booth' }, [el('div', { class: 'view' }, [boothCanvas, say]), stats]),
     el('section', { class: 'desk' }, [spot, trays, letter, shop]),
     footer,
   ]);
   document.title = ko.title;
   root.replaceChildren(main, toasts);
-  return { main, hallCanvas, boothCanvas, stageName, rate, say, stats, letter, spot, trays, shop, footer, toasts };
+  return { main, hallCanvas, boothCanvas, stageName, rate, today, say, stats, letter, spot, trays, shop, footer, toasts };
 }

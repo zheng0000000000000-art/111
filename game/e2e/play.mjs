@@ -179,6 +179,36 @@ check('새로고침 뒤 이어 하기', DESKTOP, async (page) => {
   equal(await gold(page), before, '금화');
 });
 
+check('하루가 끝나면 신문', DESKTOP, async (page) => {
+  await key(page);
+  assert(!(await page.isVisible('.open-news')), '첫날에는 신문이 없음');
+  assert((await page.textContent('.day')).includes('1일째 / 13일'), '며칠째');
+  equal(await page.textContent('.today'), '오늘 남은 4,999표', '남은 표');
+  await reopen(page, (f) => Object.assign(f.state, {
+    stage: 1, rawTotals: [5000, 0, 0, 0], raw: [35999, 0, 0, 0], arrived: ['demon2', 'church2'], letters: ['demon2'], days: undefined,
+  }));
+  equal(await page.textContent('.today'), '오늘 남은 1표', '하루 끝 직전');
+  await page.click('.letter');
+  await page.click('dialog.event [data-choice="accept"]');
+  await key(page);
+  await page.waitForSelector('.open-news.fresh');
+  assert((await page.textContent('.day')).includes('3일째'), '다음 날');
+  assert(!(await page.isVisible('dialog[open]')), '게임을 멈추지 않음');
+  await page.click('.open-news');
+  const text = await page.textContent('dialog.news');
+  assert(text.includes('쌍둥이 투표함') && text.includes('영주는 침실까지') && text.includes('오늘의 정산'), text);
+  await shot(page, 'news');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(150);
+  assert(!(await page.isVisible('.open-news.fresh')), '읽은 신문');
+  await reopen(page, (f) => { f.state.raw = [134999, 0, 0, 0]; f.state.days.today.day = 3; });
+  await key(page);
+  await page.click('.open-news.fresh');
+  await page.click('dialog.news .prev');
+  assert((await page.textContent('dialog.news .date')).includes('2일째'), '지난 신문');
+  assert(await page.isDisabled('dialog.news .prev'), '더 이전은 없음');
+});
+
 check('자리를 비운 동안', DESKTOP, async (page) => {
   await key(page);
   await reopen(page, (f) => { f.savedAt -= 3600_000; f.state.staff.goblin = 1; });
@@ -359,6 +389,7 @@ check('처음부터 다음 선거까지', DESKTOP, async (page) => {
   assert((await page.textContent('dialog.result')).includes('편지가 1통'), '답하지 않은 편지를 알려줌');
   await page.keyboard.press('Escape');
   assert(await page.isVisible('dialog.result'), 'Esc로 닫히지 않음');
+  assert((await page.textContent('dialog.result')).includes('이세계 첫 개표 시작'), '결과 창의 신문');
   await shot(page, 'result');
   await page.dblclick('dialog.result .primary');
   assert((await page.textContent('h1')).includes('영주의 성'), '한 단계만 넘어감');

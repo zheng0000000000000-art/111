@@ -8,6 +8,7 @@ import { formatNumber, formatTime } from '../text/format.ts';
 import type { OfflineReport } from '../core/offline.ts';
 import * as ko from '../text/ko.ts';
 import { button, el, setText } from './dom.ts';
+import { paperNodes } from './news.ts';
 
 const ENDINGS: readonly EndingId[] = ['hero', 'demon', 'pope', 'void'];
 
@@ -120,6 +121,10 @@ export function createDialogs(actions: DialogActions) {
       parts.push(el('p', { class: 'warn', text: ko.result.letters(s.letters.length) }),
         button(ko.result.openLetter, () => openLetter(s), 'secondary'));
     }
+    const paper = s.days.papers.at(-1);
+    if (paper?.day === s.days.today.day) {
+      parts.push(el('section', { class: 'paper' }, [el('p', { class: 'date', text: `${ko.news.name} · ${ko.news.date(paper.day)}` }), ...paperNodes(paper)]));
+    }
     const next = s.stage === 2 ? ko.result.announce : ko.result.next(ko.stages[(s.stage + 1) as 1 | 2].short);
     parts.push(button(next, actions.advance, 'primary'));
     result.body.replaceChildren(...parts);
@@ -174,6 +179,7 @@ export function createDialogs(actions: DialogActions) {
       away.title.textContent = ko.offline.title;
       away.body.replaceChildren(
         el('p', { text: ko.offline.body(formatTime(r.seconds), formatNumber(r.votes), formatNumber(r.gold)) }),
+        ...(r.papers ? [el('p', { text: ko.news.away(r.papers) })] : []),
       );
       away.open();
     },
