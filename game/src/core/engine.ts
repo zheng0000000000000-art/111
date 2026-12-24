@@ -111,11 +111,29 @@ export function sortBallot(s: GameState, slot: Slot, rng: Rng): SortResult {
   return { kind: 'correct', votes, gold, special };
 }
 
-function step(s: GameState, dt: number): void {
-  const add = Math.min(baseRate(s) * heatMultiplier(s) * dt, stageVotes(s) - counted(s));
+/** 직원이 센 표를 지지율대로 나눠 더하고, 실제로 센 만큼 돌려준다 */
+function countByStaff(s: GameState, amount: number): number {
+  const add = Math.min(amount, stageVotes(s) - counted(s));
   const shares = [...supportFor(s.faith), BALANCE.invalid];
   shares.forEach((share, i) => { s.raw[i]! += add * share; });
   s.gold += add;
+  return add;
+}
+
+/** 자리를 비운 동안을 한꺼번에 계산하고, 센 표를 돌려준다 */
+export function skipTime(s: GameState, seconds: number, rateFactor: number): number {
+  if (s.phase !== 'counting') return 0;
+  const votes = countByStaff(s, baseRate(s) * rateFactor * seconds);
+  s.heat = Math.max(0, s.heat - coolRate(s) * seconds);
+  s.sinceCorrect += seconds;
+  s.stats.heatFull = 0;
+  s.lock = 0;
+  settle(s);
+  return votes;
+}
+
+function step(s: GameState, dt: number): void {
+  countByStaff(s, baseRate(s) * heatMultiplier(s) * dt);
 
   s.lock = s.lock - dt < EPSILON ? 0 : s.lock - dt;
   const from = Math.max(BALANCE.heat.delay, s.sinceCorrect);
