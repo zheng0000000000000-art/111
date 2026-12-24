@@ -263,6 +263,35 @@ check('뒤로 가기로 엔딩이 닫히지 않음', DESKTOP, async (page) => {
   assert(!(await page.isVisible('dialog.ending')), '버튼으로는 닫힘');
 });
 
+for (const size of [[360, 740], [720, 800], DESKTOP]) {
+  check(`용지 크기 ${size[0]}`, size, async (page) => {
+    await key(page);
+    const kinds = {
+      보통: { answer: 0, marks: [0], special: null },
+      빈표: { answer: 3, marks: [], special: null },
+      두번찍힘: { answer: 3, marks: [0, 2], special: null },
+      녹은표: { answer: 1, marks: [1], special: 'slime' },
+      희미한표: { answer: 1, marks: [1], special: 'ghost' },
+      그을린표: { answer: 1, marks: [1], special: 'dragon' },
+      녹은무효표: { answer: 3, marks: [0, 2], special: 'slime' },
+    };
+    const sizes = {};
+    for (const [name, ballot] of Object.entries(kinds)) {
+      await reopen(page, (f) => Object.assign(f.state, { ballot, tutorial: 3 }));
+      const box = await page.locator('.stack .ballot').boundingBox();
+      sizes[name] = [box.x, box.y, box.width, box.height].map(Math.round).join(' ');
+      await page.locator('.spot').screenshot({ path: `${SHOTS}ballot${size[0]}-${name}.png` });
+      // 틀렸을 때의 안내 문구에도 그대로여야 한다
+      await page.keyboard.press(String(((ballot.answer + 1) % 4) + 1));
+      await page.waitForTimeout(150);
+      const after = await page.locator('.stack .ballot').boundingBox();
+      sizes[`${name} 틀림`] = [after.x, after.y, after.width, after.height].map(Math.round).join(' ');
+    }
+    const odd = Object.entries(sizes).filter(([, v]) => v !== sizes['보통']);
+    assert(!odd.length, `보통 ${sizes['보통']} / ${odd.map(([n, v]) => `${n} ${v}`).join(' / ')}`);
+  });
+}
+
 check('저장이 막힌 브라우저', DESKTOP, async (page) => {
   await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('막힘'); } }));
   await page.reload();

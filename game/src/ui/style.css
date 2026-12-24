@@ -54,7 +54,8 @@ h1 { left: 14px; font: 22px/1.1 var(--big); }
   position: relative; background: var(--cloth); box-shadow: inset 0 8px 0 var(--cloth-dark);
   display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.15fr);
 }
-.spot { position: relative; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 18px 10px 8px; }
+/* 칸 폭을 고정한다. 내용에 맞추면 안내 문구 길이에 따라 용지 크기가 바뀐다 */
+.spot { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 12px; padding: 18px 10px 8px; }
 .stack { position: relative; width: min(196px, 100%); }
 .stack::before, .stack::after { content: ""; position: absolute; inset: 0; }
 .stack::before { background: #c9b98b; transform: translate(7px, 8px) rotate(2deg); }
@@ -72,16 +73,17 @@ h1 { left: 14px; font: 22px/1.1 var(--big); }
 .row svg { width: 32px; height: 32px; fill: none; stroke: var(--seal); stroke-width: 2.4; }
 .ballot.ghost { background: #eef0ea; }
 .ballot.ghost svg { opacity: .45; }
-.ballot.slime {
-  padding-bottom: 34px; background: linear-gradient(var(--paper) 0 calc(100% - 44px), #8fd46a calc(100% - 44px));
-  clip-path: polygon(0 0, 100% 0, 100% 86%, 92% 86%, 92% 96%, 84% 96%, 84% 89%, 66% 89%, 66% 100%, 54% 100%, 54% 92%, 32% 92%, 32% 98%, 20% 98%, 20% 88%, 0 88%);
+.ballot.slime { background: linear-gradient(var(--paper) 0 calc(100% - 14px), #8fd46a calc(100% - 14px)); }
+.ballot.slime::after {
+  content: ""; position: absolute; inset: auto 0 -9px; height: 10px; background: #8fd46a;
+  clip-path: polygon(0 0, 100% 0, 100% 40%, 92% 40%, 92% 80%, 84% 80%, 84% 10%, 66% 10%, 66% 100%, 54% 100%, 54% 10%, 32% 10%, 32% 90%, 20% 90%, 20% 30%, 0 30%);
 }
 .ballot.dragon {
   background: radial-gradient(var(--paper) 58%, #b9713f 86%, #4a231b);
   clip-path: polygon(9% 0, 80% 0, 80% 4%, 91% 4%, 91% 11%, 100% 11%, 100% 91%, 94% 91%, 94% 100%, 15% 100%, 15% 95%, 6% 95%, 6% 85%, 0 85%, 0 8%, 9% 8%);
 }
 .say, .note { word-break: keep-all; }
-.note { color: var(--soft); text-align: center; min-height: 1.45em; }
+.note { color: var(--soft); text-align: center; min-height: 2.9em; }
 
 .trays { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 10px; padding: 20px 14px 10px 4px; }
 .tray {
