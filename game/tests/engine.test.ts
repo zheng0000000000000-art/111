@@ -99,12 +99,12 @@ describe('열기', () => {
   });
 
   test('100이면 직원이 3배 빠르다', () => {
-    const s = game({ heat: 100, sinceCorrect: 0 });
+    const s = game({ heat: 100, sinceCorrect: 0, stamps: ['heat'] }); // 도장 1개: +4%
     s.staff.goblin = 2;
     expect(heatMultiplier(s)).toBe(3);
     tick(s, 1);
-    expect(counted(s)).toBeCloseTo(3);
-    expect(s.gold).toBeCloseTo(3);
+    expect(counted(s)).toBeCloseTo(3.12);
+    expect(s.gold).toBeCloseTo(3.12);
   });
 });
 

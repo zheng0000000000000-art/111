@@ -1,3 +1,4 @@
+import { awardStamps } from './achievements.ts';
 import { BALANCE } from './balance.ts';
 import { applyFraud, endingOf, nextRace, rollBallot, supportFor } from './election.ts';
 import { baseRate, bundleSize, heatMultiplier } from './rates.ts';
@@ -72,6 +73,7 @@ function settle(s: GameState): void {
     s.phase = 'stageDone';
   }
   if (s.tutorial === 1 && s.gold >= costOf(s, 'goblin')) s.tutorial = 2;
+  awardStamps(s);
 }
 
 function dealNext(s: GameState, rng: Rng): void {
@@ -159,6 +161,7 @@ export function advance(s: GameState, rng: Rng): boolean {
     s.phase = 'ended';
     const ending = endingOf(s.rawTotals, s.faith, s.fraud);
     if (!s.endings.includes(ending)) s.endings.push(ending);
+    awardStamps(s);
     return true;
   }
   s.stage = (s.stage + 1) as StageId;
