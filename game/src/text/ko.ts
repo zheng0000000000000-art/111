@@ -37,6 +37,7 @@ export const desk = {
   left: (n: number) => `남은 용지 ${n}묶음`,
   special: (name: string) => `${name}! 금화를 듬뿍 받아요`,
   wrong: '도장이 찍힌 칸을 다시 보세요',
+  heatLost: '열기 초기화',
   wrongInvalid: '도장이 없거나 두 칸이면 무효예요',
   letter: (n: number) => `편지 ${n}통`,
 };

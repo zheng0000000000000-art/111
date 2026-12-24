@@ -57,6 +57,17 @@ check('세 가지 방법으로 분류', DESKTOP, async (page) => {
   equal(await total(page), 3, '숫자키');
 });
 
+check('틀리면 열기 초기화', DESKTOP, async (page) => {
+  const heat = () => page.$eval('.heat .track i', (i) => parseFloat(i.style.width));
+  for (let i = 0; i < 6; i++) await key(page);
+  await page.waitForTimeout(150);
+  assert((await heat()) > 0, '열기가 쌓임');
+  await page.keyboard.press(String(((await answerOf(page) + 1) % 4) + 1));
+  assert((await page.locator('.pop').allTextContents()).includes('열기 초기화'), '이유를 알려줌');
+  await page.waitForTimeout(150);
+  equal(await heat(), 0, '열기');
+});
+
 check('틀리면 0.4초 뒤 다시', DESKTOP, async (page) => {
   const right = await answerOf(page);
   const label = await page.getAttribute('.stack .ballot', 'aria-label');

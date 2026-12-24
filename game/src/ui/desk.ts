@@ -149,6 +149,7 @@ export function createDesk(ui: Layout, sort: (slot: Slot) => void, still: () => 
       const tray = trays[slot]!.node;
       if (r.kind === 'wrong') {
         shake(tray, 'wrong');
+        if (r.heatLost) pop(tray, ko.desk.heatLost);
         message = { text: shown?.answer === 3 ? ko.desk.wrongInvalid : ko.desk.wrong, until: performance.now() + 2500 };
       } else if (r.kind === 'correct') {
         message = null;

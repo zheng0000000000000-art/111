@@ -10,7 +10,7 @@ export { baseRate, bonusMultiplier, bundleSize, heatMultiplier, staffRate } from
 export type UpgradeId = StaffId | 'bundle';
 export type SortResult =
   | { kind: 'ignored' }
-  | { kind: 'wrong' }
+  | { kind: 'wrong'; heatLost: boolean }
   | { kind: 'correct'; votes: number; gold: number; special: SpecialId | null };
 
 /** 긴 시간도 이 길이로 나눠 계산한다 */
@@ -92,7 +92,9 @@ export function sortBallot(s: GameState, slot: Slot, rng: Rng): SortResult {
   if (slot !== answer) {
     s.lock = BALANCE.lock;
     s.stats.streak = 0;
-    return { kind: 'wrong' };
+    const heatLost = s.heat > 0;
+    s.heat = 0;
+    return { kind: 'wrong', heatLost };
   }
 
   const votes = Math.min(bundleSize(s), stageVotes(s) - counted(s));

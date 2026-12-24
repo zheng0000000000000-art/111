@@ -20,6 +20,22 @@ function finishStage(s: GameState): void {
 }
 
 describe('분류', () => {
+  test('틀리면 열기가 0이 되고 다시 쌓인다', () => {
+    const s = plain(game({ heat: 80 }));
+    expect(sortBallot(s, wrongSlot(s), rng)).toEqual({ kind: 'wrong', heatLost: true });
+    expect(s.heat).toBe(0);
+    expect(heatMultiplier(s)).toBe(1);
+    tick(s, 0.5);
+    right(s);
+    expect(s.heat).toBeGreaterThan(0);
+  });
+
+  test('잠긴 동안의 입력은 열기를 건드리지 않는다', () => {
+    const s = plain(game({ heat: 80, lock: 0.4 }));
+    expect(sortBallot(s, wrongSlot(s), rng)).toEqual({ kind: 'ignored' });
+    expect(s.heat).toBe(80);
+  });
+
   test('맞으면 묶음만큼 표와 금화', () => {
     const s = plain(game({ bundle: 2 }));
     expect(bundleSize(s)).toBe(4);
@@ -31,12 +47,12 @@ describe('분류', () => {
     expect(s.heat).toBe(8);
   });
 
-  test('틀리면 0.4초 잠기고 열기와 금화는 그대로', () => {
+  test('틀리면 0.4초 잠기고 금화와 용지는 그대로', () => {
     const s = plain(game({ heat: 30, gold: 5 }));
     right(s);
-    const before = { heat: s.heat, gold: s.gold, ballot: s.ballot };
-    expect(sortBallot(s, wrongSlot(s), rng)).toEqual({ kind: 'wrong' });
-    expect({ heat: s.heat, gold: s.gold, ballot: s.ballot }).toEqual(before);
+    const before = { gold: s.gold, ballot: s.ballot };
+    expect(sortBallot(s, wrongSlot(s), rng)).toEqual({ kind: 'wrong', heatLost: true });
+    expect({ gold: s.gold, ballot: s.ballot }).toEqual(before);
     expect(s.stats.streak).toBe(0);
     expect(right(s).kind).toBe('ignored');
     tick(s, 0.3);
