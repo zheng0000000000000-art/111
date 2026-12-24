@@ -1,6 +1,6 @@
 import { ACHIEVEMENTS } from './achievements.ts';
 import { BALANCE, STAFF_IDS } from './balance.ts';
-import { dayAt, DAYS, lastDayOf, newDays } from './days.ts';
+import { dayAt, DAYS, EPSILON, lastDayOf, newDays } from './days.ts';
 import type { Answered, Ballot, ChoiceId, Days, EndingId, EventId, Four, GameState, RaceId, SpecialId, StageId } from './types.ts';
 
 export interface Settings {
@@ -81,7 +81,7 @@ function readDays(v: unknown, phase: GameState['phase'], stage: StageId, votes: 
   try {
     const d = dict(v);
     const t = dict(d.today);
-    const today = { ...tally(t), from: num(t.from, 0, votes) };
+    const today = { ...tally(t), from: num(t.from, 0, votes + EPSILON) };
     check(today.day === dayAt(stage, votes));
     const papers = list(d.papers).map((x) => {
       const p = dict(x);
@@ -89,7 +89,8 @@ function readDays(v: unknown, phase: GameState['phase'], stage: StageId, votes: 
     });
     const latest = phase === 'counting' ? today.day - 1 : lastDayOf(stage);
     papers.forEach((p, i) => check(p.day <= latest && p.day > (papers[i - 1]?.day ?? 0)));
-    return { today, papers };
+    const last = papers.at(-1)?.day ?? 0;
+    return { today, papers, read: d.read === undefined ? last : int(d.read, 0, last) };
   } catch (error) {
     if (error instanceof Invalid) return newDays(stage, votes);
     throw error;

@@ -5,9 +5,9 @@ import type { EndingId, EventId, RaceId, SpecialId, StaffId } from '../core/type
 export const title = '이세계 개표소';
 export const slots = ['용사', '마왕', '교황', '무효'] as const;
 export const stages = [
-  { name: '마을 회관 개표소', short: '마을' },
-  { name: '영주의 성 개표소', short: '영지' },
-  { name: '왕궁 대강당 개표소', short: '왕국' },
+  { name: '마을 회관 개표소', short: '마을', to: '마을로' },
+  { name: '영주의 성 개표소', short: '영지', to: '영지로' },
+  { name: '왕궁 대강당 개표소', short: '왕국', to: '왕국으로' },
 ] as const;
 
 export const staff: Record<StaffId, string> = {
@@ -132,7 +132,7 @@ export const result = {
   first: (name: string) => `${name} 후보가 앞섰습니다.`,
   letters: (n: number) => `아직 답하지 않은 편지가 ${n}통 있어요. 넘어가면 돌려보낸 것으로 봅니다.`,
   openLetter: '편지 열기',
-  next: (stage: string) => `${stage}로 가기`,
+  next: (to: string) => `${to} 가기`,
   announce: '당선자 발표',
 };
 
@@ -225,6 +225,7 @@ export const news = {
   tally: '오늘의 정산', votes: '센 표', gold: '번 금화', sorted: '손으로 분류', wrong: '실수', bonus: '실수 없는 하루',
   ballots: (n: string) => `${n}장`, times: (n: string) => `${n}번`,
   prev: '이전 신문', next: '다음 신문',
+  arrived: (day: number) => `${day}일째가 끝나 새 신문이 왔어요.`,
   away: (n: number) => `그사이 신문이 ${n}장 왔어요.`,
 };
 

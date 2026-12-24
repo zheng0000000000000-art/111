@@ -1,5 +1,6 @@
 import { ACHIEVEMENTS } from '../core/achievements.ts';
 import { BALANCE } from '../core/balance.ts';
+import { markRead } from '../core/days.ts';
 import { endingOf, winnerOf } from '../core/election.ts';
 import { shownTotals, shownVotes } from '../core/engine.ts';
 import { bribeAmount, choicesFor, isDemon, type ChoiceId } from '../core/events.ts';
@@ -123,9 +124,10 @@ export function createDialogs(actions: DialogActions) {
     }
     const paper = s.days.papers.at(-1);
     if (paper?.day === s.days.today.day) {
+      markRead(s, paper.day);
       parts.push(el('section', { class: 'paper' }, [el('p', { class: 'date', text: `${ko.news.name} · ${ko.news.date(paper.day)}` }), ...paperNodes(paper)]));
     }
-    const next = s.stage === 2 ? ko.result.announce : ko.result.next(ko.stages[(s.stage + 1) as 1 | 2].short);
+    const next = s.stage === 2 ? ko.result.announce : ko.result.next(ko.stages[(s.stage + 1) as 1 | 2].to);
     parts.push(button(next, actions.advance, 'primary'));
     result.body.replaceChildren(...parts);
     result.open();

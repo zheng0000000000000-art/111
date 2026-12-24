@@ -42,7 +42,12 @@ export interface Paper extends DayTally {
   /** 실수 없는 하루 보너스 */
   bonus: number;
 }
-export interface Days { today: Today; papers: Paper[] }
+export interface Days {
+  today: Today;
+  papers: Paper[];
+  /** 마지막으로 읽은 신문의 날. 0이면 아직 없음 */
+  read: number;
+}
 
 export interface GameState {
   version: 1;

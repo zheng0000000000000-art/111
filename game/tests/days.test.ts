@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/core/balance.ts';
-import { DAYS, dayAt, newDays, todayLeft, todayShare } from '../src/core/days.ts';
+import { closeDays, DAYS, dayAt, markRead, newDays, todayLeft, todayShare } from '../src/core/days.ts';
 import { advance, counted, newGame, nextElection, sortBallot, tick } from '../src/core/engine.ts';
 import { answer } from '../src/core/events.ts';
 import { applyOffline } from '../src/core/offline.ts';
@@ -153,6 +153,24 @@ describe('저장', () => {
   test('신문과 오늘의 정산이 남는다', () => {
     const s = played();
     expect(roundTrip(s)!.days).toEqual(s.days);
+  });
+  test('경계 바로 아래에서 끝난 날의 저장도 신문을 지킨다', () => {
+    const s = at(1, 0);
+    s.rawTotals = [5000, 0, 0, 0];
+    s.raw = [36_000 - 5e-7, 0, 0, 0];
+    closeDays(s);
+    expect(s.days.papers).toHaveLength(1);
+    expect(roundTrip(s)!.days).toEqual(s.days);
+  });
+  test('읽은 신문이 저장되고, 기록이 없으면 모두 읽은 것으로 본다', () => {
+    const s = played();
+    expect(s.days.read).toBe(0);
+    expect(roundTrip(s)!.days.read).toBe(0);
+    markRead(s, 2);
+    markRead(s, 1);
+    expect(roundTrip(s)!.days.read).toBe(2);
+    s.days.read = 0;
+    expect(roundTrip(s, (d) => { delete d.days.read; })!.days.read).toBe(2);
   });
   test('하루 정보가 없는 예전 저장은 센 표로 날을 정한다', () => {
     const s = played();

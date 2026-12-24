@@ -471,6 +471,41 @@ for (const size of [[360, 740], [390, 844], [640, 740], [720, 800], [900, 700], 
   });
 }
 
+for (const size of [[360, 640], DESKTOP]) {
+  check(`결과 창의 단추와 신문 ${size[0]}`, size, async (page) => {
+    await key(page);
+    await nearEnd(page, 1, { arrived: ['demon2', 'church2', 'demon3', 'church3'], letters: ['demon3', 'church3'], days: undefined });
+    await page.click('.letter');
+    await page.click('dialog.event [data-choice="accept"]');
+    await key(page);
+    await page.waitForSelector('dialog.result[open]');
+    const b = await page.locator('dialog.result .primary').boundingBox();
+    assert(b.y >= 0 && b.y + b.height <= size[1], `단추가 화면 밖 ${b.y}`);
+    equal(await page.textContent('dialog.result .primary'), '왕국으로 가기', '조사');
+    await shot(page, `result${size[0]}`);
+    await page.click('dialog.result .primary');
+    await page.waitForTimeout(200);
+    assert(!(await page.isVisible('.open-news.fresh')), '결과 창에서 본 신문은 읽은 것');
+  });
+}
+
+check('신문을 읽는 중에 새 신문', DESKTOP, async (page) => {
+  await key(page);
+  const base = { stage: 1, rawTotals: [5000, 0, 0, 0], arrived: ['demon2', 'church2'], letters: [] };
+  await reopen(page, (f) => Object.assign(f.state, { ...base, raw: [35999, 0, 0, 0], days: undefined }));
+  await key(page);
+  await page.waitForSelector('.open-news.fresh');
+  assert((await page.textContent('.news-status')).includes('새 신문'), '화면 낭독기 안내');
+  // 새로고침해도 안 읽은 신문은 그대로
+  await reopen(page, (f) => { f.state.raw = [134900, 0, 0, 0]; f.state.days.today.day = 3; f.state.staff.goblin = 25; });
+  await page.waitForSelector('.open-news.fresh');
+  await page.click('.open-news');
+  assert(await page.isDisabled('dialog.news .next'), '아직 다음 신문이 없음');
+  await page.waitForSelector('dialog.news .next:not([disabled])', { timeout: 12000 });
+  await page.click('dialog.news .next');
+  assert((await page.textContent('dialog.news .date')).includes('3일째'), '새 신문으로 넘김');
+});
+
 // 왕국의 마지막 사건까지, 저장이 아니라 편지의 선택으로 엔딩을 가른다
 const ROUTES = {
   용사: { accept: [], ending: '용사 당선' },

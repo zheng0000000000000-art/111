@@ -2,7 +2,7 @@ import { BALANCE } from './balance.ts';
 import type { Days, GameState, StageId, Today } from './types.ts';
 
 /** 소수 계산의 오차로 보는 크기 */
-const EPSILON = 1e-6;
+export const EPSILON = 1e-6;
 
 /** 이 단계가 시작되기 전까지의 날수 */
 const daysBefore = (stage: StageId): number =>
@@ -21,7 +21,7 @@ export function dayAt(stage: StageId, votes: number): number {
 }
 
 const startDay = (day: number, from: number, gold = 0): Today => ({ day, from, gold, sorted: 0, wrong: 0, events: [] });
-export const newDays = (stage: StageId, votes: number): Days => ({ today: startDay(dayAt(stage, votes), votes), papers: [] });
+export const newDays = (stage: StageId, votes: number): Days => ({ today: startDay(dayAt(stage, votes), votes), papers: [], read: 0 });
 
 export const todayLeft = (s: GameState): number =>
   s.phase === 'counting' ? Math.max(0, endOf(s) - Math.floor(counted(s) + EPSILON)) : 0;
@@ -55,6 +55,10 @@ export function closeDays(s: GameState): void {
 /** 다음 단계의 첫날 */
 export function openStage(s: GameState): void {
   s.days.today = newDays(s.stage, 0).today;
+}
+
+export function markRead(s: GameState, day: number): void {
+  s.days.read = Math.max(s.days.read, day);
 }
 
 /** 편지에 답한 일을 그날 기사로 남긴다. 단계가 끝난 뒤라면 이미 나온 마지막 신문에 싣는다. */
