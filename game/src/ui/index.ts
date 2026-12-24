@@ -7,6 +7,7 @@ import { createDialogs } from './dialogs.ts';
 import { button, el } from './dom.ts';
 import { createInfo } from './info.ts';
 import { createLayout } from './layout.ts';
+import { createSettings, type SettingsActions } from './settings.ts';
 import { createShop } from './shop.ts';
 
 export interface Actions {
@@ -20,13 +21,17 @@ export interface Actions {
 /** 첫 고용 뒤 열기 안내를 보여주는 시간 */
 const CHEER_MS = 12_000;
 
-export function mountUi(root: HTMLElement, actions: Actions, options: { state(): GameState; still(): boolean }) {
+export function mountUi(root: HTMLElement, actions: Actions, options: { state(): GameState; still(): boolean; settings: SettingsActions }) {
   const layout = createLayout(root);
   const dialogs = createDialogs(actions);
   const desk = createDesk(layout, actions.sort, options.still);
   const shop = createShop(layout, actions.buy);
   const info = createInfo(layout, () => dialogs.openLetter(options.state()));
-  layout.footer.append(button(ko.stampBoard.title, () => dialogs.openBoard(options.state()), 'open-board'));
+  const settings = createSettings(options.settings);
+  layout.footer.append(
+    button(ko.stampBoard.title, () => dialogs.openBoard(options.state()), 'open-board'),
+    button(ko.settings.title, settings.open, 'open-settings'),
+  );
 
   let tutorial: GameState['tutorial'] | null = null;
   function toast(text: string): void {

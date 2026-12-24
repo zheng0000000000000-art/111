@@ -136,6 +136,96 @@ for (const size of [[360, 740], [720, 800], DESKTOP]) {
   });
 }
 
+const SAVE = 'isekai-vote:save';
+const read = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), SAVE);
+/** 저장을 고쳐 넣고 다시 연다. 닫히며 덮어쓰지 않도록 탭 소유권을 먼저 비운다. */
+async function reopen(page, change) {
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  const file = await read(page);
+  change(file);
+  await page.evaluate(([k, v]) => {
+    localStorage.setItem('isekai-vote:owner', 'e2e');
+    localStorage.setItem(k, v);
+  }, [SAVE, JSON.stringify(file)]);
+  await page.reload();
+  await page.waitForSelector('.ballot');
+}
+
+check('새로고침 뒤 이어 하기', DESKTOP, async (page) => {
+  for (let i = 0; i < 15; i++) await key(page);
+  const before = await gold(page);
+  await page.reload();
+  await page.waitForSelector('.ballot');
+  equal(await total(page), 15, '표');
+  equal(await gold(page), before, '금화');
+});
+
+check('자리를 비운 동안', DESKTOP, async (page) => {
+  await key(page);
+  await reopen(page, (f) => { f.savedAt -= 3600_000; f.state.staff.goblin = 1; });
+  await page.waitForSelector('dialog.away[open]');
+  const text = await page.textContent('dialog.away');
+  assert(text.includes('1시간') && text.includes('936표'), text); // 0.5표 × 도장 1개 1.04 × 50% × 3600초
+  assert(Math.abs((await total(page)) - 937) <= 3, '표가 더해짐');
+});
+
+check('망가진 저장', DESKTOP, async (page) => {
+  await page.evaluate((k) => { localStorage.setItem('isekai-vote:owner', 'e2e'); localStorage.setItem(k, '{망가짐'); }, SAVE);
+  await page.reload();
+  await page.waitForSelector('.toasts p');
+  assert((await page.textContent('.toasts')).includes('저장을 읽을 수 없어'), '안내');
+  equal(await total(page), 0, '새 게임');
+  equal(await page.evaluate(() => localStorage.getItem('isekai-vote:broken')), '{망가짐', '보관');
+});
+
+check('설정 창', DESKTOP, async (page) => {
+  for (let i = 0; i < 12; i++) await key(page);
+  const before = await gold(page);
+  await page.click('.open-settings');
+  const exported = await page.inputValue('#export-text');
+  await page.fill('#import-text', '');
+  await page.type('#import-text', '1234');
+  await page.click('.import');
+  assert((await page.textContent('.message')).includes('그대로예요'), '실패 안내');
+  equal(await total(page), 12, '입력 칸의 숫자는 분류하지 않음');
+  equal(await gold(page), before, '진행 유지');
+  await shot(page, 'settings');
+  await page.click('.reset');
+  equal(await total(page), 12, '한 번으로는 지우지 않음');
+  await page.click('.reset');
+  equal(await total(page), 0, '두 번 눌러 처음부터');
+  await page.click('.open-settings');
+  await page.fill('#import-text', exported);
+  await page.click('.import');
+  equal(await total(page), 12, '가져오기');
+  await page.check('#motion');
+  assert(await page.evaluate(() => document.documentElement.classList.contains('still')), '움직임 줄이기');
+});
+
+check('탭 두 개', DESKTOP, async (page, context) => {
+  for (let i = 0; i < 5; i++) await key(page);
+  const second = await context.newPage();
+  await second.goto(URL_);
+  await second.waitForSelector('.ballot');
+  await page.waitForSelector('dialog.other-tab[open]');
+  await second.bringToFront();
+  const start = await total(second);
+  for (let i = 0; i < 3; i++) await key(second);
+  await second.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  const saved = (await read(second)).state.raw.reduce((a, b) => a + b, 0);
+  equal(saved, start + 3, '나중 탭의 진행이 남음');
+});
+
+check('저장이 막힌 브라우저', DESKTOP, async (page) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('막힘'); } }));
+  await page.reload();
+  await page.waitForSelector('.toasts p');
+  assert((await page.textContent('.toasts')).includes('저장할 수 없어요'), '안내');
+  await key(page);
+  equal(await total(page), 1, '게임은 됨');
+});
+
 const filter = process.argv[2] ?? '';
 let failed = 0;
 async function runCheck({ name, size, run }) {
