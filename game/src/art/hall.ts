@@ -1,10 +1,12 @@
 import type { StageId, StaffId } from '../core/types.ts';
+import type { Sky } from './sky.ts';
 import { drawSmall, type PersonId } from './people.ts';
-import { ballotBox, mix, oval, rect, snowflake, type Ctx } from './pixel.ts';
+import { ballotBox, oval, rect, snowflake, type Ctx } from './pixel.ts';
 
+/** boxes: 오늘 남은 표의 비율 0~1 */
 export interface HallView {
   w: number; h: number; time: number; stage: StageId; staff: Record<StaffId, number>;
-  heat: number; faith: number; fraud: number; still: boolean;
+  heat: number; sky: Sky; boxes: number; faith: number; fraud: number; still: boolean;
 }
 const MAX_GOBLINS = 24;
 const MAX_OTHERS = 6;
@@ -16,18 +18,18 @@ const QUEUE: readonly (readonly PersonId[])[] = [
 ];
 
 /** 창문 하나. (x, y)는 아치 꼭대기 */
-function windowAt(c: Ctx, x: number, y: number, rx: number, tall: number, glow: number, frame: string): void {
+function windowAt(c: Ctx, x: number, y: number, rx: number, tall: number, sky: Sky, frame: string): void {
   oval(c, x, y + rx + 2, rx + 2, rx + 2, frame, true);
   rect(c, x - rx - 2, y + rx + 2, rx * 2 + 4, tall + 2, frame);
-  oval(c, x, y + rx + 2, rx, rx, mix('#dd8f78', '#ffd394', glow), true);
-  rect(c, x - rx, y + rx + 2, rx * 2, tall, mix('#c96f68', '#f7a676', glow));
-  rect(c, x - rx, y + rx + 2 + tall * 0.55, rx * 2, tall * 0.45, mix('#96485b', '#c9645f', glow));
-  rect(c, x - rx + 1, y + rx + 2 + tall * 0.4, 3, tall * 0.6, '#6e3049');
-  rect(c, x + rx - 5, y + rx + 2 + tall * 0.55, 4, tall * 0.45, '#6e3049');
+  oval(c, x, y + rx + 2, rx, rx, sky.top, true);
+  rect(c, x - rx, y + rx + 2, rx * 2, tall, sky.mid);
+  rect(c, x - rx, y + rx + 2 + tall * 0.55, rx * 2, tall * 0.45, sky.low);
+  rect(c, x - rx + 1, y + rx + 2 + tall * 0.4, 3, tall * 0.6, sky.roof);
+  rect(c, x + rx - 5, y + rx + 2 + tall * 0.55, 4, tall * 0.45, sky.roofShade);
   rect(c, x - 1, y + 2, 1, rx + tall, frame);
 }
 
-function village(c: Ctx, w: number, floor: number, glow: number): void {
+function village(c: Ctx, w: number, floor: number, sky: Sky): void {
   rect(c, 0, 0, w, floor, '#b98a68');
   rect(c, 0, floor - 9, w, 9, '#7a4434');
   for (let x = 0; x < w; x += 6) rect(c, x, floor - 9, 1, 9, '#63322a');
@@ -35,16 +37,16 @@ function village(c: Ctx, w: number, floor: number, glow: number): void {
   for (let x = 24; x < w + 58; x += 58) {
     rect(c, x - 29, 0, 4, floor, '#6d3b2e');
     for (let i = 0; i < 9; i++) { rect(c, x - 25 + i, 5 + 8 - i, 2, 2, '#6d3b2e'); rect(c, x - 31 - i, 5 + 8 - i, 2, 2, '#6d3b2e'); }
-    windowAt(c, x, floor * 0.2, 7, floor * 0.36, glow, '#63322a');
+    windowAt(c, x, floor * 0.2, 7, floor * 0.36, sky, '#63322a');
   }
 }
-function castle(c: Ctx, w: number, floor: number, glow: number): void {
+function castle(c: Ctx, w: number, floor: number, sky: Sky): void {
   rect(c, 0, 0, w, floor, '#4b2a3c');
   for (let y = 0, row = 0; y < floor; y += 7, row++) {
     for (let x = (row % 2) * 9 - 9; x < w; x += 18) { rect(c, x, y, 17, 1, '#5e3850'); rect(c, x, y, 1, 6, '#3c1f30'); }
   }
   for (let x = 30; x < w + 30; x += 60) {
-    windowAt(c, x, floor * 0.1, 6, floor * 0.5, glow, INK);
+    windowAt(c, x, floor * 0.1, 6, floor * 0.5, sky, INK);
     const b = x + 30;
     rect(c, b - 8, 2, 16, floor * 0.62, '#a5302c');
     rect(c, b + 4, 2, 4, floor * 0.62, '#7e2222');
@@ -54,13 +56,13 @@ function castle(c: Ctx, w: number, floor: number, glow: number): void {
     rect(c, b - 9, 1, 18, 2, '#d2a43a');
   }
 }
-function palace(c: Ctx, w: number, floor: number, glow: number): void {
+function palace(c: Ctx, w: number, floor: number, sky: Sky): void {
   rect(c, 0, 0, w, floor, '#7d3346');
   for (let x = 0; x < w; x += 12) rect(c, x, 0, 1, floor, '#6d2a3c');
   rect(c, 0, 0, w, 4, '#d2a43a');
   rect(c, 0, 4, w, 2, '#9b7424');
   for (let x = 36; x < w + 36; x += 72) {
-    windowAt(c, x, floor * 0.14, 9, floor * 0.48, glow, '#d2a43a');
+    windowAt(c, x, floor * 0.14, 9, floor * 0.48, sky, '#d2a43a');
     const p = x + 36;
     rect(c, p - 6, 6, 12, floor - 6, '#e4d6c3');
     rect(c, p + 2, 6, 4, floor - 6, '#b9a493');
@@ -107,14 +109,35 @@ function clerk(c: Ctx, x: number, y: number, f: number, believer: boolean): void
   rect(c, x + 1 + (b > 1 ? 2 : 0), y - 9 - (b === 2 ? 2 : 0), 4, 3, '#fff8e2');
 }
 
+/** 줄 선 종족 뒤에 쌓인 투표함. 위에서부터 없어진다. */
+function stackBoxes(c: Ctx, width: number, floor: number, share: number): void {
+  const [bw, bh] = [13, 9];
+  const ground = floor + 9;
+  const columns = Math.floor(width / bw);
+  const rows = Math.max(2, Math.floor((ground - 14) / bh));
+  const n = Math.ceil(columns * rows * share - 1e-9);
+  for (let i = 0; i < n; i++) {
+    const row = Math.floor(i / columns);
+    // 한 줄 안에서는 띄엄띄엄 놓고 빼서 가지런한 막대처럼 보이지 않게 한다
+    const slot = i % columns;
+    const half = Math.ceil(columns / 2);
+    const column = slot < half ? slot * 2 : (slot - half) * 2 + 1;
+    const x = 3 + column * bw + bw / 2 + ((row * 5 + column * 3) % 3) - 1;
+    const y = ground - row * bh;
+    ballotBox(c, x, y, bw - 1, bh);
+    rect(c, x - 6, y - 1, 12, 1, '#4d2822');
+    rect(c, x - 3, y - 5, 3, 3, '#f1e6c6');
+    rect(c, x - 2, y - 4, 1, 1, '#d63d29');
+  }
+}
+
 export function drawHall(c: Ctx, v: HallView): void {
-  const { w, h, staff } = v;
+  const { w, h, staff, sky } = v;
   const time = v.still ? 0 : v.time;
   const f = Math.floor(time * 4);
   const floor = Math.round(h * 0.56);
-  const glow = v.heat / 100;
 
-  WALLS[v.stage](c, w, floor, glow);
+  WALLS[v.stage](c, w, floor, sky);
   const [plank, line] = FLOORS[v.stage];
   rect(c, 0, floor, w, h - floor, plank);
   rect(c, 0, floor, w, 2, INK);
@@ -123,6 +146,21 @@ export function drawHall(c: Ctx, v: HallView): void {
 
   const split = Math.round(w * 0.34);
   const room = w - split - 6;
+
+  // 밤이 되면 어두워지고 벽에 등불이 켜진다
+  if (sky.night > 0) {
+    c.fillStyle = `rgb(18 12 48 / ${sky.night * 0.42})`;
+    c.fillRect(0, 0, w, h);
+  }
+  if (sky.night > 0.3) {
+    for (let x = 4; x < w; x += 60) {
+      const y = Math.round(floor * 0.5);
+      for (const [r, a] of [[13, 0.1], [8, 0.16]] as const) oval(c, x, y, r, r, `rgb(255 190 100 / ${sky.night * a})`);
+      rect(c, x - 1, y + 2, 3, 5, INK);
+      rect(c, x - 2, y - 3, 5, 5, '#ffb84d');
+      rect(c, x - 1, y - 2 - (f % 2), 3, 3, '#fff3c4');
+    }
+  }
 
   // 뒷줄: 벽의 마법진, 골렘과 전산팀
   const r = Math.min(11, Math.floor(floor * 0.27));
@@ -133,6 +171,8 @@ export function drawHall(c: Ctx, v: HallView): void {
   const offices = Math.min(staff.office, MAX_OTHERS, slots - golems);
   for (let i = 0; i < golems; i++) golem(c, split + 12 + i * 25, floor + 9, (f + i) % 2);
   for (let i = 0; i < offices; i++) office(c, split + 12 + (golems + i) * 25, floor + 9, f + i);
+
+  stackBoxes(c, split - 4, floor, v.boxes);
 
   // 교회의 제단
   if (v.faith > 0) {

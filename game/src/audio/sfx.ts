@@ -1,4 +1,4 @@
-export type Sound = 'paper' | 'stamp' | 'hire' | 'stage';
+export type Sound = 'paper' | 'stamp' | 'hire' | 'stage' | 'boxes';
 
 /** 코드로 만든 짧은 효과음. 첫 입력 뒤에만 소리 장치를 연다. */
 export function createSfx() {
@@ -54,6 +54,7 @@ export function createSfx() {
       if (!ac) return;
       if (name === 'paper') rustle(ac);
       if (name === 'stamp') { tone(ac, 'square', 190, 60, 0, 0.09, 0.09); tone(ac, 'square', 1200, 900, 0.09, 0.1, 0.04); }
+      if (name === 'boxes') [0, 0.16, 0.3].forEach((at) => tone(ac, 'square', 130, 45, at, 0.1, 0.07));
       if (name === 'hire') { tone(ac, 'square', 392, 392, 0, 0.08, 0.05); tone(ac, 'square', 587, 587, 0.08, 0.12, 0.05); }
       if (name === 'stage') [392, 494, 587, 784].forEach((f, i) => tone(ac, 'square', f, f, i * 0.12, i === 3 ? 0.4 : 0.12, 0.05));
     },

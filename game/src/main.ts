@@ -2,8 +2,10 @@ import { drawBooth } from './art/booth.ts';
 import { drawEnding, ENDING_SIZE } from './art/endings.ts';
 import { drawHall } from './art/hall.ts';
 import { fit } from './art/pixel.ts';
+import { skyAt } from './art/sky.ts';
 import { createSfx } from './audio/sfx.ts';
 import { advance, buy, newGame, nextElection, sortBallot, tick } from './core/engine.ts';
+import { todayShare } from './core/days.ts';
 import { endingOf } from './core/election.ts';
 import { answer } from './core/events.ts';
 import { applyOffline } from './core/offline.ts';
@@ -147,6 +149,10 @@ function away(seconds: number): void {
 
 /** 그림의 시간. 열기가 오르면 전경이 빨라진다. */
 let boothTime = 0;
+/** 보이는 상자의 비율. 새 날의 상자는 조금씩 쌓아 올린다. */
+let boxes = 1 - todayShare(state);
+let boxesAt = 0;
+const STACK_SECONDS = 0.7;
 let hallTime = 0;
 let visitor = '';
 let arrivedAt = 0;
@@ -162,12 +168,18 @@ function paint(): void {
     visitor = who;
     arrivedAt = boothTime;
   }
-  const shared = { stage: state.stage, heat: state.heat, still: still() };
+  const share = todayShare(state);
+  const left = 1 - share;
+  if (left > boxes && boxes < 0.02) sfx.play('boxes');
+  boxes = still() ? left : Math.min(left, boxes + (boothTime - boxesAt) / STACK_SECONDS);
+  boxesAt = boothTime;
+  const shared = { stage: state.stage, sky: skyAt(share), still: still() };
   const { hallCanvas, boothCanvas } = ui;
   const hall = fit(hallCanvas, hallCanvas.clientHeight < 170 ? 2 : 3);
   drawHall(hall, {
     ...shared, w: hallCanvas.width, h: hallCanvas.height, time: hallTime,
     staff: state.staff, faith: state.faith, fraud: state.fraud,
+    heat: state.heat, boxes,
   });
   const scale = Math.max(2, Math.floor(Math.min(boothCanvas.clientWidth / 62, boothCanvas.clientHeight / 72)));
   const booth = fit(boothCanvas, scale);

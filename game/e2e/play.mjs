@@ -426,6 +426,51 @@ check('편지를 읽는 중에 단계가 끝남', DESKTOP, async (page) => {
   assert(!(await page.textContent('dialog.result')).includes('답하지 않은'), '답한 편지는 남지 않음');
 });
 
+check('상자의 종이 수', DESKTOP, async (page) => {
+  const sheets = () => page.locator('.sheet:visible').count();
+  equal(await sheets(), 11, '새 상자');
+  for (let i = 0; i < 10; i++) await key(page);
+  equal(await sheets(), 1, '열 장 뒤');
+  await key(page);
+  equal(await sheets(), 0, '마지막 한 장');
+  await key(page);
+  equal(await sheets(), 11, '다음 상자');
+});
+
+for (const size of [[360, 740], [390, 844], [640, 740], [720, 800], [900, 700], DESKTOP]) {
+  check(`하루 화면 ${size[0]}`, size, async (page) => {
+    await key(page);
+    for (const [when, raw] of [['아침', 36500], ['낮', 76000], ['노을', 107000], ['밤', 131500]]) {
+      await reopen(page, (f) => Object.assign(f.state, {
+        stage: 1, rawTotals: [5000, 0, 0, 0], raw: [raw, 0, 0, 0], boxLeft: 12, tutorial: 3, days: undefined,
+        arrived: ['demon2', 'church2', 'demon3'], letters: when === '낮' ? [] : ['demon2'],
+        staff: { goblin: 9, golem: 4, circle: 2, office: 0 }, faith: 1,
+      }));
+      // 신문 단추가 가장 긴 때를 만든다
+      await page.evaluate(() => { const b = document.querySelector('.open-news'); b.hidden = false; b.textContent = '새 신문'; new MutationObserver(() => { if (b.hidden) b.hidden = false; }).observe(b, { attributes: true }); });
+      await page.waitForTimeout(1000);
+      const box = (sel) => page.locator(sel).boundingBox();
+      const ballot = await box('.stack .ballot');
+      const buttons = await box('.letter-spot');
+      const apart = buttons.y + buttons.height <= ballot.y || buttons.x + buttons.width <= ballot.x;
+      assert(apart, `단추가 용지를 가림 ${JSON.stringify([buttons, ballot])}`);
+      const view = await box('.view');
+      if (size[0] <= 620) assert(buttons.x + buttons.width <= view.x + view.width, '단추가 창구를 넘침');
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      equal(wide, 0, '가로로 넘침');
+      const [stats, last] = [await box('.stats'), await box('.standings')];
+      assert(last.y + last.height <= stats.y + stats.height + 0.5, '통계 칸이 넘침');
+      const [note, spot] = [await box('.note'), await box('.spot')];
+      assert(note.y + note.height <= spot.y + spot.height + 1, '안내 글이 넘침');
+      const sheet = await page.$$eval('.sheet', (xs) => Math.max(...xs.map((x) => x.getBoundingClientRect().bottom)));
+      assert(sheet <= note.y + 1, '더미가 안내 글을 가림');
+      const folded = await page.$$eval('.tray strong', (xs) => xs.some((x) => x.offsetHeight > 34 || x.offsetLeft < 0));
+      assert(!folded, '표 수가 꺾임');
+      await shot(page, `day${size[0]}-${when}`);
+    }
+  });
+}
+
 // 왕국의 마지막 사건까지, 저장이 아니라 편지의 선택으로 엔딩을 가른다
 const ROUTES = {
   용사: { accept: [], ending: '용사 당선' },

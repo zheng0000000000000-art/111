@@ -1,30 +1,32 @@
+import type { Sky } from './sky.ts';
 import type { StageId } from '../core/types.ts';
 import { drawBust, type PersonId } from './people.ts';
-import { ballotBox, mix, oval, rect, snowflake, type Ctx } from './pixel.ts';
+import { ballotBox, oval, rect, snowflake, type Ctx } from './pixel.ts';
 
 const SLIDE_SECONDS = 0.45;
 
 export interface BoothView {
   w: number; h: number; time: number; arrivedAt: number;
-  visitor: PersonId; stage: StageId; heat: number; still: boolean;
+  visitor: PersonId; stage: StageId; sky: Sky; still: boolean;
 }
 
 export function drawBooth(c: Ctx, v: BoothView): void {
-  const { w, h } = v;
+  const { w, h, sky } = v;
   const mid = Math.round(w / 2);
   const shelf = h - Math.max(12, Math.round(h * 0.2));
-  const glow = v.heat / 100;
 
-  // 창밖: 노을 진 거리
-  rect(c, 0, 0, w, h, mix('#d98074', '#ffb27d', glow));
-  rect(c, 0, h * 0.42, w, h, mix('#b45a5f', '#e98667', glow));
-  oval(c, w * 0.8, h * 0.4, 7, 7, mix('#f7c795', '#fff0c0', glow));
+  // 창밖 거리
+  rect(c, 0, 0, w, h, sky.top);
+  rect(c, 0, h * 0.42, w, h, sky.mid);
+  if (sky.night > 0.7) for (let i = 0; i < 9; i++) rect(c, 6 + ((i * 29) % (w - 12)), (h * 0.2) + ((i * 13) % (h * 0.3)), 1, 1, '#cfd3ea');
+  oval(c, w * 0.8, h * 0.4, 7, 7, sky.orb);
+  if (sky.night > 0.7) oval(c, w * 0.8 - 3, h * 0.4 - 1, 6, 6, sky.top);
   const roofs = [[-2, 16, 11], [8, 24, 9], [w - 24, 21, 10], [w - 13, 15, 14]] as const;
   for (const [x, rh, rw] of roofs) {
     const y = shelf - rh - v.stage * 4;
-    rect(c, x, y, rw, h, '#87405a');
-    for (let i = 0; i < rw / 2; i++) rect(c, x + i, y - 1 - i, rw - i * 2, 1, '#6e3049');
-    rect(c, x + rw / 2 - 1, y + 5, 2, 3, '#ffd27a');
+    rect(c, x, y, rw, h, sky.roof);
+    for (let i = 0; i < rw / 2; i++) rect(c, x + i, y - 1 - i, rw - i * 2, 1, sky.roofShade);
+    rect(c, x + rw / 2 - 1, y + 5, 2, 3, sky.night > 0.2 ? '#ffd27a' : sky.roofShade);
   }
 
   // 손님
@@ -43,6 +45,13 @@ export function drawBooth(c: Ctx, v: BoothView): void {
   rect(c, w - 4, 0, 4, shelf, '#63322a');
   rect(c, 3, 0, 1, shelf, '#a45f40');
   rect(c, 0, 0, w, 3, '#63322a');
+
+  if (sky.night > 0.3) {
+    const y = Math.round(h * 0.4);
+    for (const [r, a] of [[11, 0.12], [7, 0.18]] as const) oval(c, 9, y + 5, r, r, `rgb(255 200 110 / ${sky.night * a})`);
+    rect(c, 4, y - 3, 6, 1, '#25121c'); rect(c, 9, y - 3, 1, 3, '#25121c');
+    rect(c, 6, y, 7, 9, '#25121c'); rect(c, 7, y + 1, 5, 7, '#ffd27a'); rect(c, 8, y + 3, 3, 4, '#fff3c4');
+  }
 
   if (t < 1) return;
   const front = shelf + Math.round((h - shelf) * 0.7);

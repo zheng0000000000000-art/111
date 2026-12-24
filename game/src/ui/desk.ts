@@ -6,6 +6,11 @@ import { el, setText } from './dom.ts';
 import type { Layout } from './layout.ts';
 
 const SVG = 'http://www.w3.org/2000/svg';
+/** 상자에서 쏟은 용지의 자리와 기울기. 앞에 있을수록 맨 위 용지에 가깝다. */
+const SHEETS = [
+  [-3, 4, -2], [5, 8, 3], [-9, 11, -5], [12, 10, 6], [-16, 18, -9], [17, 21, 8],
+  [-6, 30, 4], [25, 14, 12], [-27, 25, -13], [9, 38, -6], [-20, 40, 8],
+] as const;
 const SLOTS: readonly Slot[] = [0, 1, 2, 3];
 
 function stampMark(): SVGSVGElement {
@@ -43,6 +48,17 @@ export function createDesk(ui: Layout, sort: (slot: Slot) => void, still: () => 
   const stack = el('div', { class: 'stack' });
   const note = el('p', { class: 'note' });
   note.setAttribute('role', 'status');
+  const sheets = SHEETS.map(([x, y, r], i) => {
+    const sheet = el('i', { class: 'sheet' });
+    sheet.style.setProperty('--x', String(x));
+    sheet.style.setProperty('--y', String(y));
+    sheet.style.setProperty('--r', String(r));
+    sheet.style.setProperty('--i', String(i));
+    return sheet;
+  });
+  const heap = el('div', { class: 'heap' }, [...sheets].reverse());
+  heap.setAttribute('aria-hidden', 'true');
+  stack.append(heap);
   ui.spot.append(stack, note);
 
   const trays = SLOTS.map((slot) => {
@@ -161,10 +177,11 @@ export function createDesk(ui: Layout, sort: (slot: Slot) => void, still: () => 
       if (shown !== s.ballot) {
         release();
         shown = s.ballot;
+        node?.remove();
         node = ballotNode(s.ballot);
-        stack.replaceChildren(node);
+        stack.append(node);
       }
-      stack.dataset.left = String(Math.min(3, s.boxLeft));
+      sheets.forEach((sheet, i) => { sheet.hidden = i >= s.boxLeft - 1; });
       const { special } = s.ballot;
       const text = message && performance.now() < message.until ? message.text
         : special ? ko.desk.special(ko.specials[special]) : ko.desk.left(s.boxLeft);

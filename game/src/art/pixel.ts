@@ -16,7 +16,7 @@ export function oval(c: Ctx, cx: number, cy: number, rx: number, ry: number, col
 const channel = (hex: string, i: number): number => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
 export function mix(a: string, b: string, t: number): string {
   const parts = [0, 1, 2].map((i) => Math.round(channel(a, i) + (channel(b, i) - channel(a, i)) * t));
-  return `rgb(${parts.join(' ')})`;
+  return `#${parts.map((n) => n.toString(16).padStart(2, '0')).join('')}`;
 }
 
 /** 캔버스를 칸 크기에 맞춘다. 도트 하나가 화면의 scale 픽셀이다. */

@@ -25,7 +25,7 @@ canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; 
 /* 구도: 위 전경, 왼쪽 창구, 오른쪽 책상 */
 .game {
   height: 100%; min-height: 700px; display: grid;
-  grid-template: minmax(170px, 30%) minmax(0, 1fr) auto / minmax(210px, 28%) minmax(0, 1fr);
+  grid-template: minmax(170px, 30%) minmax(auto, 1fr) auto / minmax(210px, 28%) minmax(0, 1fr);
 }
 .hall { grid-column: 1 / -1; position: relative; overflow: hidden; background: var(--wall); border-bottom: 6px solid var(--night); }
 .hall canvas { position: absolute; inset: 0; }
@@ -54,15 +54,22 @@ h1 { left: 14px; font: 22px/1.1 var(--big); }
 
 .desk {
   position: relative; background: var(--cloth); box-shadow: inset 0 8px 0 var(--cloth-dark);
-  display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.15fr);
+  display: grid; grid-template: minmax(min-content, 1fr) auto / minmax(0, 1fr) minmax(0, 1.15fr);
 }
 /* 칸 폭을 고정한다. 내용에 맞추면 안내 문구 길이에 따라 용지 크기가 바뀐다 */
-.spot { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 12px; padding: 18px 10px 8px; }
+.spot { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: safe center; justify-items: center; gap: 12px; padding: 72px 10px 8px; }
 .stack { position: relative; width: min(196px, 100%); }
-.stack::before, .stack::after { content: ""; position: absolute; inset: 0; }
-.stack::before { background: #c9b98b; transform: translate(7px, 8px) rotate(2deg); }
-.stack::after { background: #dccda3; transform: translate(-4px, 4px) rotate(-2deg); }
-.stack[data-left="1"]::before, .stack[data-left="1"]::after, .stack[data-left="2"]::before { display: none; }
+.sheet {
+  position: absolute; inset: 0; background: var(--paper); box-shadow: 0 0 0 1.5px #b9a673, 2px 3px 0 #0003;
+  transform: translate(calc(var(--x) * var(--spread, 1) * 1px), calc(var(--y) * var(--drop, 1) * 1px)) rotate(calc(var(--r) * var(--turn, 1) * 1deg));
+  animation: pour .22s calc((10 - var(--i)) * 18ms) backwards;
+}
+.sheet:nth-child(odd) { background: #e6d8ae; }
+.sheet::before {
+  content: ""; position: absolute; inset: 38px 10px 14px; border: 2px solid #9c8a68;
+  background: linear-gradient(#9c8a68, #9c8a68) 0 33% / 100% 2px no-repeat, linear-gradient(#9c8a68, #9c8a68) 0 67% / 100% 2px no-repeat, linear-gradient(#9c8a68, #9c8a68) calc(100% - 42px) 0 / 2px 100% no-repeat;
+}
+@keyframes pour { from { transform: translate(-60px, -40px) rotate(-20deg); opacity: 0; } }
 .ballot {
   position: relative; z-index: 2; background: var(--paper); color: var(--ink); padding: 10px 10px 14px;
   box-shadow: 4px 5px 0 #0004; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
@@ -85,7 +92,7 @@ h1 { left: 14px; font: 22px/1.1 var(--big); }
   clip-path: polygon(9% 0, 80% 0, 80% 4%, 91% 4%, 91% 11%, 100% 11%, 100% 91%, 94% 91%, 94% 100%, 15% 100%, 15% 95%, 6% 95%, 6% 85%, 0 85%, 0 8%, 9% 8%);
 }
 .say, .note { word-break: keep-all; }
-.note { color: var(--soft); text-align: center; min-height: 2.9em; }
+.note { color: var(--soft); text-align: center; min-height: 2.9em; margin-top: 50px; }
 
 .trays { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 10px; padding: 20px 14px 10px 4px; }
 .tray {
@@ -96,7 +103,7 @@ h1 { left: 14px; font: 22px/1.1 var(--big); }
 .tray .pile { position: absolute; left: 8px; right: 8px; bottom: 0; background: repeating-linear-gradient(var(--paper) 0 4px, #bfae80 4px 6px); }
 .tray .name, .tray kbd { font: inherit; background: var(--wood-dark); padding: 0 4px; margin-left: -4px; justify-self: start; }
 .tray kbd { color: var(--soft); margin: 0 -4px 0 0; }
-.tray strong { grid-column: 1 / -1; align-self: end; justify-self: end; font: 22px/1 var(--big); background: var(--night); padding: 5px 7px; }
+.tray strong { grid-column: 1 / -1; align-self: end; justify-self: end; font: 22px/1 var(--big); background: var(--night); padding: 5px 7px; white-space: nowrap; }
 .tray.over { border-color: var(--paper); }
 .tray.wrong { animation: shake .3s; }
 .tray.swapped { animation: swapped 1.2s; }
@@ -184,8 +191,10 @@ textarea { width: 100%; font: 16px/1.3 ui-monospace, monospace; background: #fff
 .message { border: 3px solid var(--seal); padding: 8px 10px; }
 .reset.armed { background: var(--seal); }
 
+@media (max-width: 960px) { .spot { --spread: .5; --turn: .5; } }
+@media (max-width: 680px) { .tray strong { font: var(--small); padding: 2px 6px; } }
 @media (max-width: 620px) {
-  .game { height: auto; min-height: 100%; grid-template: 130px 216px minmax(270px, 1fr) auto / minmax(0, 1fr); }
+  .game { height: auto; min-height: 100%; grid-template: 156px 226px minmax(304px, 1fr) auto / minmax(0, 1fr); }
   .booth { flex-direction: row; border-right: 0; border-bottom: 6px solid var(--night); }
   .stats { width: 56%; padding: 8px 12px; gap: 5px; align-content: center; }
   .gold strong { font-size: 22px; }
@@ -194,9 +203,12 @@ textarea { width: 100%; font: 16px/1.3 ui-monospace, monospace; background: #fff
   .today { display: none; }
   .stats .left { display: flex; }
   .rate { right: 8px; top: auto; bottom: 8px; padding: 4px 8px; }
-  .spot { padding-inline: 12px 8px; }
+  .spot { padding: 18px 8px 6px 12px; --spread: .2; --turn: .35; --drop: .75; }
+  .note { margin-top: 22px; }
   /* 좁은 책상에서는 용지를 가리지 않게 창구 쪽에 놓는다 */
-  .letter-spot { left: 6px; top: -58px; }
+  .letter { padding: 0 10px; }
+  .open-news { padding: 0 9px; }
+  .letter-spot { gap: 4px; left: 6px; top: -58px; }
   .trays { padding-right: 10px; gap: 8px; }
   .tray { border-width: 4px; padding: 6px; }
   .tray kbd { display: none; }
@@ -204,5 +216,5 @@ textarea { width: 100%; font: 16px/1.3 ui-monospace, monospace; background: #fff
   .shop button:last-child { grid-column: 1 / -1; }
   dialog h2 { font-size: 22px; }
 }
-@media (max-width: 380px) { .row { grid-template-columns: minmax(0, 1fr) 38px; padding-left: 5px; } .tray strong { font-size: 14px; } }
+@media (max-width: 380px) { .row { grid-template-columns: minmax(0, 1fr) 38px; padding-left: 5px; } }
 .still *, .still *::before { animation: none !important; transition: none !important; }
