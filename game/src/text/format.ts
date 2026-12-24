@@ -11,6 +11,14 @@ export function formatNumber(n: number): string {
   return grouped(Math.floor(n));
 }
 
+/** 가격은 올림한다. 내리면 금화가 모자란데도 살 수 있어 보인다. */
+export function formatCost(n: number): string {
+  const size = UNITS.find(([unit]) => n >= unit)?.[0];
+  if (!size) return formatNumber(n);
+  const step = n / size < 100 ? size / 10 : size;
+  return formatNumber(Math.ceil(n / step) * step);
+}
+
 export function formatRate(n: number): string {
   return n < 100 ? grouped(Math.floor(n * 10 + 1e-6) / 10) : formatNumber(n);
 }

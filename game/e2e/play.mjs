@@ -225,6 +225,44 @@ check('탭 두 개', DESKTOP, async (page, context) => {
   equal(saved, start + 3, '나중 탭의 진행이 남음');
 });
 
+check('탭 알림을 놓쳐도 저장 전에 멈춤', DESKTOP, async (page, context) => {
+  // 뒤로 가기로 되살아난 화면은 storage 이벤트를 받지 못한다
+  await page.addInitScript(() => window.addEventListener('storage', (e) => e.stopImmediatePropagation()));
+  await page.reload();
+  await key(page);
+  const second = await context.newPage();
+  await second.goto(URL_);
+  await second.waitForSelector('.ballot');
+  assert(!(await page.isVisible('dialog.other-tab')), '이벤트를 못 받음');
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  await page.waitForSelector('dialog.other-tab[open]');
+});
+
+check('저장소를 비워도 다시 저장', DESKTOP, async (page) => {
+  await page.evaluate(() => localStorage.clear());
+  await key(page);
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  equal((await read(page))?.state.raw.reduce((a, b) => a + b, 0), 1, '저장됨');
+});
+
+check('뒤로 가기로 엔딩이 닫히지 않음', DESKTOP, async (page) => {
+  await key(page);
+  await nearEnd(page, 2);
+  await key(page);
+  await page.click('dialog.result .primary');
+  await page.waitForSelector('dialog.ending[open]');
+  // 안드로이드의 뒤로 가기는 keydown 없이 창을 닫으려 한다. 사이에 다른 호출이 끼면 재현되지 않는다
+  await page.evaluate(() => window.addEventListener('keydown', (e) => e.stopImmediatePropagation(), true));
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  assert(await page.isVisible('dialog.ending'), '엔딩이 남아 있음');
+  await page.click('dialog.ending .primary');
+  await page.waitForTimeout(300);
+  assert(!(await page.isVisible('dialog.ending')), '버튼으로는 닫힘');
+});
+
 check('저장이 막힌 브라우저', DESKTOP, async (page) => {
   await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('막힘'); } }));
   await page.reload();

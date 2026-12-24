@@ -98,15 +98,20 @@ const ui = mountUi(document.querySelector<HTMLElement>('#app')!, {
 
 // 탭을 두 개 열면 나중에 연 탭만 진행한다
 const tabId = `${Date.now()}-${Math.random()}`;
-const ownsSave = (): boolean => {
+function owner(): string | null {
   try {
-    return !store || store.getItem(OWNER_KEY) === tabId;
+    return store?.getItem(OWNER_KEY) ?? null;
   } catch {
-    return false;
+    return null;
   }
-};
+}
 function save(): void {
-  if (paused || !canSave || !ownsSave()) return;
+  if (paused || !canSave) return;
+  const now = owner();
+  // storage 이벤트를 놓친 탭도 여기서 멈춘다
+  if (now && now !== tabId) return pause();
+  // 저장소가 비워졌으면 다시 맡는다
+  if (!now) write(store, OWNER_KEY, tabId);
   if (!saveGame(store, file())) {
     canSave = false;
     ui.toast(ko.notices.unavailable);
@@ -132,7 +137,8 @@ addEventListener('storage', (e) => {
 });
 setInterval(save, SAVE_EVERY_MS);
 addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+addEventListener('pageshow', (e) => { if (e.persisted) save(); });
+document.addEventListener('visibilitychange', save);
 
 function away(seconds: number): void {
   const report = act(() => applyOffline(state, seconds));

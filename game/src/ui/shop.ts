@@ -1,7 +1,7 @@
 import { BALANCE, STAFF_IDS } from '../core/balance.ts';
 import { bundleSize, costOf, isUnlocked, staffRate, bonusMultiplier, type UpgradeId } from '../core/engine.ts';
 import type { GameState } from '../core/types.ts';
-import { formatNumber, formatRate } from '../text/format.ts';
+import { formatCost, formatNumber, formatRate } from '../text/format.ts';
 import * as ko from '../text/ko.ts';
 import { el, setText } from './dom.ts';
 import type { Layout } from './layout.ts';
@@ -40,7 +40,7 @@ export function createShop(ui: Layout, buy: (id: UpgradeId) => void): { render(s
         setText(effect, id === 'bundle'
           ? ko.shop.bundle(formatNumber(bundleSize(s)), formatNumber(bundleSize(s) * 2))
           : ko.shop.rate(formatRate(count ? staffRate(s, id) * bonusMultiplier(s) : BALANCE.staff[id].rate * bonusMultiplier(s))));
-        setText(cost, ko.shop.cost(formatNumber(price)));
+        setText(cost, ko.shop.cost(formatCost(price)));
       }
     },
   };

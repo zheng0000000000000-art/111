@@ -11,7 +11,7 @@ import { button, el, setText } from './dom.ts';
 
 const ENDINGS: readonly EndingId[] = ['hero', 'demon', 'pope', 'void'];
 
-/** 창 하나. closable이 아니면 Esc로도 닫히지 않는다. */
+/** 창 하나. closable이 아니면 Esc나 뒤로 가기로 닫히지 않는다. */
 export function createDialog(cls: string, closable: boolean) {
   const title = el('h2', { id: `${cls}-title` });
   title.tabIndex = -1;
@@ -25,16 +25,23 @@ export function createDialog(cls: string, closable: boolean) {
     node.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.preventDefault(); });
   }
   document.body.append(node);
+  let wanted = false;
+  function open(): void {
+    wanted = true;
+    if (node.open) return;
+    node.showModal();
+    // 긴 창이 아래쪽 버튼으로 밀려 내려가지 않게 제목부터 읽는다
+    title.focus();
+    node.scrollTop = 0;
+  }
+  // 안드로이드의 뒤로 가기는 두 번째부터 막을 수 없다. 우리가 닫은 게 아니면 다시 연다
+  if (!closable) node.addEventListener('close', () => { if (wanted) open(); });
   return {
-    node, title, body,
-    open: () => {
-      if (node.open) return;
-      node.showModal();
-      // 긴 창이 아래쪽 버튼으로 밀려 내려가지 않게 제목부터 읽는다
-      title.focus();
-      node.scrollTop = 0;
+    node, title, body, open,
+    close: () => {
+      wanted = false;
+      if (node.open) node.close();
     },
-    close: () => { if (node.open) node.close(); },
   };
 }
 
