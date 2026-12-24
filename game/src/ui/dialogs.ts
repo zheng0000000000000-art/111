@@ -103,6 +103,8 @@ export function createDialogs(actions: DialogActions) {
   function showResult(s: GameState): void {
     const key = `${s.stage}:${s.letters.join()}:${s.fraud}`;
     if (result.node.open && key === resultKey) return;
+    // 편지나 설정을 보는 중이면 닫을 때까지 기다린다. 덮으면 편지에 답할 수 없다.
+    if (!result.node.open && document.querySelector('dialog[open]')) return;
     resultKey = key;
     const votes = shownVotes(s);
     result.title.textContent = ko.result.title(ko.stages[s.stage].short);

@@ -80,6 +80,7 @@ h1 { left: 14px; font: 22px/1.1 var(--big); }
   background: radial-gradient(var(--paper) 58%, #b9713f 86%, #4a231b);
   clip-path: polygon(9% 0, 80% 0, 80% 4%, 91% 4%, 91% 11%, 100% 11%, 100% 91%, 94% 91%, 94% 100%, 15% 100%, 15% 95%, 6% 95%, 6% 85%, 0 85%, 0 8%, 9% 8%);
 }
+.say, .note { word-break: keep-all; }
 .note { color: var(--soft); text-align: center; min-height: 1.45em; }
 
 .trays { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 10px; padding: 20px 14px 10px 4px; }
@@ -170,6 +171,8 @@ textarea { width: 100%; font: 16px/1.3 ui-monospace, monospace; background: #fff
   h1 { left: 8px; top: 8px; padding: 4px 8px; font: var(--small); }
   .rate { right: 8px; top: auto; bottom: 8px; padding: 4px 8px; }
   .spot { padding-inline: 12px 8px; }
+  /* 좁은 책상에서는 용지를 가리지 않게 창구 쪽에 놓는다 */
+  .letter-spot { left: 6px; top: -58px; }
   .trays { padding-right: 10px; gap: 8px; }
   .tray { border-width: 4px; padding: 6px; }
   .tray kbd { display: none; }

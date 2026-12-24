@@ -306,6 +306,17 @@ check('처음부터 다음 선거까지', DESKTOP, async (page) => {
   equal(rate, Math.floor(0.5 * 2 * (1 + 0.04 * state.stamps.length) * 10) / 10, '생산 2배');
 });
 
+check('편지를 읽는 중에 단계가 끝남', DESKTOP, async (page) => {
+  await key(page);
+  await nearEnd(page, 0, { letters: ['demon1'], arrived: ['demon1', 'church1'], staff: { goblin: 1, golem: 0, circle: 0, office: 0 } });
+  await page.click('.letter');
+  await page.waitForTimeout(4000);
+  assert(await page.isVisible('dialog.event'), '편지가 열려 있음');
+  await page.click('dialog.event [data-choice="accept"]');
+  await page.waitForSelector('dialog.result[open]');
+  assert(!(await page.textContent('dialog.result')).includes('답하지 않은'), '답한 편지는 남지 않음');
+});
+
 // 왕국의 마지막 사건까지, 저장이 아니라 편지의 선택으로 엔딩을 가른다
 const ROUTES = {
   용사: { accept: [], ending: '용사 당선' },
@@ -318,11 +329,12 @@ for (const [name, route] of Object.entries(ROUTES)) {
     await key(page);
     // 직원만으로 몇 초 안에 끝나게 한다
     const boost = (stage) => reopen(page, (f) => {
-      f.state.staff = stage === 2 ? { goblin: 0, golem: 0, circle: 0, office: 850 } : stage ? { goblin: 0, golem: 60, circle: 0, office: 5 } : { goblin: 0, golem: 10, circle: 0, office: 0 };
+      f.state.staff = stage === 2 ? { goblin: 0, golem: 0, circle: 0, office: 850 } : stage ? { goblin: 0, golem: 0, circle: 0, office: 27 } : { goblin: 0, golem: 27, circle: 0, office: 0 };
     });
     for (const stage of [0, 1, 2]) {
       await boost(stage);
-      for (;;) {
+      for (let tries = 0; ; tries++) {
+        assert(tries < 40, `${stage}단계가 끝나지 않음`);
         await page.waitForSelector('.letter:visible, dialog.result[open]', { timeout: 25000 });
         const done = await page.isVisible('dialog.result');
         const letter = done ? page.locator('dialog.result .secondary') : page.locator('.letter');
@@ -399,7 +411,7 @@ async function runCheck({ name, size, run }) {
   await context.close();
 }
 const queue = checks.filter((c) => c.name.includes(filter));
-await Promise.all(Array.from({ length: 3 }, async () => { while (queue.length) await runCheck(queue.shift()); }));
+await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await runCheck(queue.shift()); }));
 await browser.close();
 await server.close();
 rmSync(SUB, { recursive: true, force: true });
