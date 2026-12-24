@@ -1,13 +1,18 @@
 import type { EventId, RaceId, StaffId, StageId, Support } from './types.ts';
 
-interface StageBalance { votes: number; races: RaceId[] }
+/** days: 하루가 끝나는 표 수 */
+interface StageBalance { votes: number; days: number[]; races: RaceId[] }
 interface StaffBalance { rate: number; cost: number; growth: number; stage: StageId }
 interface EventBalance { id: EventId; stage: StageId; at: number }
 
 const STAGES: [StageBalance, StageBalance, StageBalance] = [
-  { votes: 5_000, races: ['human', 'orc', 'slime'] },
-  { votes: 300_000, races: ['human', 'orc', 'slime', 'elf', 'ghost'] },
-  { votes: 16_000_000, races: ['human', 'orc', 'slime', 'elf', 'ghost', 'dragon'] },
+  { votes: 5_000, days: [5_000], races: ['human', 'orc', 'slime'] },
+  { votes: 300_000, days: [36_000, 135_000, 300_000], races: ['human', 'orc', 'slime', 'elf', 'ghost'] },
+  {
+    votes: 16_000_000,
+    days: [192_000, 560_000, 1_200_000, 2_240_000, 3_840_000, 6_080_000, 8_800_000, 12_320_000, 16_000_000],
+    races: ['human', 'orc', 'slime', 'elf', 'ghost', 'dragon'],
+  },
 ];
 
 const STAFF: Record<StaffId, StaffBalance> = {
@@ -43,6 +48,8 @@ export const BALANCE = {
   /** 틀린 뒤 분류할 수 없는 초 */
   lock: 0.4,
   boxSize: 12,
+  /** 이보다 많이 손으로 분류하고 틀리지 않은 날의 보너스 */
+  perfectDay: { sorted: 20, bonus: 0.1 },
   invalid: 0.08,
   support: SUPPORT,
   /** 신앙 1단계마다 용사에서 교황으로 옮겨 가는 지지율 */

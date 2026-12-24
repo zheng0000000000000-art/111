@@ -46,7 +46,7 @@ test('남은 표를 넘지 않고, 지나친 사건은 편지로 쌓인다', () 
 
 test.each([-500, 0, NaN, Infinity * 0])('이상한 시간(%s)은 0으로 본다', (seconds) => {
   const s = game(1, { heat: 50 });
-  expect(applyOffline(s, seconds)).toEqual({ seconds: 0, votes: 0, gold: 0, report: false });
+  expect(applyOffline(s, seconds)).toEqual({ seconds: 0, votes: 0, gold: 0, report: false, papers: 0 });
   expect(s.heat).toBe(50);
 });
 

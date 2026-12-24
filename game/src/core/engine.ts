@@ -1,5 +1,6 @@
 import { awardStamps } from './achievements.ts';
 import { BALANCE } from './balance.ts';
+import { closeDays, newDays, openStage } from './days.ts';
 import { applyFraud, endingOf, nextRace, rollBallot, supportFor } from './election.ts';
 import { arriveEvents, coolRate } from './events.ts';
 import { baseRate, bundleSize, heatMultiplier } from './rates.ts';
@@ -43,6 +44,7 @@ export function newGame(rng: Rng): GameState {
     boxLeft: BALANCE.boxSize,
     ballot: rollBallot(rng, supportFor(0), race),
     stats: { sorted: 0, streak: 0, invalid: 0, special: { slime: 0, ghost: 0, dragon: 0 }, heatFull: 0 },
+    days: newDays(0, 0),
     stamps: [],
     endings: [],
     tutorial: 0,
@@ -74,8 +76,15 @@ function settle(s: GameState): void {
     s.raw = roundVotes(s.raw, stageVotes(s));
     s.phase = 'stageDone';
   }
+  closeDays(s);
   if (s.tutorial === 1 && s.gold >= costOf(s, 'goblin')) s.tutorial = 2;
   awardStamps(s);
+}
+
+/** 표를 세서 번 금화 */
+function earn(s: GameState, gold: number): void {
+  s.gold += gold;
+  s.days.today.gold += gold;
 }
 
 function dealNext(s: GameState, rng: Rng): void {
@@ -92,6 +101,7 @@ export function sortBallot(s: GameState, slot: Slot, rng: Rng): SortResult {
   if (slot !== answer) {
     s.lock = BALANCE.lock;
     s.stats.streak = 0;
+    s.days.today.wrong++;
     const heatLost = s.heat > 0;
     s.heat = 0;
     return { kind: 'wrong', heatLost };
@@ -100,10 +110,11 @@ export function sortBallot(s: GameState, slot: Slot, rng: Rng): SortResult {
   const votes = Math.min(bundleSize(s), stageVotes(s) - counted(s));
   const gold = special ? BALANCE.special.multiplier * Math.max(bundleSize(s), baseRate(s)) : votes;
   s.raw[slot] += votes;
-  s.gold += gold;
+  earn(s, gold);
   s.heat = Math.min(100, s.heat + (special ? BALANCE.heat.perSpecial : BALANCE.heat.perSort));
   s.sinceCorrect = 0;
   s.stats.sorted++;
+  s.days.today.sorted++;
   s.stats.streak++;
   if (answer === 3) s.stats.invalid++;
   if (special) s.stats.special[special]++;
@@ -118,7 +129,7 @@ function countByStaff(s: GameState, amount: number): number {
   const add = Math.min(amount, stageVotes(s) - counted(s));
   const shares = [...supportFor(s.faith), BALANCE.invalid];
   shares.forEach((share, i) => { s.raw[i]! += add * share; });
-  s.gold += add;
+  earn(s, add);
   return add;
 }
 
@@ -188,6 +199,7 @@ export function advance(s: GameState, rng: Rng): boolean {
   }
   s.stage = (s.stage + 1) as StageId;
   s.phase = 'counting';
+  openStage(s);
   s.boxLeft = 0;
   dealNext(s, rng);
   return true;

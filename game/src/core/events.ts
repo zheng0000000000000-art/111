@@ -1,8 +1,9 @@
 import { BALANCE } from './balance.ts';
 import { baseRate } from './rates.ts';
-import type { EventId, GameState } from './types.ts';
+import { recordAnswer } from './days.ts';
+import type { ChoiceId, EventId, GameState } from './types.ts';
 
-export type ChoiceId = 'accept' | 'refuse' | 'restore' | 'ignore' | 'burn';
+export type { ChoiceId } from './types.ts';
 
 export const isDemon = (id: EventId): boolean => id.startsWith('demon');
 
@@ -41,6 +42,7 @@ function takeBribe(s: GameState): void {
 export function answer(s: GameState, id: EventId, choice: ChoiceId): boolean {
   if (s.phase === 'ended' || !s.letters.includes(id) || !choicesFor(s, id).includes(choice)) return false;
   s.letters = s.letters.filter((x) => x !== id);
+  recordAnswer(s, { id, choice });
   switch (choice) {
     case 'accept':
       if (isDemon(id)) takeBribe(s);

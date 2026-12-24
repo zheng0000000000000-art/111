@@ -1,6 +1,7 @@
 import { ACHIEVEMENTS } from './achievements.ts';
 import { BALANCE, STAFF_IDS } from './balance.ts';
-import type { Ballot, EndingId, EventId, Four, GameState, RaceId, SpecialId, StageId } from './types.ts';
+import { dayAt, DAYS, lastDayOf, newDays } from './days.ts';
+import type { Answered, Ballot, ChoiceId, Days, EndingId, EventId, Four, GameState, RaceId, SpecialId, StageId } from './types.ts';
 
 export interface Settings {
   sound: boolean;
@@ -13,6 +14,7 @@ const RACES: readonly RaceId[] = BALANCE.stages[2].races;
 const SPECIALS: readonly SpecialId[] = ['slime', 'ghost', 'dragon'];
 const ENDINGS: readonly EndingId[] = ['hero', 'demon', 'pope', 'void'];
 const EVENT_IDS: readonly EventId[] = BALANCE.events.map((e) => e.id);
+const CHOICES: readonly ChoiceId[] = ['accept', 'refuse', 'restore', 'ignore', 'burn'];
 const STAMP_IDS: readonly string[] = ACHIEVEMENTS.map((a) => a.id);
 
 export function encodeSave(file: SaveFile): string {
@@ -64,6 +66,36 @@ function readBallot(v: unknown): Ballot {
   return { answer, marks, special: oneOf(d.special, [null, ...SPECIALS]) };
 }
 
+/** 하루 정보가 없거나 어긋나면 센 표로 새로 만든다. 이 때문에 진행을 버리지는 않는다. */
+function readDays(v: unknown, phase: GameState['phase'], stage: StageId, votes: number): Days {
+  const tally = (d: Dict) => ({
+    day: int(d.day, 1, DAYS),
+    gold: num(d.gold),
+    sorted: int(d.sorted),
+    wrong: int(d.wrong),
+    events: list(d.events).map((x): Answered => {
+      const e = dict(x);
+      return { id: oneOf(e.id, EVENT_IDS), choice: oneOf(e.choice, CHOICES) };
+    }),
+  });
+  try {
+    const d = dict(v);
+    const t = dict(d.today);
+    const today = { ...tally(t), from: num(t.from, 0, votes) };
+    check(today.day === dayAt(stage, votes));
+    const papers = list(d.papers).map((x) => {
+      const p = dict(x);
+      return { ...tally(p), votes: num(p.votes), bonus: num(p.bonus) };
+    });
+    const latest = phase === 'counting' ? today.day - 1 : lastDayOf(stage);
+    papers.forEach((p, i) => check(p.day <= latest && p.day > (papers[i - 1]?.day ?? 0)));
+    return { today, papers };
+  } catch (error) {
+    if (error instanceof Invalid) return newDays(stage, votes);
+    throw error;
+  }
+}
+
 function readState(v: unknown): GameState {
   const d = dict(v);
   const stats = dict(d.stats);
@@ -108,6 +140,7 @@ function readState(v: unknown): GameState {
       special: Object.fromEntries(SPECIALS.map((id) => [id, int(special[id])])) as GameState['stats']['special'],
       heatFull: num(stats.heatFull),
     },
+    days: readDays(d.days, phase, stage, phase === 'ended' ? target : total(raw)),
     stamps: uniqueOf(d.stamps, STAMP_IDS),
     endings: uniqueOf(d.endings, ENDINGS),
     tutorial: oneOf(d.tutorial, [0, 1, 2, 3] as const),

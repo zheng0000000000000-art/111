@@ -22,6 +22,28 @@ export interface Ballot {
   special: SpecialId | null;
 }
 
+export type ChoiceId = 'accept' | 'refuse' | 'restore' | 'ignore' | 'burn';
+export interface Answered { id: EventId; choice: ChoiceId }
+
+/** 하루의 정산. 금화는 표로 번 것만 센다. */
+interface DayTally {
+  day: number;
+  gold: number;
+  sorted: number;
+  wrong: number;
+  events: Answered[];
+}
+export interface Today extends DayTally {
+  /** 정산을 시작한 표 수 (지금 단계 기준) */
+  from: number;
+}
+export interface Paper extends DayTally {
+  votes: number;
+  /** 실수 없는 하루 보너스 */
+  bonus: number;
+}
+export interface Days { today: Today; papers: Paper[] }
+
 export interface GameState {
   version: 1;
   phase: 'counting' | 'stageDone' | 'ended';
@@ -58,6 +80,8 @@ export interface GameState {
     /** 열기 100을 끊기지 않고 유지한 초 */
     heatFull: number;
   };
+  /** 오늘의 정산과 이번 선거의 신문 */
+  days: Days;
   stamps: string[];
   endings: EndingId[];
   tutorial: 0 | 1 | 2 | 3;
