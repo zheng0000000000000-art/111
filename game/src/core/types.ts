@@ -64,6 +64,8 @@ export interface GameState {
   fraud: number;
   /** 답을 기다리는 편지 */
   letters: EventId[];
+  /** 맨 앞 편지가 기다린 초. 저장하지 않는다. */
+  letterWait: number;
   /** 이번 선거에 도착한 사건 */
   arrived: EventId[];
   staff: Record<StaffId, number>;

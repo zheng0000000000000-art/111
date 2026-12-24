@@ -34,6 +34,7 @@ export function newGame(rng: Rng): GameState {
     faith: 0,
     fraud: 0,
     letters: [],
+    letterWait: 0,
     arrived: [],
     staff: { goblin: 0, golem: 0, circle: 0, office: 0 },
     bundle: 0,
@@ -141,6 +142,7 @@ export function skipTime(s: GameState, seconds: number, rateFactor: number): num
   s.sinceCorrect += seconds;
   s.stats.heatFull = 0;
   s.lock = 0;
+  s.letterWait = 0;
   settle(s);
   return votes;
 }
@@ -189,6 +191,7 @@ export function advance(s: GameState, rng: Rng): boolean {
   s.rawTotals = s.rawTotals.map((v, i) => v + s.raw[i]!) as Four;
   s.raw = [0, 0, 0, 0];
   s.letters = [];
+  s.letterWait = 0;
   s.lock = 0;
   if (s.stage === 2) {
     s.phase = 'ended';

@@ -125,7 +125,11 @@ export const effects = {
   ignore: '달라지는 것 없음',
 };
 
-export const eventNote = '개표는 계속되고 있어요. 나중에 답해도 괜찮아요.';
+export const eventNote = '개표는 계속되고 있어요. 읽는 동안에는 기다려 줘요. 답하지 않고 닫으면 30초 안에 돌아가요.';
+export const departures: Record<keyof typeof guests | 'conscience', string> = {
+  imp: '임프가 기다리다 돌아갔어요.', demonKing: '마왕이 기다리다 돌아갔어요.',
+  nun: '수녀가 기다리다 돌아갔어요.', pope: '교황이 기다리다 돌아갔어요.', conscience: '창고 문이 다시 닫혔어요.',
+};
 
 export const result = {
   title: (stage: string) => `${stage} 개표 완료`,

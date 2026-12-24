@@ -1,3 +1,4 @@
+import { BALANCE } from '../core/balance.ts';
 import { baseRate, heatMultiplier, progress, shownTotals } from '../core/engine.ts';
 import { DAYS, todayLeft } from '../core/days.ts';
 import { isDemon } from '../core/events.ts';
@@ -78,6 +79,7 @@ export function createInfo(ui: Layout, openLetter: () => void): { render(s: Game
 
       letter.hidden = s.letters.length === 0 || s.phase === 'ended';
       setText(letter, ko.desk.letter(s.letters.length));
+      letter.style.setProperty('--wait', String(1 - s.letterWait / BALANCE.letterSeconds));
 
       if (s.race !== race) {
         race = s.race;

@@ -34,6 +34,17 @@ export function coolRate(s: GameState): number {
   return BALANCE.heat.cool * (1 - BALANCE.prayer * s.faith);
 }
 
+/** 맨 앞 편지를 기다리게 한다. 너무 오래 기다렸으면 아무 효과 없이 없애고 돌려준다. */
+export function waitForAnswer(s: GameState, seconds: number): EventId | null {
+  const id = s.letters[0];
+  if (!id || s.phase !== 'counting') return null;
+  s.letterWait += seconds;
+  if (s.letterWait + 1e-6 < BALANCE.letterSeconds) return null;
+  s.letters = s.letters.slice(1);
+  s.letterWait = 0;
+  return id;
+}
+
 function takeBribe(s: GameState): void {
   s.gold += bribeAmount(s);
   s.fraud = Math.min(BALANCE.fraudMax, s.fraud + 1);
@@ -41,6 +52,7 @@ function takeBribe(s: GameState): void {
 
 export function answer(s: GameState, id: EventId, choice: ChoiceId): boolean {
   if (s.phase === 'ended' || !s.letters.includes(id) || !choicesFor(s, id).includes(choice)) return false;
+  if (s.letters[0] === id) s.letterWait = 0;
   s.letters = s.letters.filter((x) => x !== id);
   recordAnswer(s, { id, choice });
   switch (choice) {

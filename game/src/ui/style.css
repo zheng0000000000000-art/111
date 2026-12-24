@@ -115,6 +115,9 @@ h1 { left: 14px; font: 22px/1.1 var(--big); }
 
 .open-news { background: var(--paper-dim); color: var(--ink); min-height: 44px; padding: 0 12px; box-shadow: 0 4px 0 #0005; }
 .open-news.fresh { background: #fff8e2; animation: bob 1s steps(2) infinite; }
+/* 남은 시간만큼 줄어드는 띠 */
+.letter { position: relative; }
+.letter::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 5px; background: var(--pope); transform: scaleX(var(--wait, 1)); transform-origin: left; }
 @keyframes bob { 50% { transform: translateY(-3px); } }
 
 .shop { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 6px; padding: 14px 10px 12px; background: var(--wood); box-shadow: inset 0 6px 0 var(--wood-light); }

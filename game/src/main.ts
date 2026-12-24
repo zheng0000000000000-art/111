@@ -7,14 +7,14 @@ import { createSfx } from './audio/sfx.ts';
 import { advance, buy, newGame, nextElection, sortBallot, tick } from './core/engine.ts';
 import { todayShare } from './core/days.ts';
 import { endingOf } from './core/election.ts';
-import { answer } from './core/events.ts';
+import { answer, waitForAnswer } from './core/events.ts';
 import { applyOffline } from './core/offline.ts';
 import { decodeSave, encodeSave, type SaveFile, type Settings } from './core/save.ts';
 import { browserStore, loadGame, OWNER_KEY, saveGame, write } from './storage.ts';
 import * as ko from './text/ko.ts';
 import { createDialog } from './ui/dialogs.ts';
 import { button, el } from './ui/dom.ts';
-import { visitorOf } from './ui/info.ts';
+import { guestOf, visitorOf } from './ui/info.ts';
 import { mountUi } from './ui/index.ts';
 import './ui/style.css';
 
@@ -208,6 +208,9 @@ function frame(now: number): void {
     const before = state.stamps.length;
     tick(state, dt);
     ui.stamped(state.stamps.slice(before));
+    // 창이 떠 있으면 편지를 열 수 없으므로 기다려 준다
+    const gone = document.querySelector('dialog[open]') ? null : waitForAnswer(state, dt);
+    if (gone) ui.toast(ko.departures[gone === 'conscience' ? gone : guestOf(gone)]);
   }
   sinceRender += dt;
   boothTime += Math.min(dt, 0.1);

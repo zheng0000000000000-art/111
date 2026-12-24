@@ -62,6 +62,8 @@ export const BALANCE = {
   prayer: 0.15,
   bribe: { seconds: 600, min: 200 },
   events: EVENTS,
+  /** 답하지 않은 편지가 사라질 때까지의 초 */
+  letterSeconds: 30,
   stampBonus: 0.04,
   endingMultiplier: 2,
   offline: { rate: 0.5, maxSeconds: 8 * 60 * 60, reportSeconds: 60 },

@@ -506,6 +506,27 @@ check('신문을 읽는 중에 새 신문', DESKTOP, async (page) => {
   assert((await page.textContent('dialog.news .date')).includes('3일째'), '새 신문으로 넘김');
 });
 
+check('편지는 30초 뒤 사라짐', DESKTOP, async (page) => {
+  await page.clock.install();
+  await key(page);
+  await reopen(page, (f) => Object.assign(f.state, { letters: ['demon1'], arrived: ['demon1'] }));
+  const run = async (seconds) => { for (let i = 0; i < seconds * 2; i++) await page.clock.runFor(500); };
+  await run(20);
+  assert(await page.isVisible('.letter'), '20초에는 있음');
+  await page.click('.letter');
+  assert((await page.textContent('dialog.event')).includes('30초'), '안내');
+  await shot(page, 'letter-note');
+  await run(20);
+  assert(await page.isVisible('dialog.event'), '읽는 동안에는 기다림');
+  await page.keyboard.press('Escape');
+  await run(8);
+  assert(await page.isVisible('.letter'), '28초에는 있음');
+  await shot(page, 'letter-wait');
+  await run(3);
+  assert(!(await page.isVisible('.letter')), '30초 뒤 사라짐');
+  assert((await page.textContent('.toasts')).includes('임프가 기다리다 돌아갔어요'), '알림');
+});
+
 // 왕국의 마지막 사건까지, 저장이 아니라 편지의 선택으로 엔딩을 가른다
 const ROUTES = {
   용사: { accept: [], ending: '용사 당선' },

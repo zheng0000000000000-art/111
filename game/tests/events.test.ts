@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { BALANCE } from '../src/core/balance.ts';
 import { advance, baseRate, newGame, nextElection, shownVotes, sortBallot, tick } from '../src/core/engine.ts';
-import { answer, bribeAmount, choicesFor, coolRate, type ChoiceId } from '../src/core/events.ts';
+import { answer, bribeAmount, choicesFor, coolRate, waitForAnswer, type ChoiceId } from '../src/core/events.ts';
+import { applyOffline } from '../src/core/offline.ts';
 import type { EventId, GameState } from '../src/core/types.ts';
 import { seeded, sum } from './helpers.ts';
 
@@ -161,3 +162,46 @@ test('선택의 모든 조합이 설계서의 당선 표와 맞는다', () => {
   }
   expect([...endings].sort()).toEqual(['demon', 'hero', 'pope', 'void']);
 }, 60_000);
+
+describe('기다리다 돌아가는 손님', () => {
+  const waiting = (letters: EventId[]) => {
+    const s = newGame(seeded(1));
+    Object.assign(s, { letters: [...letters], arrived: [...letters], gold: 7, heat: 40 });
+    return s;
+  };
+  test('30초 동안 답하지 않으면 아무 효과 없이 사라진다', () => {
+    const s = waiting(['demon1']);
+    expect(waitForAnswer(s, 29.9)).toBeNull();
+    expect(s.letters).toEqual(['demon1']);
+    expect(waitForAnswer(s, 0.1)).toBe('demon1');
+    expect(s).toMatchObject({ letters: [], arrived: ['demon1'], gold: 7, heat: 40, fraud: 0, faith: 0 });
+    expect(s.days.today.events).toEqual([]);
+    expect(waitForAnswer(s, 100)).toBeNull();
+  });
+  test('여러 통이면 앞의 것부터 저마다 30초', () => {
+    const s = waiting(['demon1', 'church1']);
+    expect(waitForAnswer(s, 30)).toBe('demon1');
+    expect(waitForAnswer(s, 29)).toBeNull();
+    expect(waitForAnswer(s, 1)).toBe('church1');
+  });
+  test('답하면 다음 편지는 처음부터 기다린다', () => {
+    const s = waiting(['demon1', 'church1']);
+    waitForAnswer(s, 25);
+    answer(s, 'demon1', 'refuse');
+    expect(waitForAnswer(s, 25)).toBeNull();
+    expect(s.letters).toEqual(['church1']);
+  });
+  test('자리를 비운 동안에는 사라지지 않고, 돌아오면 다시 30초', () => {
+    const s = waiting(['demon1']);
+    waitForAnswer(s, 25);
+    applyOffline(s, 3600);
+    expect(waitForAnswer(s, 29)).toBeNull();
+    expect(s.letters).toEqual(['demon1']);
+  });
+  test('결과 화면에서는 기다려 준다', () => {
+    const s = waiting(['demon1']);
+    s.phase = 'stageDone';
+    expect(waitForAnswer(s, 60)).toBeNull();
+    expect(s.letters).toEqual(['demon1']);
+  });
+});

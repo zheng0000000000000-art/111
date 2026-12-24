@@ -125,6 +125,7 @@ function readState(v: unknown): GameState {
     faith: int(d.faith, 0, BALANCE.faithMax),
     fraud: int(d.fraud, 0, BALANCE.fraudMax),
     letters: uniqueOf(d.letters, arrived),
+    letterWait: 0,
     arrived,
     staff: Object.fromEntries(STAFF_IDS.map((id) => [id, int(staff[id], 0, 1000)])) as GameState['staff'],
     bundle: int(d.bundle, 0, 40),
